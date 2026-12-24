@@ -1,0 +1,34 @@
+// Aansluiting voor spellen. Een nieuw spel toevoegen:
+// 1. maak een module die Dagspel of Duel invult;
+// 2. zet hem in register.ts;
+// 3. maak een scherm in de Android-app (Spelregister.kt).
+// Inlog, beurten, scores, ranglijst en meldingen werken dan vanzelf.
+
+export type Oordeel = { klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string };
+
+export type Dagspel<P = unknown, Z = unknown> = {
+  id: string;
+  naam: string;
+  // Alle puzzels in de voorraad. "datums" (MM-DD) legt een puzzel vast op een dag.
+  voorraad: () => { id: string; datums?: string[] }[];
+  maak: (bron: string, dag: string) => P;
+  // Gooit een Spelfout als een zet niet mag.
+  oordeel: (puzzel: P, zetten: Z[]) => Oordeel;
+};
+
+export type Rng = () => number;
+export type Uitslag = { speler: number; score: number }[]; // hoogste score eerst
+
+export type Duel<S = unknown> = {
+  id: string;
+  naam: string;
+  min: number;
+  max: number;
+  gewicht: number; // punten voor de winnaar
+  begin: (spelers: number[], rng: Rng, eerder: S[]) => S;
+  zet: (stand: S, speler: number, zet: Record<string, unknown>, nu: number, rng: Rng) => S;
+  beeld: (stand: S, speler: number, nu: number) => unknown;
+  aanZet: (stand: S) => number[];
+  beurtSleutel: (stand: S) => string; // verandert als er een nieuwe melding nodig is
+  uitslag: (stand: S) => Uitslag | null;
+};

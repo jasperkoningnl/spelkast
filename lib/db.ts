@@ -1,0 +1,86 @@
+import { Pool, PoolClient, types } from "pg";
+
+types.setTypeParser(20, Number); // bigint
+types.setTypeParser(1700, Number); // numeric
+
+const adres =
+  process.env.SPELKAST_DATABASE_URL || process.env.SPELKAST_POSTGRES_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+
+let pool: Pool | null = null;
+let klaar: Promise<void> | null = null;
+
+const SCHEMA = `
+create table if not exists leden (
+  id serial primary key, naam text not null, email text not null unique, kleur int not null default 0,
+  beheerder boolean not null default false, actief boolean not null default true, gemaakt timestamptz not null default now());
+create table if not exists inlogcodes (
+  id serial primary key, lid_id int not null references leden(id) on delete cascade, code_hash text not null, link_hash text not null unique,
+  verloopt timestamptz not null, pogingen int not null default 0, gebruikt boolean not null default false, gemaakt timestamptz not null default now());
+create table if not exists sessies (
+  hash text primary key, lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now(), gezien timestamptz not null default now());
+create table if not exists puzzels (
+  spel text not null, dag text not null, bron text not null, data jsonb not null, primary key (spel, dag));
+create table if not exists dagspellen (
+  lid_id int not null references leden(id) on delete cascade, spel text not null, dag text not null,
+  begonnen timestamptz not null default now(), klaar boolean not null default false, ms int, gewonnen boolean, punten int,
+  zetten jsonb not null default '[]', samenvatting text, primary key (lid_id, spel, dag));
+create table if not exists partijen (
+  id serial primary key, spel text not null, status text not null default 'bezig', stand jsonb not null, versie int not null default 1,
+  door int not null references leden(id), gemaakt timestamptz not null default now(), bijgewerkt timestamptz not null default now());
+create table if not exists partij_spelers (
+  partij_id int not null references partijen(id) on delete cascade, lid_id int not null references leden(id), volgorde int not null,
+  aan_zet boolean not null default false, score int, plek int, punten int, primary key (partij_id, lid_id));
+create table if not exists suggesties (
+  id serial primary key, lid_id int not null references leden(id) on delete cascade, tekst text not null, status text not null default 'open', gemaakt timestamptz not null default now());
+create table if not exists stemmen (
+  suggestie_id int not null references suggesties(id) on delete cascade, lid_id int not null references leden(id) on delete cascade, primary key (suggestie_id, lid_id));
+create index if not exists partij_spelers_lid on partij_spelers (lid_id);
+create index if not exists dagspellen_dag on dagspellen (dag);
+`;
+
+async function basis(): Promise<Pool> {
+  if (!adres) throw new Error("Geen database ingesteld");
+  if (!pool) pool = new Pool({ connectionString: adres, max: 5, idleTimeoutMillis: 10000 });
+  if (!klaar) {
+    // Het slot voorkomt dat twee serverinstanties tegelijk de tabellen aanmaken.
+    klaar = (async () => {
+      const c = await pool!.connect();
+      try {
+        await c.query("begin");
+        await c.query("select pg_advisory_xact_lock(7734001)");
+        await c.query(SCHEMA);
+        await c.query("commit");
+      } catch (e) {
+        await c.query("rollback").catch(() => undefined);
+        throw e;
+      } finally {
+        c.release();
+      }
+    })().catch((e) => {
+      klaar = null;
+      throw e;
+    });
+  }
+  await klaar;
+  return pool;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function sql<T = any>(tekst: string, waarden: unknown[] = []): Promise<T[]> {
+  return (await (await basis()).query(tekst, waarden)).rows as T[];
+}
+
+export async function transactie<T>(werk: (c: PoolClient) => Promise<T>): Promise<T> {
+  const c = await (await basis()).connect();
+  try {
+    await c.query("begin");
+    const r = await werk(c);
+    await c.query("commit");
+    return r;
+  } catch (e) {
+    await c.query("rollback").catch(() => undefined);
+    throw e;
+  } finally {
+    c.release();
+  }
+}

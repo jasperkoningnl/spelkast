@@ -1,0 +1,12 @@
+:root { --petrol: #0e4a52; --papier: #f3f6f5; --inkt: #12282d; --zacht: #5b6e72; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--inkt); font: 17px/1.55 system-ui, sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 48px 22px; }
+h1 { font-size: 34px; line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.02em; }
+h2 { font-size: 20px; margin: 32px 0 8px; }
+.knop { display: block; text-align: center; background: var(--petrol); color: #fff; text-decoration: none; font-weight: 700; padding: 16px; border-radius: 14px; margin: 22px 0; }
+.zacht { color: var(--zacht); font-size: 15px; }
+.kast { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; height: 120px; align-items: end; border-bottom: 10px solid var(--petrol); margin-bottom: 30px; }
+.kast i { border-radius: 5px 5px 0 0; }
+li { margin: 6px 0; }
+.ok { color: #1d7a4f; font-weight: 700; } .mis { color: #b3261e; font-weight: 700; }

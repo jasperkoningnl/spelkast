@@ -1,0 +1,13 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/sleutel.properties
+*.jks
+android/.kotlin
