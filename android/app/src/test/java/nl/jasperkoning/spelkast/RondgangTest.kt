@@ -172,7 +172,7 @@ class RondgangTest {
                 r.waitForIdle()
             }
             foto("24-scrabble-gelegd")
-            r.onNodeWithText("${z.second} punt", true).performClick()
+            r.onAllNodesWithText("${z.second} punt", true).onLast().performClick()
             wacht("Wacht op Hilda")
         }
         r.onNodeWithContentDescription("Vergroot").performClick(); foto("25-scrabble-groot")
