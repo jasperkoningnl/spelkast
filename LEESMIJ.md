@@ -1,0 +1,50 @@
+# De Spelkast
+
+Spellenapp voor de familie: elke dag vier puzzels (Woordle, Verbanden, Strengen, Top 5) en om de beurt Scrabble en quizzen tegen elkaar. Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+
+- `android/` is de app: Kotlin met Jetpack Compose.
+- De rest is de server: Next.js met Postgres, op Vercel. Elke push naar `main` gaat live.
+
+## Instellingen op Vercel
+
+| Naam | Waarde |
+| --- | --- |
+| `DATABASE_URL` (of `SPELKAST_DATABASE_URL`) | Postgres. De tabellen worden vanzelf aangemaakt. |
+| `SPELKAST_BEHEERDER_EMAIL` | Het adres dat zonder uitnodiging mag inloggen en spelers kan toevoegen |
+| `SPELKAST_BEHEERDER_NAAM` | Naam van de beheerder in de app |
+| `SPELKAST_GMAIL_ADRES` | Gmail-adres dat de inlogmails verstuurt |
+| `SPELKAST_GMAIL_APPWACHTWOORD` | App-wachtwoord van dat adres (myaccount.google.com/apppasswords) |
+
+Op `/test-results` staat of alles klopt: puzzels, spelregels, database en e-mail.
+
+## Puzzels toevoegen
+
+Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en verandert nooit meer; toevoegen kan dus altijd en op elke plek. Weghalen uit de lijst mag ook. De controle op `/test-results` telt onder meer na dat elke Verbanden-puzzel precies één oplossing heeft. `npx tsx tests/bronnen.ts` zoekt alle antwoorden van de quiz en Top 5 op in Wikipedia.
+
+## Een nieuw spel toevoegen
+
+1. Server: maak een module in `lib/spellen/` volgens `soorten.ts` en zet hem in `register.ts`.
+2. App: maak een scherm in `android/.../spellen/` en zet het met dezelfde naam in `Spelregister.kt`. Geef het een kleur in `spelKleur` en een patroon in `doosPatroon`.
+3. Verhoog de versie op twee plekken en maak een nieuwe apk.
+
+Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
+
+## Een nieuwe apk maken
+
+1. Zet `spelkast.jks` en `sleutel.properties` in `android/` (`bestand=../spelkast.jks`). Ze staan bewust niet in de repo. Zonder deze sleutel kan niemand een bestaande installatie bijwerken.
+2. Verhoog `versionCode` en `versionName` in `android/app/build.gradle.kts` en hetzelfde in `lib/versie.ts`.
+3. `cd android && ./gradlew assembleRelease`
+4. Kopieer `app/build/outputs/apk/release/app-release.apk` naar `public/spelkast.apk` en push.
+
+## Testen
+
+```
+export SPELKAST_DATABASE_URL=postgres://... SPELKAST_BEHEERDER_EMAIL=jasper@test.nl SPELKAST_TEST=1
+npx next build && npx next start -p 3900 > /tmp/server.log
+node tests/server.mjs                                                          # lege database
+node tests/seed.mjs && cd android && SPELKAST_TESTSERVER=http://localhost:3900 ./gradlew testDebugUnitTest
+```
+
+Met `SPELKAST_TEST=1` komen inlogcodes in het logboek in plaats van in de mail. Zet dat nooit aan op Vercel. De laatste regel loopt door de hele app en zet schermafdrukken in `/tmp/shots`.
+
+Woordenlijst: OpenTaal (BSD / CC BY 3.0). Lettertypen: Bricolage Grotesque en Figtree (OFL).

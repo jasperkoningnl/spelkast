@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_naam">Spelkast</string>
+    <color name="petrol">#0E4A52</color>
+    <style name="Thema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/petrol</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

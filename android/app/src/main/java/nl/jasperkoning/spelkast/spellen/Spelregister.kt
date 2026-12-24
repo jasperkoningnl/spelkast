@@ -1,0 +1,54 @@
+package nl.jasperkoning.spelkast.spellen
+
+import androidx.compose.runtime.Composable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import nl.jasperkoning.spelkast.Partij
+import nl.jasperkoning.spelkast.Staat
+import nl.jasperkoning.spelkast.Thuis
+
+/** Wat een dagspel van de app krijgt: de puzzel, de zetten tot nu toe en een manier om er een toe te voegen. */
+class DagSpel(
+    val puzzel: JsonObject,
+    val zetten: List<JsonElement>,
+    val klaar: Boolean,
+    val doe: (JsonElement) -> Unit,
+    val zeg: (String) -> Unit,
+)
+
+/** Wat een spel tegen elkaar krijgt. Een zet geeft de nieuwe partij terug, of null als het niet mocht. */
+class DuelSpel(
+    val staat: Staat,
+    val thuis: Thuis,
+    val partij: Partij,
+    val zet: suspend (JsonObject) -> Partij?,
+) {
+    val ik get() = thuis.ik.id
+    val mijnBeurt get() = ik in partij.aanZet
+}
+
+/**
+ * Alle spellen die deze versie van de app kent. Nieuw spel: maak een scherm en zet het hier neer.
+ * De server heeft een eigen register in lib/spellen/register.ts met dezelfde namen.
+ */
+object Spelregister {
+    private class Dag(val uitleg: String, val scherm: @Composable (DagSpel) -> Unit)
+    private class Duel(val uitleg: String, val scherm: @Composable (DuelSpel) -> Unit)
+
+    private val dag = mapOf(
+        "woordle" to Dag("Raad het woord van vijf letters in zes beurten. Groen staat goed, geel zit in het woord maar op een andere plek.") { Woordle(it) },
+        "verbanden" to Dag("Zestien woorden, vier groepen van vier. Pas op: sommige woorden lijken in meer groepen te passen. Je mag vier fouten maken.") { Verbanden(it) },
+        "strengen" to Dag("Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.") { Strengen(it) },
+        "top5" to Dag("Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.") { Top5(it) },
+    )
+    private val duel = mapOf(
+        "scrabble" to Duel("Leg om de beurt een woord. Woorden worden nagekeken met de lijst van OpenTaal.") { Scrabble(it) },
+        "quiz" to Duel("Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.") { Quiz(it) },
+    )
+
+    fun kent(id: String) = id in dag || id in duel
+    fun dagUitleg(id: String) = dag[id]?.uitleg
+    fun duelUitleg(id: String) = duel[id]?.uitleg ?: ""
+    @Composable fun ToonDag(id: String, s: DagSpel) = dag.getValue(id).scherm(s)
+    @Composable fun ToonDuel(id: String, s: DuelSpel) = duel.getValue(id).scherm(s)
+}

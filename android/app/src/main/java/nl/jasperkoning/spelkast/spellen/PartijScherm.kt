@@ -1,0 +1,89 @@
+package nl.jasperkoning.spelkast.spellen
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import kotlinx.serialization.json.put
+import nl.jasperkoning.spelkast.*
+
+@Composable
+fun PartijScherm(staat: Staat, t: Thuis, id: Int, spel: String) {
+    var partij by remember { mutableStateOf<Partij?>(null) }
+    var fout by remember { mutableStateOf<String?>(null) }
+    var poging by remember { mutableStateOf(0) }
+    val leven = LocalLifecycleOwner.current.lifecycle
+
+    // Zolang je op de ander wacht, kijken we af en toe of er iets veranderd is.
+    LaunchedEffect(poging) {
+        while (true) {
+            val p = partij
+            if (p == null || (!p.klaar && t.ik.id !in p.aanZet && leven.currentState.isAtLeast(Lifecycle.State.RESUMED))) {
+                try {
+                    val na = staat.api.haal("partijen/$id").als<Partij>()
+                    if (na.versie >= (partij?.versie ?: 0)) partij = na
+                    fout = null
+                } catch (e: ApiFout) {
+                    if (e.status == 401) staat.fout(e)
+                    if (partij == null) { fout = e.message; break }
+                }
+            }
+            if (partij?.klaar == true) break
+            delay(7000)
+        }
+    }
+    val p = partij
+    val naam = t.duels.find { it.id == spel }?.naam ?: spel
+    when {
+        !Spelregister.kent(spel) -> Blad(staat, naam) { Laden("Dit spel is nieuw. Installeer de nieuwste versie van de app om het te spelen.") { staat.terug() } }
+        p == null -> Blad(staat, naam) { Laden(fout) { fout = null; poging++ } }
+        else -> Spelregister.ToonDuel(spel, DuelSpel(staat, t, p) { z ->
+            try {
+                staat.api.stuur("partijen/$id/zet") { put("zet", z) }.als<Partij>().also { partij = it }
+            } catch (e: ApiFout) {
+                staat.fout(e)
+                null
+            }
+        })
+    }
+}
+
+@Composable
+fun EindUitslag(s: DuelSpel) {
+    val u = s.partij.uitslag ?: return
+    val eersten = u.filter { it.plek == 1 }
+    Kaart(kleur = spelKleur(s.partij.spel)) {
+        Kop(
+            when {
+                eersten.size > 1 -> "Gelijkspel"
+                eersten[0].speler == s.ik -> "Jij hebt gewonnen"
+                else -> "${s.staat.lid(eersten[0].speler).naam} heeft gewonnen"
+            },
+            maat = 25, kleur = Color.White,
+        )
+        Tussen(8)
+        u.forEach {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Gezicht(s.staat.lid(it.speler), 28.dp)
+                Text(if (it.speler == s.ik) "Jij" else s.staat.lid(it.speler).naam, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("${it.score}", color = Color.White, fontWeight = FontWeight.ExtraBold)
+                Text("  +${it.punten} punten", color = Color.White.copy(alpha = 0.85f))
+            }
+        }
+    }
+    Tussen(14)
+}

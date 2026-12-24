@@ -23,14 +23,14 @@ Welk land verkocht Alaska in 1867 aan de Verenigde Staten? # Rusland # Canada | 
 Wie was de eerste mens in de ruimte? # Joeri Gagarin # Neil Armstrong | John Glenn | Valentina Teresjkova # Joeri Gagarin
 In welk jaar zonk de Titanic? # 1912 # 1909 | 1915 | 1921 # RMS Titanic
 Van welke farao werd in 1922 het vrijwel ongeschonden graf ontdekt? # Toetanchamon # Ramses II | Cheops | Achnaton # Toetanchamon
-In welke stad werd in 1914 aartshertog Frans Ferdinand vermoord? # Sarajevo # Wenen | Belgrado | Boedapest # Aanslag in Sarajevo
+In welke stad werd in 1914 aartshertog Frans Ferdinand vermoord? # Sarajevo # Wenen | Belgrado | Boedapest # en:Assassination of Archduke Franz Ferdinand
 Wie schreef de 95 stellingen die in 1517 bekend werden? # Maarten Luther # Johannes Calvijn | Erasmus | Jan Hus # Maarten Luther
 Welk volk bouwde Machu Picchu? # Inca's # Azteken | Maya's | Tolteken # Machu Picchu
 Wat was de VOC? # Een handelscompagnie # Een vloot van de paus | Een politieke partij | Een universiteit # Vereenigde Oostindische Compagnie
 Welke koningin regeerde Groot-Brittannië van 1837 tot 1901? # Victoria # Elizabeth I | Anne | Mary II # Victoria van het Verenigd Koninkrijk
 `);
 cat("Aardrijkskunde", `
-Wat is de hoofdstad van Australië? # Canberra # Sydney | Melbourne | Perth # Australië
+Wat is de hoofdstad van Australië? # Canberra # Sydney | Melbourne | Perth # Canberra
 Welke zee ligt tussen Italië en Kroatië? # Adriatische Zee # Egeïsche Zee | Ionische Zee | Tyrreense Zee # Adriatische Zee
 Wat is het grootste land van Afrika? # Algerije # Soedan | Congo-Kinshasa | Egypte # Algerije # Tot 2011 was dat Soedan.
 Aan welk meer ligt Genève? # Meer van Genève # Bodenmeer | Gardameer | Lago Maggiore # Genève (stad)
@@ -52,7 +52,7 @@ Hoeveel harten heeft een octopus? # Drie # Eén | Twee | Vijf # en:Octopus # Twe
 Wat is het grootste dier dat ooit heeft geleefd, voor zover we weten? # Blauwe vinvis # Potvis | Megalodon | Afrikaanse olifant # Blauwe vinvis
 Hoe heet een groep wolven? # Roedel # Kudde | School | Toom # Wolf
 Welke vogel legt de grootste eieren? # Struisvogel # Emoe | Albatros | Condor # Struisvogel
-Hoeveel poten heeft een spin? # Acht # Zes | Tien | Twaalf # Spinnen
+Hoeveel poten heeft een spin? # Acht # Zes | Tien | Twaalf # en:Spider
 Hoe noem je een dier dat alleen planten eet? # Herbivoor # Carnivoor | Omnivoor | Insectivoor # Herbivoor
 Welk zoogdier kan echt vliegen? # Vleermuis # Vliegende eekhoorn | Buideleekhoorn | Vliegende kat # Vleermuizen
 Van welke boom komen eikels? # Eik # Beuk | Kastanje | Hazelaar # Eik
@@ -66,7 +66,7 @@ Wat is de grootste vis ter wereld? # Walvishaai # Witte haai | Reuzenhaai | Tijg
 Waaraan danken flamingo's hun roze kleur? # Hun voedsel # De zon | Hun leeftijd | Zout water # en:Flamingo # De kleurstof zit in kreeftjes en algen.
 `);
 cat("Wetenschap", `
-Welk scheikundig symbool heeft goud? # Au # Go | Ag | Gd # Goud (element)
+Welk scheikundig symbool heeft goud? # Au # Go | Ag | Gd # en:Gold
 Welke planeet staat het dichtst bij de zon? # Mercurius # Venus | Mars | Aarde # Mercurius (planeet)
 Hoeveel botten heeft een volwassen mens meestal? # 206 # 186 | 226 | 256 # en:Human skeleton
 Wat meet je met de schaal van Richter? # Aardbevingen # Windkracht | Hardheid | Geluid # Schaal van Richter
@@ -81,12 +81,12 @@ Hoe heet de eenheid van elektrische weerstand? # Ohm # Volt | Ampère | Watt # O
 Welke Nederlander zag als eerste bacteriën door een microscoop? # Antoni van Leeuwenhoek # Christiaan Huygens | Simon Stevin | Jan Swammerdam # Antoni van Leeuwenhoek
 Welk getal is het kleinste priemgetal? # 2 # 0 | 1 | 3 # Priemgetal # Het is ook het enige even priemgetal.
 Uit welk gas bestaat lucht voor het grootste deel? # Stikstof # Zuurstof | Koolstofdioxide | Argon # Aardatmosfeer
-Hoeveel tanden en kiezen heeft een volledig volwassen gebit, met verstandskiezen? # 32 # 28 | 30 | 36 # Gebit (mens)
+Hoeveel tanden en kiezen heeft een volledig volwassen gebit, met verstandskiezen? # 32 # 28 | 30 | 36 # en:Human tooth
 `);
 cat("Taal", `
 Hoe heet een woord dat je ook achterstevoren kunt lezen? # Palindroom # Anagram | Pangram | Pleonasme # Palindroom
 Wat betekent 'de kat uit de boom kijken'? # Eerst afwachten # Een dier redden | Lui zijn | Goed kunnen klimmen # wikt:de kat uit de boom kijken
-Uit welke taal komt het woord 'apartheid'? # Afrikaans # Engels | Zoeloe | Duits # Apartheid
+Uit welke taal komt het woord 'apartheid'? # Afrikaans # Engels | Zoeloe | Duits # en:Apartheid
 Hoe noem je 'witte sneeuw' en 'ronde cirkel' als stijlfiguur? # Pleonasme # Oxymoron | Metafoor | Eufemisme # Pleonasme
 Hoeveel letters heeft het Griekse alfabet? # 24 # 22 | 26 | 28 # Grieks alfabet
 Wat is het tegenovergestelde van een synoniem? # Antoniem # Homoniem | Acroniem | Eponiem # Antoniem
@@ -124,27 +124,27 @@ Uit welke stad kwamen The Beatles? # Liverpool # Manchester | Londen | Birmingha
 Welke band maakte het album The Dark Side of the Moon? # Pink Floyd # Led Zeppelin | Genesis | Deep Purple # The Dark Side of the Moon
 Wie zong Het dorp? # Wim Sonneveld # Boudewijn de Groot | Ramses Shaffy | Herman van Veen # Het dorp (lied)
 Met welk nummer won ABBA in 1974 het Songfestival? # Waterloo # Dancing Queen | Mamma Mia | Fernando # Waterloo (lied)
-Hoeveel toetsen heeft een gewone piano? # 88 # 76 | 84 | 92 # Piano
+Hoeveel toetsen heeft een gewone piano? # 88 # 76 | 84 | 92 # en:Piano
 Welke componist werd doof, maar schreef daarna nog zijn Negende symfonie? # Ludwig van Beethoven # Wolfgang Amadeus Mozart | Franz Schubert | Johannes Brahms # Ludwig van Beethoven
 Wie was de zanger van Queen? # Freddie Mercury # Brian May | David Bowie | Roger Taylor # Freddie Mercury
 Welke Nederlandse band scoorde wereldwijd met Radar Love? # Golden Earring # Shocking Blue | Focus | Doe Maar # Radar Love
 Bij welke instrumentenfamilie hoort de saxofoon? # Houtblazers # Koperblazers | Strijkers | Slagwerk # Saxofoon # Hij is van metaal, maar heeft een rietje.
 Wie schreef de opera Carmen? # Georges Bizet # Giuseppe Verdi | Giacomo Puccini | Richard Wagner # Carmen (opera)
-Uit welk land komt de fado? # Portugal # Spanje | Brazilië | Argentinië # Fado
+Uit welk land komt de fado? # Portugal # Spanje | Brazilië | Argentinië # en:Fado
 Wat betekent 'piano' in een partituur? # Zacht # Hard | Snel | Langzaam # Dynamiek (muziek)
 Welke band nam het nummer Smells Like Teen Spirit op? # Nirvana # Pearl Jam | Soundgarden | Foo Fighters # Smells Like Teen Spirit
 `);
 cat("Film en tv", `
 Wie regisseerde Jaws en E.T.? # Steven Spielberg # George Lucas | Ridley Scott | James Cameron # Steven Spielberg
-Welke film won in 1998 elf Oscars, over een schip? # Titanic # The Poseidon Adventure | Das Boot | Master and Commander # Titanic (film, 1997)
+Welke film won in 1998 elf Oscars, over een schip? # Titanic # The Poseidon Adventure | Das Boot | Master and Commander # en:Titanic (1997 film)
 Hoe heet de hobbit die de ring naar Mordor brengt? # Frodo # Bilbo | Sam | Pippijn # Frodo Balings
-In welke stad speelt de serie Friends? # New York # Los Angeles | Chicago | Boston # Friends
+In welke stad speelt de serie Friends? # New York # Los Angeles | Chicago | Boston # en:Friends
 Welke Nederlander speelde Roy Batty in Blade Runner? # Rutger Hauer # Jeroen Krabbé | Derek de Lint | Huub Stapel # Rutger Hauer
 Wie regisseerde Psycho? # Alfred Hitchcock # Stanley Kubrick | Orson Welles | Billy Wilder # Psycho (1960)
 Welke Nederlandse film won in 1987 de Oscar voor beste niet-Engelstalige film? # De aanslag # Karakter | Antonia | Turks fruit # De aanslag (film)
 Wie speelde Neo in The Matrix? # Keanu Reeves # Tom Cruise | Will Smith | Brad Pitt # The Matrix
 Hoe heet het schip van Han Solo? # Millennium Falcon # Enterprise | Nostromo | Serenity # Millennium Falcon
-In welk land werd The Lord of the Rings gefilmd? # Nieuw-Zeeland # Ierland | IJsland | Schotland # The Lord of the Rings (filmtrilogie)
+In welk land werd The Lord of the Rings gefilmd? # Nieuw-Zeeland # Ierland | IJsland | Schotland # en:The Lord of the Rings (film series)
 Hoe heet de familie in The Godfather? # Corleone # Soprano | Montana | Gambino # The Godfather
 Welke stad is het decor van de serie The Wire? # Baltimore # Detroit | Philadelphia | Chicago # The Wire
 Wie is de kapitein van de Enterprise in de eerste Star Trek-serie? # James T. Kirk # Jean-Luc Picard | Kathryn Janeway | Benjamin Sisko # James T. Kirk
@@ -161,20 +161,20 @@ Van welke noot maak je marsepein? # Amandel # Hazelnoot | Walnoot | Cashewnoot #
 Welke drank stook je van suikerriet? # Rum # Whisky | Gin | Tequila # Rum
 In welke Italiaanse stad ontstond volgens de overlevering de pizza margherita? # Napels # Rome | Milaan | Palermo # Pizza Margherita
 Hoe heet het Koreaanse gerecht van gefermenteerde kool? # Kimchi # Miso | Natto | Tempé # Kimchi
-Waarvan is tofu gemaakt? # Sojabonen # Rijst | Melk | Kikkererwten # Tofu
+Waarvan is tofu gemaakt? # Sojabonen # Rijst | Melk | Kikkererwten # en:Tofu
 Welk kruid is de basis van pesto alla genovese? # Basilicum # Peterselie | Munt | Dragon # Pesto
 Uit welk land komt goulash? # Hongarije # Polen | Tsjechië | Oostenrijk # Goulash
 Wat geeft een klassieke bearnaisesaus zijn smaak? # Dragon # Tijm | Dille | Koriander # Bearnaisesaus
 Hoe heet het dunne deeg voor strudel en baklava? # Filodeeg # Zanddeeg | Soezendeeg | Kookdeeg # Filodeeg
-Van welke plant komt vanille? # Een orchidee # Een cactus | Een palm | Een lelie # Vanille (specerij)
+Van welke plant komt vanille? # Een orchidee # Een cactus | Een palm | Een lelie # en:Vanilla
 `);
 cat("Sport", `
 Hoeveel spelers van één team staan bij volleybal in het veld? # Zes # Vijf | Zeven | Acht # Volleybal
-Hoe lang is een marathon? # 42,195 kilometer # 40 kilometer | 41,500 kilometer | 43,100 kilometer # Marathon (atletiek)
+Hoe lang is een marathon? # 42,195 kilometer # 40 kilometer | 41,500 kilometer | 43,100 kilometer # en:Marathon
 Welke kleur trui draagt de leider van de Giro d'Italia? # Roze # Geel | Rood | Groen # Ronde van Italië
 Welke Nederlandse wielrenner won in 1980 de Tour de France? # Joop Zoetemelk # Jan Janssen | Hennie Kuiper | Jan Raas # Joop Zoetemelk
 Hoeveel holes heeft een volledige golfbaan? # 18 # 9 | 12 | 24 # Golf (sport)
-Op welk grandslamtoernooi speelt men op gras? # Wimbledon # Roland Garros | US Open | Australian Open # Wimbledon (toernooi)
+Op welk grandslamtoernooi speelt men op gras? # Wimbledon # Roland Garros | US Open | Australian Open # en:Wimbledon Championships
 Wie won in 1997 de Elfstedentocht? # Henk Angenent # Evert van Benthem | Erik Hulzebosch | Reinier Paping # Elfstedentocht
 Hoeveel punten is een touchdown waard in American football? # Zes # Drie | Vijf | Zeven # Touchdown # Daarna kun je er nog één of twee bij scoren.
 In welke stad waren de Olympische Zomerspelen van 1928? # Amsterdam # Antwerpen | Parijs | Berlijn # Olympische Zomerspelen 1928
@@ -211,7 +211,7 @@ Hoe heette de eerste kunstmatige satelliet? # Spoetnik 1 # Explorer 1 | Vostok 1
 Wie vond de dieselmotor uit? # Rudolf Diesel # Karl Benz | Nikolaus Otto | Gottlieb Daimler # Rudolf Diesel
 Hoe heette de eerste ruimtesonde die de interstellaire ruimte bereikte? # Voyager 1 # Pioneer 10 | Cassini | New Horizons # Voyager 1
 Waar staat GPS voor? # Global Positioning System # General Position Signal | Global Path Service | Geographic Point System # Global Positioning System
-Welk dier staat in het logo van Linux? # Pinguïn # Kameel | Olifant | Vos # Tux (mascotte)
+Welk dier staat in het logo van Linux? # Pinguïn # Kameel | Olifant | Vos # en:Tux (mascot)
 Wie kreeg in 1876 patent op de telefoon? # Alexander Graham Bell # Thomas Edison | Guglielmo Marconi | Nikola Tesla # Alexander Graham Bell
 Uit welk land komt het bedrijf ASML? # Nederland # Duitsland | Taiwan | Verenigde Staten # ASML
 Hoe heet het mechaniek waarmee je met kralen rekent? # Telraam # Rekenliniaal | Astrolabium | Metronoom # Telraam

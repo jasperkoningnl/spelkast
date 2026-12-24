@@ -1,0 +1,145 @@
+package nl.jasperkoning.spelkast
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.put
+import nl.jasperkoning.spelkast.spellen.Spelregister
+
+fun opsomming(n: List<String>) = if (n.size < 2) n.firstOrNull() ?: "" else n.dropLast(1).joinToString(", ") + " en " + n.last()
+
+@Composable
+fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
+    val naam = t.duels.find { it.id == p.spel }?.naam ?: p.spel
+    val anderen = p.spelers.filter { it.id != t.ik.id }
+    Kaart(op = { staat.naar(Scherm.Partij(p.id, p.spel)) }, vulling = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            DoosTegel(p.spel, Modifier.size(52.dp))
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text("$naam met ${opsomming(anderen.map { staat.lid(it.id).naam })}", fontWeight = FontWeight.Bold)
+                val ikZet = p.spelers.any { it.id == t.ik.id && it.aanZet }
+                Klein(
+                    when {
+                        p.klaar -> p.spelers.joinToString(", ") { "${if (it.id == t.ik.id) "jij" else staat.lid(it.id).naam} ${it.score}" }
+                        ikZet -> "Jij bent aan de beurt"
+                        else -> "Wacht op ${opsomming(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}"
+                    },
+                )
+            }
+            if (p.klaar && p.spelers.find { it.id == t.ik.id }?.plek == 1) Pil(if (p.spelers.count { it.plek == 1 } > 1) "Gelijk" else "Gewonnen", K.goed, Color.White)
+            else if (!p.klaar && p.spelers.any { it.id == t.ik.id && it.aanZet }) Box(Modifier.size(11.dp).clip(CircleShape).background(spelKleur(p.spel)))
+        }
+    }
+}
+
+@Composable
+fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
+    Kop("Samen", maat = 30)
+    Klein("Speel om de beurt, wanneer het jou uitkomt.")
+    Tussen(16)
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+        t.duels.filter { Spelregister.kent(it.id) }.forEach { d ->
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(spelKleur(d.id)).clickable(role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }) {
+                DoosTegel(d.id, Modifier.fillMaxWidth().size(104.dp))
+                Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 13.dp)) {
+                    Kop(d.naam, maat = 21, kleur = Color.White)
+                    Klein("${d.min} tot ${d.max} spelers", kleur = Color.White)
+                }
+            }
+        }
+    }
+    val (af, open) = t.partijen.partition { it.klaar }
+    val mijn = open.filter { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
+    listOf("Jij bent aan de beurt" to mijn, "Wachten op de ander" to open - mijn.toSet(), "Afgelopen" to af).forEach { (kop, lijst) ->
+        if (lijst.isNotEmpty()) {
+            Tussen(24)
+            Kop(kop, maat = 20)
+            lijst.forEach { Tussen(8); PartijRegel(staat, t, it) }
+        }
+    }
+    if (t.partijen.isEmpty()) { Tussen(24); Klein("Je lopende partijen komen hier te staan.") }
+}
+
+@Composable
+fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
+    val duels = t.duels.filter { Spelregister.kent(it.id) }
+    var spel by remember { mutableStateOf(keuze ?: duels.first().id) }
+    var gekozen by remember { mutableStateOf(setOf<Int>()) }
+    var bezig by remember { mutableStateOf(false) }
+    val d = duels.first { it.id == spel }
+    val anderen = t.leden.filter { it.actief && it.id != t.ik.id }
+    Blad(staat, "Nieuwe partij") {
+        Schuif(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+                duels.forEach { x ->
+                    val aan = x.id == spel
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(x.id) else K.lijn, if (aan) 3.dp else 1.dp)
+                            .clickable(role = Role.RadioButton) { spel = x.id; gekozen = gekozen.take(x.max - 1).toSet() }.semantics { selected = aan }.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DoosTegel(x.id, Modifier.size(44.dp))
+                        Text(x.naam, Modifier.padding(start = 10.dp), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Tussen(8)
+            Klein(Spelregister.duelUitleg(spel))
+            Tussen(20)
+            Kop("Met wie?", maat = 20)
+            if (anderen.isEmpty()) Klein("Er zijn nog geen andere spelers." + if (t.ik.beheerder) " Nodig ze uit bij je profiel." else "")
+            anderen.forEach { l ->
+                val aan = l.id in gekozen
+                Tussen(8)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(spel) else K.lijn, if (aan) 3.dp else 1.dp)
+                        .clickable(role = Role.Checkbox) {
+                            gekozen = if (aan) gekozen - l.id else if (gekozen.size + 1 < d.max) gekozen + l.id else gekozen.also { staat.melding = "${d.naam} speel je met hoogstens ${d.max} mensen." }
+                        }.semantics { selected = aan }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Gezicht(l, 38.dp)
+                    Text(l.naam, Modifier.weight(1f).padding(start = 12.dp), fontWeight = FontWeight.SemiBold)
+                    if (aan) Icon(Iconen.Vink, null, tint = spelKleur(spel))
+                }
+            }
+        }
+        Box(Modifier.padding(horizontal = 18.dp, vertical = 12.dp).navPad()) {
+            Knop(if (bezig) "Bezig" else "Start ${d.naam}", {
+                bezig = true
+                staat.doe {
+                    try {
+                        val p = staat.api.stuur("partijen") { put("spel", spel); put("spelers", JsonArray(gekozen.map { JsonPrimitive(it) })) }.als<Partij>()
+                        staat.vervang(Scherm.Partij(p.id, p.spel))
+                    } finally { bezig = false }
+                }
+            }, Modifier.fillMaxWidth(), aan = gekozen.size + 1 >= d.min && !bezig, kleur = spelKleur(spel))
+        }
+    }
+}
