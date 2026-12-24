@@ -9,7 +9,8 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_naam"
-        android:theme="@style/Thema">
+        android:theme="@style/Thema"
+        android:usesCleartextTraffic="${zonderSlot}">
         <activity
             android:name=".MainActivity"
             android:exported="true"

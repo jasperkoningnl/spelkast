@@ -24,6 +24,8 @@ android {
         versionName = "1.0.0"
         val server = providers.gradleProperty("spelkastServer").getOrElse("https://spelkast.vercel.app")
         buildConfigField("String", "SERVER", "\"$server\"")
+        // Alleen een testserver op je eigen computer mag zonder https.
+        manifestPlaceholders["zonderSlot"] = server.startsWith("http://localhost").toString()
         manifestPlaceholders["serverHost"] = server.removePrefix("https://").removePrefix("http://").substringBefore(":")
     }
 
