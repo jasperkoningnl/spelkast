@@ -10,7 +10,8 @@ export default async function Testresultaten() {
   let db = "";
   try {
     await sql("select 1");
-  } catch {
+  } catch (e) {
+    console.error("Database", e);
     db = "geen verbinding met de database";
   }
   regels.push({ naam: "Database", aantal: "", fouten: db ? [db] : [] });

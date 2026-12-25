@@ -1,4 +1,6 @@
-import { Pool, PoolClient, types } from "pg";
+import { rootCertificates } from "node:tls";
+import { Pool, PoolClient, PoolConfig, types } from "pg";
+import { SUPABASE_CA } from "./supabase-ca";
 
 types.setTypeParser(20, Number); // bigint
 types.setTypeParser(1700, Number); // numeric
@@ -6,9 +8,18 @@ types.setTypeParser(1700, Number); // numeric
 const adres =
   process.env.SPELKAST_DATABASE_URL || process.env.SPELKAST_POSTGRES_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 
+// Supabase tekent met een eigen certificaat. De ssl-instellingen in het adres zouden onze controle overschrijven, dus die gaan eruit.
+export function verbinding(a: string): PoolConfig {
+  const u = new URL(a);
+  if (!/\.supabase\.(com|co)$/.test(u.hostname)) return { connectionString: a };
+  for (const k of [...u.searchParams.keys()]) if (k.startsWith("ssl") || k === "supa") u.searchParams.delete(k);
+  return { connectionString: u.toString(), ssl: { ca: [...rootCertificates, ...SUPABASE_CA], rejectUnauthorized: true } };
+}
+
 let pool: Pool | null = null;
 let klaar: Promise<void> | null = null;
 
+// Row level security zonder regels: alleen deze server kan bij de tabellen, niet de openbare API die Supabase erbij levert.
 const SCHEMA = `
 create table if not exists leden (
   id serial primary key, naam text not null, email text not null unique, kleur int not null default 0,
@@ -36,11 +47,17 @@ create table if not exists stemmen (
   suggestie_id int not null references suggesties(id) on delete cascade, lid_id int not null references leden(id) on delete cascade, primary key (suggestie_id, lid_id));
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
+do $$ declare t text; begin
+  -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
+  for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
+    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen')
+  loop execute format('alter table %I enable row level security', t); end loop;
+end $$;
 `;
 
 async function basis(): Promise<Pool> {
   if (!adres) throw new Error("Geen database ingesteld");
-  if (!pool) pool = new Pool({ connectionString: adres, max: 5, idleTimeoutMillis: 10000 });
+  if (!pool) pool = new Pool({ ...verbinding(adres), max: 5, idleTimeoutMillis: 10000 });
   if (!klaar) {
     // Het slot voorkomt dat twee serverinstanties tegelijk de tabellen aanmaken.
     klaar = (async () => {
