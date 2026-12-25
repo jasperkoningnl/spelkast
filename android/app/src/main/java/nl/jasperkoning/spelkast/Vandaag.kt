@@ -27,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -108,11 +110,24 @@ private fun Doos(staat: Staat, t: Thuis, d: DagInfo, modifier: Modifier) {
             Row(Modifier.fillMaxWidth().padding(top = 5.dp).height(26.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 val mijn = d.uitslagen.find { it.lid == t.ik.id }
                 when {
-                    mijn != null -> Text("${mijn.punten + mijn.bonus} punten", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    mijn != null -> Row(
+                        Modifier.clip(CircleShape).background(Color.White).padding(start = 6.dp, end = 10.dp, top = 4.dp, bottom = 4.dp).clearAndSetSemantics { contentDescription = "${mijn.punten + mijn.bonus} punten" },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Iconen.Vink, null, Modifier.size(14.dp), kleur)
+                        Text(" ${mijn.punten + mijn.bonus}", color = Color(0xFF12282D), fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
                     d.status == "bezig" -> Pil("Ga verder", Color.White, Color(0xFF12282D))
                     else -> Pil("Speel", Color.White, Color(0xFF12282D))
                 }
-                Row { d.gespeeld.filter { it != t.ik.id }.take(3).forEach { id -> Gezicht(staat.lid(id), 26.dp, Modifier.randje(CircleShape, Color.White, 2.dp)) } }
+                // Hoogstens drie rondjes die elkaar deels bedekken, zodat ze altijd passen.
+                val anderen = d.gespeeld.filter { it != t.ik.id }
+                Row(horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
+                    anderen.take(if (anderen.size > 3) 2 else 3).forEach { id -> Gezicht(staat.lid(id), 24.dp, Modifier.randje(CircleShape, Color.White, 2.dp)) }
+                    if (anderen.size > 3) Box(
+                        Modifier.size(24.dp).clip(CircleShape).background(Color.White).clearAndSetSemantics { contentDescription = "en ${anderen.size - 2} anderen" }, Alignment.Center,
+                    ) { Text("+${anderen.size - 2}", color = Color(0xFF12282D), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold) }
+                }
             }
         }
     }

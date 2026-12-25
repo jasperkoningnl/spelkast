@@ -120,14 +120,15 @@ export function Vandaag({ t }: { t: Thuis }) {
           <div>
             {rij.map((d) => {
               const mijn = d.uitslagen.find((u) => u.lid === t.ik.id);
+              const anderen = d.gespeeld.filter((i) => i !== t.ik.id);
               return (
                 <button type="button" key={d.id} className="doos" style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "dag", spel: d.id })}>
                   <Patroon id={d.id} h={116} />
                   <span className="doos-onder" style={{ background: spelKleur(d.id) }}>
                     <span className="kop" style={{ fontSize: 23 }}>{d.naam}</span>
                     <span className="doos-rij">
-                      {mijn ? <b>{mijn.punten + mijn.bonus} punten</b> : <Pil achter="#fff" voor="#12282D">{d.status === "bezig" ? "Ga verder" : "Speel"}</Pil>}
-                      <span className="gezichten">{d.gespeeld.filter((i) => i !== t.ik.id).slice(0, 3).map((i) => <Gezicht key={i} lid={st.lid(i)} maat={26} rand />)}</span>
+                      {mijn ? <span className="score" role="img" aria-label={`${mijn.punten + mijn.bonus} punten`}><Icoon n="vink" maat={14} kleur={spelKleur(d.id)} />{mijn.punten + mijn.bonus}</span> : <Pil achter="#fff" voor="#12282D">{d.status === "bezig" ? "Ga verder" : "Speel"}</Pil>}
+                      <span className="gezichten">{anderen.slice(0, anderen.length > 3 ? 2 : 3).map((i) => <Gezicht key={i} lid={st.lid(i)} maat={24} rand />)}{anderen.length > 3 && <span className="gezicht rand meer" role="img" aria-label={`en ${anderen.length - 2} anderen`}>+{anderen.length - 2}</span>}</span>
                     </span>
                   </span>
                 </button>
