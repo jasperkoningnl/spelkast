@@ -1,18 +1,19 @@
-import { datumSleutel, uurNu, weekdag, weekNummer } from "@/lib/datum";
+import { after } from "next/server";
+import { datumSleutel } from "@/lib/datum";
 import { begin, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
+import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, vinkAf } from "@/lib/melding";
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, zetInPartij } from "@/lib/partij";
-import { DAGSPELLEN, spelNaam } from "@/lib/spellen/register";
-import { leesDagen, maakStand, opsomming, Periode, reeksen, snelheidsbonus } from "@/lib/stand";
+import { DAGSPELLEN } from "@/lib/spellen/register";
+import { leesDagen, maakStand, Periode, reeksen, snelheidsbonus } from "@/lib/stand";
 import { APP } from "@/lib/versie";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 type Lichaam = Record<string, unknown>;
-const ledenLijst = () => sql<Lid>("select id, naam, kleur, beheerder, actief from leden where bevestigd order by lower(naam)");
 const publiek = (l: Lid) => ({ id: l.id, naam: l.naam, kleur: l.kleur, actief: l.actief });
 
 function schoonNaam(n: unknown): string {
@@ -61,39 +62,6 @@ async function thuis(lid: Lid) {
   };
 }
 
-async function meldingen(lid: Lid) {
-  const leden = await ledenLijst();
-  const naam = (id: number) => leden.find((l) => l.id === id)?.naam ?? "Iemand";
-  const partijen = await mijnPartijen(lid.id);
-  const uit: { id: string; titel: string; tekst: string; doel: string }[] = [];
-  for (const p of partijen) {
-    const anderen = opsomming(p.spelers.filter((s) => s.id !== lid.id).map((s) => naam(s.id)));
-    if (!p.klaar && p.spelers.find((s) => s.id === lid.id)?.aanZet) {
-      uit.push({ id: `beurt:${p.id}:${p.sleutel}`, titel: `${spelNaam(p.spel)}: jij bent`, tekst: `Partij tegen ${anderen}`, doel: `partij/${p.id}` });
-    }
-    if (p.klaar) {
-      const eersten = p.spelers.filter((s) => s.plek === 1).map((s) => (s.id === lid.id ? "jij" : naam(s.id)));
-      const wie = opsomming(eersten);
-      uit.push({
-        id: `klaar:${p.id}`,
-        titel: `${spelNaam(p.spel)} is afgelopen`,
-        tekst: eersten.length > 1 ? `Gelijkspel: ${wie}` : wie === "jij" ? "Jij hebt gewonnen!" : `${wie} heeft gewonnen`,
-        doel: `partij/${p.id}`,
-      });
-    }
-  }
-  const dag = datumSleutel();
-  const uur = uurNu();
-  if (uur >= 19) {
-    const alle = await leesDagen();
-    const mijn = reeksen(alle, lid.id, dag).samen.nu;
-    if (mijn >= 2 && !alle.some((r) => r.lid_id === lid.id && r.dag === dag))
-      uit.push({ id: `reeks:${dag}`, titel: `Je reeks van ${mijn} dagen loopt af`, tekst: "Los vandaag nog één puzzel op.", doel: "thuis" });
-    if (weekdag(dag) === 7) uit.push({ id: `week:${weekNummer(dag)}:${dag}`, titel: "De weekstand is klaar", tekst: "Deel hem in de WhatsApp-groep.", doel: "stand" });
-  }
-  return { meldingen: uit, app: APP };
-}
-
 async function suggesties(lid: Lid) {
   return {
     suggesties: await sql(
@@ -103,6 +71,20 @@ async function suggesties(lid: Lid) {
       [lid.id],
     ),
   };
+}
+
+// Na een zet krijgen de anderen bericht; wie zelf speelt, ziet het al.
+function naBeurt<T extends { id: number }>(speler: number, partij: T): T {
+  after(async () => {
+    try {
+      await vinkAf(speler);
+      const mee = await sql("select lid_id from partij_spelers where partij_id = $1 and lid_id <> $2", [partij.id, speler]);
+      await stuurMeldingen(mee.map((m) => m.lid_id));
+    } catch (e) {
+      console.error("Meldingen", e);
+    }
+  });
+  return partij;
 }
 
 async function verwerk(req: Request, pad: string[], methode: string): Promise<unknown> {
@@ -118,6 +100,12 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   if (route === "POST inlog/code") return { token: await metCode(l.email, l.code) };
   if (route === "POST inlog/link") return { token: await metLink(l.t) };
 
+  if (route === "GET avond") {
+    // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
+    await stuurMeldingen();
+    return { ok: true };
+  }
+
   const lid = await wieIsDit(req);
   if (pad[0] === "dag" && pad.length === 3 && methode === "POST") {
     if (pad[2] === "begin") return begin(lid.id, pad[1]);
@@ -127,17 +115,25 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "GET thuis":
       return thuis(lid);
     case "GET meldingen":
-      return meldingen(lid);
+      return { meldingen: await meldingenVoor(lid), app: APP };
     case "GET stand": {
       const p = url.searchParams.get("periode");
       return maakStand((["week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
     }
     case "POST partijen":
-      return haalPartij(lid.id, await nieuwePartij(lid.id, String(l.spel), l.spelers));
+      return naBeurt(lid.id, await haalPartij(lid.id, await nieuwePartij(lid.id, String(l.spel), l.spelers)));
     case "GET partijen/#":
       return haalPartij(lid.id, nr);
     case "POST partijen/#/zet":
-      return zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>);
+      return naBeurt(lid.id, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
+    case "GET webpush":
+      return { sleutel: await openbareSleutel() };
+    case "POST webpush":
+      await meldAan(lid.id, l.abonnement);
+      return { ok: true };
+    case "POST webpush/weg":
+      await meldAf(lid.id, l.endpoint);
+      return { ok: true };
     case "GET suggesties":
       return suggesties(lid);
     case "POST suggesties": {

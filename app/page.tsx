@@ -11,11 +11,16 @@ export default function Voorpagina() {
         ))}
       </div>
       <h1>De Spelkast</h1>
-      <p>Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar. Voor de familie, op Android.</p>
+      <p>Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar. Voor de familie, op Android en iPhone.</p>
+      <h2>iPhone of iPad</h2>
+      <a className="knop" href="/spelen">
+        Open De Spelkast
+      </a>
+      <p>Je ziet daar hoe je hem op je beginscherm zet. Daarna werkt hij als een gewone app. Op een computer speel je via dezelfde knop.</p>
+      <h2>Android</h2>
       <a className="knop" href={APP.pad} download>
         Download de app (versie {APP.naam})
       </a>
-      <h2>Installeren</h2>
       <ol>
         <li>Open het bestand als het klaar is met downloaden.</li>
         <li>Vraagt je telefoon om toestemming voor onbekende apps? Zet die aan voor je browser en ga terug.</li>

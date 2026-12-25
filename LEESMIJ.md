@@ -3,6 +3,7 @@
 Spellenapp voor de familie: elke dag vier puzzels (Woordle, Verbanden, Strengen, Top 5) en om de beurt Scrabble en quizzen tegen elkaar. Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
+- `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
 - De rest is de server: Next.js met Postgres, op Vercel. Elke push naar `main` gaat live.
 
 ## Instellingen op Vercel
@@ -25,7 +26,8 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 
 1. Server: maak een module in `lib/spellen/` volgens `soorten.ts` en zet hem in `register.ts`.
 2. App: maak een scherm in `android/.../spellen/` en zet het met dezelfde naam in `Spelregister.kt`. Geef het een kleur in `spelKleur` en een patroon in `doosPatroon`.
-3. Verhoog de versie op twee plekken en maak een nieuwe apk.
+3. Web: maak een scherm in `web/dag.tsx` of `web/partij.tsx`, een uitleg in `UITLEG` (`web/schermen.tsx`) en een kleur en patroon in `web/ui.tsx`.
+4. Verhoog de versie op twee plekken en maak een nieuwe apk.
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
 
@@ -42,6 +44,8 @@ Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan van
 export SPELKAST_DATABASE_URL=postgres://... SPELKAST_BEHEERDER_EMAIL=jasper@test.nl SPELKAST_TEST=1
 npx next build && npx next start -p 3900 > /tmp/server.log
 node tests/server.mjs                                                          # lege database
+PW=.../playwright/index.mjs node tests/web.mjs                                      # webversie in WebKit, na tests/seed.mjs
+npx tsx tests/meldingen.ts                                                     # webmeldingen, na tests/seed.mjs
 node tests/seed.mjs && cd android && SPELKAST_TESTSERVER=http://localhost:3900 ./gradlew testDebugUnitTest
 ```
 

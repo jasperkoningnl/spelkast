@@ -1,0 +1,304 @@
+"use client";
+import { PointerEvent as Wijs, useEffect, useMemo, useRef, useState } from "react";
+import { berekenLeg, N, Tegel, vakSoort, WAARDE } from "@/lib/spellen/scrabble-regels";
+import { isWoord, Los, mv, opsomming, Partij, schudden, Thuis, useStaat } from "./staat";
+import { Blad, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Pil, Schuif, spelKleur, Venster } from "./ui";
+
+type Duel = { t: Thuis; p: Partij; zet: (z: object) => Promise<Partij | null> };
+
+export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: string }) {
+  const st = useStaat();
+  const [p, zetP] = useState<Partij | null>(null);
+  const [fout, zetFout] = useState<string | null>(null);
+  const [poging, zetPoging] = useState(0);
+  const nu = useRef<Partij | null>(null);
+  const neem = (n: Partij) => { if (n.versie >= (nu.current?.versie ?? 0)) { nu.current = n; zetP(n); } };
+  // Zolang je op de ander wacht, kijken we af en toe of er iets veranderd is.
+  useEffect(() => {
+    let weg = false;
+    const kijk = async () => {
+      const q = nu.current;
+      if (q && (q.klaar || q.aanZet.includes(t.ik.id) || document.hidden)) return;
+      try {
+        const n = await st.haal<Partij>(`partijen/${id}`);
+        if (!weg) { neem(n); zetFout(null); }
+      } catch (e) {
+        if (weg) return;
+        if ((e as Los).status === 401) st.fout(e);
+        else if (!nu.current) zetFout((e as Error).message);
+      }
+    };
+    kijk();
+    const k = setInterval(kijk, 7000);
+    document.addEventListener("visibilitychange", kijk);
+    return () => { weg = true; clearInterval(k); document.removeEventListener("visibilitychange", kijk); };
+  }, [id, poging, st]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zet = async (z: object) => {
+    try {
+      const n = await st.stuur<Partij>(`partijen/${id}/zet`, { zet: z });
+      neem(n);
+      return n;
+    } catch (e) {
+      st.fout(e);
+      return null;
+    }
+  };
+  if (!p) return <Blad titel={t.duels.find((d) => d.id === spel)?.naam ?? spel}><Laden fout={fout} opnieuw={() => { zetFout(null); zetPoging(poging + 1); }} /></Blad>;
+  return spel === "scrabble" ? <Scrabble t={t} p={p} zet={zet} /> : <Quiz t={t} p={p} zet={zet} />;
+}
+
+function EindUitslag({ t, p }: { t: Thuis; p: Partij }) {
+  const st = useStaat();
+  const u = p.uitslag;
+  if (!u) return null;
+  const eersten = u.filter((x) => x.plek === 1);
+  return (
+    <Kaart kleur={spelKleur(p.spel)} stijl={{ marginBottom: 14 }}>
+      <Kop maat={25} stijl={{ marginBottom: 8 }}>{eersten.length > 1 ? "Gelijkspel" : eersten[0].speler === t.ik.id ? "Jij hebt gewonnen" : `${st.lid(eersten[0].speler).naam} heeft gewonnen`}</Kop>
+      {u.map((x) => <div key={x.speler} className="rij midden regel"><Gezicht lid={st.lid(x.speler)} maat={28} rand /><b style={{ flex: 1 }}>{x.speler === t.ik.id ? "Jij" : st.lid(x.speler).naam}</b><b>{x.score}</b><span>+{x.punten} punten</span></div>)}
+    </Kaart>
+  );
+}
+
+// ---------- Quiz
+
+type Vraag = { tekst: string; categorie: string; opties: string[]; restMs: number };
+type QuizBeeld = {
+  nr: number; totaal: number; tijdMs: number; punten: number; vraag: Vraag | null; vorige: { keuze: number; juist: number; punten: number; weetje: string | null } | null;
+  spelers: { id: number; beantwoord: number }[]; overzicht: { vraag: string; opties: string[]; juist: number; weetje: string | null; keuzes: number[] }[] | null;
+};
+function Quiz({ t, p, zet }: Duel) {
+  const st = useStaat();
+  const b: QuizBeeld = p.beeld;
+  const kleur = spelKleur("quiz");
+  // Na een antwoord blijft de vraag staan tot je doorgaat.
+  const [v, zetV] = useState<Vraag | null>(b.vraag);
+  const [eind, zetEind] = useState(() => Date.now() + (b.vraag?.restMs ?? 0));
+  const [keuze, zetKeuze] = useState<number | null>(null);
+  const [bezig, zetBezig] = useState(false);
+  const [rest, zetRest] = useState(b.vraag?.restMs ?? 0);
+  const onthuld = !!v && !b.vraag && !!b.vorige && keuze !== null;
+
+  const volgende = async () => {
+    zetBezig(true);
+    const n = await zet({ soort: "volgende" });
+    zetBezig(false);
+    if (!n) return;
+    const w = (n.beeld as QuizBeeld).vraag;
+    zetKeuze(null); zetV(w); zetEind(Date.now() + (w?.restMs ?? 0)); zetRest(w?.restMs ?? 0);
+    document.querySelector(".schuif")?.scrollTo(0, 0);
+  };
+  const antwoord = async (i: number) => {
+    if (keuze !== null) return;
+    zetKeuze(i);
+    const n = await zet({ soort: "antwoord", nr: b.nr, keuze: i });
+    if (!n) zetKeuze(null);
+    else if (n.klaar) st.ververs();
+  };
+  const nu = useRef(antwoord);
+  nu.current = antwoord;
+  useEffect(() => {
+    if (!v || keuze !== null) return;
+    const k = setInterval(() => {
+      const r = Math.max(0, eind - Date.now());
+      zetRest(r);
+      if (!r) { clearInterval(k); nu.current(-1); }
+    }, 60);
+    return () => clearInterval(k);
+  }, [v, keuze, eind]);
+
+  return (
+    <Blad titel="Quiz" rechts={v && <span className="klok">{b.punten} punten</span>}><Schuif>
+      {!v ? (b.overzicht ? <Overzicht t={t} p={p} b={b} /> : (
+        <>
+          <div className="voorkant" style={{ background: kleur, aspectRatio: "2" }}><DoosTegel id="quiz" h={50} /></div>
+          <Kop maat={25} stijl={{ marginTop: 16 }}>{b.nr === 0 ? "Tien vragen, twintig seconden per vraag" : `Je was bij vraag ${b.nr + 1}`}</Kop>
+          <Klein stijl={{ margin: "6px 0 18px" }}>Tegen {opsomming(b.spelers.filter((x) => x.id !== t.ik.id).map((x) => st.lid(x.id).naam))}. Een vraag die eenmaal openstaat, telt door.</Klein>
+          <Knop kleur={kleur} aan={!bezig} op={volgende}>{b.nr === 0 ? "Begin" : "Ga verder"}</Knop>
+        </>
+      )) : (
+        <>
+          <div className="rij midden"><Pil achter={kleur} voor="#fff">{v.categorie}</Pil><Klein stijl={{ marginLeft: "auto" }}>Vraag {onthuld ? b.nr : b.nr + 1} van {b.totaal}</Klein></div>
+          <div className="tijd"><i style={{ width: `${(100 * rest) / b.tijdMs}%`, background: rest < 5000 ? "var(--scrabble)" : kleur }} /></div>
+          <Kop maat={25}>{v.tekst}</Kop>
+          <div className="antwoorden">{v.opties.map((o, i) => {
+            const goed = onthuld && i === b.vorige!.juist, mis = onthuld && i === keuze && !goed;
+            return <button type="button" key={i} disabled={keuze !== null} className={`${goed ? "goed" : ""} ${mis ? "mis" : ""} ${keuze === i ? "mijn" : ""}`} onClick={() => antwoord(i)}><span>{o}</span>{goed && <Icoon n="vink" titel="goed" />}{mis && <Icoon n="kruis" titel="fout" />}</button>;
+          })}</div>
+          {onthuld && <>
+            <b style={{ fontSize: 18 }}>{b.vorige!.keuze === b.vorige!.juist ? `Goed, ${b.vorige!.punten} punten` : keuze === -1 ? "De tijd is om" : "Helaas"}</b>
+            {b.vorige!.weetje && <Klein>{b.vorige!.weetje}</Klein>}
+            <Knop kleur={kleur} aan={!bezig} stijl={{ marginTop: 14 }} op={() => (b.overzicht ? zetV(null) : volgende())}>{b.overzicht ? "Bekijk je resultaat" : "Volgende vraag"}</Knop>
+          </>}
+        </>
+      )}
+    </Schuif></Blad>
+  );
+}
+function Overzicht({ t, p, b }: { t: Thuis; p: Partij; b: QuizBeeld }) {
+  const st = useStaat();
+  return (
+    <>
+      {p.klaar ? <EindUitslag t={t} p={p} /> : <><Kop maat={27}>Jij hebt {b.punten} punten</Kop><Klein stijl={{ marginBottom: 14 }}>Nog niet klaar: {opsomming(b.spelers.filter((x) => x.beantwoord < b.totaal).map((x) => st.lid(x.id).naam))}.</Klein></>}
+      <div className="lijst">{b.overzicht!.map((q, i) => (
+        <Kaart key={i} stijl={{ padding: 13 }}>
+          <b>{i + 1}. {q.vraag}</b><div className="juist">{q.opties[q.juist]}</div>{q.weetje && <Klein>{q.weetje}</Klein>}
+          <div className="rij" style={{ marginTop: 7, gap: 12 }}>{b.spelers.map((x, k) => q.keuzes[k] !== -2 && <span key={x.id} className="rij midden" style={{ gap: 3 }}><Gezicht lid={st.lid(x.id)} maat={24} /><Icoon n={q.keuzes[k] === q.juist ? "vink" : "kruis"} titel={q.keuzes[k] === q.juist ? "goed" : "fout"} kleur={q.keuzes[k] === q.juist ? "var(--goed)" : "var(--scrabble)"} /></span>)}</div>
+        </Kaart>
+      ))}</div>
+    </>
+  );
+}
+
+// ---------- Scrabble
+
+type Beurt = { speler: number; soort: string; woorden: string[]; punten: number; cellen: number[] };
+type Bord = { spelers: number[]; bord: string[]; rek: string[]; zak: number; scores: number[]; gestopt: number[]; beurt: number | null; historie: Beurt[] };
+const VAKTEKST: Record<string, string> = { W: "3W", w: "2W", L: "3L", l: "2L" };
+
+const Steen = ({ l, aan }: { l: string; aan?: boolean }) => <span className={`steen ${aan ? "nieuw" : ""}`}>{l !== "_" && <>{l}<small>{WAARDE[l]}</small></>}</span>;
+
+function Scrabble({ t, p, zet }: Duel) {
+  const st = useStaat();
+  const b: Bord = p.beeld;
+  const ik = t.ik.id;
+  // Elke steen heeft een vast nummer, zodat dubbele letters uit elkaar te houden zijn.
+  const [rek, zetRek] = useState(() => b.rek.map((l, nr) => ({ nr, l })));
+  const [gelegd, zetGelegd] = useState<Map<number, Tegel>>(new Map());
+  const [gekozen, kies] = useState<number | null>(null);
+  const [blanco, zetBlanco] = useState<{ nr: number; i: number } | null>(null);
+  const [ruilen, zetRuilen] = useState<number[] | null>(null);
+  const [vraag, zetVraag] = useState<"pas" | "stop" | null>(null);
+  const [menu, zetMenu] = useState(false);
+  const [bezig, zetBezig] = useState(false);
+  const [groot, zetGroot] = useState(false);
+  const [sleep, zetSleep] = useState<{ nr: number; x: number; y: number; boven: number | null } | null>(null);
+  const begin = useRef<{ nr: number; x: number; y: number; los: boolean } | null>(null);
+
+  // Nieuw rek of nieuw bord van de server: begin met schone lei.
+  const sleutel = b.rek.join("") + "|" + b.bord.join(",");
+  const [vorige, zetVorige] = useState(sleutel);
+  if (vorige !== sleutel) {
+    zetVorige(sleutel);
+    if (vorige.split("|")[0] !== b.rek.join("")) zetRek(b.rek.map((l, nr) => ({ nr, l })));
+    zetGelegd(new Map()); kies(null); zetRuilen(null); zetBlanco(null);
+  }
+
+  const letter = (nr: number) => rek.find((r) => r.nr === nr)!.l;
+  const leg = (nr: number, i: number) => {
+    if (b.bord[i] || [...gelegd].some(([n, x]) => x.i === i && n !== nr)) return;
+    kies(null);
+    if (letter(nr) === "_") zetBlanco({ nr, i });
+    else zetGelegd(new Map(gelegd).set(nr, { i, letter: letter(nr), blanco: false }));
+  };
+  const haalWeg = (nr: number) => { const m = new Map(gelegd); m.delete(nr); zetGelegd(m); };
+  const stuur = async (z: object) => {
+    zetBezig(true);
+    if (await zet(z)) st.ververs();
+    zetBezig(false);
+  };
+  const telling = useMemo(() => {
+    if (!gelegd.size) return null;
+    try {
+      return { ...berekenLeg(b.bord, [...gelegd.values()]), fout: null };
+    } catch (e) {
+      return { woorden: [], punten: 0, fout: (e as Error).message.replace(/\.$/, "") };
+    }
+  }, [gelegd, b.bord]);
+  const mis = telling?.woorden.find((w) => !isWoord(w.woord))?.woord;
+  const mijnBeurt = p.aanZet.includes(ik);
+  const tekst = !mijnBeurt ? `Wacht op ${st.lid(b.beurt ?? 0).naam}` : !telling ? "Leg een woord" : telling.fout ?? (mis ? `${mis} staat niet in de lijst` : `Leg ${telling.woorden[0].woord}, ${mv(telling.punten, "punt", "punten")}`);
+
+  const onder = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-i]");
+    return el ? Number(el.dataset.i) : null;
+  };
+  const neer = (e: Wijs<HTMLButtonElement>, nr: number) => {
+    if (!e.isPrimary || ruilen || gelegd.has(nr)) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    begin.current = { nr, x: e.clientX, y: e.clientY, los: false };
+  };
+  const beweeg = (e: Wijs) => {
+    const s = begin.current;
+    if (!s || (!s.los && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 7)) return;
+    s.los = true;
+    zetSleep({ nr: s.nr, x: e.clientX, y: e.clientY, boven: onder(e.clientX, e.clientY) });
+  };
+  const op = (e: Wijs) => {
+    const s = begin.current;
+    if (s?.los) {
+      const i = onder(e.clientX, e.clientY);
+      if (i !== null) leg(s.nr, i);
+      setTimeout(() => (begin.current = null)); // de klik die hierop volgt telt niet
+    } else begin.current = null;
+    zetSleep(null);
+  };
+  const tikRek = (nr: number) => {
+    if (begin.current?.los) return;
+    if (ruilen) zetRuilen(ruilen.includes(nr) ? ruilen.filter((x) => x !== nr) : [...ruilen, nr]);
+    else kies(gekozen === nr ? null : nr);
+  };
+
+  const laatste = [...b.historie].reverse().find((h) => h.soort === "leg")?.cellen ?? [];
+  const nieuw = new Map([...gelegd].map(([nr, x]) => [x.i, { nr, ...x }]));
+  const regel = (h: Beurt) => {
+    const wie = h.speler === ik ? "Jij" : st.lid(h.speler).naam;
+    if (h.soort === "leg") return `${wie}: ${h.woorden.join(", ")}, ${h.punten} punten`;
+    if (h.soort === "ruil") return `${wie}: ${h.woorden[0]} ${h.woorden[0] === "1" ? "letter" : "letters"} geruild`;
+    if (h.soort === "pas") return `${wie}: gepast`;
+    if (h.soort === "stop") return `${wie}: gestopt`;
+    return h.punten > 0 ? `${wie}: ${h.punten} punten erbij voor de letters van anderen` : `${wie}: ${h.punten} voor overgebleven letters`;
+  };
+  return (
+    <Blad titel="Scrabble" rechts={<><IcoonKnop n="loep" naam={groot ? "Hele bord" : "Vergroot"} op={() => zetGroot(!groot)} />{!p.klaar && !b.gestopt.includes(ik) && <IcoonKnop n="meer" naam="Meer" op={() => zetMenu(true)} />}</>}>
+      <div className="scores">{b.spelers.map((id, i) => <div key={id} className={b.beurt === id ? "aan" : ""}>{b.spelers.length < 4 && <Gezicht lid={st.lid(id)} maat={26} rand={b.beurt === id} />}<span>{id === ik ? "Jij" : st.lid(id).naam}</span><b>{b.scores[i]}</b></div>)}</div>
+      <div className="speelveld">
+        <div className={`bordraam ${groot ? "groot" : ""}`}>
+          <div className="bord">{b.bord.map((vast, i) => {
+            const n = nieuw.get(i), l = n?.letter ?? vast.toUpperCase(), bl = n?.blanco ?? (!!vast && vast !== vast.toUpperCase());
+            const s = vakSoort(i);
+            return (
+              <button type="button" key={i} data-i={i} tabIndex={vast && !n ? -1 : 0} aria-label={`rij ${Math.floor(i / N) + 1}, kolom ${(i % N) + 1}${l ? `, ${l}` : ""}`}
+                className={`${l ? "steen" : s === "." ? "" : `v${s}`} ${n ? "nieuw" : ""} ${bl ? "blanco" : ""} ${!n && laatste.includes(i) ? "laatste" : ""} ${sleep?.boven === i ? "boven" : ""}`}
+                onClick={() => (n ? haalWeg(n.nr) : gekozen !== null && leg(gekozen, i))}>
+                {l ? <>{l}{!bl && <small>{WAARDE[l]}</small>}</> : i === 112 ? <em>★</em> : VAKTEKST[s]}
+              </button>
+            );
+          })}</div>
+        </div>
+        <div className="verloop">
+          {[...b.historie].reverse().slice(0, 12).map((h, i) => <Klein key={b.historie.length - i} stijl={i ? undefined : { color: "var(--inkt)" }}>{regel(h)}</Klein>)}
+          {!b.historie.length && <Klein>Het eerste woord gaat over de ster in het midden.</Klein>}
+          <Klein>Nog {b.zak} letters in de zak</Klein>
+        </div>
+      </div>
+      <div className="rekvoet"><div>
+        {p.klaar ? <EindUitslag t={t} p={p} /> : b.gestopt.includes(ik) ? <Klein>Je bent gestopt met deze partij.</Klein> : <>
+          <div className="rek">{rek.map(({ nr, l }) => {
+            const weg = gelegd.has(nr) || sleep?.nr === nr, aan = gekozen === nr || !!ruilen?.includes(nr);
+            return <button type="button" key={nr} className={aan ? "aan" : ""} aria-label={weg ? "Leeg vak" : l === "_" ? "Blanco" : `Letter ${l}`} aria-pressed={aan} onPointerDown={(e) => neer(e, nr)} onPointerMove={beweeg} onPointerUp={op} onPointerCancel={() => { begin.current = null; zetSleep(null); }} onClick={() => !gelegd.has(nr) && tikRek(nr)}>{!weg && <Steen l={l} aan={aan} />}</button>;
+          })}</div>
+          {ruilen ? <div className="rij"><Knop vol={false} op={() => zetRuilen(null)}>Toch niet</Knop><Knop kleur={spelKleur("scrabble")} aan={ruilen.length > 0 && !bezig} op={() => { stuur({ soort: "ruil", letters: ruilen.map(letter) }); zetRuilen(null); }}>Ruil {ruilen.length}</Knop></div> : (
+            <div className="rij midden" style={{ gap: 4 }}>{gelegd.size ? <IcoonKnop n="neer" naam="Letters terug" op={() => zetGelegd(new Map())} /> : <IcoonKnop n="schud" naam="Schud je letters" op={() => zetRek(schudden(rek))} />}
+              <Knop kleur={spelKleur("scrabble")} aan={mijnBeurt && !!telling && !telling.fout && !mis && !bezig} op={() => stuur({ soort: "leg", tegels: [...gelegd.values()] })}>{tekst}</Knop></div>
+          )}
+        </>}
+      </div></div>
+      {sleep && <div className="zweef" style={{ left: sleep.x, top: sleep.y }}><Steen l={letter(sleep.nr)} aan /></div>}
+      {menu && <Venster titel="Wat wil je doen?" dicht={() => zetMenu(false)}>
+        {b.zak >= 7 && <Knop vol={false} icoon="ruil" aan={mijnBeurt} op={() => { zetMenu(false); zetGelegd(new Map()); kies(null); zetRuilen([]); }}>Letters ruilen</Knop>}
+        <Knop vol={false} aan={mijnBeurt} op={() => { zetMenu(false); zetVraag("pas"); }}>Beurt overslaan</Knop>
+        <Knop vol={false} op={() => { zetMenu(false); zetVraag("stop"); }}>Stoppen met deze partij</Knop>
+        <Knop vol={false} op={() => zetMenu(false)}>Sluiten</Knop>
+      </Venster>}
+      {vraag && <Venster titel={vraag === "pas" ? "Beurt overslaan?" : "Stoppen?"} dicht={() => zetVraag(null)}>
+        <p>{vraag === "pas" ? "Je krijgt geen punten en de volgende is aan de beurt." : "Je eindigt dan als laatste. Dit kun je niet terugdraaien."}</p>
+        <div className="rij"><Knop vol={false} op={() => zetVraag(null)}>Terug</Knop><Knop kleur={spelKleur("scrabble")} op={() => { zetVraag(null); zetGelegd(new Map()); stuur({ soort: vraag }); }}>{vraag === "pas" ? "Overslaan" : "Stoppen"}</Knop></div>
+      </Venster>}
+      {blanco && <Venster titel="Welke letter wordt de blanco?" dicht={() => zetBlanco(null)}>
+        <div className="alfabet">{[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => <button type="button" key={l} onClick={() => { zetGelegd(new Map(gelegd).set(blanco.nr, { i: blanco.i, letter: l, blanco: true })); zetBlanco(null); }}>{l}</button>)}</div>
+        <Knop vol={false} op={() => zetBlanco(null)}>Terug</Knop>
+      </Venster>}
+    </Blad>
+  );
+}

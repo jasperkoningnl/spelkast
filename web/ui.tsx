@@ -1,0 +1,136 @@
+"use client";
+import { CSSProperties, ReactNode, useEffect, useRef } from "react";
+import { Lid, useStaat } from "./staat";
+
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz"].includes(id) ? id : "zacht"})`;
+export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
+
+const PAD = {
+  terug: "M15 5L8 12L15 19", kast: "M4 20V9H8V20M8 20V4H13V20M13 20V8H16.5V20M2.5 20H21.5M18.6 9L21 19.8",
+  samen: "M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.4a3.5 3.5 0 0 1 0 6.4M18.2 14.6c2.2 0.9 3.3 2.8 3.3 5.4",
+  stand: "M5 20V13M12 20V5M19 20V9", idee: "M9.5 21H14.5M9 17.5H15C15 15 18.5 13.5 18.5 9.5A6.5 6.5 0 0 0 5.5 9.5C5.5 13.5 9 15 9 17.5Z",
+  deel: "M12 15V4M8 7.5L12 3.5L16 7.5M7 11H5V20H19V11H17", schud: "M3 7H7L16 17H21M18 14L21 17L18 20M3 17H7L10 13.7M13 10.3L16 7H21M18 4L21 7L18 10",
+  neer: "M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19", loep: "M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13M15.5 15.5L20.5 20.5M10.5 8V13M8 10.5H13",
+  plus: "M12 5V19M5 12H19", kruis: "M6 6L18 18M18 6L6 18", vink: "M5 12.5L10 17.5L19 7", wis: "M9 5H20V19H9L3 12ZM12 9.5L17 14.5M17 9.5L12 14.5",
+  vlam: "M12 21C8 21 5.5 18.3 5.5 14.8C5.5 11 9 9 9.5 4C12.5 5.5 14 8 14 10.5C14.8 10.1 15.3 9.3 15.5 8.3C17.3 10 18.5 12.3 18.5 14.8C18.5 18.3 16 21 12 21Z",
+  op: "M6 15L12 9L18 15", af: "M6 9L12 15L18 9", ruil: "M4 8H19M15.5 4.5L19 8L15.5 11.5M20 16H5M8.5 12.5L5 16L8.5 19.5", meer: "M5 12H5.01M12 12H12.01M19 12H19.01",
+} as const;
+export type IcoonNaam = keyof typeof PAD;
+export const Icoon = ({ n, maat = 24, kleur, titel }: { n: IcoonNaam; maat?: number; kleur?: string; titel?: string }) => (
+  <svg width={maat} height={maat} viewBox="0 0 24 24" fill={n === "vlam" ? "currentColor" : "none"} stroke="currentColor" strokeWidth={n === "meer" ? 3 : 2} strokeLinecap="round" strokeLinejoin="round" style={{ color: kleur, flex: "none" }} role={titel ? "img" : undefined} aria-label={titel} aria-hidden={!titel}>
+    <path d={PAD[n]} />
+  </svg>
+);
+
+export const Knop = ({ children, op, aan = true, vol = true, kleur, icoon, stijl }: { children: ReactNode; op: () => void; aan?: boolean; vol?: boolean; kleur?: string; icoon?: IcoonNaam; stijl?: CSSProperties }) => (
+  <button type="button" className={`knp ${vol ? "" : "leeg"}`} disabled={!aan} onClick={op} style={{ ...(vol && aan && kleur ? { background: kleur } : {}), ...stijl }}>
+    {icoon && <Icoon n={icoon} maat={20} />}
+    <span>{children}</span>
+  </button>
+);
+export const IcoonKnop = ({ n, naam, op, aan = true, smal }: { n: IcoonNaam; naam: string; op: () => void; aan?: boolean; smal?: boolean }) => (
+  <button type="button" className={`ik ${smal ? "smal" : ""}`} aria-label={naam} disabled={!aan} onClick={op}>
+    <Icoon n={n} />
+  </button>
+);
+export const Kop = ({ children, maat = 28, kleur, stijl }: { children: ReactNode; maat?: number; kleur?: string; stijl?: CSSProperties }) => (
+  <div className="kop" role="heading" aria-level={maat > 25 ? 1 : 2} style={{ fontSize: maat, color: kleur, ...stijl }}>{children}</div>
+);
+export const Klein = ({ children, stijl }: { children: ReactNode; stijl?: CSSProperties }) => <div className="klein" style={stijl}>{children}</div>;
+export const Kaart = ({ children, op, kleur, stijl }: { children: ReactNode; op?: () => void; kleur?: string; stijl?: CSSProperties }) =>
+  op ? <button type="button" className="kaart" onClick={op} style={stijl}>{children}</button> : <div className={`kaart ${kleur ? "gekleurd" : ""}`} style={{ ...(kleur ? { background: kleur } : {}), ...stijl }}>{children}</div>;
+export const Pil = ({ children, achter, voor }: { children: ReactNode; achter: string; voor: string }) => <span className="pil" style={{ background: achter, color: voor }}>{children}</span>;
+export const Gezicht = ({ lid, maat = 36, rand }: { lid: Pick<Lid, "naam" | "kleur">; maat?: number; rand?: boolean }) => (
+  <span className={`gezicht ${rand ? "rand" : ""}`} role="img" aria-label={lid.naam} style={{ width: maat, height: maat, fontSize: maat * 0.46, background: LID[lid.kleur % 12] }}>{lid.naam.slice(0, 1).toUpperCase()}</span>
+);
+
+export function Veld({ waarde, op, naam, soort = "text", klaar, regels, ...rest }: { waarde: string; op: (s: string) => void; naam: string; soort?: string; klaar?: () => void; regels?: number; inputMode?: "numeric" | "email"; autoComplete?: string; className?: string; maxLength?: number }) {
+  return (
+    <label className="veld">
+      <span>{naam}</span>
+      {regels ? <textarea rows={regels} value={waarde} onChange={(e) => op(e.target.value)} maxLength={rest.maxLength} /> : (
+        <input type={soort} value={waarde} onChange={(e) => op(e.target.value)} onKeyDown={(e) => e.key === "Enter" && klaar?.()} autoCapitalize={soort === "email" ? "none" : undefined} autoCorrect="off" spellCheck={false} {...rest} />
+      )}
+    </label>
+  );
+}
+
+/** Een scherm met terugknop en titel. */
+export function Blad({ titel, rechts, children }: { titel: string; rechts?: ReactNode; children: ReactNode }) {
+  const st = useStaat();
+  return (
+    <div className="blad">
+      <div className="balkboven"><IcoonKnop n="terug" naam="Terug" op={() => st.terug()} /><Kop maat={21} stijl={{ flex: 1 }}>{titel}</Kop>{rechts}</div>
+      {children}
+    </div>
+  );
+}
+export const Schuif = ({ children }: { children: ReactNode }) => <div className="schuif"><div className="smal-blad">{children}</div></div>;
+export const Laden = ({ fout, opnieuw }: { fout: string | null; opnieuw: () => void }) => (
+  <div className="laden">{fout ? <><p>{fout}</p><Knop op={opnieuw}>Opnieuw proberen</Knop></> : <div className="draai" role="status" aria-label="Laden" />}</div>
+);
+
+export function Venster({ titel, dicht, children }: { titel: string; dicht: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    if (!d.open) d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="venster" aria-label={titel} onCancel={(e) => { e.preventDefault(); dicht(); }} onClick={(e) => e.target === ref.current && dicht()}>
+      <div><Kop maat={21}>{titel}</Kop>{children}</div>
+    </dialog>
+  );
+}
+
+/** De voorkant van een speldoos. h is de hoogte bij een breedte van 100. */
+export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
+  const w = 100;
+  const v: ReactNode[] = [];
+  const wit = (x: number) => ({ fill: "#fff", opacity: x });
+  const lijn = (x: number, d: number) => ({ fill: "none", stroke: "#fff", opacity: x, strokeWidth: d, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
+  if (id === "woordle") {
+    const s = w / 5.6, g = s * 0.14;
+    [0.9, 0.18, 0.45, 0.18, 0.18, 0.9, 0.18, 0.18, 0.9, 0.45, 0.9, 0.9, 0.9, 0.9, 0.9].forEach((x, i) => v.push(<rect key={i} x={w - (5 - (i % 5)) * (s + g) - g} y={g * 2 + Math.floor(i / 5) * (s + g)} width={s} height={s} rx={s * 0.16} {...wit(x)} />));
+  } else if (id === "verbanden") {
+    const s = w / 4.6;
+    const p = (x: number, y: number) => [w * 0.17 + x * s, s * 0.55 + y * s * 0.72];
+    const l = [[[0, 0], [1, 1], [2, 0], [3, 1]], [[0, 2], [1, 0], [2, 2], [3, 2]]];
+    l.forEach((r, i) => v.push(<polyline key={`l${i}`} points={r.map(([x, y]) => p(x, y).join()).join(" ")} {...lijn(i ? 0.42 : 0.9, 3.5)} />));
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) {
+      const in_ = (r: number[][]) => r.some((q) => q[0] === x && q[1] === y);
+      v.push(<circle key={`${x}${y}`} cx={p(x, y)[0]} cy={p(x, y)[1]} r={5.2} {...wit(in_(l[0]) ? 1 : in_(l[1]) ? 0.62 : 0.22)} />);
+    }
+  } else if (id === "strengen") {
+    const s = w / 6;
+    const p = (x: number, y: number) => [s * 0.5 + x * s, s * 0.6 + y * s * 0.86];
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) v.push(<circle key={`${x}${y}`} cx={p(x, y)[0]} cy={p(x, y)[1]} r={2.2} {...wit(0.26)} />);
+    v.push(<polyline key="w" points={[[0, 2], [1, 1], [2, 1], [2, 2], [3, 3], [4, 2], [3, 1], [4, 0], [5, 1]].map(([x, y]) => p(x, y).join()).join(" ")} {...lijn(0.92, 8.5)} />);
+  } else if (id === "top5") {
+    for (let i = 0; i < 5; i++) { const b = w * (0.86 - i * 0.145); v.push(<rect key={i} x={w - b} y={h * 0.05 + i * h * 0.105} width={b + 10} height={h * 0.075} rx={h * 0.0375} {...wit(0.95 - i * 0.17)} />); }
+  } else if (id === "scrabble") {
+    const s = w * 0.27;
+    const letter = ["M-.17 .22L0 -.23L.17 .22M-.1 .07L.1 .07", "M-.14 -.23L-.14 .22M.15 -.23L-.12 .02L.16 .22", "M-.17 -.2L.17 -.2M0 -.2L0 .23"];
+    [[0.16, 0.24, -11], [0.46, 0.12, 5], [0.72, 0.3, 16]].forEach(([x, y, r], i) => v.push(
+      <g key={i} transform={`translate(${w * x + s / 2} ${h * y + s / 2}) rotate(${r}) scale(${s})`}>
+        <rect x={-0.45} y={-0.42} width={1} height={1} rx={0.14} opacity={0.16} /><rect x={-0.5} y={-0.5} width={1} height={1} rx={0.14} fill="#FBEFD5" />
+        <path d={letter[i]} fill="none" stroke="#3A2A12" strokeWidth={0.1} strokeLinecap="round" strokeLinejoin="round" />
+      </g>));
+  } else {
+    const mx = w * 0.68, my = h * 0.36, s = Math.min(w, h * 1.3) * 0.2;
+    for (let i = 0; i < 3; i++) v.push(<circle key={i} cx={mx} cy={my} r={w * (0.52 - i * 0.13)} {...wit(0.13 + i * 0.05)} />);
+    v.push(<path key="v" d={`M${mx - s * 0.55} ${my - s * 0.45}C${mx - s * 0.5} ${my - s * 1.35} ${mx + s * 0.8} ${my - s * 1.25} ${mx + s * 0.6} ${my - s * 0.35}C${mx + s * 0.5} ${my + s * 0.05} ${mx} ${my} ${mx} ${my + s * 0.5}`} {...lijn(1, s * 0.36)} />, <circle key="p" cx={mx} cy={my + s * 1.1} r={s * 0.22} fill="#fff" />);
+  }
+  return <svg className="patroon" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMin slice" aria-hidden>{v}</svg>;
+}
+export const DoosTegel = ({ id, maat, h }: { id: string; maat?: number; h?: number }) => (
+  <span className="doostegel" style={{ background: spelKleur(id), width: maat ?? "100%", height: maat, aspectRatio: maat ? undefined : `100 / ${h}` }}><Patroon id={id} h={h} /></span>
+);
+
+export const Plank = () => (
+  <div className="plank" aria-hidden>
+    <div>{[["woordle", 92], ["verbanden", 128], ["strengen", 78], ["top5", 108], ["scrabble", 138], ["quiz", 88]].map(([id, h]) => <i key={id} style={{ height: h, background: spelKleur(String(id)) }} />)}</div>
+    <b />
+  </div>
+);

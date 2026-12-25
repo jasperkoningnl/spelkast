@@ -11,3 +11,4 @@ android/local.properties
 android/sleutel.properties
 *.jks
 android/.kotlin
+public/woorden.txt

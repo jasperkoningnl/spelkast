@@ -146,7 +146,7 @@ private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Uni
     Knop("Voeg toe en stuur uitnodiging", {
         staat.doe {
             nieuw(staat.api.stuur("beheer/leden") { put("naam", naam); put("email", email) }.als<Beheer>())
-            deel(context, "Hoi ${naam.trim()}! Doe je mee met De Spelkast? Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar.\n\nDownload de app (Android): ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
+            deel(context, "Hoi ${naam.trim()}! Doe je mee met De Spelkast? Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
             naam = ""; email = ""
             staat.ververs()
         }

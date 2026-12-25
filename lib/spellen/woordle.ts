@@ -2,27 +2,13 @@ import { WOORDLE } from "@/data/woordle";
 import { Spelfout } from "../fout";
 import { isWoord } from "../woordenboek";
 import type { Dagspel } from "./soorten";
+import { beoordeel, Kleur } from "./woordle-regels";
 
-export type Kleur = "goed" | "plek" | "fout";
+export * from "./woordle-regels";
+
 export const MAX = 6;
 const PUNTEN = [100, 100, 90, 80, 70, 60];
 const VAKJE: Record<Kleur, string> = { goed: "🟩", plek: "🟨", fout: "⬜" };
-
-export function beoordeel(gok: string, antwoord: string): Kleur[] {
-  const res: Kleur[] = Array(5).fill("fout");
-  const rest: Record<string, number> = {};
-  for (let i = 0; i < 5; i++) {
-    if (gok[i] === antwoord[i]) res[i] = "goed";
-    else rest[antwoord[i]] = (rest[antwoord[i]] || 0) + 1;
-  }
-  for (let i = 0; i < 5; i++) {
-    if (res[i] !== "goed" && rest[gok[i]] > 0) {
-      res[i] = "plek";
-      rest[gok[i]]--;
-    }
-  }
-  return res;
-}
 
 export const woordle: Dagspel<{ antwoord: string }, string> = {
   id: "woordle",

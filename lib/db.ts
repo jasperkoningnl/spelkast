@@ -45,6 +45,11 @@ create table if not exists suggesties (
   id serial primary key, lid_id int not null references leden(id) on delete cascade, tekst text not null, status text not null default 'open', gemaakt timestamptz not null default now());
 create table if not exists stemmen (
   suggestie_id int not null references suggesties(id) on delete cascade, lid_id int not null references leden(id) on delete cascade, primary key (suggestie_id, lid_id));
+create table if not exists instellingen (naam text primary key, waarde jsonb not null);
+create table if not exists webpush (
+  endpoint text primary key, lid_id int not null references leden(id) on delete cascade, sleutels jsonb not null, gemaakt timestamptz not null default now());
+create table if not exists verstuurd (
+  lid_id int not null references leden(id) on delete cascade, melding text not null, gemaakt timestamptz not null default now(), primary key (lid_id, melding));
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
 do $$ declare t text; begin
@@ -53,7 +58,7 @@ do $$ declare t text; begin
   end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
-    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen')
+    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd')
   loop execute format('alter table %I enable row level security', t); end loop;
 end $$;
 `;

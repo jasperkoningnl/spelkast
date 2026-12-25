@@ -4,7 +4,7 @@ body { margin: 0; background: var(--papier); color: var(--inkt); font: 17px/1.55
 main { max-width: 520px; margin: 0 auto; padding: 48px 22px; }
 h1 { font-size: 34px; line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.02em; }
 h2 { font-size: 20px; margin: 32px 0 8px; }
-.knop { display: block; text-align: center; background: var(--petrol); color: #fff; text-decoration: none; font-weight: 700; padding: 16px; border-radius: 14px; margin: 22px 0; }
+.knop { display: block; width: 100%; border: 0; font: inherit; cursor: pointer; text-align: center; background: var(--petrol); color: #fff; text-decoration: none; font-weight: 700; padding: 16px; border-radius: 14px; margin: 22px 0; }
 .zacht { color: var(--zacht); font-size: 15px; }
 .kast { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; height: 120px; align-items: end; border-bottom: 10px solid var(--petrol); margin-bottom: 30px; }
 .kast i { border-radius: 5px 5px 0 0; }

@@ -7,7 +7,7 @@ export type Lid = { id: number; naam: string; email: string; kleur: number; behe
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const schoonEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
-export const geldigEmail = (e: string) => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(e) && e.length < 200;
+export const geldigEmail = (e: string) => /^[^\s@<>"',;:()[\]\\]+@[^\s@<>"',;:()[\]\\]+\.[^\s@<>"',;:()[\]\\]+$/.test(e) && e.length < 200;
 
 const GELDIG_MINUTEN = 20;
 const MAX_NIEUW_PER_UUR = 20;
@@ -34,12 +34,12 @@ async function stuurMail(lid: Lid, code: string, link: string) {
     from: `"De Spelkast" <${van}>`,
     to: lid.email,
     subject: `${code} is je inlogcode voor De Spelkast`,
-    text: `Hoi ${naam},\n\nOpen deze link op je telefoon om in te loggen:\n${link}\n\nOf vul deze code in de app in: ${code}\n\nDe link en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.`,
+    text: `Hoi ${naam},\n\nOpen deze link op je telefoon om in te loggen:\n${link}\n\nOf vul deze code in de app in (op een iPhone altijd zo): ${code}\n\nDe link en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.`,
     html: `<div style="font-family:sans-serif;max-width:440px;margin:auto;padding:24px;color:#14282d">
 <h1 style="font-size:22px;margin:0 0 16px">Hoi ${naam}</h1>
 <p>Open De Spelkast met deze knop, op de telefoon waar de app op staat.</p>
 <p><a href="${link}" style="display:inline-block;background:#0e4a52;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold">Inloggen</a></p>
-<p>Of vul deze code in de app in:</p>
+<p>Of vul deze code in de app in. Op een iPhone doe je dat altijd zo:</p>
 <p style="font-size:32px;letter-spacing:6px;font-weight:bold;margin:8px 0">${code}</p>
 <p style="color:#5b6e72;font-size:14px">De knop en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.</p></div>`,
   });
