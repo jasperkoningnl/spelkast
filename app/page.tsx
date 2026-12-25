@@ -19,9 +19,9 @@ export default function Voorpagina() {
       <ol>
         <li>Open het bestand als het klaar is met downloaden.</li>
         <li>Vraagt je telefoon om toestemming voor onbekende apps? Zet die aan voor je browser en ga terug.</li>
-        <li>Tik op Installeren en log in met het e-mailadres waarop je bent uitgenodigd.</li>
+        <li>Tik op Installeren en log in met je e-mailadres.</li>
       </ol>
-      <p className="zacht">Kom je er niet in? Dan staat je adres nog niet op de lijst. Vraag het aan degene die je deze link stuurde.</p>
+      <p className="zacht">Geen mail gekregen? Kijk in je map met spam en controleer of je adres klopt.</p>
     </main>
   );
 }

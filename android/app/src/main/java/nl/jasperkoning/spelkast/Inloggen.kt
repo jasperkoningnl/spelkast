@@ -105,10 +105,10 @@ fun Inloggen(staat: Staat) {
                     Veld(email, { email = it }, "Je e-mailadres", soort = KeyboardType.Email, klaar = ::vraag)
                     Tussen(12)
                     Knop(if (bezig) "Bezig" else "Stuur mij een inloglink", ::vraag, Modifier.fillMaxWidth(), aan = !bezig && email.contains("@"))
-                    Klein("Je hebt een uitnodiging nodig van de beheerder.", Modifier.padding(top = 12.dp))
+                    Klein("Je krijgt een mail met een inlogcode.", Modifier.padding(top = 12.dp))
                 } else {
                     Text("Kijk in je mail", fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                    Klein("Staat ${email.trim()} op de lijst, dan is er een mail onderweg. Tik daarin op de knop of vul hier de code in.", Modifier.padding(top = 4.dp, bottom = 14.dp))
+                    Klein("Er is een mail onderweg naar ${email.trim()}. Kijk ook bij de spam. Tik daarin op de knop of vul hier de code in.", Modifier.padding(top = 4.dp, bottom = 14.dp))
                     Veld(code, { code = it.filter(Char::isDigit).take(6); if (code.length == 6) log() }, "Code van zes cijfers", soort = KeyboardType.Number, klaar = ::log, stijl = TextStyle(fontFamily = KopLetter, fontSize = 26.sp, letterSpacing = 8.sp, fontWeight = FontWeight.Bold))
                     Tussen(12)
                     Knop(if (bezig) "Bezig" else "Inloggen", ::log, Modifier.fillMaxWidth(), aan = !bezig && code.length == 6)

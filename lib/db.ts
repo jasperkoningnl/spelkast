@@ -48,6 +48,9 @@ create table if not exists stemmen (
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
 do $$ declare t text; begin
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bevestigd') then
+    alter table leden add column bevestigd boolean not null default true;
+  end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
     and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen')

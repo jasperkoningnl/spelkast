@@ -41,7 +41,7 @@ export async function nieuwePartij(door: number, spelId: string, anderen: unknow
   const spelers = [...new Set([door, ...(Array.isArray(anderen) ? anderen.map(Number) : [])])];
   if (spelers.length < d.min) throw new Spelfout("Kies met wie je wilt spelen.");
   if (spelers.length > d.max) throw new Spelfout(`${d.naam} speel je met hoogstens ${d.max} mensen.`);
-  const [{ n }] = await sql("select count(*)::int as n from leden where id = any($1) and actief", [spelers]);
+  const [{ n }] = await sql("select count(*)::int as n from leden where id = any($1) and actief and bevestigd", [spelers]);
   if (n !== spelers.length) throw new Spelfout("Een van deze spelers bestaat niet.");
   const eerder = await sql(
     "select p.stand from partijen p where p.spel = $1 and exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = any($2)) order by p.id desc limit 40",

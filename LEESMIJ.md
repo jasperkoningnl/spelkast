@@ -10,7 +10,7 @@ Spellenapp voor de familie: elke dag vier puzzels (Woordle, Verbanden, Strengen,
 | Naam | Waarde |
 | --- | --- |
 | `DATABASE_URL` (of `SPELKAST_DATABASE_URL`) | Postgres. De tabellen worden vanzelf aangemaakt. Nu een gratis Supabase-database (Frankfurt), gekoppeld via Vercel; die vult `POSTGRES_URL`. |
-| `SPELKAST_BEHEERDER_EMAIL` | Het adres dat zonder uitnodiging mag inloggen en spelers kan toevoegen |
+| `SPELKAST_BEHEERDER_EMAIL` | Het adres van de beheerder, die spelers kan toevoegen en uitzetten. Inloggen kan met elk adres; een nieuw adres wordt speler na de eerste keer inloggen |
 | `SPELKAST_BEHEERDER_NAAM` | Naam van de beheerder in de app |
 | `SPELKAST_GMAIL_ADRES` | Gmail-adres dat de inlogmails verstuurt |
 | `SPELKAST_GMAIL_APPWACHTWOORD` | App-wachtwoord van dat adres (myaccount.google.com/apppasswords) |

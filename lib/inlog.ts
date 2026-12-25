@@ -10,6 +10,13 @@ export const schoonEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
 export const geldigEmail = (e: string) => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(e) && e.length < 200;
 
 const GELDIG_MINUTEN = 20;
+const MAX_NIEUW_PER_UUR = 20;
+
+// Een eerste naam uit het adres: jan.de.vries@... wordt Jan. In het profiel is die aan te passen.
+export function naamUitEmail(email: string): string {
+  const deel = email.split("@")[0].split(/[^\p{L}]+/u).find((d) => d.length > 1) ?? "Speler";
+  return (deel[0].toUpperCase() + deel.slice(1)).slice(0, 20);
+}
 
 async function stuurMail(lid: Lid, code: string, link: string) {
   const van = process.env.SPELKAST_GMAIL_ADRES;
@@ -48,9 +55,21 @@ export async function vraagCode(emailRuw: unknown, basisUrl: string) {
       email,
     ]);
   }
-  const [lid] = await sql<Lid>("select * from leden where email = $1 and actief", [email]);
-  // Niet verklappen welke adressen lid zijn: het antwoord is altijd gelijk.
-  if (!lid) return;
+  // Iedereen mag meedoen. Een nieuw adres telt pas als speler zodra er met de code is ingelogd.
+  let [lid] = await sql<Lid & { bevestigd: boolean }>("select * from leden where email = $1", [email]);
+  if (lid && !lid.actief) return; // door de beheerder uitgezet
+  if (!lid?.bevestigd) {
+    // Rem op misbruik: zonder grens kan een vreemde via deze server mail blijven sturen.
+    const [{ n }] = await sql("select count(*)::int as n from inlogcodes i join leden l on l.id = i.lid_id where not l.bevestigd and i.gemaakt > now() - interval '1 hour'");
+    if (n >= MAX_NIEUW_PER_UUR) throw new Spelfout("Er zijn net veel nieuwe aanmeldingen geweest. Probeer het over een uur opnieuw.", 429);
+  }
+  if (!lid) {
+    [lid] = await sql(
+      `insert into leden (naam, email, kleur, bevestigd) values ($1, $2, (select count(*) from leden where bevestigd) % 12, false)
+       on conflict (email) do update set email = excluded.email returning *`,
+      [naamUitEmail(email), email],
+    );
+  }
   const [{ n }] = await sql("select count(*)::int as n from inlogcodes where lid_id = $1 and gemaakt > now() - interval '1 hour'", [lid.id]);
   if (n >= 6) throw new Spelfout("Je hebt al een paar keer een code gevraagd. Probeer het over een uur opnieuw.", 429);
   const code = String(randomInt(0, 1000000)).padStart(6, "0");
@@ -65,6 +84,7 @@ export async function vraagCode(emailRuw: unknown, basisUrl: string) {
 
 async function maakSessie(lidId: number): Promise<string> {
   const token = randomBytes(32).toString("base64url");
+  await sql("update leden set bevestigd = true where id = $1 and not bevestigd", [lidId]);
   await sql("insert into sessies (hash, lid_id) values ($1, $2)", [hash(token), lidId]);
   return token;
 }

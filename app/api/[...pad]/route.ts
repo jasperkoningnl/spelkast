@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 type Lichaam = Record<string, unknown>;
-const ledenLijst = () => sql<Lid>("select id, naam, kleur, beheerder, actief from leden order by lower(naam)");
+const ledenLijst = () => sql<Lid>("select id, naam, kleur, beheerder, actief from leden where bevestigd order by lower(naam)");
 const publiek = (l: Lid) => ({ id: l.id, naam: l.naam, kleur: l.kleur, actief: l.actief });
 
 function schoonNaam(n: unknown): string {
@@ -162,7 +162,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
 
   // Alleen voor de beheerder
   if (!lid.beheerder) throw new Spelfout("Dit kan alleen de beheerder.", 403);
-  const beheer = async () => ({ leden: await sql("select id, naam, email, kleur, beheerder, actief from leden order by lower(naam)"), voorraad: await voorraad() });
+  const beheer = async () => ({ leden: await sql("select id, naam, email, kleur, beheerder, actief from leden where bevestigd order by lower(naam)"), voorraad: await voorraad() });
   switch (route) {
     case "GET beheer":
       return beheer();
@@ -170,8 +170,8 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       const email = schoonEmail(l.email);
       if (!geldigEmail(email)) throw new Spelfout("Dat is geen geldig e-mailadres.");
       const naam = schoonNaam(l.naam);
-      const [{ n }] = await sql("select count(*)::int as n from leden", []);
-      await sql("insert into leden (naam, email, kleur) values ($1, $2, $3) on conflict (email) do update set naam = excluded.naam, actief = true", [naam, email, n % 12]);
+      const [{ n }] = await sql("select count(*)::int as n from leden where bevestigd", []);
+      await sql("insert into leden (naam, email, kleur) values ($1, $2, $3) on conflict (email) do update set naam = excluded.naam, actief = true, bevestigd = true", [naam, email, n % 12]);
       return beheer();
     }
     case "POST beheer/leden/#": {
