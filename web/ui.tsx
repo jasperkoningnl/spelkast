@@ -2,7 +2,7 @@
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
-export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz"].includes(id) ? id : "zacht"})`;
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag"].includes(id) ? id : "zacht"})`;
 export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
 
 const PAD = {
@@ -13,7 +13,8 @@ const PAD = {
   neer: "M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19", loep: "M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13M15.5 15.5L20.5 20.5M10.5 8V13M8 10.5H13",
   plus: "M12 5V19M5 12H19", kruis: "M6 6L18 18M18 6L6 18", vink: "M5 12.5L10 17.5L19 7", wis: "M9 5H20V19H9L3 12ZM12 9.5L17 14.5M17 9.5L12 14.5",
   vlam: "M12 21C8 21 5.5 18.3 5.5 14.8C5.5 11 9 9 9.5 4C12.5 5.5 14 8 14 10.5C14.8 10.1 15.3 9.3 15.5 8.3C17.3 10 18.5 12.3 18.5 14.8C18.5 18.3 16 21 12 21Z",
-  op: "M6 15L12 9L18 15", af: "M6 9L12 15L18 9", ruil: "M4 8H19M15.5 4.5L19 8L15.5 11.5M20 16H5M8.5 12.5L5 16L8.5 19.5", meer: "M5 12H5.01M12 12H12.01M19 12H19.01",
+  op: "M6 15L12 9L18 15", af: "M6 9L12 15L18 9", ruil: "M4 8H19M15.5 4.5L19 8L15.5 11.5M20 16H5M8.5 12.5L5 16L8.5 19.5", min: "M5 12H19", ongedaan: "M8.5 5L4 9.5L8.5 14M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H9", potlood: "M4 20L5 15.5L16.5 4L20 7.5L8.5 19ZM14 6.5L17.5 10",
+  meer: "M5 12H5.01M12 12H12.01M19 12H19.01",
 } as const;
 export type IcoonNaam = keyof typeof PAD;
 export const Icoon = ({ n, maat = 24, kleur, titel }: { n: IcoonNaam; maat?: number; kleur?: string; titel?: string }) => (
@@ -56,11 +57,11 @@ export function Veld({ waarde, op, naam, soort = "text", klaar, regels, ...rest 
 }
 
 /** Een scherm met terugknop en titel. */
-export function Blad({ titel, rechts, children }: { titel: string; rechts?: ReactNode; children: ReactNode }) {
+export function Blad({ titel, rechts, terug, children }: { titel: string; rechts?: ReactNode; terug?: () => void; children: ReactNode }) {
   const st = useStaat();
   return (
     <div className="blad">
-      <div className="balkboven"><IcoonKnop n="terug" naam="Terug" op={() => st.terug()} /><Kop maat={21} stijl={{ flex: 1 }}>{titel}</Kop>{rechts}</div>
+      <div className="balkboven"><IcoonKnop n="terug" naam="Terug" op={terug ?? (() => st.terug())} /><Kop maat={21} stijl={{ flex: 1 }}>{titel}</Kop>{rechts}</div>
       {children}
     </div>
   );
@@ -117,6 +118,24 @@ export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
         <rect x={-0.45} y={-0.42} width={1} height={1} rx={0.14} opacity={0.16} /><rect x={-0.5} y={-0.5} width={1} height={1} rx={0.14} fill="#FBEFD5" />
         <path d={letter[i]} fill="none" stroke="#3A2A12" strokeWidth={0.1} strokeLinecap="round" strokeLinejoin="round" />
       </g>));
+  } else if (id === "prikker") {
+    const y = h * 0.36;
+    [1, 0.72, 0.44].forEach((f, i) => v.push(<path key={i} d={`M${62 - 46 * f} ${y + 4 * f}C${62 - 50 * f} ${y - 24 * f} ${62 - 14 * f} ${y - 34 * f} ${62 + 8 * f} ${y - 26 * f}S${62 + 52 * f} ${y - 20 * f} ${62 + 44 * f} ${y + 6 * f}S${62 + 10 * f} ${y + 20 * f} ${62 - 12 * f} ${y + 27 * f}S${62 - 43 * f} ${y + 24 * f} ${62 - 46 * f} ${y + 4 * f}Z`} {...wit(0.16)} />));
+    v.push(<polyline key="r" points={`14,${y + 20} 30,${y + 10} 44,${y + 14} 62,${y + 2}`} {...lijn(0.75, 2.4)} strokeDasharray="0.1 5" />,
+      <g key="p" transform={`translate(62 ${y + 2}) scale(.95)`}><path d="M0 0C-3 -9 -13 -14 -13 -25A13 13 0 0 1 13 -25C13 -14 3 -9 0 0Z" fill="#fff" /><circle cy="-25" r="5" fill="var(--prikker)" /></g>);
+  } else if (id === "kroontjes") {
+    const s = w / 5, sch = [0.14, 0.14, 0.32, 0.32, 0.2, 0.14, 0.32, 0.32, 0.2, 0.2, 0.08, 0.08, 0.32, 0.2, 0.26, 0.08, 0.08, 0.26, 0.26, 0.26];
+    sch.forEach((x, i) => v.push(<rect key={i} x={(i % 5) * s + 0.8} y={Math.floor(i / 5) * s + 0.8} width={s - 1.6} height={s - 1.6} rx={2.4} {...wit(x)} />));
+    [[1, 0], [3, 1], [0, 2]].forEach(([x, y]) => v.push(<path key={`k${x}`} transform={`translate(${x * s + 2} ${y * s + 2}) scale(${(s - 4) / 24})`} d="M3.5 18.5L2 7.5L7.8 11.6L12 4.5L16.2 11.6L22 7.5L20.5 18.5Z" fill="#fff" stroke="#fff" strokeWidth={1.6} strokeLinejoin="round" />));
+  } else if (id === "krabbel") {
+    const y = h * 0.34;
+    v.push(<path key="a" d={`M6 ${y + 8}C14 ${y - 26} 26 ${y - 20} 22 ${y}S30 ${y + 22} 38 ${y - 4}S50 ${y - 24} 50 ${y - 2}S58 ${y + 20} 67 ${y + 2}`} {...lijn(0.92, 5)} />, <path key="b" d={`M10 ${y + 25}C30 ${y + 19} 52 ${y + 30} 78 ${y + 22}`} {...lijn(0.35, 4)} />,
+      <g key="p" transform={`translate(67 ${y + 2}) rotate(38)`}><path d="M0 0L-5.5 -11V-40H5.5V-11Z" fill="#fff" /><path d="M0 0L-2.4 -4.8H2.4Z" fill="#17252a" /><path d="M-5.5 -34H5.5V-40A5.5 4 0 0 0 -5.5 -40Z" fill="#f7cf2e" /></g>);
+  } else if (id === "zeeslag") {
+    const s = w / 6;
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) v.push(<circle key={`${x}${y}`} cx={(x + 0.5) * s} cy={(y + 0.5) * s} r={1.7} {...wit(0.28)} />);
+    v.push(<path key="s" transform={`translate(${s} ${s}) scale(${s})`} d="M.12 .5Q.12 .14 .5 .14H3.25Q3.7 .2 3.92 .5Q3.7 .8 3.25 .86H.5Q.12 .86 .12 .5Z" fill="#fff" />, <circle key="r" cx={s * 2.5} cy={s * 1.5} r={5.4} fill="#c93a33" />, <circle key="r2" cx={s * 3.5} cy={s * 1.5} r={5.4} fill="#c93a33" />,
+      <circle key="m" cx={s * 4.5} cy={s * 0.5} r={4.6} {...lijn(0.8, 1.6)} />, <circle key="m2" cx={s * 1.5} cy={s * 2.5} r={4.6} {...lijn(0.8, 1.6)} />);
   } else {
     const mx = w * 0.68, my = h * 0.36, s = Math.min(w, h * 1.3) * 0.2;
     for (let i = 0; i < 3; i++) v.push(<circle key={i} cx={mx} cy={my} r={w * (0.52 - i * 0.13)} {...wit(0.13 + i * 0.05)} />);
@@ -130,7 +149,7 @@ export const DoosTegel = ({ id, maat, h }: { id: string; maat?: number; h?: numb
 
 export const Plank = () => (
   <div className="plank" aria-hidden>
-    <div>{[["woordle", 92], ["verbanden", 128], ["strengen", 78], ["top5", 108], ["scrabble", 138], ["quiz", 88]].map(([id, h]) => <i key={id} style={{ height: h, background: spelKleur(String(id)) }} />)}</div>
+    <div>{[["woordle", 92], ["prikker", 118], ["verbanden", 128], ["kroontjes", 84], ["strengen", 78], ["top5", 108], ["zeeslag", 96], ["scrabble", 138], ["krabbel", 112], ["quiz", 88]].map(([id, h]) => <i key={id} style={{ height: h, background: spelKleur(String(id)) }} />)}</div>
     <b />
   </div>
 );

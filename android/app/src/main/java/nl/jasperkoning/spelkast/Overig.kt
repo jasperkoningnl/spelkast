@@ -111,7 +111,7 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
             beheer?.let { b -> BeheerDeel(staat, t, b) { beheer = it } }
             Tussen(26)
             Knop("Uitloggen", { staat.doe { runCatching { staat.api.stuur("uitloggen") }; staat.uit() } }, Modifier.fillMaxWidth(), vol = false)
-            Klein("Versie ${BuildConfig.VERSION_NAME}. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia.", Modifier.padding(top = 14.dp, bottom = 20.dp))
+            Klein("Versie ${BuildConfig.VERSION_NAME}. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.", Modifier.padding(top = 14.dp, bottom = 20.dp))
         }
     }
 }
@@ -146,7 +146,7 @@ private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Uni
     Knop("Voeg toe en stuur uitnodiging", {
         staat.doe {
             nieuw(staat.api.stuur("beheer/leden") { put("naam", naam); put("email", email) }.als<Beheer>())
-            deel(context, "Hoi ${naam.trim()}! Doe je mee met De Spelkast? Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
+            deel(context, "Hoi ${naam.trim()}! Doe je mee met De Spelkast? Elke dag zes puzzels, en spellen als Scrabble en Zeeslag tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
             naam = ""; email = ""
             staat.ververs()
         }

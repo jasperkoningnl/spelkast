@@ -92,7 +92,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
             Kop(if (beurt.isEmpty()) "Tegen elkaar" else "Jij bent aan de beurt", Modifier.weight(1f), 21)
             IcoonKnop(Iconen.Plus, "Nieuwe partij", { staat.naar(Scherm.NieuwePartij(null)) })
         }
-        if (beurt.isEmpty()) Klein(if (open.isEmpty()) "Er loopt nog geen partij. Daag iemand uit voor Scrabble of een quiz." else "Je wacht op ${if (open.size == 1) "één partij" else "${open.size} partijen"}.")
+        if (beurt.isEmpty()) Klein(if (open.isEmpty()) "Er loopt nog geen partij. Daag iemand uit voor een van de vier spellen." else "Je wacht op ${if (open.size == 1) "één partij" else "${open.size} partijen"}.")
         beurt.forEach { Tussen(8); PartijRegel(staat, t, it) }
         Tussen(10)
     }

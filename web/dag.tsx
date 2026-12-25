@@ -1,12 +1,15 @@
 "use client";
 import { PointerEvent as Wijs, useEffect, useMemo, useRef, useState } from "react";
 import { beoordeel, Kleur } from "@/lib/spellen/woordle-regels";
+import { Kroontjes } from "./kroontjes";
+import { Prikker } from "./prikker";
 import { UITLEG } from "./schermen";
 import { ApiFout, DagInfo, DagStand, deel, duur, isWoord, Los, mv, schudden, Thuis, useStaat } from "./staat";
 import { Blad, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Patroon, Pil, Schuif, spelKleur } from "./ui";
 
-type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void };
-const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5 };
+export type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void; wacht: (ja: boolean) => void }; // wacht houdt de uitslag nog even achter
+const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes };
+const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"] };
 
 export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   const st = useStaat();
@@ -52,6 +55,8 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
     })();
     return () => void (weg = true);
   }, [zetten]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [wacht, zetWacht] = useState(false);
+  const af = !!stand?.klaar && !wacht;
   const loopt = !!stand && !stand.klaar;
   useEffect(() => {
     if (!loopt) return;
@@ -59,13 +64,14 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
     return () => clearInterval(k);
   }, [loopt]);
 
+  useEffect(() => { if (af) document.querySelector(".schuif")?.scrollTo(0, 0); }, [af]);
   const Toon = SPELLEN[id];
   return (
     <Blad titel={info.naam} rechts={stand && <span className="klok">{duur(stand.klaar ? stand.ms : stand.ms + nu - ijk)}</span>}>
       {!gestart ? <Voorkant info={info} start={() => zetGestart(true)} /> : !stand ? <Laden fout={fout} opnieuw={() => zetPoging(poging + 1)} /> : (
         <Schuif>
-          {stand.klaar && <Uitslag t={t} info={info} s={stand} />}
-          <Toon puzzel={stand.puzzel} zetten={zetten} klaar={stand.klaar} doe={(z) => !stand.klaar && zetZetten([...zetten, z])} zeg={(x) => st.zeg(x)} />
+          {af && <Uitslag t={t} info={info} s={stand} />}
+          <Toon puzzel={stand.puzzel} zetten={zetten} klaar={stand.klaar} doe={(z) => !stand.klaar && zetZetten([...zetten, z])} zeg={(x) => st.zeg(x)} wacht={zetWacht} />
         </Schuif>
       )}
     </Blad>
@@ -87,10 +93,10 @@ function Uitslag({ t, info, s }: { t: Thuis; info: DagInfo; s: DagStand }) {
   const bonus = info.uitslagen.find((u) => u.lid === t.ik.id)?.bonus ?? 0;
   return (
     <Kaart kleur={spelKleur(info.id)} stijl={{ marginBottom: 18 }}>
-      <Kop maat={26}>{s.gewonnen ? "Opgelost" : "Niet gelukt"}</Kop>
+      <Kop maat={26}>{(TITEL[info.id] ?? ["Opgelost", "Niet gelukt"])[s.gewonnen ? 0 : 1]}</Kop>
       <div>{s.samenvatting}, in {duur(s.ms)}. {s.punten + bonus} punten{bonus > 0 ? `, waarvan ${bonus} voor snelheid.` : "."}</div>
       {info.uitslagen.length > 1 && <div style={{ marginTop: 12 }}>{info.uitslagen.map((u, i) => (
-        <div key={u.lid} className="rij midden regel"><b>{i + 1}</b><Gezicht lid={st.lid(u.lid)} maat={28} rand /><b style={{ flex: 1 }}>{u.lid === t.ik.id ? "Jij" : st.lid(u.lid).naam}</b><span>{u.gewonnen ? duur(u.ms) : "niet gelukt"}</span><b style={{ minWidth: 30, textAlign: "right" }}>{u.punten + u.bonus}</b></div>
+        <div key={u.lid} className="rij midden regel"><b>{i + 1}</b><Gezicht lid={st.lid(u.lid)} maat={28} rand /><b style={{ flex: 1 }}>{u.lid === t.ik.id ? "Jij" : st.lid(u.lid).naam}</b><span>{u.gewonnen || info.id === "prikker" ? duur(u.ms) : "niet gelukt"}</span><b style={{ minWidth: 30, textAlign: "right" }}>{u.punten + u.bonus}</b></div>
       ))}</div>}
       <Knop icoon="deel" kleur="rgba(0,0,0,.24)" stijl={{ marginTop: 12 }} op={() => deel(st, `${info.naam} van ${Number(s.dag.slice(8))}-${Number(s.dag.slice(5, 7))}: ${s.samenvatting}, ${duur(s.ms)}\n${s.emoji}`)}>Deel zonder te verklappen</Knop>
     </Kaart>

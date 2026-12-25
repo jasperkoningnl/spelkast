@@ -9,6 +9,8 @@ export type Oordeel = { klaar: boolean; gewonnen: boolean; punten: number; samen
 export type Dagspel<P = unknown, Z = unknown> = {
   id: string;
   naam: string;
+  // Maakt elke dag zelf een nieuwe puzzel; voorraad en bron doen dan niet mee.
+  eindeloos?: boolean;
   // Alle puzzels in de voorraad. "datums" (MM-DD) legt een puzzel vast op een dag.
   voorraad: () => { id: string; datums?: string[] }[];
   maak: (bron: string, dag: string) => P;
@@ -29,6 +31,7 @@ export type Duel<S = unknown> = {
   zet: (stand: S, speler: number, zet: Record<string, unknown>, nu: number, rng: Rng) => S;
   beeld: (stand: S, speler: number, nu: number) => unknown;
   aanZet: (stand: S) => number[];
-  beurtSleutel: (stand: S) => string; // verandert als er een nieuwe melding nodig is
+  // Verandert als deze speler een nieuwe melding moet krijgen. Krijgt de stand zonder "lijnen", want tekeningen zijn groot.
+  beurtSleutel: (stand: S, speler: number) => string;
   uitslag: (stand: S) => Uitslag | null;
 };

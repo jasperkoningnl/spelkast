@@ -1,3 +1,4 @@
+export type Rng = () => number;
 // Voorspelbare toevalsgenerator: dezelfde sleutel geeft altijd dezelfde reeks.
 
 export function hashTekst(s: string): number {

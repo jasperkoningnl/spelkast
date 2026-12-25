@@ -26,6 +26,8 @@ class Opslag(context: Context) {
     var gemeld: Set<String>?
         get() = p.getStringSet("gemeld", null)
         set(v) = p.edit().putStringSet("gemeld", v).apply()
+    fun lees(k: String): String? = p.getString(k, null)
+    fun bewaar(k: String, v: String?) = p.edit().putString(k, v).apply()
     var meldingGevraagd: Boolean
         get() = p.getBoolean("meldingGevraagd", false)
         set(v) = p.edit().putBoolean("meldingGevraagd", v).apply()

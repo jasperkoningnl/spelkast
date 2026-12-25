@@ -63,17 +63,18 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     Kop("Samen", maat = 30)
     Klein("Speel om de beurt, wanneer het jou uitkomt.")
     Tussen(16)
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-        t.duels.filter { Spelregister.kent(it.id) }.forEach { d ->
+    t.duels.filter { Spelregister.kent(it.id) }.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
+        rij.forEach { d ->
             Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(spelKleur(d.id)).clickable(role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }) {
                 DoosTegel(d.id, Modifier.fillMaxWidth().size(104.dp))
                 Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 13.dp)) {
                     Kop(d.naam, maat = 21, kleur = Color.White)
-                    Klein("${d.min} tot ${d.max} spelers", kleur = Color.White)
+                    Klein("${if (d.min == d.max) "${d.min}" else "${d.min} tot ${d.max}"} spelers", kleur = Color.White)
                 }
             }
         }
-    }
+        if (rij.size == 1) Box(Modifier.weight(1f))
+    } }
     val (af, open) = t.partijen.partition { it.klaar }
     val mijn = open.filter { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
     listOf("Jij bent aan de beurt" to mijn, "Wachten op de ander" to open - mijn.toSet(), "Afgelopen" to af).forEach { (kop, lijst) ->
@@ -96,8 +97,8 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
     val anderen = t.leden.filter { it.actief && it.id != t.ik.id }
     Blad(staat, "Nieuwe partij") {
         Schuif(Modifier.weight(1f)) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                duels.forEach { x ->
+            duels.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
+                rij.forEach { x ->
                     val aan = x.id == spel
                     Row(
                         Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(x.id) else K.lijn, if (aan) 3.dp else 1.dp)
@@ -108,8 +109,8 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
                         Text(x.naam, Modifier.padding(start = 10.dp), fontWeight = FontWeight.Bold)
                     }
                 }
-            }
-            Tussen(8)
+                if (rij.size == 1) Box(Modifier.weight(1f))
+            } }
             Klein(Spelregister.duelUitleg(spel))
             Tussen(20)
             Kop("Met wie?", maat = 20)
@@ -120,7 +121,7 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(spel) else K.lijn, if (aan) 3.dp else 1.dp)
                         .clickable(role = Role.Checkbox) {
-                            gekozen = if (aan) gekozen - l.id else if (gekozen.size + 1 < d.max) gekozen + l.id else gekozen.also { staat.melding = "${d.naam} speel je met hoogstens ${d.max} mensen." }
+                            gekozen = if (aan) gekozen - l.id else if (gekozen.size + 1 < d.max) gekozen + l.id else gekozen.also { staat.melding = if (d.max == 2) "${d.naam} speel je met z'n tweeën." else "${d.naam} speel je met hoogstens ${d.max} mensen." }
                         }.semantics { selected = aan }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

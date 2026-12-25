@@ -44,7 +44,7 @@ export async function nieuwePartij(door: number, spelId: string, anderen: unknow
   const [{ n }] = await sql("select count(*)::int as n from leden where id = any($1) and actief and bevestigd", [spelers]);
   if (n !== spelers.length) throw new Spelfout("Een van deze spelers bestaat niet.");
   const eerder = await sql(
-    "select p.stand from partijen p where p.spel = $1 and exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = any($2)) order by p.id desc limit 40",
+    "select p.stand - 'lijnen' as stand from partijen p where p.spel = $1 and exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = any($2)) order by p.id desc limit 40",
     [spelId, spelers],
   );
   const stand = d.begin(spelers, rng, eerder.map((e) => e.stand).reverse());
@@ -68,7 +68,12 @@ const naarBuiten = (id: number, d: Duel, stand: unknown, versie: number, lid: nu
   beeld: d.beeld(stand, lid, Date.now()),
 });
 
-export async function haalPartij(lid: number, id: number) {
+// Met de versie die je al hebt, komt er alleen iets terug als er iets veranderd is.
+export async function haalPartij(lid: number, id: number, versie?: number) {
+  if (versie) {
+    const [v] = await sql("select p.versie from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
+    if (v?.versie === versie) return { gelijk: true };
+  }
   const [p] = await sql("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
   if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
   return naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid);
@@ -89,7 +94,7 @@ export async function zetInPartij(lid: number, id: number, zet: Record<string, u
 
 export async function mijnPartijen(lid: number) {
   const rijen = await sql(
-    `select p.id, p.spel, p.status, p.stand, p.door, p.bijgewerkt,
+    `select p.id, p.spel, p.status, p.stand - 'lijnen' as stand, p.door, p.bijgewerkt,
        (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
      from partijen p where exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = $1)
        and (p.status = 'bezig' or p.bijgewerkt > now() - interval '14 days')
@@ -102,7 +107,7 @@ export async function mijnPartijen(lid: number) {
     klaar: p.status === "klaar",
     door: p.door as number,
     bijgewerkt: new Date(p.bijgewerkt).getTime(),
-    sleutel: duel(p.spel)?.beurtSleutel(p.stand) ?? "",
+    sleutel: duel(p.spel)?.beurtSleutel(p.stand, lid) ?? "",
     spelers: p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null }[],
   }));
 }

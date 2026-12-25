@@ -1,0 +1,16 @@
+"use client";
+import { Partij, Thuis, useStaat } from "./staat";
+import { Gezicht, Kaart, Kop, spelKleur } from "./ui";
+
+export function EindUitslag({ t, p }: { t: Thuis; p: Partij }) {
+  const st = useStaat();
+  const u = p.uitslag;
+  if (!u) return null;
+  const eersten = u.filter((x) => x.plek === 1);
+  return (
+    <Kaart kleur={spelKleur(p.spel)} stijl={{ marginBottom: 14 }}>
+      <Kop maat={25} stijl={{ marginBottom: 8 }}>{eersten.length > 1 ? "Gelijkspel" : eersten[0].speler === t.ik.id ? "Jij hebt gewonnen" : `${st.lid(eersten[0].speler).naam} heeft gewonnen`}</Kop>
+      {u.map((x) => <div key={x.speler} className="rij midden regel"><Gezicht lid={st.lid(x.speler)} maat={28} rand /><b style={{ flex: 1 }}>{x.speler === t.ik.id ? "Jij" : st.lid(x.speler).naam}</b><b>{x.score}</b><span>+{x.punten} punten</span></div>)}
+    </Kaart>
+  );
+}

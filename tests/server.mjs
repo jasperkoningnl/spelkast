@@ -38,11 +38,11 @@ const M = (await ok("POST", "inlog/link", null, { t: (await login("martijn@test.
 assert.equal((await roep("GET", "beheer", H)).s, 403);
 
 for (const [t, wacht] of [[A, 0], [H, 1100]]) {
-  for (const spel of ["woordle", "verbanden", "strengen", "top5"]) {
+  for (const spel of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"]) {
     const b = await ok("POST", `dag/${spel}/begin`, t);
     await new Promise((k) => setTimeout(k, wacht));
     const p = b.puzzel;
-    const z = spel === "woordle" ? ["appel", p.antwoord] : spel === "verbanden" ? p.groepen.map((g) => g.woorden) : spel === "strengen" ? p.woorden.map((w) => ({ t: "w", w: w.woord })) : [p.top.map((o) => o.naam)];
+    const z = spel === "woordle" ? ["appel", p.antwoord] : spel === "verbanden" ? p.groepen.map((g) => g.woorden) : spel === "strengen" ? p.woorden.map((w) => ({ t: "w", w: w.woord })) : spel === "top5" ? [p.top.map((o) => o.naam)] : spel === "prikker" ? p.plaatsen.map((x) => [x.lat, x.lon]) : [{ t: "h", r: 0 }, { t: "k", k: p.oplossing }];
     const half = await ok("POST", `dag/${spel}/zetten`, t, { dag: b.dag, zetten: z.slice(0, Math.max(0, z.length - 1)) });
     assert.equal(half.klaar, false);
     const u = await ok("POST", `dag/${spel}/zetten`, t, { dag: b.dag, zetten: z });
@@ -72,6 +72,37 @@ const s = await ok("POST", "partijen", A, { spel: "scrabble", spelers: [ids.Hild
 assert.equal(s.beeld.rek.length, 7);
 assert.equal((await roep("GET", `partijen/${s.id}`, M)).s, 404, "meekijken mag niet");
 assert.equal((await roep("POST", "partijen", A, { spel: "scrabble", spelers: [] })).s, 400);
+const zet = (id, t, z) => ok("POST", `partijen/${id}/zet`, t, { zet: z });
+let k = await ok("POST", "partijen", A, { spel: "krabbel", spelers: [ids.Hilda, ids.Martijn] });
+const lijnen = [[0, 20, 100, 100, 900, 900], [1, 8, 100, 900, 900, 100]];
+assert.equal((await roep("POST", `partijen/${k.id}/zet`, A, { zet: { soort: "teken", nr: k.beeld.teken.nr, keuze: 0, lijnen: [[0, 20, -5, 1]] } })).s, 400);
+for (const t of [A, H, M]) for (let i = 0; i < 2; i++) {
+  const v = await ok("GET", `partijen/${k.id}`, t);
+  await zet(k.id, t, { soort: "teken", nr: v.beeld.teken.nr, keuze: i, lijnen });
+}
+const woord = Object.fromEntries((await Promise.all([A, H, M].map((t) => ok("GET", `partijen/${k.id}`, t)))).flatMap((v) => v.beeld.galerij.map((g) => [g.nr, g.woord])));
+assert.equal(Object.keys(woord).length, 6, "ieder ziet alleen de eigen woorden");
+for (const t of [A, H, M]) for (let i = 0; i < 4; i++) {
+  const v = await ok("GET", `partijen/${k.id}`, t);
+  assert(!JSON.stringify(v.beeld.raad).includes(woord[v.beeld.raad.nr]), "het woord lekt niet");
+  k = await zet(k.id, t, t === M && i ? { soort: "opgeven", nr: v.beeld.raad.nr } : { soort: "raad", nr: v.beeld.raad.nr, tekst: woord[v.beeld.raad.nr] });
+}
+assert(k.klaar && k.uitslag.length === 3 && k.uitslag[2].speler === ids.Martijn, JSON.stringify(k.uitslag));
+assert.deepEqual(await ok("GET", `partijen/${k.id}?versie=${k.versie}`, A), { gelijk: true });
+
+let zee = await ok("POST", "partijen", A, { spel: "zeeslag", spelers: [ids.Hilda] });
+const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [40, 41]], doel = vloot.flat();
+for (const t of [A, H]) zee = await zet(zee.id, t, { soort: "vloot", schepen: vloot });
+assert(!JSON.stringify(zee.beeld.gezonken).includes("4"), "vloot lekt niet");
+const wie = { [th.ik.id]: A, [ids.Hilda]: H }, stand = { [th.ik.id]: 0, [ids.Hilda]: 0 };
+while (!zee.klaar) {
+  const p = zee.aanZet[0], n = (await ok("GET", `partijen/${zee.id}`, wie[p])).beeld.schoten;
+  const vrij = [...doel, 50, 51, 52].slice(stand[p], stand[p] + n);
+  stand[p] += n;
+  zee = await zet(zee.id, wie[p], { soort: "vuur", cellen: vrij });
+}
+assert.deepEqual(zee.uitslag.map((x) => x.score)[0], 17);
+assert.equal((await roep("POST", "partijen", A, { spel: "zeeslag", spelers: [ids.Hilda, ids.Martijn] })).s, 400);
 const m = await ok("GET", "meldingen", H);
 console.log(m.meldingen);
 await ok("POST", "suggesties", H, { tekst: "Schaken!" });

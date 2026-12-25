@@ -74,11 +74,11 @@ async function suggesties(lid: Lid) {
 }
 
 // Na een zet krijgen de anderen bericht; wie zelf speelt, ziet het al.
-function naBeurt<T extends { id: number }>(speler: number, partij: T): T {
+function naBeurt<T>(speler: number, nr: number, partij: T): T {
   after(async () => {
     try {
       await vinkAf(speler);
-      const mee = await sql("select lid_id from partij_spelers where partij_id = $1 and lid_id <> $2", [partij.id, speler]);
+      const mee = await sql("select lid_id from partij_spelers where partij_id = $1 and lid_id <> $2", [nr, speler]);
       await stuurMeldingen(mee.map((m) => m.lid_id));
     } catch (e) {
       console.error("Meldingen", e);
@@ -120,12 +120,14 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       const p = url.searchParams.get("periode");
       return maakStand((["week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
     }
-    case "POST partijen":
-      return naBeurt(lid.id, await haalPartij(lid.id, await nieuwePartij(lid.id, String(l.spel), l.spelers)));
+    case "POST partijen": {
+      const id = await nieuwePartij(lid.id, String(l.spel), l.spelers);
+      return naBeurt(lid.id, id, await haalPartij(lid.id, id));
+    }
     case "GET partijen/#":
-      return haalPartij(lid.id, nr);
+      return haalPartij(lid.id, nr, Number(url.searchParams.get("versie")) || undefined);
     case "POST partijen/#/zet":
-      return naBeurt(lid.id, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
+      return naBeurt(lid.id, nr, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
     case "GET webpush":
       return { sleutel: await openbareSleutel() };
     case "POST webpush":

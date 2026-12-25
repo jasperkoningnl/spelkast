@@ -10,6 +10,10 @@ export const UITLEG: Record<string, string> = {
   strengen: "Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.",
   top5: "Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.",
   scrabble: "Leg om de beurt een woord. Woorden worden nagekeken met de lijst van OpenTaal.",
+  prikker: "Prik vijf plaatsen op een kaart zonder namen, van makkelijk naar lastig. Hoe dichterbij, hoe meer punten. De laatste twee tellen driedubbel.",
+  kroontjes: "Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.",
+  krabbel: "Teken een woord en laat de anderen raden wat het is. Je tekent en raadt wanneer het jou uitkomt.",
+  zeeslag: "Leg je vloot klaar en breng die van de ander tot zinken. Je schiet drie keer per beurt.",
   quiz: "Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.",
 };
 const kent = (id: string) => id in UITLEG;
@@ -54,7 +58,7 @@ export function Inloggen() {
   });
   return (
     <div className="inlog">
-      <div className="inlog-boven"><Kop maat={44} kleur="#fff">De Spelkast</Kop><p>Elke dag vier puzzels, en de rest van de familie om van te winnen.</p><Plank /></div>
+      <div className="inlog-boven"><Kop maat={44} kleur="#fff">De Spelkast</Kop><p>Elke dag zes puzzels, en de rest van de familie om van te winnen.</p><Plank /></div>
       <div className="inlog-onder"><div>
         {uitleg ? (
           <>
@@ -139,7 +143,7 @@ export function Vandaag({ t }: { t: Thuis }) {
         </div>
       ))}
       <div className="rij midden"><Kop maat={21} stijl={{ flex: 1 }}>{beurt.length ? "Jij bent aan de beurt" : "Tegen elkaar"}</Kop><IcoonKnop n="plus" naam="Nieuwe partij" op={() => st.naar({ s: "nieuw" })} /></div>
-      {!beurt.length && <Klein>{open.length ? `Je wacht op ${open.length === 1 ? "één partij" : `${open.length} partijen`}.` : "Er loopt nog geen partij. Daag iemand uit voor Scrabble of een quiz."}</Klein>}
+      {!beurt.length && <Klein>{open.length ? `Je wacht op ${open.length === 1 ? "één partij" : `${open.length} partijen`}.` : "Er loopt nog geen partij. Daag iemand uit voor een van de vier spellen."}</Klein>}
       <div className="lijst">{beurt.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div>
     </Schuif>
   );
@@ -172,11 +176,11 @@ export function Samen({ t }: { t: Thuis }) {
     <Schuif>
       <Kop maat={30}>Samen</Kop>
       <Klein>Speel om de beurt, wanneer het jou uitkomt.</Klein>
-      <div className="rij" style={{ margin: "16px 0 0", gap: 12 }}>
+      <div className="tweeop" style={{ marginTop: 16 }}>
         {t.duels.filter((d) => kent(d.id)).map((d) => (
           <button type="button" key={d.id} className="dueldoos" style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}>
             <DoosTegel id={d.id} h={68} />
-            <span><span className="kop" style={{ fontSize: 21 }}>{d.naam}</span><br />{d.min} tot {d.max} spelers</span>
+            <span><span className="kop" style={{ fontSize: 21 }}>{d.naam}</span><br />{d.min === d.max ? d.min : `${d.min} tot ${d.max}`} spelers</span>
           </button>
         ))}
       </div>
@@ -197,14 +201,14 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   const kies = (id: number) => {
     if (gekozen.includes(id)) zet(gekozen.filter((x) => x !== id));
     else if (gekozen.length + 1 < d.max) zet([...gekozen, id]);
-    else st.zeg(`${d.naam} speel je met hoogstens ${d.max} mensen.`);
+    else st.zeg(d.max === 2 ? `${d.naam} speel je met z'n tweeën.` : `${d.naam} speel je met hoogstens ${d.max} mensen.`);
   };
   return (
     <Blad titel="Nieuwe partij">
       <Schuif>
-        <div className="rij" role="radiogroup" aria-label="Spel">
+        <div className="tweeop" role="radiogroup" aria-label="Spel">
           {duels.map((x) => (
-            <button type="button" key={x.id} role="radio" aria-checked={x.id === spel} className="keus" style={{ flex: 1, borderColor: x.id === spel ? spelKleur(x.id) : undefined }} onClick={() => { zetSpel(x.id); zet(gekozen.slice(0, x.max - 1)); }}>
+            <button type="button" key={x.id} role="radio" aria-checked={x.id === spel} className="keus" style={{ borderColor: x.id === spel ? spelKleur(x.id) : undefined }} onClick={() => { zetSpel(x.id); zet(gekozen.slice(0, x.max - 1)); }}>
               <DoosTegel id={x.id} maat={44} /><b>{x.naam}</b>
             </button>
           ))}
@@ -272,7 +276,7 @@ export function StandScherm({ t }: { t: Thuis }) {
         </div>
         {s.snelste.length > 0 && <><Kop maat={20} stijl={{ margin: "22px 0 8px" }}>Snelste oplossers</Kop><Kaart stijl={{ padding: 14 }}>{s.snelste.map((x) => <div key={x.spel} className="rij regel"><span style={{ flex: 1 }}>{x.naam}</span><b>{st.lid(x.speler).naam}&ensp;{duur(x.ms)}</b></div>)}</Kaart></>}
         <Knop icoon="deel" op={() => deel(st, s.tekst)} stijl={{ marginTop: 18 }}>Deel deze stand in WhatsApp</Knop>
-        <Klein stijl={{ marginTop: 14 }}>Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij de quiz 60.</Klein>
+        <Klein stijl={{ marginTop: 14 }}>Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.</Klein>
       </>}
     </Schuif>
   );
@@ -339,7 +343,7 @@ export function Profiel({ t }: { t: Thuis }) {
         <Veld waarde={nieuw.naam} op={(n) => zetNieuw({ ...nieuw, naam: n })} naam="Naam" maxLength={20} />
         <Veld waarde={nieuw.email} op={(e) => zetNieuw({ ...nieuw, email: e })} naam="E-mailadres" soort="email" autoComplete="off" />
         <Knop aan={!!nieuw.naam.trim() && nieuw.email.includes("@")} op={() => st.doe(async () => {
-          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met De Spelkast? Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
+          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met De Spelkast? Elke dag zes puzzels, en spellen als Scrabble en Zeeslag tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
           zetB(await st.stuur("beheer/leden", nieuw));
           zetNieuw({ naam: "", email: "" });
           await deel(st, tekst);
@@ -349,7 +353,7 @@ export function Profiel({ t }: { t: Thuis }) {
         <Kaart stijl={{ padding: 14 }}>{b.voorraad.map((v) => <div key={v.spel} className="rij regel"><span style={{ flex: 1 }}>{v.naam}</span><b>nog {v.over} van {v.totaal}</b></div>)}<Klein stijl={{ marginTop: 6 }}>Is een voorraad op, dan komen de oudste puzzels terug.</Klein></Kaart>
       </>}
       <Knop vol={false} stijl={{ marginTop: 26 }} op={async () => { await meldAf(st).catch(() => {}); await st.stuur("uitloggen").catch(() => {}); st.uit(); }}>Uitloggen</Knop>
-      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia.</Klein>
+      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.</Klein>
     </Schuif></Blad>
   );
 }

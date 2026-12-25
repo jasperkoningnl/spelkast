@@ -147,9 +147,9 @@ private fun Balk(staat: Staat, thuis: Thuis) {
 
 /** Basis voor schermen met een terugknop en een titel. */
 @Composable
-fun Blad(staat: Staat, titel: String, rechts: @Composable RowScope.() -> Unit = {}, inhoud: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding()) {
+fun Blad(staat: Staat, titel: String, rechts: @Composable RowScope.() -> Unit = {}, terug: (() -> Unit)? = null, inhoud: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding()) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        IcoonKnop(Iconen.Terug, "Terug", { staat.terug() })
+        IcoonKnop(Iconen.Terug, "Terug", terug ?: { staat.terug() })
         Kop(titel, Modifier.weight(1f), 21)
         rechts()
     }
@@ -158,9 +158,11 @@ fun Blad(staat: Staat, titel: String, rechts: @Composable RowScope.() -> Unit = 
 
 /** Schuifbare inhoud, op brede schermen niet te breed. */
 @Composable
-fun Schuif(modifier: Modifier = Modifier, boven: Boolean = false, inhoud: @Composable ColumnScope.() -> Unit) = Box(modifier.fillMaxSize(), Alignment.TopCenter) {
+fun Schuif(modifier: Modifier = Modifier, boven: Boolean = false, naarBoven: Any? = null, inhoud: @Composable ColumnScope.() -> Unit) = Box(modifier.fillMaxSize(), Alignment.TopCenter) {
+    val schuif = rememberScrollState()
+    LaunchedEffect(naarBoven) { schuif.scrollTo(0) }
     Column(
-        Modifier.widthIn(max = 560.dp).fillMaxSize().verticalScroll(rememberScrollState()).then(if (boven) Modifier.statusBarsPadding() else Modifier).imePadding().padding(horizontal = 18.dp, vertical = 14.dp),
+        Modifier.widthIn(max = 560.dp).fillMaxSize().verticalScroll(schuif).then(if (boven) Modifier.statusBarsPadding() else Modifier).imePadding().padding(horizontal = 18.dp, vertical = 14.dp),
         content = inhoud,
     )
 }

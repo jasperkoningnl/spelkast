@@ -1,10 +1,13 @@
 "use client";
 import { PointerEvent as Wijs, useEffect, useMemo, useRef, useState } from "react";
 import { berekenLeg, N, Tegel, vakSoort, WAARDE } from "@/lib/spellen/scrabble-regels";
+import { EindUitslag } from "./eind";
+import { Krabbel } from "./krabbel";
 import { isWoord, Los, mv, opsomming, Partij, schudden, Thuis, useStaat } from "./staat";
 import { Blad, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Pil, Schuif, spelKleur, Venster } from "./ui";
+import { Zeeslag } from "./zeeslag";
 
-type Duel = { t: Thuis; p: Partij; zet: (z: object) => Promise<Partij | null> };
+export type Duel = { t: Thuis; p: Partij; zet: (z: object) => Promise<Partij | null> };
 
 export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: string }) {
   const st = useStaat();
@@ -18,10 +21,11 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
     let weg = false;
     const kijk = async () => {
       const q = nu.current;
-      if (q && (q.klaar || q.aanZet.includes(t.ik.id) || document.hidden)) return;
+      // Bij Krabbel kan er ook iets bijkomen terwijl jij zelf nog wat te doen hebt.
+      if (q && (q.klaar || (spel !== "krabbel" && q.aanZet.includes(t.ik.id)) || document.hidden)) return;
       try {
-        const n = await st.haal<Partij>(`partijen/${id}`);
-        if (!weg) { neem(n); zetFout(null); }
+        const n = await st.haal<Partij & { gelijk?: true }>(`partijen/${id}${q ? `?versie=${q.versie}` : ""}`);
+        if (!weg) { if (!n.gelijk) neem(n); zetFout(null); }
       } catch (e) {
         if (weg) return;
         if ((e as Los).status === 401) st.fout(e);
@@ -44,21 +48,11 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
     }
   };
   if (!p) return <Blad titel={t.duels.find((d) => d.id === spel)?.naam ?? spel}><Laden fout={fout} opnieuw={() => { zetFout(null); zetPoging(poging + 1); }} /></Blad>;
-  return spel === "scrabble" ? <Scrabble t={t} p={p} zet={zet} /> : <Quiz t={t} p={p} zet={zet} />;
+  const Toon = DUELS[spel];
+  return <Toon t={t} p={p} zet={zet} />;
 }
 
-function EindUitslag({ t, p }: { t: Thuis; p: Partij }) {
-  const st = useStaat();
-  const u = p.uitslag;
-  if (!u) return null;
-  const eersten = u.filter((x) => x.plek === 1);
-  return (
-    <Kaart kleur={spelKleur(p.spel)} stijl={{ marginBottom: 14 }}>
-      <Kop maat={25} stijl={{ marginBottom: 8 }}>{eersten.length > 1 ? "Gelijkspel" : eersten[0].speler === t.ik.id ? "Jij hebt gewonnen" : `${st.lid(eersten[0].speler).naam} heeft gewonnen`}</Kop>
-      {u.map((x) => <div key={x.speler} className="rij midden regel"><Gezicht lid={st.lid(x.speler)} maat={28} rand /><b style={{ flex: 1 }}>{x.speler === t.ik.id ? "Jij" : st.lid(x.speler).naam}</b><b>{x.score}</b><span>+{x.punten} punten</span></div>)}
-    </Kaart>
-  );
-}
+const DUELS: Record<string, (d: Duel) => React.ReactNode> = { scrabble: Scrabble, quiz: Quiz, krabbel: Krabbel, zeeslag: Zeeslag };
 
 // ---------- Quiz
 

@@ -18,6 +18,7 @@ export async function puzzelVan(spel: Dagspel, dag: string): Promise<unknown> {
 }
 
 export function kiesBron(spel: Dagspel, dag: string, gebruikt: string[]): string {
+  if (spel.eindeloos) return dag;
   const alle = spel.voorraad();
   const vast = alle.find((p) => p.datums?.includes(maandDag(dag)) && !gebruikt.slice(-20).includes(p.id));
   if (vast) return vast.id;
@@ -30,7 +31,7 @@ export function kiesBron(spel: Dagspel, dag: string, gebruikt: string[]): string
 
 export async function voorraad() {
   const rijen = await sql("select spel, count(distinct bron)::int as n from puzzels group by spel");
-  return DAGSPELLEN.map((s) => {
+  return DAGSPELLEN.filter((s) => !s.eindeloos).map((s) => {
     const totaal = s.voorraad().length;
     return { spel: s.id, naam: s.naam, totaal, over: Math.max(0, totaal - (rijen.find((r) => r.spel === s.id)?.n ?? 0)) };
   });

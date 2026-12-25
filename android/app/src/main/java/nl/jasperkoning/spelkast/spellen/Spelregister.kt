@@ -14,6 +14,8 @@ class DagSpel(
     val klaar: Boolean,
     val doe: (JsonElement) -> Unit,
     val zeg: (String) -> Unit,
+    /** Houdt de uitslag nog even achter, zolang de speler het laatste antwoord bekijkt. */
+    val wacht: (Boolean) -> Unit,
 )
 
 /** Wat een spel tegen elkaar krijgt. Een zet geeft de nieuwe partij terug, of null als het niet mocht. */
@@ -40,10 +42,14 @@ object Spelregister {
         "verbanden" to Dag("Zestien woorden, vier groepen van vier. Pas op: sommige woorden lijken in meer groepen te passen. Je mag vier fouten maken.") { Verbanden(it) },
         "strengen" to Dag("Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.") { Strengen(it) },
         "top5" to Dag("Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.") { Top5(it) },
+        "prikker" to Dag("Prik vijf plaatsen op een kaart zonder namen, van makkelijk naar lastig. Hoe dichterbij, hoe meer punten. De laatste twee tellen driedubbel.") { Prikker(it) },
+        "kroontjes" to Dag("Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.") { Kroontjes(it) },
     )
     private val duel = mapOf(
         "scrabble" to Duel("Leg om de beurt een woord. Woorden worden nagekeken met de lijst van OpenTaal.") { Scrabble(it) },
         "quiz" to Duel("Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.") { Quiz(it) },
+        "krabbel" to Duel("Teken een woord en laat de anderen raden wat het is. Je tekent en raadt wanneer het jou uitkomt.") { Krabbel(it) },
+        "zeeslag" to Duel("Leg je vloot klaar en breng die van de ander tot zinken. Je schiet drie keer per beurt.") { Zeeslag(it) },
     )
 
     fun kent(id: String) = id in dag || id in duel

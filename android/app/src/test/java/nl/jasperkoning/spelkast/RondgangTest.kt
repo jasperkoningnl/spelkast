@@ -106,6 +106,43 @@ class RondgangTest {
         listOf(t5[1], t5[2]).forEach { tik(it) }; tik("Controleer", true)
         wacht("Opgelost"); foto("14-top5-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
+
+        // Prikker: tikken, vergroten, schuiven
+        tik("Prikker"); wacht("Begin"); foto("40-prik-voor"); tik("Begin"); wacht("Waar ligt"); r.waitUntil(5000) { r.onAllNodesWithTag("kaart").fetchSemanticsNodes().isNotEmpty() }
+        for (i in 0..4) {
+            wacht("${i + 1} van 5")
+            if (i == 1) {
+                r.onNodeWithContentDescription("Vergroot").performClick()
+                r.onNodeWithTag("kaart").performTouchInput { swipe(center, center + androidx.compose.ui.geometry.Offset(-80f, 60f), 200) }
+                r.onNodeWithText("Kies een plek").assertExists()
+                r.onNodeWithTag("kaart").performTouchInput { pinch(center + androidx.compose.ui.geometry.Offset(-40f, 0f), center + androidx.compose.ui.geometry.Offset(-90f, 0f), center + androidx.compose.ui.geometry.Offset(40f, 0f), center + androidx.compose.ui.geometry.Offset(90f, 0f)) }
+                r.onNodeWithText("Kies een plek").assertExists()
+            }
+            r.onNodeWithTag("kaart").performTouchInput { click(androidx.compose.ui.geometry.Offset(width * (0.4f + i * 0.05f), height * 0.5f)) }
+            if (i < 2) foto("41-prik$i")
+            tik("Prik hier"); wacht("van 100."); if (i < 2) foto("42-prikna$i")
+            tik(if (i < 4) "Volgende plaats" else "Bekijk je resultaat")
+        }
+        r.waitUntil(15000) { r.onAllNodesWithText("Goed geprikt").fetchSemanticsNodes().size + r.onAllNodesWithText("Ver ernaast").fetchSemanticsNodes().size > 0 }
+        foto("43-prik-klaar"); r.onNodeWithText("Plaatsen: Wikipedia", true).performScrollTo(); foto("44-prik-lijst")
+        r.onNodeWithContentDescription("Terug").performClick()
+
+        // Kroontjes: tikken, slepen, ongedaan maken en een hint
+        tik("Kroontjes"); wacht("Begin"); tik("Begin"); wacht("kronen")
+        val kp = runBlocking { staat.api.stuur("dag/kroontjes/begin").jsonObject["puzzel"]!!.jsonObject }
+        val kn = kp["n"]!!.jsonPrimitive.int
+        val ko = kp["oplossing"]!!.jsonArray.map { it.jsonPrimitive.int }
+        fun TouchInjectionScope.kv(r: Int, c: Int) = androidx.compose.ui.geometry.Offset((c + 0.5f) * width / kn, (r + 0.5f) * height / kn)
+        fun kroon(rij: Int, c: Int) { repeat(2) { r.onNodeWithTag("kroonbord").performTouchInput { click(kv(rij, c)) }; r.waitForIdle() } }
+        r.onNodeWithTag("kroonbord").performTouchInput { down(kv(kn - 1, 0)); for (c in 1..3) moveTo(kv(kn - 1, c)); up() }
+        foto("45-kroon-kruisjes"); r.onNodeWithContentDescription("Ongedaan maken").performClick()
+        kroon(1, ko[1]); kroon(3, ko[1]); wacht("Rode kronen"); foto("46-kroon")
+        repeat(2) { r.onNodeWithContentDescription("Ongedaan maken").performClick() }
+        r.onNodeWithContentDescription("Terug").performClick(); wacht("Ga verder"); tik("Kroontjes"); wacht("1 van $kn kronen")
+        tik("Hint", true); wacht("2 van $kn kronen")
+        for (q in 2 until kn) kroon(q, ko[q])
+        wacht("Opgelost"); foto("47-kroon-klaar")
+        r.onNodeWithContentDescription("Terug").performClick()
         wacht("Tegen elkaar"); foto("15-vandaag-klaar")
 
         // Quiz
@@ -178,6 +215,66 @@ class RondgangTest {
         r.onNodeWithContentDescription("Vergroot").performClick(); foto("25-scrabble-groot")
         r.onNodeWithContentDescription("Meer").performClick(); foto("26-menu"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick()
+
+        // Zeeslag: opstellen, draaien, slepen en winnen
+        fun zet(a: Api, id: Int, z: JsonObjectBuilder.() -> Unit) = runBlocking { a.stuur("partijen/$id/zet") { put("zet", buildJsonObject(z)) }.als<Partij>() }
+        fun getallen(l: List<Int>) = JsonArray(l.map { JsonPrimitive(it) })
+        wacht("Speel om de beurt"); r.onAllNodesWithText("Zeeslag").onFirst().performScrollTo().performClick(); wacht("Met wie?"); tik("Hilda"); tik("Start Zeeslag"); wacht("Sleep een schip"); foto("50-opstel")
+        tik("Schud")
+        fun TouchInjectionScope.zee(i: Int) = androidx.compose.ui.geometry.Offset((i % 10 + 0.5f) * width / 10f, (i / 10 + 0.5f) * height / 10f)
+        for (i in 0..99 step 7) { r.onNodeWithTag("opstel").performTouchInput { click(zee(i)) }; r.waitForIdle() }
+        for (i in 0..99 step 11) { r.onNodeWithTag("opstel").performTouchInput { down(zee(i)); moveTo(zee(99 - i)); moveTo(zee(44)); up() }; r.waitForIdle() }
+        foto("51-opstel"); tik("Klaar"); wacht("Wacht tot Hilda")
+        val vloot = listOf((0..4).toList(), (10..13).toList(), (20..22).toList(), (30..32).toList(), listOf(98, 99))
+        var zs = zet(h, 3) { put("soort", "vloot"); put("schepen", JsonArray(vloot.map(::getallen))) }
+        val doelen = listOf(98, 99) + vloot.dropLast(1).flatten() + listOf(60, 61, 62)
+        var js = 0; var hs = 0
+        while (!zs.klaar) {
+            zs = runBlocking { h.haal("partijen/3").als() }
+            if (zs.klaar) break
+            val q = zs.beeld["schoten"]!!.jsonPrimitive.int
+            if (zs.aanZet[0] == 2) zs = zet(h, 3) { put("soort", "vuur"); put("cellen", getallen(List(q) { hs++ })) }
+            else {
+                r.waitUntil(20000) { r.onAllNodesWithText("Kies $q vakken").fetchSemanticsNodes().isNotEmpty() }
+                doelen.subList(js, js + q).forEach { i -> r.onNodeWithTag("zee").performTouchInput { click(zee(i)) }; r.waitForIdle() }
+                js += q
+                if (js in 5..6) foto("52-zee")
+                tik("Vuur ($q van $q)"); r.waitUntil(15000) { r.onAllNodesWithText("Vuur (", true).fetchSemanticsNodes().isEmpty() }
+                if (js in 5..6) foto("53-zee")
+                r.mainClock.advanceTimeBy(7100)
+            }
+        }
+        wacht("Jij hebt gewonnen"); foto("54-zee-klaar")
+        r.onNodeWithContentDescription("Terug").performClick()
+
+        // Krabbel: tekenen, weglopen, raden
+        wacht("Speel om de beurt"); r.onAllNodesWithText("Krabbel").onFirst().performScrollTo().performClick(); wacht("Met wie?"); listOf("Hilda", "Martijn", "Lena").forEach { tik(it) }; tik("Start Krabbel")
+        wacht("Maak je tekening"); foto("55-krabbel"); tik("Maak je tekening"); wacht("Wat ga je tekenen?"); foto("56-woorden")
+        val keus = runBlocking { staat.api.haal("partijen/4").jsonObject["beeld"]!!.jsonObject["teken"]!!.jsonObject["keuzes"]!!.jsonArray[0].jsonPrimitive.content }
+        tik(keus)
+        fun haal(vararg pt: Pair<Double, Double>) {
+            r.onNodeWithTag("doek").performTouchInput {
+                val o = pt.map { androidx.compose.ui.geometry.Offset((it.first * width).toFloat(), (it.second * height).toFloat()) }
+                down(o[0]); o.drop(1).forEach { moveTo(it) }; up()
+            }
+            r.waitForIdle()
+        }
+        haal(*Array(41) { 0.5 + 0.3 * kotlin.math.cos(it * 0.157) to 0.5 + 0.3 * kotlin.math.sin(it * 0.157) })
+        r.onNodeWithContentDescription("rood").performClick(); r.onNodeWithContentDescription("dik").performClick(); haal(0.38 to 0.58, 0.45 to 0.65, 0.55 to 0.65, 0.62 to 0.58)
+        r.onNodeWithContentDescription("blauw").performClick(); haal(0.4 to 0.42); haal(0.6 to 0.42); foto("57-tekenen")
+        r.onNodeWithContentDescription("Terug").performClick(); tik("Maak je tekening"); wacht("Teken: $keus"); foto("58-bewaard")
+        tik("Klaar"); wacht("0 van 3 goed"); foto("59-galerij")
+        val hb = runBlocking { h.haal("partijen/4").als<Partij>().beeld }
+        val lijnen = hb["raad"]!!.jsonObject["lijnen"]!!.jsonArray
+        check(lijnen.size == 4) { "vier lijnen, niet ${lijnen.size}" }
+        val hw = hb["teken"]!!.jsonObject
+        zet(h, 4) { put("soort", "teken"); put("nr", hw["nr"]!!); put("keuze", 0); put("lijnen", lijnen) }
+        r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Raad de tekening van Hilda").fetchSemanticsNodes().isNotEmpty() }
+        tik("Raad de tekening van Hilda"); wacht("nog 3 gokken")
+        r.onNodeWithText("Wat is het?", true).performTextInput("zeppelin"); foto("60-raden"); tik("Raad"); wacht("nog 2 gokken")
+        r.onNodeWithText("Wat is het?", true).performTextInput(hw["keuzes"]!!.jsonArray[0].jsonPrimitive.content); tik("Raad"); wacht("70 punten voor jou"); foto("61-goed")
+        tik("Verder"); wacht("Tekeningen"); tik(keus); wacht("nog niet"); foto("62-groot"); tik("Sluiten")
+        r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
 
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Deel deze stand"); foto("27-stand")
         r.onAllNodesWithText("Hilda").onFirst().performClick(); foto("28-stand-open")

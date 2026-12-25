@@ -1,9 +1,15 @@
+import { KRABBEL } from "@/data/krabbel";
+import { PLAATSEN } from "@/data/plaatsen";
 import { QUIZ } from "@/data/quiz";
 import { STRENGEN } from "@/data/strengen";
 import { TOP5 } from "@/data/top5";
 import { VERBANDEN, VerbandenBron } from "@/data/verbanden";
 import { WOORDLE } from "@/data/woordle";
 import { controleerPuzzel, maakStrengen } from "./spellen/strengen";
+import { datumSleutel, plusDagen } from "./datum";
+import { plat } from "./spellen/krabbel-regels";
+import { maakKroontjes, oplossingen as kroonOplossingen } from "./spellen/kroontjes";
+import { maakPrikker } from "./spellen/prikker";
 import { isWoord } from "./woordenboek";
 
 export type Controle = { naam: string; aantal: string; fouten: string[] };
@@ -99,5 +105,30 @@ export function controleer(): Controle[] {
       ...QUIZ.filter((q) => q.fout.length !== 3 || new Set([q.goed, ...q.fout]).size !== 4).map((q) => `${q.id}: geen vier verschillende antwoorden`),
     ],
   });
+
+  const plaatsen = Object.entries(PLAATSEN);
+  uit.push({
+    naam: "Prikker",
+    aantal: `${plaatsen.reduce((n, [, l]) => n + l.length, 0)} plaatsen`,
+    fouten: [
+      ...plaatsen.flatMap(([k, l]) => dubbel(l.map((p) => `${k} ${p[0]}`))),
+      ...Array.from({ length: 60 }, (_, i) => plusDagen("2027-01-01", i)).flatMap((d) => (new Set(maakPrikker(d).plaatsen.map((p) => p.naam)).size === 5 ? [] : [`${d}: dubbele plaats`])),
+    ],
+  });
+  uit.push({
+    naam: "Kroontjes",
+    aantal: "7 puzzels op proef",
+    fouten: Array.from({ length: 7 }, (_, i) => plusDagen(datumSleutel(), i + 1)).flatMap((d) => {
+      try {
+        const p = maakKroontjes(d);
+        const o = kroonOplossingen(p.n, p.vakken);
+        return o.length === 1 && String(o[0]) === String(p.oplossing) ? [] : [`${d}: ${o.length} oplossingen`];
+      } catch (e) {
+        return [(e as Error).message];
+      }
+    }),
+  });
+  const woorden = KRABBEL.flat().flatMap((w) => [w.woord, ...w.ook]);
+  uit.push({ naam: "Krabbel", aantal: `${KRABBEL.flat().length} woorden`, fouten: [...dubbel(woorden), ...KRABBEL.flat().filter((w) => plat(w.woord).length < 2 || /\s/.test(w.woord)).map((w) => `${w.woord} mag niet`)] });
   return uit;
 }

@@ -43,6 +43,7 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
     var ijk by remember { mutableLongStateOf(0L) } // klok van de telefoon toen de server zijn tijd gaf
     var nu by remember { mutableLongStateOf(0L) }
     var fout by remember { mutableStateOf<String?>(null) }
+    var wacht by remember { mutableStateOf(false) }
     var poging by remember { mutableStateOf(0) }
 
     LaunchedEffect(gestart, poging) {
@@ -87,9 +88,9 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
             Spelregister.dagUitleg(id) == null -> Laden("Dit spel is nieuw. Installeer de nieuwste versie van de app om het te spelen.") { staat.terug() }
             !gestart -> Voorkant(id, info) { gestart = true }
             s == null -> Laden(fout) { poging++ }
-            else -> Schuif {
-                if (s.klaar) Uitslag(staat, t, info, s)
-                Spelregister.ToonDag(id, DagSpel(s.puzzel, zetten, s.klaar, { if (!s.klaar) zetten = zetten + it }, { staat.melding = it }))
+            else -> Schuif(naarBoven = s.klaar && !wacht) {
+                if (s.klaar && !wacht) Uitslag(staat, t, info, s)
+                Spelregister.ToonDag(id, DagSpel(s.puzzel, zetten, s.klaar, { if (!s.klaar) zetten = zetten + it }, { staat.melding = it }, { wacht = it }))
                 Tussen(24)
             }
         }
@@ -116,7 +117,7 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
     Kaart(kleur = spelKleur(info.id)) {
         val mijn = info.uitslagen.find { it.lid == t.ik.id }
-        Kop(if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
+        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
         Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten + (mijn?.bonus ?: 0)} punten" + (if ((mijn?.bonus ?: 0) > 0) ", waarvan ${mijn!!.bonus} voor snelheid." else "."), color = Color.White)
         if (info.uitslagen.size > 1) {
             Tussen(12)
@@ -125,7 +126,7 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
                     Text("${i + 1}", Modifier.padding(end = 10.dp), color = Color.White, fontWeight = FontWeight.Bold)
                     Gezicht(staat.lid(u.lid), 28.dp, Modifier.randje(androidx.compose.foundation.shape.CircleShape, Color.White, 2.dp))
                     Text(if (u.lid == t.ik.id) "Jij" else staat.lid(u.lid).naam, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text(if (u.gewonnen) duur(u.ms) else "niet gelukt", color = Color.White)
+                    Text(if (u.gewonnen || info.id == "prikker") duur(u.ms) else "niet gelukt", color = Color.White)
                     Text("${u.punten + u.bonus}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
                 }
             }

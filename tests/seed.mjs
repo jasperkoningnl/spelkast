@@ -12,7 +12,7 @@ let z = 7;
 const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
 for (let k = 5; k >= 0; k--)
   for (const id of [1, 2, 3, 4, 5, 6])
-    for (const s of ["woordle", "verbanden", "strengen", "top5"]) {
+    for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"]) {
       if ((k === 0 && (id === 1 || (id === 4 && s !== "woordle"))) || (id === 3 && k === 2) || rnd() < 0.12) continue;
       const w = rnd() > 0.15;
       await c.query("insert into dagspellen (lid_id,spel,dag,klaar,ms,gewonnen,punten,zetten,samenvatting) values ($1,$2,$3,true,$4,$5,$6,'[]','')", [id, s, dag(k), Math.round(40000 + rnd() * 300000), w, w ? 60 + Math.round(rnd() * 4) * 10 : 20]);

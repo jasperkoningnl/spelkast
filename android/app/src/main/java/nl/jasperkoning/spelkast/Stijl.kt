@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
@@ -94,6 +95,10 @@ fun spelKleur(id: String) = when (id) {
     "top5" -> Color(0xFFD9701A)
     "scrabble" -> Color(0xFFC93A33)
     "quiz" -> Color(0xFFB9357F)
+    "prikker" -> Color(0xFF0B757C)
+    "kroontjes" -> Color(0xFF86630A)
+    "krabbel" -> Color(0xFF4C55B5)
+    "zeeslag" -> Color(0xFF27496D)
     else -> Color(0xFF56696D)
 }
 
@@ -240,6 +245,46 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             )
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
+        // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
+        "prikker", "kroontjes", "krabbel", "zeeslag" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+            val y = h / w * 100
+            fun pad(d: String) = PathParser().parsePathString(d).toPath()
+            fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            fun trek(d: String, l: Pair<Color, Stroke>) = drawPath(pad(d), l.first, style = l.second)
+            when (id) {
+                "prikker" -> {
+                    val q = y * 0.36f
+                    listOf(1f, 0.72f, 0.44f).forEach { f ->
+                        drawPath(pad("M${62 - 46 * f} ${q + 4 * f}C${62 - 50 * f} ${q - 24 * f} ${62 - 14 * f} ${q - 34 * f} ${62 + 8 * f} ${q - 26 * f}S${62 + 52 * f} ${q - 20 * f} ${62 + 44 * f} ${q + 6 * f}S${62 + 10 * f} ${q + 20 * f} ${62 - 12 * f} ${q + 27 * f}S${62 - 43 * f} ${q + 24 * f} ${62 - 46 * f} ${q + 4 * f}Z"), a(0.16f))
+                    }
+                    val weg = listOf(Offset(14f, q + 20), Offset(30f, q + 10), Offset(44f, q + 14), Offset(62f, q + 2))
+                    weg.zipWithNext { u, v -> val n = ((v - u).getDistance() / 5).toInt(); for (i in 0 until n) drawCircle(a(0.75f), 1.2f, u + (v - u) * (i / n.toFloat())) }
+                    withTransform({ translate(62f, q + 2) }) {
+                        drawPath(pad("M0 0C-3 -9 -12.5 -13 -12.5 -24A12.5 12.5 0 0 1 12.5 -24C12.5 -13 3 -9 0 0Z"), licht)
+                        drawCircle(spelKleur("prikker"), 4.8f, Offset(0f, -24f))
+                    }
+                }
+                "kroontjes" -> {
+                    listOf(14, 14, 32, 32, 20, 14, 32, 32, 20, 20, 8, 8, 32, 20, 26, 8, 8, 26, 26, 26).forEachIndexed { i, x -> drawRoundRect(a(x / 100f), Offset(i % 5 * 20 + 0.8f, i / 5 * 20 + 0.8f), Size(18.4f, 18.4f), CornerRadius(2.4f)) }
+                    listOf(1 to 0, 3 to 1, 0 to 2).forEach { (x, r) -> withTransform({ translate(x * 20f + 2, r * 20f + 2); scale(16f / 24, 16f / 24, Offset.Zero) }) { val k = pad(nl.jasperkoning.spelkast.spellen.KROON); drawPath(k, licht); drawPath(k, licht, style = Stroke(1.6f, join = StrokeJoin.Round)) } }
+                }
+                "krabbel" -> {
+                    val q = y * 0.34f
+                    trek("M6 ${q + 8}C14 ${q - 26} 26 ${q - 20} 22 ${q}S30 ${q + 22} 38 ${q - 4}S50 ${q - 24} 50 ${q - 2}S58 ${q + 20} 67 ${q + 2}", lijn(0.92f, 5f))
+                    trek("M10 ${q + 25}C30 ${q + 19} 52 ${q + 30} 78 ${q + 22}", lijn(0.35f, 4f))
+                    withTransform({ translate(67f, q + 2); rotate(38f, Offset.Zero) }) {
+                        drawPath(pad("M0 0L-5.5 -11V-40H5.5V-11Z"), licht); drawPath(pad("M0 0L-2.4 -4.8H2.4Z"), Color(0xFF17252A)); drawPath(pad("M-5.5 -34H5.5V-40A5.5 4 0 0 0 -5.5 -40Z"), Color(0xFFF7CF2E))
+                    }
+                }
+                else -> {
+                    val s = 100f / 6
+                    for (r in 0..4) for (x in 0..5) drawCircle(a(0.28f), 1.7f, Offset((x + 0.5f) * s, (r + 0.5f) * s))
+                    withTransform({ translate(s, s); scale(s, s, Offset.Zero) }) { drawPath(pad("M.12 .5Q.12 .14 .5 .14H3.25Q3.7 .2 3.92 .5Q3.7 .8 3.25 .86H.5Q.12 .86 .12 .5Z"), licht) }
+                    drawCircle(Color(0xFFC93A33), 5.4f, Offset(s * 2.5f, s * 1.5f)); drawCircle(Color(0xFFC93A33), 5.4f, Offset(s * 3.5f, s * 1.5f))
+                    drawCircle(a(0.8f), 4.6f, Offset(s * 4.5f, s * 0.5f), style = Stroke(1.6f)); drawCircle(a(0.8f), 4.6f, Offset(s * 1.5f, s * 2.5f), style = Stroke(1.6f))
+                }
+            }
+        }
         else -> drawCircle(a(0.25f), w * 0.3f, Offset(w * 0.7f, h * 0.3f))
     }
 }
@@ -264,6 +309,9 @@ object Iconen {
     val Neer = lijnIcoon("M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19")
     val Loep = lijnIcoon("M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13M15.5 15.5L20.5 20.5M10.5 8V13M8 10.5H13")
     val Plus = lijnIcoon("M12 5V19M5 12H19")
+    val Min = lijnIcoon("M5 12H19")
+    val Ongedaan = lijnIcoon("M8.5 5L4 9.5L8.5 14M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H9")
+    val Potlood = lijnIcoon("M4 20L5 15.5L16.5 4L20 7.5L8.5 19ZM14 6.5L17.5 10")
     val Kruis = lijnIcoon("M6 6L18 18M18 6L6 18")
     val Vlam = lijnIcoon("M12 21C8 21 5.5 18.3 5.5 14.8C5.5 11 9 9 9.5 4C12.5 5.5 14 8 14 10.5C14.8 10.1 15.3 9.3 15.5 8.3C17.3 10 18.5 12.3 18.5 14.8C18.5 18.3 16 21 12 21Z", true)
     val Vink = lijnIcoon("M5 12.5L10 17.5L19 7")

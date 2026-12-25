@@ -36,7 +36,7 @@ const terug = () => knop("Terug").click();
 await knop("Woordle", false).click(); await kiek("10-voorkant");
 await knop("Begin").click(); await knop("Raad").waitFor();
 const pz = {}, M = await inlog("martijn@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Jasper onaangeroerd
-for (const s of ["woordle", "verbanden", "strengen", "top5"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
+for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
 const typ = async (w) => { for (const l of w) await knop(l).click(); await knop("Raad").click(); };
 await typ("qqqqq"); await p.getByText("QQQQQ staat niet").waitFor();
 for (let i = 0; i < 5; i++) await knop("Wis letter").click();
@@ -74,6 +74,35 @@ await knop("Controleer (5 over)").click(); await kiek("40-top5");
 await p.locator(".opties").getByRole("button", { name: t5[1], exact: true }).click(); await p.locator(".opties").getByRole("button", { name: t5[0], exact: true }).click();
 await knop("Omlaag").first().click(); await p.locator(".opties").getByRole("button", { name: t5[3], exact: true }).click();
 await knop("Controleer (4 over)").click(); await p.getByText("Opgelost").waitFor(); await kiek("41-top5-af"); await terug();
+
+// Prikker: tikken, vergroten, schuiven
+await knop("Prikker", false).click(); await kiek("42-prik-voor"); await knop("Begin").click();
+const kaart = p.locator("[data-kaart]"); await kaart.waitFor(); await kaart.locator("svg").waitFor();
+for (let i = 0; i < 5; i++) {
+  await p.getByText(`${i + 1} van 5`).waitFor(); await p.waitForTimeout(150);
+  const q = await kaart.boundingBox();
+  if (i === 1) { await knop("Vergroot").click(); await p.mouse.move(q.x + 150, q.y + 150); await p.mouse.down(); await p.mouse.move(q.x + 90, q.y + 190, { steps: 5 }); await p.mouse.up(); assert(await knop("Kies een plek").isDisabled(), "schuiven prikt niet"); }
+  await p.mouse.click(q.x + q.width * (0.4 + i * 0.05), q.y + q.height * 0.5); if (i < 2) await kiek(`43-prik${i}`);
+  await knop("Prik hier").click(); await p.getByText(/van 100\./).waitFor(); if (i < 2) await kiek(`44-prikna${i}`);
+  await knop(i < 4 ? "Volgende plaats" : "Bekijk je resultaat").click();
+}
+await p.getByText(/Goed geprikt|Ver ernaast/).waitFor(); await kiek("45-prik-af"); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 9999)); await kiek("46-prik-lijst"); await terug();
+
+// Kroontjes: tikken, slepen, een hint en herladen
+await knop("Kroontjes", false).click(); await knop("Begin").click();
+const kb = p.locator("[data-kroon]"); await kb.waitFor();
+const kn = pz.kroontjes.n, ko = pz.kroontjes.oplossing;
+const kv = async (r, c) => { const q = await kb.boundingBox(); return [q.x + ((c + 0.5) * q.width) / kn, q.y + ((r + 0.5) * q.height) / kn]; };
+await p.mouse.move(...(await kv(kn - 1, 0))); await p.mouse.down(); await p.mouse.move(...(await kv(kn - 1, 3)), { steps: 8 }); await p.mouse.up();
+assert.equal(await kb.getByRole("button", { name: /kruisje/ }).count(), 4, "slepen zet kruisjes");
+await knop("Ongedaan maken").click(); assert.equal(await kb.getByRole("button", { name: /kruisje/ }).count(), 0);
+const kroon = async (r, c) => { const v = await kv(r, c); await p.mouse.click(...v); await p.mouse.click(...v); };
+await kroon(1, ko[1]); await kroon(3, ko[1]); await kiek("47-kroon");
+await knop("Ongedaan maken").click(); await knop("Ongedaan maken").click();
+await p.reload(); await kb.waitFor(); assert.equal(await kb.getByRole("button", { name: /kroon$/ }).count(), 1, "bord blijft bewaard");
+await knop("Hint", false).click();
+for (let r = 2; r < kn; r++) await kroon(r, ko[r]);
+await p.getByText("Opgelost").waitFor(); await kiek("48-kroon-af"); await terug();
 
 // Scrabble met slepen
 await knop("Samen", false).last().click(); await kiek("50-samen");
@@ -125,6 +154,46 @@ id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "quiz").id;
 for (let nr = 0; nr < 10; nr++) { await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "volgende" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "antwoord", nr, keuze: 0 } }); }
 await terug(); await knop("Quiz met Hilda", false).first().click(); await p.getByText(/gewonnen|Gelijkspel/).first().waitFor(); await kiek("64-quiz-af");
 await p.goBack(); await p.getByText("Speel om de beurt").waitFor();
+
+// Zeeslag: opstellen, draaien, schieten
+await knop("Zeeslag", false).first().click(); await kiek("80-nieuw"); await p.getByRole("checkbox", { name: "Hilda" }).click(); await knop("Start Zeeslag").click();
+const zo = p.locator("[data-zee=opstel]"); await zo.waitFor(); await kiek("81-opstel"); await knop("Schud").click();
+{ const q = await zo.boundingBox(); for (let i = 0; i < 100; i += 7) await p.mouse.click(q.x + ((i % 10) + 0.5) * q.width / 10, q.y + (Math.floor(i / 10) + 0.5) * q.height / 10); await p.mouse.move(q.x + 20, q.y + 20); await p.mouse.down(); await p.mouse.move(q.x + 200, q.y + 200, { steps: 6 }); await p.mouse.up(); }
+await kiek("82-opstel"); await knop("Klaar").click(); await p.getByText("Wacht tot Hilda").waitFor();
+id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "zeeslag").id;
+const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [98, 99]], vl = [98, 99, ...vloot.flat().slice(0, 15), 60, 61, 62];
+let zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vloot", schepen: vloot } }), hs = 0, js = 0;
+await terug(); await knop("Zeeslag met Hilda", false).first().click(); await p.locator("[data-zee=ander]").waitFor();
+for (let q = 0; !zs.klaar; q++) {
+  zs = await api(H, "GET", `partijen/${id}`);
+  if (zs.klaar) break;
+  const n = zs.beeld.schoten;
+  if (zs.aanZet[0] !== zs.beeld.ander) { zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vuur", cellen: Array.from({ length: n }, () => hs++) } }); await terug(); await knop("Zeeslag met Hilda", false).first().click(); }
+  else {
+    for (const i of vl.slice(js, js + n)) await p.locator(".zeevakken button").nth(i).click();
+    js += n; if (js === 5 || js === 6) await kiek("83-richten");
+    await knop(`Vuur (${n} van ${n})`).click(); await p.waitForTimeout(400); if (js === 8 || js === 9) await kiek("84-zee");
+  }
+}
+await p.getByText("Jij hebt gewonnen").waitFor(); await kiek("85-zee-af"); await terug();
+
+// Krabbel: tekenen, herladen, raden
+await knop("Krabbel", false).first().click(); await p.getByRole("checkbox", { name: "Hilda" }).click(); await p.getByRole("checkbox", { name: "Martijn" }).click(); await p.getByRole("checkbox", { name: "Lena" }).click(); await knop("Start Krabbel").click();
+await knop("Maak je tekening").waitFor(); await kiek("90-krabbel");
+id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "krabbel").id;
+await knop("Maak je tekening").click(); await p.getByText("Wat ga je tekenen?").waitFor(); await kiek("91-woorden");
+await p.locator(".woordkeus").first().click();
+const dk = p.locator("[data-doek]"); await dk.waitFor();
+const haal = async (pt) => { const q = await dk.boundingBox(); await p.mouse.move(q.x + pt[0][0] * q.width, q.y + pt[0][1] * q.height); await p.mouse.down(); for (const [x, y] of pt.slice(1)) await p.mouse.move(q.x + x * q.width, q.y + y * q.height); await p.mouse.up(); };
+const cirkel = (x, y, r) => Array.from({ length: 41 }, (_, i) => [x + r * Math.cos(i * 0.157), y + r * Math.sin(i * 0.157)]);
+await haal(cirkel(0.5, 0.5, 0.3)); await p.getByRole("radio", { name: "rood" }).click(); await p.getByRole("radio", { name: "dik", exact: true }).click(); await haal([[0.38, 0.58], [0.45, 0.65], [0.55, 0.65], [0.62, 0.58]]);
+await p.getByRole("radio", { name: "blauw" }).click(); await haal([[0.4, 0.42]]); await haal([[0.6, 0.42]]); await kiek("92-tekenen");
+await p.reload(); await knop("Maak je tekening").click(); assert.equal(await dk.locator("path").count(), 4, "tekening blijft bewaard");
+await knop("Klaar").click(); await p.locator(".galerij button").waitFor(); await kiek("93-galerij");
+const hb = await api(H, "GET", `partijen/${id}`), hw = hb.beeld.teken;
+await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "teken", nr: hw.nr, keuze: 0, lijnen: hb.beeld.raad.lijnen } });
+await knop("Raad de tekening van Hilda").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
+await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await knop("Raad").click(); await p.getByText("70 punten voor jou").waitFor(); await kiek("95-goed"); await knop("Verder").click(); await p.locator(".galerij button").first().click(); await kiek("96-groot"); await knop("Sluiten").click(); await terug();
 
 await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand");
 await knop("Ideeën").click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await knop("Voeg toe").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");

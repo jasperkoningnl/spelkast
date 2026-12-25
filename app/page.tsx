@@ -11,7 +11,7 @@ export default function Voorpagina() {
         ))}
       </div>
       <h1>De Spelkast</h1>
-      <p>Elke dag vier puzzels, en Scrabble en quizzen tegen elkaar. Voor de familie, op Android en iPhone.</p>
+      <p>Elke dag zes puzzels, en spellen als Scrabble en Zeeslag tegen elkaar. Voor de familie, op Android en iPhone.</p>
       <h2>iPhone of iPad</h2>
       <a className="knop" href="/spelen">
         Open De Spelkast

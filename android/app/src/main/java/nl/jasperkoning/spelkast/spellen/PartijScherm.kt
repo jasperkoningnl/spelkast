@@ -9,7 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import nl.jasperkoning.spelkast.*
 
@@ -29,13 +32,14 @@ fun PartijScherm(staat: Staat, t: Thuis, id: Int, spel: String) {
     val leven = LocalLifecycleOwner.current.lifecycle
 
     // Zolang je op de ander wacht, kijken we af en toe of er iets veranderd is.
+    // Bij Krabbel kan er ook iets bijkomen terwijl jij zelf nog wat te doen hebt.
     LaunchedEffect(poging) {
         while (true) {
             val p = partij
-            if (p == null || (!p.klaar && t.ik.id !in p.aanZet && leven.currentState.isAtLeast(Lifecycle.State.RESUMED))) {
+            if (p == null || (!p.klaar && (spel == "krabbel" || t.ik.id !in p.aanZet) && leven.currentState.isAtLeast(Lifecycle.State.RESUMED))) {
                 try {
-                    val na = staat.api.haal("partijen/$id").als<Partij>()
-                    if (na.versie >= (partij?.versie ?: 0)) partij = na
+                    val na = staat.api.haal("partijen/$id" + if (p != null) "?versie=${p.versie}" else "")
+                    if ("gelijk" !in na.jsonObject) na.als<Partij>().let { if (it.versie >= (partij?.versie ?: 0)) partij = it }
                     fout = null
                 } catch (e: ApiFout) {
                     if (e.status == 401) staat.fout(e)
@@ -87,3 +91,10 @@ fun EindUitslag(s: DuelSpel) {
     }
     Tussen(14)
 }
+
+@Composable
+fun Bevestig(titel: String, tekst: String, ja: String, weg: () -> Unit, doe: () -> Unit) = AlertDialog(
+    onDismissRequest = weg, title = { Kop(titel, maat = 21) }, text = { Text(tekst) },
+    confirmButton = { TextButton({ weg(); doe() }) { Text(ja, color = spelKleur("scrabble"), fontWeight = FontWeight.Bold) } },
+    dismissButton = { TextButton(weg) { Text("Terug", color = K.inkt) } },
+)

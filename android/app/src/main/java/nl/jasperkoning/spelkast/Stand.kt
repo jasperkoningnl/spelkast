@@ -128,6 +128,6 @@ fun StandScherm(staat: Staat, t: Thuis) {
         }
         Tussen(18)
         Knop("Deel deze stand in WhatsApp", { deel(context, s.tekst) }, Modifier.fillMaxWidth(), icoon = Iconen.Deel)
-        Klein("Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij de quiz 60.", Modifier.padding(top = 14.dp))
+        Klein("Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.", Modifier.padding(top = 14.dp))
     }
 }

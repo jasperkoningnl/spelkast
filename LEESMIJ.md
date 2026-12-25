@@ -1,6 +1,6 @@
 # De Spelkast
 
-Spellenapp voor de familie: elke dag vier puzzels (Woordle, Verbanden, Strengen, Top 5) en om de beurt Scrabble en quizzen tegen elkaar. Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor de familie: elke dag zes puzzels (Woordle, Verbanden, Strengen, Top 5, Prikker, Kroontjes) en vier spellen tegen elkaar (Scrabble, Quiz, Krabbel, Zeeslag). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
