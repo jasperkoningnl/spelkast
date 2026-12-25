@@ -1,5 +1,6 @@
 import { controleer } from "@/lib/controle";
 import { sql } from "@/lib/db";
+import { testMail } from "@/lib/inlog";
 import { WIJZIGINGEN } from "@/lib/versie";
 import { testSpellen } from "@/lib/zelftest";
 
@@ -15,8 +16,8 @@ export default async function Testresultaten() {
     db = "geen verbinding met de database";
   }
   regels.push({ naam: "Database", aantal: "", fouten: db ? [db] : [] });
-  const mail = !!process.env.SPELKAST_GMAIL_ADRES && !!process.env.SPELKAST_GMAIL_APPWACHTWOORD;
-  regels.push({ naam: "E-mail", aantal: "", fouten: mail ? [] : ["SPELKAST_GMAIL_ADRES of SPELKAST_GMAIL_APPWACHTWOORD ontbreekt"] });
+  const mail = await testMail();
+  regels.push({ naam: "E-mail", aantal: "", fouten: mail ? [mail] : [] });
   regels.push({ naam: "Beheerder", aantal: "", fouten: process.env.SPELKAST_BEHEERDER_EMAIL ? [] : ["SPELKAST_BEHEERDER_EMAIL ontbreekt"] });
   return (
     <main>

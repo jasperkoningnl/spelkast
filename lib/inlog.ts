@@ -21,7 +21,7 @@ async function stuurMail(lid: Lid, code: string, link: string) {
     }
     throw new Spelfout("De e-mail is nog niet ingesteld. Vraag het de beheerder.", 503);
   }
-  const post = nodemailer.createTransport({ service: "gmail", auth: { user: van, pass: wachtwoord.replace(/\s/g, "") } });
+  const post = postbode(van, wachtwoord);
   const naam = lid.naam.replace(/[<>&]/g, "");
   await post.sendMail({
     from: `"De Spelkast" <${van}>`,
@@ -111,4 +111,27 @@ export async function wieIsDit(req: Request): Promise<Lid> {
 
 export async function uitloggen(req: Request) {
   await sql("delete from sessies where hash = $1", [hash((req.headers.get("authorization") || "").replace(/^Bearer /, ""))]);
+}
+
+function postbode(van: string, wachtwoord: string) {
+  return nodemailer.createTransport({ service: "gmail", auth: { user: van, pass: wachtwoord.replace(/\s/g, "") } });
+}
+
+// Meldt zich aan bij Gmail zonder iets te versturen. Hooguit eens per 10 minuten, want de testpagina is openbaar.
+let mailtest: { tot: number; uitkomst: Promise<string> } | null = null;
+export function testMail(): Promise<string> {
+  const van = process.env.SPELKAST_GMAIL_ADRES;
+  const wachtwoord = process.env.SPELKAST_GMAIL_APPWACHTWOORD;
+  if (!van || !wachtwoord) return Promise.resolve("SPELKAST_GMAIL_ADRES of SPELKAST_GMAIL_APPWACHTWOORD ontbreekt");
+  if (!mailtest || mailtest.tot < Date.now()) {
+    const uitkomst = postbode(van, wachtwoord).verify().then(
+      () => "",
+      (e: { code?: string; responseCode?: number }) => {
+        console.error("Mailtest", e.code, e.responseCode);
+        return e.code === "EAUTH" ? "Gmail weigert het adres of het app-wachtwoord" : "geen verbinding met Gmail";
+      },
+    );
+    mailtest = { tot: Date.now() + 600000, uitkomst };
+  }
+  return mailtest.uitkomst;
 }
