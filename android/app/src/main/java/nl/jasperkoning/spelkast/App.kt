@@ -98,7 +98,7 @@ fun Toost(tekst: String?, modifier: Modifier = Modifier, weg: () -> Unit) {
         Text(
             laatste,
             Modifier.navigationBarsPadding().imePadding().padding(start = 20.dp, end = 20.dp, bottom = 90.dp).clip(RoundedCornerShape(14.dp)).background(K.inkt)
-                .clickable(onClick = weg).padding(horizontal = 18.dp, vertical = 13.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                .padding(horizontal = 18.dp, vertical = 13.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = K.papier, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
         )
     }

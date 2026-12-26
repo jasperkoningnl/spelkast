@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 fun Modifier.navPad() = this.navigationBarsPadding()
 
@@ -66,14 +67,14 @@ fun Keuze(opties: List<Pair<String, String>>, nu: String, op: (String) -> Unit) 
 @Composable
 fun StandScherm(staat: Staat, t: Thuis) {
     val context = LocalContext.current
-    var periode by remember { mutableStateOf("week") }
+    var periode by remember { mutableStateOf("dag") }
     var stand by remember { mutableStateOf<StandBeeld?>(null) }
     var open by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(periode) { try { stand = staat.api.haal("stand?periode=$periode").als<StandBeeld>() } catch (e: ApiFout) { staat.fout(e) } }
     Schuif(boven = true) {
         Kop("Stand", maat = 30)
         Tussen(12)
-        Keuze(listOf("week" to "Week", "maand" to "Maand", "alles" to "Altijd"), periode) { periode = it }
+        Keuze(listOf("dag" to "Vandaag", "week" to "Week", "maand" to "Maand", "alles" to "Altijd"), periode) { periode = it }
         val s = stand ?: return@Schuif
         Tussen(16)
         val top = s.rang.maxOfOrNull { it.punten }?.coerceAtLeast(1) ?: 1
@@ -96,6 +97,7 @@ fun StandScherm(staat: Staat, t: Thuis) {
                                 (t.dagspellen.map { it.id } + t.duels.map { it.id }).forEach { id -> r.perSpel[id]?.takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat()).height(7.dp).background(spelKleur(id))) } }
                             }
                         }
+                        if (s.periode == "dag") Klein(if (r.puzzels > 0) "${r.puzzels} van ${t.dagspellen.size} puzzels, gemiddeld ${(r.dagpunten / r.puzzels.toFloat()).roundToInt()}" else "Nog niet gespeeld", Modifier.padding(top = 5.dp))
                     }
                     Kop("${r.punten}", maat = 21)
                 }
@@ -109,7 +111,7 @@ fun StandScherm(staat: Staat, t: Thuis) {
                             Text("$p", fontWeight = FontWeight.Bold)
                         }
                     }
-                    Klein("${r.puzzels} ${if (r.puzzels == 1) "puzzel" else "puzzels"} gespeeld, ${r.gewonnen} van ${r.partijen} partijen gewonnen, langste reeks ooit ${r.besteReeks} ${if (r.besteReeks == 1) "dag" else "dagen"}.", Modifier.padding(top = 6.dp))
+                    Klein("${r.puzzels} ${if (r.puzzels == 1) "puzzel" else "puzzels"} gespeeld${if (r.puzzels > 0) ", gemiddeld ${(r.dagpunten / r.puzzels.toFloat()).roundToInt()} punten" else ""}${if (s.periode != "dag") ", ${r.gewonnen} van ${r.partijen} partijen gewonnen" else ""}, langste reeks ooit ${r.besteReeks} ${if (r.besteReeks == 1) "dag" else "dagen"}.", Modifier.padding(top = 6.dp))
                 }
             }
         }
@@ -128,6 +130,6 @@ fun StandScherm(staat: Staat, t: Thuis) {
         }
         Tussen(18)
         Knop("Deel deze stand in WhatsApp", { deel(context, s.tekst) }, Modifier.fillMaxWidth(), icoon = Iconen.Deel)
-        Klein("Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.", Modifier.padding(top = 14.dp))
+        Klein("De dagstand gaat alleen over de puzzels van vandaag en begint elke dag opnieuw. Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.", Modifier.padding(top = 14.dp))
     }
 }

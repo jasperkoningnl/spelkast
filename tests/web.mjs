@@ -63,8 +63,8 @@ const [w0, w1, ...rest] = pz.strengen.woorden;
 await sleepWoord(w0.cellen, "30-strengen"); await p.getByText(`1 van ${pz.strengen.woorden.length}`).waitFor();
 for (const i of w1.cellen) await p.mouse.click(...plek(i));
 await knop("Invoeren").click(); await p.getByText(`2 van ${pz.strengen.woorden.length}`).waitFor();
-for (const w of rest) await sleepWoord(w.cellen);
-await p.getByText("Opgelost").waitFor(); await kiek("31-strengen-af"); await terug();
+for (const w of rest) { await sleepWoord(w.cellen); await p.waitForTimeout(120); }
+await p.getByText("Opgelost").waitFor(); await p.getByText("Je bent de eerste").waitFor(); await kiek("31-strengen-af"); await terug();
 
 // Top 5
 await knop("Top 5", false).click(); await knop("Begin").click();
@@ -201,7 +201,7 @@ await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "teken", nr: hw.nr, k
 await knop("Raad de tekening van Hilda").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
 await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await knop("Raad").click(); await p.getByText("70 punten voor jou").waitFor(); await kiek("95-goed"); await knop("Verder").click(); await p.locator(".galerij button").first().click(); await kiek("96-groot"); await knop("Sluiten").click(); await terug();
 
-await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand");
+await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand"); assert(await p.getByText("van 6 puzzels, gemiddeld").count() > 0); await p.getByRole("tab", { name: "Week" }).click(); await p.waitForTimeout(400); await kiek("70-week");
 await knop("Ideeën").click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await knop("Voeg toe").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
 await knop("Vandaag").click(); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel");
 const breed = await p.evaluate(() => document.querySelector(".schuif").scrollWidth - innerWidth); assert(breed <= 0, "niets steekt uit");

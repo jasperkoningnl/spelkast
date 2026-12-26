@@ -53,7 +53,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 @keyframes draai { to { transform: rotate(1turn); } }
 .venster { border: 0; padding: 0; width: min(92vw, 380px); border-radius: 22px; background: var(--kaart); color: var(--inkt); } .venster > div { padding: 20px; display: grid; gap: 10px; } .venster::backdrop { background: rgba(6, 18, 21, .55); }
 .toostplek { position: absolute; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; z-index: 9; }
-.sk .toost { pointer-events: auto; background: var(--inkt); color: var(--papier); font-weight: 600; text-align: center; padding: 13px 18px; border-radius: 14px; animation: op .22s ease-out; }
+.sk .toost { background: var(--inkt); color: var(--papier); font-weight: 600; text-align: center; padding: 13px 18px; border-radius: 14px; animation: op .22s ease-out; }
 @keyframes op { from { opacity: 0; transform: translateY(14px); } }
 .tabs { display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--kaart); }
 .sk .tabs button { flex: 1; display: grid; justify-items: center; padding: 6px 0; border-radius: 14px; font-size: 12px; font-weight: 500; color: var(--zacht); }

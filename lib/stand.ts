@@ -2,7 +2,7 @@ import { sql } from "./db";
 import { datumSleutel, duur, maandagVan, maandNaam, plusDagen, weekNummer } from "./datum";
 import { DAGSPELLEN, spelNaam } from "./spellen/register";
 
-export type Periode = "week" | "maand" | "alles";
+export type Periode = "dag" | "week" | "maand" | "alles";
 export type DagRij = { lid_id: number; spel: string; dag: string; ms: number; gewonnen: boolean; punten: number };
 export type PartijRij = { id: number; spel: string; dag: string; spelers: { id: number; score: number; plek: number; punten: number }[] };
 const BONUS = [15, 10, 5];
@@ -57,10 +57,11 @@ export function reeksen(dagen: DagRij[], lid: number, vandaag: string) {
 
 export async function maakStand(periode: Periode, leden: { id: number; naam: string }[]) {
   const vandaag = datumSleutel();
-  const van = periode === "week" ? maandagVan(vandaag) : periode === "maand" ? `${vandaag.slice(0, 7)}-01` : "0000";
+  const van = periode === "dag" ? vandaag : periode === "week" ? maandagVan(vandaag) : periode === "maand" ? `${vandaag.slice(0, 7)}-01` : "0000";
   const [alleDagen, allePartijen] = await Promise.all([leesDagen(), leesPartijen()]);
   const dagen = alleDagen.filter((r) => r.dag >= van);
-  const partijen = allePartijen.filter((p) => p.dag >= van);
+  // De dagstand gaat alleen over de puzzels, zodat iedereen elke dag dezelfde kansen heeft.
+  const partijen = periode === "dag" ? [] : allePartijen.filter((p) => p.dag >= van);
   const bonus = snelheidsbonus(dagen);
   const naam = (id: number) => leden.find((l) => l.id === id)?.naam ?? "iemand";
 
@@ -83,13 +84,13 @@ export async function maakStand(periode: Periode, leden: { id: number; naam: str
     return r ? [{ spel: s.id, naam: s.naam, speler: r.lid_id, ms: r.ms }] : [];
   });
 
-  const titel = periode === "week" ? `week ${weekNummer(vandaag)}` : periode === "maand" ? maandNaam(vandaag) : "alle tijden";
+  const titel = periode === "dag" ? "vandaag" : periode === "week" ? `week ${weekNummer(vandaag)}` : periode === "maand" ? maandNaam(vandaag) : "alle tijden";
   const mee = rang.filter((r) => r.punten > 0);
   const regels = [`🗄️ *De Spelkast* · ${titel}`, ""];
   if (!mee.length) regels.push("Nog niemand heeft gespeeld. Wie opent de kast?");
   mee.forEach((r, i) => {
     const plek = mee.findIndex((x) => x.punten === r.punten);
-    regels.push(`${["🥇", "🥈", "🥉"][plek] ?? `${plek + 1}.`} ${r.naam}: ${r.punten} punten`);
+    regels.push(`${["🥇", "🥈", "🥉"][plek] ?? `${plek + 1}.`} ${r.naam}: ${r.punten} punten${periode === "dag" ? ` (${r.puzzels} van ${DAGSPELLEN.length} puzzels)` : ""}`);
     void i;
   });
   const top = Math.max(0, ...rang.map((r) => r.reeks));

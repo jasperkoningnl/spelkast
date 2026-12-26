@@ -76,5 +76,5 @@ function Toost() {
     const k = setTimeout(() => st.zeg(null), 1800 + m.length * 35);
     return () => clearTimeout(k);
   }, [m, st]);
-  return <div className="toostplek" role="status">{m && <button type="button" className="toost" onClick={() => st.zeg(null)}>{m}</button>}</div>;
+  return <div className="toostplek" role="status">{m && <div className="toost">{m}</div>}</div>;
 }

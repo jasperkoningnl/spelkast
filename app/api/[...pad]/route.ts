@@ -118,7 +118,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       return { meldingen: await meldingenVoor(lid), app: APP };
     case "GET stand": {
       const p = url.searchParams.get("periode");
-      return maakStand((["week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
+      return maakStand((["dag", "week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
     }
     case "POST partijen": {
       const id = await nieuwePartij(lid.id, String(l.spel), l.spelers);

@@ -233,11 +233,11 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   );
 }
 
-type Rang = { id: number; naam: string; punten: number; puzzels: number; gewonnen: number; partijen: number; reeks: number; besteReeks: number; perSpel: Record<string, number> };
-type StandBeeld = { rang: Rang[]; snelste: { spel: string; naam: string; speler: number; ms: number }[]; tekst: string };
+type Rang = { id: number; naam: string; punten: number; dagpunten: number; puzzels: number; gewonnen: number; partijen: number; reeks: number; besteReeks: number; perSpel: Record<string, number> };
+type StandBeeld = { periode: string; rang: Rang[]; snelste: { spel: string; naam: string; speler: number; ms: number }[]; tekst: string };
 export function StandScherm({ t }: { t: Thuis }) {
   const st = useStaat();
-  const [periode, zetPeriode] = useState("week");
+  const [periode, zetPeriode] = useState("dag");
   const [s, zet] = useState<StandBeeld | null>(null);
   const [open, zetOpen] = useState<number | null>(null);
   useEffect(() => {
@@ -250,7 +250,7 @@ export function StandScherm({ t }: { t: Thuis }) {
   return (
     <Schuif>
       <Kop maat={30}>Stand</Kop>
-      <div className="keuze" role="tablist">{[["week", "Week"], ["maand", "Maand"], ["alles", "Altijd"]].map(([id, n]) => <button type="button" key={id} role="tab" aria-selected={id === periode} onClick={() => zetPeriode(id)}>{n}</button>)}</div>
+      <div className="keuze" role="tablist">{[["dag", "Vandaag"], ["week", "Week"], ["maand", "Maand"], ["alles", "Altijd"]].map(([id, n]) => <button type="button" key={id} role="tab" aria-selected={id === periode} onClick={() => zetPeriode(id)}>{n}</button>)}</div>
       {s && <>
         <div className="lijst">
           {s.rang.map((r) => {
@@ -263,12 +263,13 @@ export function StandScherm({ t }: { t: Thuis }) {
                   <span style={{ flex: 1 }}>
                     <span className="rij midden" style={{ gap: 5 }}><b>{r.naam}</b>{r.reeks > 0 && <span className="klein rij midden" style={{ gap: 2, marginLeft: 4 }}><Icoon n="vlam" maat={15} kleur="var(--top5)" titel="dagen op rij" />{r.reeks}</span>}</span>
                     <span className="meter"><span style={{ width: `${(100 * r.punten) / top}%` }}>{spellen.map((x) => r.perSpel[x.id] > 0 && <i key={x.id} style={{ flex: r.perSpel[x.id], background: spelKleur(x.id) }} />)}</span></span>
+                    {s.periode === "dag" && <Klein stijl={{ display: "block", marginTop: 5 }}>{r.puzzels ? `${r.puzzels} van ${t.dagspellen.length} puzzels, gemiddeld ${Math.round(r.dagpunten / r.puzzels)}` : "Nog niet gespeeld"}</Klein>}
                   </span>
                   <span className="kop" style={{ fontSize: 21 }}>{r.punten}</span>
                 </span>
                 {open === r.id && <span style={{ display: "block", marginTop: 12 }}>
                   {spellen.map((x) => r.perSpel[x.id] > 0 && <span key={x.id} className="rij midden regel"><span className="stip" style={{ background: spelKleur(x.id) }} /><span style={{ flex: 1 }}>{x.naam}</span><b>{r.perSpel[x.id]}</b></span>)}
-                  <Klein stijl={{ marginTop: 6 }}>{mv(r.puzzels, "puzzel", "puzzels")} gespeeld, {r.gewonnen} van {r.partijen} partijen gewonnen, langste reeks ooit {mv(r.besteReeks, "dag", "dagen")}.</Klein>
+                  <Klein stijl={{ marginTop: 6 }}>{mv(r.puzzels, "puzzel", "puzzels")} gespeeld{r.puzzels > 0 && `, gemiddeld ${Math.round(r.dagpunten / r.puzzels)} punten`}{s.periode !== "dag" && `, ${r.gewonnen} van ${r.partijen} partijen gewonnen`}, langste reeks ooit {mv(r.besteReeks, "dag", "dagen")}.</Klein>
                 </span>}
               </Kaart>
             );
@@ -276,7 +277,7 @@ export function StandScherm({ t }: { t: Thuis }) {
         </div>
         {s.snelste.length > 0 && <><Kop maat={20} stijl={{ margin: "22px 0 8px" }}>Snelste oplossers</Kop><Kaart stijl={{ padding: 14 }}>{s.snelste.map((x) => <div key={x.spel} className="rij regel"><span style={{ flex: 1 }}>{x.naam}</span><b>{st.lid(x.speler).naam}&ensp;{duur(x.ms)}</b></div>)}</Kaart></>}
         <Knop icoon="deel" op={() => deel(st, s.tekst)} stijl={{ marginTop: 18 }}>Deel deze stand in WhatsApp</Knop>
-        <Klein stijl={{ marginTop: 14 }}>Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.</Klein>
+        <Klein stijl={{ marginTop: 14 }}>De dagstand gaat alleen over de puzzels van vandaag en begint elke dag opnieuw. Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.</Klein>
       </>}
     </Schuif>
   );

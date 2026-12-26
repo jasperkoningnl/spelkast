@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -80,6 +82,10 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
     }
     LaunchedEffect(stand?.klaar, stand == null) { while (stand?.klaar == false) { nu = SystemClock.elapsedRealtime(); delay(250) } }
 
+    // Laat de tussenstand meelopen zolang je ernaar kijkt.
+    val leven = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(stand?.klaar) { while (stand?.klaar == true) { if (leven.currentState.isAtLeast(Lifecycle.State.RESUMED)) staat.ververs(); delay(30000) } }
+
     Blad(staat, info.naam, rechts = {
         stand?.let { s -> Text(duur(if (s.klaar) s.ms else s.ms + nu - ijk), Modifier.padding(end = 18.dp), fontWeight = FontWeight.Bold, fontSize = 17.sp, color = K.zacht) }
     }) {
@@ -119,8 +125,9 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
         val mijn = info.uitslagen.find { it.lid == t.ik.id }
         Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
         Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten + (mijn?.bonus ?: 0)} punten" + (if ((mijn?.bonus ?: 0) > 0) ", waarvan ${mijn!!.bonus} voor snelheid." else "."), color = Color.White)
-        if (info.uitslagen.size > 1) {
+        if (info.uitslagen.isNotEmpty()) {
             Tussen(12)
+            Text("Tussenstand van vandaag", color = Color.White, fontWeight = FontWeight.Bold)
             info.uitslagen.forEachIndexed { i, u ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", Modifier.padding(end = 10.dp), color = Color.White, fontWeight = FontWeight.Bold)
@@ -130,6 +137,7 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
                     Text("${u.punten + u.bonus}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
                 }
             }
+            if (info.uitslagen.singleOrNull()?.lid == t.ik.id) Text("Je bent de eerste. Wie na jou klaar is, komt hierbij te staan.", color = Color.White, fontSize = 14.sp)
         }
         Tussen(12)
         Knop("Deel zonder te verklappen", { deel(context, "${info.naam} van ${s.dag.drop(8).trimStart('0')}-${s.dag.substring(5, 7).trimStart('0')}: ${s.samenvatting}, ${duur(s.ms)}\n${s.emoji}") }, Modifier.fillMaxWidth(), kleur = Color.Black.copy(alpha = 0.24f), icoon = Iconen.Deel)
