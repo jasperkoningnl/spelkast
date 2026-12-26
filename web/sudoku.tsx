@@ -57,6 +57,13 @@ export function Sudoku(s: Spel) {
     s.doe({ t: "h", i });
     if (v.every((_, j) => (j === i ? c : waarde(v, j)) === p.oplossing[j])) setTimeout(() => nu(), 300);
   };
+  const schoon = () => {
+    const mis = stand.v.filter((c, i) => c && !vast(i) && c !== p.oplossing[i]).length;
+    zetTerug([]);
+    zetStand({ v: stand.v.map((c, i) => (c === p.oplossing[i] ? c : 0)), n: stand.n });
+    s.doe({ t: "c" });
+    s.zeg(mis ? `${mis} ${mis === 1 ? "fout" : "fouten"} weggehaald.` : "Er staan geen fouten in.");
+  };
   const nu = () => s.doe({ t: "k", v: p.oplossing });
   return (
     <>
@@ -76,7 +83,11 @@ export function Sudoku(s: Spel) {
           <button type="button" className={`pil ${notitie ? "aan" : ""}`} aria-pressed={notitie} onClick={() => zetNotitie(!notitie)}>Notities</button>
           <Knop vol={false} icoon="idee" op={hint}>Hint</Knop>
         </div>
-        <Klein stijl={{ marginTop: 10 }}>{fout.size ? "Rode cijfers staan dubbel in een rij, kolom of blok." : "Tik een vak aan en kies een cijfer. Een hint vult een vak in en kost 8 punten."}</Klein>
+        <div className="rij midden" style={{ marginTop: 10 }}>
+          <Knop vol={false} aan={stand.v.some(Boolean)} op={schoon}>Haal fouten weg</Knop>
+          <Knop vol={false} aan={stand.v.some(Boolean) || stand.n.some(Boolean)} op={() => { naar({ v: Array(81).fill(0), n: Array(81).fill(0) }); s.zeg("Leeg bord. Toch niet? Tik op ongedaan maken."); }}>Begin opnieuw</Knop>
+        </div>
+        <Klein stijl={{ marginTop: 10 }}>{fout.size ? "Rode cijfers staan dubbel in een rij, kolom of blok." : "Tik een vak aan en kies een cijfer. Een hint of fouten weghalen kost 8 punten, opnieuw beginnen is gratis."}</Klein>
       </>}
     </>
   );

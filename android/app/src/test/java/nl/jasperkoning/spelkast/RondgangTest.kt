@@ -156,7 +156,8 @@ class RondgangTest {
         fun cijfer(c: Int) { r.onNodeWithContentDescription("Cijfer $c").performClick(); r.waitForIdle() }
         tik("Notities"); vak(open[1]); listOf(1, 5, 9).forEach(::cijfer); tik("Notities")
         vak(open[0]); cijfer(sg.subList(open[0] / 9 * 9, open[0] / 9 * 9 + 9).first { it > 0 }); wacht("staan dubbel"); foto("72-sudoku")
-        r.onNodeWithContentDescription("Ongedaan maken").performClick(); tik("Hint"); r.waitForIdle()
+        tik("Begin opnieuw"); wacht("Leeg bord"); r.onNodeWithContentDescription("Ongedaan maken").performClick(); wacht("staan dubbel")
+        tik("Haal fouten weg"); wacht("1 fout weggehaald"); tik("Hint"); r.waitForIdle()
         vak(open[1]); cijfer(so[open[1]])
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Ga verder"); tik("Sudoku"); wacht("Notities")
         open.drop(2).forEach { vak(it); cijfer(so[it]) }

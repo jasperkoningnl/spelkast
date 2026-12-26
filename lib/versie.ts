@@ -1,7 +1,8 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 7, naam: "1.2.0", pad: "/spelkast.apk", nieuw: "Schaken, dammen, sudoku en De Dader, met een nieuwe ranglijst en een prijzenkast" };
+export const APP = { code: 8, naam: "1.2.1", pad: "/spelkast.apk", nieuw: "Sudoku: haal in een keer al je fouten weg of begin opnieuw" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.2.1", datum: "26 december 2026", punten: ["Sudoku: haal in een keer al je fouten weg (8 punten) of begin opnieuw met een leeg bord (gratis).", "Sudoku en De Dader zijn makkelijker. Alleen op zaterdag zijn ze pittig."] },
   { versie: "1.2.0", datum: "26 december 2026", punten: ["Nieuwe dagpuzzels: Sudoku en De Dader, een moordzaak op een plattegrond.", "Nieuw tegen elkaar: schaken en dammen.", "Eerlijkere stand: elke puzzel is evenveel waard. Je beste vijf puzzels tellen, en meer spelen levert een beetje extra op.", "Partijen tegen elkaar hebben een eigen ranglijst met een rating.", "Prijzenkast: bekers voor de dag, de week, je reeks en per spel, en elke maand unieke bekers.", "Kies tot zes favoriete spellen en zet ze in je eigen volgorde, bij Vandaag en bij Samen."] },
   { versie: "1.1.3", datum: "26 december 2026", punten: ["Kies bij je profiel een plaatje voor in je rondje: een kroon, een eend, een cactus, een kokosnootje of iets uit de spellen."] },
   { versie: "1.1.2", datum: "26 december 2026", punten: ["Woordle: tik op een vakje om daar alvast een letter in te vullen. Gewoon typen werkt zoals altijd."] },

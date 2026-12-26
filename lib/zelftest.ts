@@ -173,6 +173,7 @@ export function testSpellen(): Controle[] {
 
   const su = maakSudoku("2027-01-04");
   is("Sudoku met hint", sudoku.oordeel(su, [{ t: "h", i: su.gegeven.indexOf(0) }, { t: "k", v: su.oplossing }]).punten, 92);
+  is("Sudoku met fouten weggehaald", sudoku.oordeel(su, [{ t: "c" }, { t: "k", v: su.oplossing }]).samenvatting, "1 keer fouten weggehaald");
   weigert("Sudoku fout", () => sudoku.oordeel(su, [{ t: "k", v: su.gegeven }]));
   const zk = maakDader("2027-01-04");
   is("Zaak opgelost na een valse beschuldiging", dader.oordeel(zk, [{ t: "f" }, { t: "k", plek: zk.plek }]).punten, 90);

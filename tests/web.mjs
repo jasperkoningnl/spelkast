@@ -118,7 +118,8 @@ const sv = (i) => p.locator("[data-sudoku] > button").nth(i), sud = pz.sudoku, l
 await sv(leeg[0]).waitFor(); await knop("Notities").click(); await sv(leeg[1]).click(); for (const c of [1, 5, 9]) await p.locator(".cijfers button").nth(c - 1).click(); await knop("Notities").click();
 const verkeerd = sud.gegeven.slice(Math.floor(leeg[0] / 9) * 9, Math.floor(leeg[0] / 9) * 9 + 9).find(Boolean);
 await sv(leeg[0]).click(); await p.locator(".cijfers button").nth(verkeerd - 1).click(); await p.getByText("staan dubbel").waitFor(); await kiek("49-sudoku-fout");
-await knop("Ongedaan maken").click(); await knop("Hint").click();
+await knop("Begin opnieuw").click(); assert.equal((await sv(leeg[0]).textContent()).trim(), ""); await knop("Ongedaan maken").click();
+await knop("Haal fouten weg").click(); await p.getByText("1 fout weggehaald").waitFor(); assert.equal((await sv(leeg[0]).textContent()).trim(), ""); await knop("Hint").click();
 await p.reload(); await sv(leeg[1]).waitFor(); assert.equal((await sv(leeg[0]).textContent()).trim(), String(sud.oplossing[leeg[0]]), "hint blijft staan");
 for (const i of leeg.slice(1)) { await sv(i).click(); await p.locator(".cijfers button").nth(sud.oplossing[i] - 1).click(); }
 await p.getByText("Opgelost").waitFor(); await kiek("49-sudoku-af"); await terug();

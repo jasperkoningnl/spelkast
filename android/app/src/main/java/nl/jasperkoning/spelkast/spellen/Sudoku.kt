@@ -171,5 +171,18 @@ fun Sudoku(s: DagSpel) {
             s.doe(buildJsonObject { put("t", "h"); put("i", i) })
         }, Modifier.weight(1f).padding(start = 6.dp), vol = false, icoon = Iconen.Idee)
     }
-    Klein(if (fout.isNotEmpty()) "Rode cijfers staan dubbel in een rij, kolom of blok." else "Tik een vak aan en kies een cijfer. Een hint vult een vak in en kost 8 punten.", Modifier.padding(top = 10.dp))
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(8.dp)) {
+        Knop("Haal fouten weg", {
+            val mis = stand.v.indices.count { stand.v[it] > 0 && !vast(it) && stand.v[it] != p.oplossing[it] }
+            terug = emptyList()
+            stand = stand.copy(v = stand.v.mapIndexed { i, x -> if (x == p.oplossing[i]) x else 0 })
+            s.doe(buildJsonObject { put("t", "c") })
+            s.zeg(if (mis == 0) "Er staan geen fouten in." else "$mis ${if (mis == 1) "fout" else "fouten"} weggehaald.")
+        }, Modifier.weight(1f), aan = stand.v.any { it > 0 }, vol = false)
+        Knop("Begin opnieuw", {
+            naar(Vakken(List(81) { 0 }, List(81) { 0 }))
+            s.zeg("Leeg bord. Toch niet? Tik op ongedaan maken.")
+        }, Modifier.weight(1f), aan = stand.v.any { it > 0 } || stand.n.any { it > 0 }, vol = false)
+    }
+    Klein(if (fout.isNotEmpty()) "Rode cijfers staan dubbel in een rij, kolom of blok." else "Tik een vak aan en kies een cijfer. Een hint of fouten weghalen kost 8 punten, opnieuw beginnen is gratis.", Modifier.padding(top = 10.dp))
 }

@@ -61,8 +61,8 @@ export function maakSudoku(dag: string): SudokuPuzzel {
   return { gegeven, oplossing };
 }
 
-// h: hint voor een vak, k: het hele bord
-export type SudokuZet = { t: "h"; i: number } | { t: "k"; v: number[] };
+// h: hint voor een vak, c: alle fouten laten weghalen, k: het hele bord
+export type SudokuZet = { t: "h"; i: number } | { t: "c" } | { t: "k"; v: number[] };
 export const sudoku: Dagspel<SudokuPuzzel, SudokuZet> = {
   id: "sudoku",
   naam: "Sudoku",
@@ -71,22 +71,23 @@ export const sudoku: Dagspel<SudokuPuzzel, SudokuZet> = {
   maak: (_bron, dag) => maakSudoku(dag),
   oordeel: (p, zetten) => {
     const hints = new Set<number>();
-    let klaar = false;
+    let klaar = false, c = 0;
     for (const z of zetten) {
       if (klaar) throw new Spelfout("Het spel was al klaar.");
       if (z?.t === "h") {
         if (!Number.isInteger(z.i) || z.i < 0 || z.i > 80 || p.gegeven[z.i] || hints.has(z.i)) throw new Spelfout("Die hint kan niet.");
         hints.add(z.i);
-      } else if (z?.t === "k") {
+      } else if (z?.t === "c") c++;
+      else if (z?.t === "k") {
         if (!Array.isArray(z.v) || z.v.length !== 81 || z.v.some((c, i) => c !== p.oplossing[i])) throw new Spelfout("Er klopt nog iets niet.");
         klaar = true;
       } else throw new Spelfout("Onbekende zet.");
     }
-    const h = hints.size;
+    const h = hints.size, delen = [h ? `${h} ${h === 1 ? "hint" : "hints"}` : "", c ? `${c} keer fouten weggehaald` : ""].filter(Boolean);
     return {
-      klaar, gewonnen: klaar, punten: Math.max(40, 100 - 8 * h),
-      samenvatting: h ? `${h} ${h === 1 ? "hint" : "hints"}` : "zonder hints",
-      emoji: `🔢 Sudoku${" 💡".repeat(Math.min(8, h))}`,
+      klaar, gewonnen: klaar, punten: Math.max(40, 100 - 8 * (h + c)),
+      samenvatting: delen.length ? delen.join(" en ") : "zonder hints",
+      emoji: `🔢 Sudoku${" 💡".repeat(Math.min(8, h))}${" 🧽".repeat(Math.min(4, c))}`,
     };
   },
 };
