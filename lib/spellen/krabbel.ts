@@ -108,6 +108,6 @@ export const krabbel: Duel<KrabbelStand> = {
   beurtSleutel: (s, p) => String(s.tekeningen.filter((t) => (t.door === p ? t.woord : t.punten[p] !== undefined)).length),
   uitslag: (s): Uitslag | null =>
     klaar(s)
-      ? s.spelers.map((p) => ({ speler: p, score: score(s, p) })).sort((a, b) => Number(s.gestopt.includes(a.speler)) - Number(s.gestopt.includes(b.speler)) || b.score - a.score)
+      ? s.spelers.map((p) => ({ speler: p, score: score(s, p), uit: s.gestopt.includes(p) })).sort((a, b) => Number(s.gestopt.includes(a.speler)) - Number(s.gestopt.includes(b.speler)) || b.score - a.score)
       : null,
 };

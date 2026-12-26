@@ -1,4 +1,5 @@
 import type { Controle } from "./controle";
+import { fase, momenten, urenOver } from "./termijn";
 import { bekers, dagpunten, dagscores, ratings, reeks } from "./stand";
 import { verdeel } from "./partij";
 import { berekenLeg, N, scrabble, ScrabbleStand, STENEN, Tegel, vakSoort } from "./spellen/scrabble";
@@ -170,6 +171,14 @@ export function testSpellen(): Controle[] {
   is("Dam slaat van ver", damZetten(damBord([], [54], [90]), 0).map((x) => x.p.at(-1)), [45, 36, 27, 18, 9]);
   const db = dammen.begin([1, 2], rng, []);
   weigert("Zwart begint niet", () => dammen.zet(db, db.spelers[1], { soort: "zet", p: [30, 41] }, 0, rng));
+
+  // Bedenktijd: overdag op 24, 48 en 64 uur, 's nachts verschoven
+  const uurVan = (d: string) => momenten(Date.parse(d)).map((t) => (t - Date.parse(d)) / 3600000);
+  is("Beurt om 18 uur", uurVan("2027-01-04T18:00:00+01:00"), [24, 48, 64]);
+  is("Beurt om 14 uur", uurVan("2027-01-04T14:00:00+01:00"), [24, 48, 55]);
+  is("Beurt om 23 uur", uurVan("2027-01-04T23:00:00+01:00"), [33, 57, 64]);
+  is("Nog 48 uur", [fase(0, 24 * 3600000 - 1), urenOver(0, 24 * 3600000)], [0, 48]);
+  is("Uitvaller eindigt onderaan", verdeel([{ speler: 1, score: 10 }, { speler: 2, score: 10, uit: true }], 100).map((x) => x.plek), [1, 2]);
 
   const su = maakSudoku("2027-01-04");
   is("Sudoku met hint", sudoku.oordeel(su, [{ t: "h", i: su.gegeven.indexOf(0) }, { t: "k", v: su.oplossing }]).punten, 92);

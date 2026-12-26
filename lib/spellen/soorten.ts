@@ -19,7 +19,7 @@ export type Dagspel<P = unknown, Z = unknown> = {
 };
 
 export type Rng = () => number;
-export type Uitslag = { speler: number; score: number }[]; // hoogste score eerst
+export type Uitslag = { speler: number; score: number; uit?: boolean }[]; // hoogste score eerst, uitvallers altijd onderaan
 
 export type Duel<S = unknown> = {
   id: string;
@@ -28,6 +28,7 @@ export type Duel<S = unknown> = {
   max: number;
   gewicht: number; // punten voor de winnaar
   begin: (spelers: number[], rng: Rng, eerder: S[]) => S;
+  // Elk spel kent { soort: "stop" }. Met tijd: true is de bedenktijd om; dat stuurt alleen de server.
   zet: (stand: S, speler: number, zet: Record<string, unknown>, nu: number, rng: Rng) => S;
   beeld: (stand: S, speler: number, nu: number) => unknown;
   aanZet: (stand: S) => number[];

@@ -63,7 +63,7 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class DagUitslag(val lid: Int, val punten: Int, val bonus: Int, val score: Int = 0, val ms: Long, val gewonnen: Boolean)
 @Serializable data class DagInfo(val id: String, val naam: String, val status: String, val reeks: Int, val gespeeld: List<Int>, val uitslagen: List<DagUitslag>)
 @Serializable data class DuelInfo(val id: String, val naam: String, val min: Int, val max: Int)
-@Serializable data class PartijSpeler(val id: Int, val aanZet: Boolean, val score: Int? = null, val plek: Int? = null, val punten: Int? = null)
+@Serializable data class PartijSpeler(val id: Int, val aanZet: Boolean, val score: Int? = null, val plek: Int? = null, val punten: Int? = null, val tot: Long? = null)
 @Serializable data class PartijInfo(val id: Int, val spel: String, val klaar: Boolean, val door: Int, val bijgewerkt: Long, val spelers: List<PartijSpeler>)
 @Serializable data class AppVersie(val code: Int, val naam: String, val pad: String, val nieuw: String = "")
 @Serializable data class Favorieten(val dag: List<String> = emptyList(), val samen: List<String> = emptyList())
@@ -78,7 +78,7 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 )
 
 @Serializable data class UitslagRegel(val speler: Int, val score: Int, val plek: Int, val punten: Int)
-@Serializable data class Partij(val id: Int, val spel: String, val versie: Int, val klaar: Boolean, val aanZet: List<Int>, val uitslag: List<UitslagRegel>? = null, val beeld: JsonObject, val rating: Map<String, Int>? = null)
+@Serializable data class Partij(val id: Int, val spel: String, val versie: Int, val klaar: Boolean, val aanZet: List<Int>, val uitslag: List<UitslagRegel>? = null, val beeld: JsonObject, val rating: Map<String, Int>? = null, val verlopen: List<Int> = emptyList())
 
 @Serializable data class RangRegel(
     val id: Int, val naam: String, val punten: Int, val dagpunten: Int, val duelpunten: Int, val puzzels: Int,

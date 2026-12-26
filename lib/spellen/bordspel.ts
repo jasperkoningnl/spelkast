@@ -34,7 +34,7 @@ export function maakBordspel<S extends Basis>(r: BordRegels<S>): Duel<S> {
     },
     zet: (s, speler, z) => {
       if (s.einde) throw new Spelfout("Deze partij is afgelopen.");
-      if (z.soort === "stop") return { ...s, einde: { winnaar: ander(s, speler), hoe: "opgegeven" } };
+      if (z.soort === "stop") return { ...s, einde: { winnaar: ander(s, speler), hoe: z.tijd ? "de bedenktijd was om" : "opgegeven" } };
       if (z.soort === "remise") {
         if (s.remise !== ander(s, speler)) throw new Spelfout("Er ligt geen voorstel voor remise.");
         return { ...s, einde: { winnaar: null, hoe: "afgesproken" } };

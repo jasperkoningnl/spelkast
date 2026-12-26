@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
-import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat } from "./staat";
+import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat, nogTijd } from "./staat";
 import { Avatar, AVATARS, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
@@ -173,7 +173,7 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
         <DoosTegel id={p.spel} maat={52} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <b>{t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel} met {kort(anderen.map((s) => st.lid(s.id).naam))}</b>
-          <Klein>{p.klaar ? uitslagTekst(t, p, st.lid(anderen[0].id).naam) ?? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`}</Klein>
+          <Klein>{p.klaar ? uitslagTekst(t, p, st.lid(anderen[0].id).naam) ?? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : (mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`) + nogTijd(p.spelers.filter((s) => s.aanZet && (s.id === t.ik.id || !mijnBeurt(t, p))).flatMap((s) => (s.tot ? [s.tot] : [])))}</Klein>
         </span>
         {eerste ? <Pil achter="var(--goed)" voor="#fff">{p.spelers.filter((s) => s.plek === 1).length > 1 ? "Gelijk" : "Gewonnen"}</Pil> : mijnBeurt(t, p) && <span className="stip" style={{ background: spelKleur(p.spel) }} />}
       </span>
@@ -190,7 +190,7 @@ export function Samen({ t }: { t: Thuis }) {
   return (
     <Schuif>
       <div className="rij midden">
-        <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt, wanneer het jou uitkomt.</Klein></div>
+        <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein></div>
         <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>
       </div>
       {groep(["Jij bent aan de beurt", mijn])}

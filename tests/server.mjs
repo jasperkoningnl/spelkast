@@ -144,6 +144,35 @@ const m = await ok("GET", "meldingen", H);
 console.log(m.meldingen);
 await ok("POST", "suggesties", H, { tekst: "Schaken!" });
 assert.equal((await ok("GET", "suggesties", A)).suggesties[0].stemmen, 1);
+// Bedenktijd: herinneringen, verlies en vervallen
+{ const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  const oud = (id, uur, wie = null) => c.query("update partij_spelers set sinds = now() - $2 * interval '1 hour' where partij_id = $1 and ($3::int is null or lid_id = $3)", [id, uur, wie]);
+  const tijdM = async (t) => (await ok("GET", "meldingen", t)).meldingen.filter((m) => m.id.startsWith("tijd:"));
+  for (const spel of ["scrabble", "schaken", "dammen"]) {
+    const p = await ok("POST", "partijen", A, { spel, spelers: [ids.Hilda] }), t = p.aanZet[0] === wieA ? A : H, ander = t === A ? H : A;
+    assert.equal((await tijdM(t)).filter((m) => m.doel === `partij/${p.id}`).length, 0);
+    await oud(p.id, 71);
+    const m = (await tijdM(t)).find((x) => x.doel === `partij/${p.id}`); assert.match(m.titel, /nog 1 uur/); assert.match(m.tekst, /Laatste waarschuwing/);
+    assert(!(await tijdM(ander)).some((x) => x.doel === `partij/${p.id}`), "wie wacht krijgt geen herinnering");
+    await oud(p.id, 72.1);
+    const na = await ok("GET", `partijen/${p.id}`, ander);
+    assert(na.klaar); assert.deepEqual(na.verlopen, [p.aanZet[0]]); assert.notEqual(na.uitslag[0].speler, p.aanZet[0]); assert.deepEqual(na.uitslag.map((u) => u.plek), [1, 2]);
+    assert(na.rating[p.aanZet[0]] < 0);
+    assert.match((await ok("GET", "meldingen", ander)).meldingen.find((x) => x.id === `klaar:${p.id}`).tekst, /reageerde niet op tijd\. Jij hebt gewonnen/);
+    assert.equal((await roep("POST", `partijen/${p.id}/zet`, t, { zet: { soort: "stop" } })).s, 400);
+  }
+  for (const spel of ["quiz", "krabbel", "zeeslag"]) { // beiden aan zet, niemand doet iets
+    const p = await ok("POST", "partijen", A, { spel, spelers: [ids.Hilda] }); await oud(p.id, 80);
+    assert(!(await ok("GET", "thuis", A)).partijen.some((x) => x.id === p.id)); assert.equal((await roep("GET", `partijen/${p.id}`, A)).s, 404);
+    const q = await ok("POST", "partijen", A, { spel, spelers: [ids.Hilda] }); await oud(q.id, 80, ids.Hilda); // alleen Hilda te laat
+    const na = await ok("GET", `partijen/${q.id}`, A);
+    if (spel === "quiz") { assert(!na.klaar, "Jasper mag zijn quiz nog afmaken"); await ok("POST", `partijen/${q.id}/zet`, A, { zet: { soort: "stop" } }); }
+    const e = await ok("GET", `partijen/${q.id}`, A); assert(e.klaar); assert.equal(e.uitslag[0].speler, wieA); assert.equal(e.uitslag[1].plek, 2);
+  }
+  // Je eigen zet zet je klok terug, die van een ander niet.
+  const z = await ok("POST", "partijen", A, { spel: "quiz", spelers: [ids.Hilda] }); await oud(z.id, 50); await ok("POST", `partijen/${z.id}/zet`, A, { zet: { soort: "volgende" } });
+  const sp = (await ok("GET", "thuis", A)).partijen.find((x) => x.id === z.id).spelers.map((s) => [s.id, Math.round((s.tot - Date.now()) / 3600000)]);
+  assert.deepEqual(Object.fromEntries(sp), { [wieA]: 72, [ids.Hilda]: 22 }); await c.end(); }
 const st = await ok("GET", "stand?periode=week", A);
 console.log(st.tekst);
 console.log("server: alles goed");

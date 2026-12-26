@@ -4,8 +4,8 @@ import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
-import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, vinkAf } from "@/lib/melding";
-import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, zetInPartij } from "@/lib/partij";
+import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
+import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
 import { dagpunten, kast, leesDagen, maakStand, Periode, ranglijst, reeksen } from "@/lib/stand";
 import AVATARS from "@/data/avatars.json";
@@ -114,11 +114,17 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   if (route === "GET avond") {
     // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
     await maakKlaar();
+    await ruimOp();
     await stuurMeldingen();
     return { ok: true };
   }
 
   const lid = await wieIsDit(req);
+  // Eerst kijken of ergens de bedenktijd om is, zodat niemand een oude stand ziet of nog te laat een zet doet.
+  if (["thuis", "meldingen", "partijen", "stand", "ranglijst"].includes(pad[0])) {
+    const geraakt = await ruimOp();
+    if (geraakt.length || pad[0] === "meldingen") after(() => (pad[0] === "meldingen" ? tik() : Promise.resolve()).then(() => (geraakt.length ? stuurMeldingen(geraakt) : undefined)).catch((e) => console.error("Meldingen", e)));
+  }
   if (pad[0] === "dag" && pad.length === 3 && methode === "POST") {
     if (pad[2] === "begin") return begin(lid.id, pad[1]);
     if (pad[2] === "zetten") return speel(lid.id, pad[1], String(l.dag), l.zetten);

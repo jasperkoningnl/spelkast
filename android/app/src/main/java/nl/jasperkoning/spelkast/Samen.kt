@@ -38,6 +38,13 @@ import nl.jasperkoning.spelkast.spellen.Spelregister
 
 fun opsomming(n: List<String>) = if (n.size < 2) n.firstOrNull() ?: "" else n.dropLast(1).joinToString(", ") + " en " + n.last()
 
+/** Hoe lang iemand nog heeft voor zijn beurt. */
+private fun nogTijd(l: List<PartijSpeler>): String {
+    val tot = l.filter { it.aanZet }.mapNotNull { it.tot }.minOrNull() ?: return ""
+    val uren = (tot - System.currentTimeMillis() + 3599999L) / 3600000L
+    return if (uren <= 1) ", nog minder dan een uur" else ", nog ${uren.coerceAtMost(72)} uur"
+}
+
 /** Bij schaken en dammen zegt een score niets. */
 val ZONDER_SCORE = setOf("schaken", "dammen")
 
@@ -55,8 +62,8 @@ fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
                     when {
                         p.klaar && p.spel in ZONDER_SCORE -> p.spelers.filter { it.plek == 1 }.let { w -> if (w.size > 1) "Remise" else if (w.first().id == t.ik.id) "Jij hebt gewonnen" else "${staat.lid(w.first().id).naam} heeft gewonnen" }
                         p.klaar -> p.spelers.joinToString(", ") { "${if (it.id == t.ik.id) "jij" else staat.lid(it.id).naam} ${it.score}" }
-                        ikZet -> "Jij bent aan de beurt"
-                        else -> "Wacht op ${kort(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}"
+                        ikZet -> "Jij bent aan de beurt" + nogTijd(p.spelers.filter { it.id == t.ik.id })
+                        else -> "Wacht op ${kort(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}" + nogTijd(anderen)
                     },
                 )
             }
@@ -74,7 +81,7 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Kop("Samen", maat = 30)
-            Klein("Speel om de beurt, wanneer het jou uitkomt.")
+            Klein("Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.")
         }
         Knop("Daag uit", { staat.naar(Scherm.NieuwePartij(null)) }, icoon = Iconen.Plus)
     }

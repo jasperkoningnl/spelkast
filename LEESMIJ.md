@@ -37,6 +37,10 @@ Alles staat in `lib/stand.ts` en wordt steeds opnieuw uitgerekend uit de gespeel
 
 Schaken en dammen delen `lib/spellen/bordspel.ts`: de server stuurt alle toegestane zetten mee, de apps kennen de regels niet. Schaakstukken, bekers en meubels staan in `data/tekeningen.json`; kopieer dat bestand na een wijziging ook naar `android/app/src/main/assets/`.
 
+## Bedenktijd
+
+Wie bij een partij 72 uur zijn beurt laat liggen, verliest (`lib/termijn.ts`, `ruimOp` in `lib/partij.ts`). Lieten alle spelers het liggen, dan vervalt de partij. De controle gebeurt bij elke opvraging, dus ook als een Android-app elk kwartier naar meldingen kijkt. Een nieuw duel moet `{ soort: "stop" }` kennen.
+
 ## Avatars
 
 De plaatjes staan in `data/avatars.json` als paden op een veld van 24 bij 24. Kopieer het bestand na een wijziging naar `android/app/src/main/assets/`. Verander een `id` nooit, want die staat bij de spelers in de database.

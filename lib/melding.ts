@@ -3,7 +3,8 @@ import { datumSleutel, plusDagen, uurNu, weekdag, weekNummer } from "./datum";
 import { sql } from "./db";
 import { Spelfout } from "./fout";
 import type { Lid } from "./inlog";
-import { mijnPartijen } from "./partij";
+import { mijnPartijen, ruimOp } from "./partij";
+import { fase, TERMIJN, urenOver } from "./termijn";
 import { spelNaam } from "./spellen/register";
 import { bekerNaam, bekers, leesDagen, leesPartijen, opsomming, reeksen } from "./stand";
 
@@ -17,10 +18,13 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
   const naam = (id: number) => leden.find((l) => l.id === id)?.naam ?? "Iemand";
   const partijen = await mijnPartijen(lid.id);
   const uit: Melding[] = [];
+  const nu = Date.now();
   for (const p of partijen) {
     const anderen = opsomming(p.spelers.filter((s) => s.id !== lid.id).map((s) => naam(s.id)));
     if (!p.klaar && p.spelers.find((s) => s.id === lid.id)?.aanZet) {
       uit.push({ id: `beurt:${p.id}:${p.sleutel}`, titel: `${spelNaam(p.spel)}: jij bent`, tekst: `Partij tegen ${anderen}`, doel: `partij/${p.id}` });
+      const sinds = p.spelers.find((s) => s.id === lid.id)!.tot! - TERMIJN, f = fase(sinds, nu), uren = urenOver(sinds, nu);
+      if (f) uit.push({ id: `tijd:${p.id}:${sinds}:${f}`, titel: `${spelNaam(p.spel)}: je hebt nog ${uren} uur`, tekst: `${f === 3 ? "Laatste waarschuwing. " : ""}Speel tegen ${anderen}, anders verlies je de partij.`, doel: `partij/${p.id}` });
     }
     if (p.klaar) {
       const eersten = p.spelers.filter((s) => s.plek === 1).map((s) => (s.id === lid.id ? "jij" : naam(s.id)));
@@ -28,7 +32,7 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
       uit.push({
         id: `klaar:${p.id}`,
         titel: `${spelNaam(p.spel)} is afgelopen`,
-        tekst: eersten.length > 1 ? `Gelijkspel: ${wie}` : wie === "jij" ? "Jij hebt gewonnen!" : `${wie} heeft gewonnen`,
+        tekst: (p.verlopen.length ? `${opsomming(p.verlopen.map((x) => (x === lid.id ? "Jij" : naam(x))))} reageerde niet op tijd. ` : "") + (eersten.length > 1 ? `Gelijkspel: ${wie}` : wie === "jij" ? "Jij hebt gewonnen!" : `${wie} heeft gewonnen`),
         doel: `partij/${p.id}`,
       });
     }
@@ -109,4 +113,15 @@ export async function stuurMeldingen(spelers?: number[]) {
       );
     }
   }
+}
+
+// Kijkt of ergens de bedenktijd om is en stuurt de meldingen voor de webversie. Vercel doet dit maar een keer per dag;
+// daarom lift dit mee met de Android-apps, die elk kwartier langskomen. Hoogstens eens per tien minuten.
+export async function tik() {
+  const geraakt = await ruimOp();
+  const [mag] = await sql(
+    "insert into instellingen (naam, waarde) values ('tik', to_jsonb(extract(epoch from now()))) on conflict (naam) do update set waarde = excluded.waarde where (instellingen.waarde)::text::numeric < extract(epoch from now()) - 600 returning 1 as ja",
+  );
+  if (mag) await stuurMeldingen();
+  else if (geraakt.length) await stuurMeldingen(geraakt);
 }

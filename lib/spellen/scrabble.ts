@@ -132,6 +132,6 @@ export const scrabble: Duel<ScrabbleStand> = {
   beurtSleutel: (s) => String(s.historie.length),
   uitslag: (s): Uitslag | null =>
     s.klaar
-      ? s.spelers.map((p) => ({ speler: p, score: s.scores[p], g: s.gestopt.includes(p) })).sort((a, b) => Number(a.g) - Number(b.g) || b.score - a.score).map(({ speler, score }) => ({ speler, score }))
+      ? s.spelers.map((p) => ({ speler: p, score: s.scores[p], g: s.gestopt.includes(p) })).sort((a, b) => Number(a.g) - Number(b.g) || b.score - a.score).map(({ speler, score, g }) => ({ speler, score, uit: g }))
       : null,
 };

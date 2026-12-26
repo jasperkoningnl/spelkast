@@ -13,6 +13,7 @@ export type QuizStand = {
   vragen: { id: string; vraag: string; categorie: string; opties: string[]; juist: number; weetje?: string }[];
   antwoorden: Record<string, Antwoord[]>;
   gestart: Record<string, number | null>; // wanneer de huidige vraag verscheen
+  verlopen?: number[]; // te lang niet gereageerd, eindigt onderaan
 };
 
 const klaarMet = (s: QuizStand, p: number) => s.antwoorden[p].length >= s.vragen.length;
@@ -55,6 +56,7 @@ export const quiz: Duel<QuizStand> = {
     if (z.soort === "stop") {
       while (mijn.length < s.vragen.length) mijn.push({ keuze: -1, ms: TIJD_MS, punten: 0 });
       s.gestart[speler] = null;
+      if (z.tijd) s.verlopen = [...(s.verlopen ?? []), speler];
       return s;
     }
     if (klaarMet(s, speler)) throw new Spelfout("Je hebt alle vragen al gehad.");
@@ -108,5 +110,5 @@ export const quiz: Duel<QuizStand> = {
   aanZet: (s) => s.spelers.filter((p) => !klaarMet(s, p)),
   beurtSleutel: () => "start",
   uitslag: (s): Uitslag | null =>
-    s.spelers.every((p) => klaarMet(s, p)) ? s.spelers.map((p) => ({ speler: p, score: totaal(s, p) })).sort((a, b) => b.score - a.score) : null,
+    s.spelers.every((p) => klaarMet(s, p)) ? s.spelers.map((p) => ({ speler: p, score: totaal(s, p), uit: !!s.verlopen?.includes(p) })).sort((a, b) => Number(a.uit) - Number(b.uit) || b.score - a.score) : null,
 };

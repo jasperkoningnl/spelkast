@@ -5,6 +5,7 @@ import { Spelfout } from "./fout";
 import { DUELS, duel } from "./spellen/register";
 import type { Duel, Uitslag } from "./spellen/soorten";
 import { ratingVan } from "./stand";
+import { TERMIJN } from "./termijn";
 
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32;
 
@@ -19,18 +20,20 @@ export function verdeel(uitslag: Uitslag, gewicht: number): { speler: number; sc
   const n = uitslag.length;
   const waarde = (k: number) => gewicht * (1 - (0.75 * k) / Math.max(1, n - 1));
   return uitslag.map((u) => {
-    const eerste = uitslag.findIndex((x) => x.score === u.score);
-    const aantal = uitslag.filter((x) => x.score === u.score).length;
+    const gelijk = (x: Uitslag[number]) => x.score === u.score && !x.uit === !u.uit;
+    const eerste = uitslag.findIndex(gelijk);
+    const aantal = uitslag.filter(gelijk).length;
     const som = Array.from({ length: aantal }, (_, k) => waarde(eerste + k)).reduce((a, b) => a + b, 0);
-    return { ...u, plek: eerste + 1, punten: Math.round(som / aantal) };
+    return { speler: u.speler, score: u.score, plek: eerste + 1, punten: Math.round(som / aantal) };
   });
 }
 
-async function bewaar(c: PoolClient, id: number, d: Duel, stand: unknown) {
+async function bewaar(c: PoolClient, id: number, d: Duel, stand: unknown, speler: number | null) {
   const uitslag = d.uitslag(stand);
   const aanZet = uitslag ? [] : d.aanZet(stand);
   await c.query("update partijen set stand = $2, status = $3, versie = versie + 1, bijgewerkt = now() where id = $1", [id, JSON.stringify(stand), uitslag ? "klaar" : "bezig"]);
-  await c.query("update partij_spelers set aan_zet = (lid_id = any($2)) where partij_id = $1", [id, aanZet]);
+  // De bedenktijd begint opnieuw als je aan de beurt komt en na elke eigen zet, niet door wat een ander doet.
+  await c.query("update partij_spelers set sinds = case when lid_id = any($2) and (not aan_zet or lid_id = $3) then now() else sinds end, aan_zet = (lid_id = any($2)) where partij_id = $1", [id, aanZet, speler]);
   if (uitslag) {
     for (const u of verdeel(uitslag, d.gewicht))
       await c.query("update partij_spelers set score = $3, plek = $4, punten = $5 where partij_id = $1 and lid_id = $2", [id, u.speler, u.score, u.plek, u.punten]);
@@ -59,13 +62,14 @@ export async function nieuwePartij(door: number, spelId: string, anderen: unknow
   });
 }
 
-const naarBuiten = (id: number, d: Duel, stand: unknown, versie: number, lid: number) => ({
+const naarBuiten = (id: number, d: Duel, stand: unknown, versie: number, lid: number, verlopen: number[] = []) => ({
   id,
   spel: d.id,
   versie,
   klaar: !!d.uitslag(stand),
   aanZet: d.uitslag(stand) ? [] : d.aanZet(stand),
   uitslag: d.uitslag(stand) ? verdeel(d.uitslag(stand)!, d.gewicht) : null,
+  verlopen, // wie verloor omdat de bedenktijd om was
   beeld: d.beeld(stand, lid, Date.now()),
 });
 
@@ -77,7 +81,8 @@ export async function haalPartij(lid: number, id: number, versie?: number) {
   }
   const [p] = await sql("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
   if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
-  return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid));
+  if (p.status === "vervallen") throw new Spelfout("Deze partij is vervallen, want niemand reageerde op tijd.", 404);
+  return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid, p.verlopen));
 }
 
 const metRating = async <T extends { id: number; klaar: boolean }>(p: T) => ({ ...p, rating: p.klaar ? await ratingVan(p.id) : null });
@@ -87,20 +92,54 @@ export async function zetInPartij(lid: number, id: number, zet: Record<string, u
     const { rows } = await c.query("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1 for update of p", [id, lid]);
     const p = rows[0];
     if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
-    if (p.status === "klaar") throw new Spelfout("Deze partij is afgelopen.");
+    if (p.status !== "bezig") throw new Spelfout("Deze partij is afgelopen.");
     const d = haalDuel(p.spel);
-    const stand = d.zet(p.stand, lid, zet, Date.now(), rng);
-    await bewaar(c, id, d, stand);
+    const stand = d.zet(p.stand, lid, { ...zet, tijd: undefined }, Date.now(), rng);
+    await bewaar(c, id, d, stand, lid);
     return naarBuiten(id, d, stand, p.versie + 1, lid);
   }));
 }
 
+// Wie zijn beurt te lang laat liggen, verliest. Geeft de spelers terug van partijen waarin iets veranderde.
+export async function ruimOp(): Promise<number[]> {
+  const grens = () => new Date(Date.now() - TERMIJN);
+  const oud = await sql("select distinct s.partij_id as id from partij_spelers s join partijen p on p.id = s.partij_id where p.status = 'bezig' and s.aan_zet and s.sinds <= $1", [grens()]);
+  const geraakt = new Set<number>();
+  for (const { id } of oud) {
+    try {
+      await transactie(async (c) => {
+        const p = (await c.query("select * from partijen where id = $1 for update", [id])).rows[0];
+        if (p?.status !== "bezig") return;
+        const wie = (await c.query("select lid_id, (aan_zet and sinds <= $2) as laat from partij_spelers where partij_id = $1 order by volgorde", [id, grens()])).rows as { lid_id: number; laat: boolean }[];
+        const laat = wie.filter((w) => w.laat).map((w) => w.lid_id);
+        if (!laat.length) return;
+        wie.forEach((w) => geraakt.add(w.lid_id));
+        const weg: number[] = [...((p.stand as { gestopt?: number[] | number | null }).gestopt ? [(p.stand as { gestopt: number[] | number }).gestopt].flat() : []), ...laat];
+        // Liet iedereen het liggen, dan wint er niemand en telt de partij niet mee.
+        if (wie.every((w) => weg.includes(w.lid_id))) {
+          await c.query("update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now() where id = $1", [id]);
+          await c.query("update partij_spelers set aan_zet = false where partij_id = $1", [id]);
+          return;
+        }
+        const d = haalDuel(p.spel);
+        let stand = p.stand as unknown;
+        for (const l of laat) if (!d.uitslag(stand)) stand = d.zet(stand, l, { soort: "stop", tijd: true }, Date.now(), rng);
+        await bewaar(c, id, d, stand, null);
+        await c.query("update partijen set verlopen = verlopen || $2::jsonb where id = $1", [id, JSON.stringify(laat)]);
+      });
+    } catch (e) {
+      console.error("Bedenktijd", id, e); // een kapotte partij mag de rest niet ophouden
+    }
+  }
+  return [...geraakt];
+}
+
 export async function mijnPartijen(lid: number) {
   const rijen = await sql(
-    `select p.id, p.spel, p.status, p.stand - 'lijnen' as stand, p.door, p.bijgewerkt,
-       (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
+    `select p.id, p.spel, p.status, p.stand - 'lijnen' as stand, p.door, p.bijgewerkt, p.verlopen,
+       (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten, 'sinds', (extract(epoch from s.sinds) * 1000)::bigint) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
      from partijen p where exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = $1)
-       and (p.status = 'bezig' or p.bijgewerkt > now() - interval '14 days')
+       and (p.status = 'bezig' or p.status = 'klaar' and p.bijgewerkt > now() - interval '14 days')
      order by p.status, p.bijgewerkt desc limit 40`,
     [lid],
   );
@@ -111,7 +150,9 @@ export async function mijnPartijen(lid: number) {
     door: p.door as number,
     bijgewerkt: new Date(p.bijgewerkt).getTime(),
     sleutel: duel(p.spel)?.beurtSleutel(p.stand, lid) ?? "",
-    spelers: p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null }[],
+    verlopen: p.verlopen as number[],
+    // tot: wanneer de bedenktijd van deze speler om is
+    spelers: (p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; sinds: number }[]).map(({ sinds, ...s }) => ({ ...s, tot: s.aanZet ? Number(sinds) + TERMIJN : null })),
   }));
 }
 

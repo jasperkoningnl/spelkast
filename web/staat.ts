@@ -5,7 +5,7 @@ export type Lid = { id: number; naam: string; kleur: number; avatar?: string; ac
 export type DagUitslag = { lid: number; punten: number; bonus: number; score: number; ms: number; gewonnen: boolean };
 export type DagInfo = { id: string; naam: string; status: "open" | "bezig" | "klaar"; reeks: number; gespeeld: number[]; uitslagen: DagUitslag[] };
 export type DuelInfo = { id: string; naam: string; min: number; max: number };
-export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null }[] };
+export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; tot: number | null }[]; verlopen: number[] };
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
   leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[];
@@ -13,7 +13,7 @@ export type Thuis = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Los = any;
 export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number };
-export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; rating: Record<string, number> | null; beeld: Los };
+export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; rating: Record<string, number> | null; verlopen: number[]; beeld: Los };
 
 export type Scherm =
   | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" | "favorieten" }
@@ -199,6 +199,8 @@ export const duur = (ms: number) => {
   return s >= 3600 ? `${Math.floor(s / 3600)} u ${Math.floor((s % 3600) / 60)} min` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 export const opsomming = (n: string[]) => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} en ${n[n.length - 1]}`);
+/** Hoe lang iemand nog heeft voor zijn beurt. */
+export const nogTijd = (tot: number[]) => { if (!tot.length) return ""; const u = Math.ceil((Math.min(...tot) - Date.now()) / 3600000); return u <= 1 ? ", nog minder dan een uur" : `, nog ${Math.min(72, u)} uur`; };
 export const mv = (n: number, een: string, meer: string) => `${n} ${n === 1 ? een : meer}`;
 export const schudden = <T,>(a: T[]) => {
   const r = a.slice();

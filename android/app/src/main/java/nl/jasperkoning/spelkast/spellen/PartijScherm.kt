@@ -79,6 +79,7 @@ fun EindUitslag(s: DuelSpel) {
             },
             maat = 25, kleur = Color.White,
         )
+        if (s.partij.verlopen.isNotEmpty()) Text("${s.partij.verlopen.joinToString(" en ") { if (it == s.ik) "Jij" else s.staat.lid(it).naam }} reageerde niet binnen 72 uur.", Modifier.padding(top = 4.dp), color = Color.White.copy(alpha = 0.9f))
         Tussen(8)
         u.forEach {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
