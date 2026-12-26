@@ -113,19 +113,34 @@ function Uitslag({ t, info, s }: { t: Thuis; info: DagInfo; s: DagStand }) {
 const BESTE: Kleur[] = ["goed", "plek", "fout"];
 const beter = (a: Kleur | undefined, b: Kleur) => (a && BESTE.indexOf(a) < BESTE.indexOf(b) ? a : b);
 
+// Het woord dat je aan het invullen bent. Een spatie is een leeg vakje. Gewoon typen vult van links naar rechts;
+// wie wil, tikt een vakje aan (gekozen). Wissen haalt de letter weg die je het laatst typte.
+type Invoer = { w: string; gekozen: number | null; volg: number[] };
+const LEEG: Invoer = { w: "     ", gekozen: null, volg: [] };
+const metLetter = (w: string, i: number, l: string) => w.slice(0, i) + l + w.slice(i + 1);
+function typLetter(v: Invoer, l: string): Invoer {
+  const i = v.gekozen ?? v.w.indexOf(" ");
+  return i < 0 ? v : { w: metLetter(v.w, i, l), gekozen: null, volg: [...v.volg.filter((x) => x !== i), i] };
+}
+function wisLetter(v: Invoer): Invoer {
+  const i = v.gekozen !== null && v.w[v.gekozen] !== " " ? v.gekozen : v.volg[v.volg.length - 1];
+  return i === undefined ? v : { w: metLetter(v.w, i, " "), gekozen: v.gekozen === null ? null : i, volg: v.volg.filter((x) => x !== i) };
+}
+
 function Woordle(s: Spel) {
   const antwoord: string = s.puzzel.antwoord;
   const gokken: string[] = s.zetten;
   const [eerder] = useState(gokken.length); // deze rijen niet nog eens omdraaien
-  const [invoer, zet] = useState("");
+  const [v, zet] = useState(LEEG);
+  const invoer = v.w;
   const af = s.klaar || gokken.includes(antwoord) || gokken.length >= 6;
   const enter = () => {
-    if (invoer.length < 5) s.zeg("Een woord heeft vijf letters");
+    if (invoer.includes(" ")) s.zeg("Een woord heeft vijf letters");
     else if (gokken.includes(invoer)) s.zeg("Dat woord heb je al geprobeerd");
     else if (!isWoord(invoer) && invoer !== antwoord) s.zeg(`${invoer.toUpperCase()} staat niet in de woordenlijst`);
-    else { s.doe(invoer); zet(""); }
+    else { s.doe(invoer); zet(LEEG); }
   };
-  const toets = (c: string) => (c === ">" ? enter() : zet((i) => (c === "<" ? i.slice(0, -1) : i.length < 5 ? i + c : i)));
+  const toets = (c: string) => (c === ">" ? enter() : zet((x) => (c === "<" ? wisLetter(x) : typLetter(x, c))));
   const nu = useRef(toets);
   nu.current = toets;
   useEffect(() => {
@@ -147,7 +162,8 @@ function Woordle(s: Spel) {
           const gok = gokken[r];
           const kl = gok && beoordeel(gok, antwoord);
           return Array.from({ length: 5 }, (_, c) => {
-            const l = gok?.[c] ?? (r === gokken.length ? invoer[c] : undefined);
+            const l = gok?.[c] ?? (r === gokken.length ? invoer[c].trim() : undefined);
+            if (!af && r === gokken.length) return <button type="button" key={`${r}${c}`} className={`vak ${l ? "vol" : ""} ${v.gekozen === c ? "hier" : ""}`} aria-label={`Vakje ${c + 1}, ${l || "leeg"}`} aria-pressed={v.gekozen === c} onClick={(e) => { e.currentTarget.blur(); zet({ ...v, gekozen: v.gekozen === c ? null : c }); }}>{l}</button>;
             return <div key={`${r}${c}${gok ? "k" : ""}`} className={`vak ${l ? "vol" : ""} ${kl ? kl[c] : ""} ${kl && r >= eerder ? "om" : ""}`} style={{ animationDelay: `${c * 170}ms` }} aria-label={l ? `${l}${kl ? `, ${{ goed: "goed", plek: "andere plek", fout: "fout" }[kl[c]]}` : ""}` : "leeg"}>{l}</div>;
           });
         })}

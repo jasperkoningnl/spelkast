@@ -41,7 +41,15 @@ const typ = async (w) => { for (const l of w) await knop(l).click(); await knop(
 await typ("qqqqq"); await p.getByText("QQQQQ staat niet").waitFor();
 for (let i = 0; i < 5; i++) await knop("Wis letter").click();
 for (const w of ["regen", "stoel"].filter((w) => w !== pz.woordle.antwoord)) { await typ(w); await p.waitForTimeout(1200); }
-await kiek("11-woordle"); await typ(pz.woordle.antwoord);
+// losse vakjes: eerst het vierde en het tweede, dan de rest; daarna eentje verbeteren
+{ const a = pz.woordle.antwoord, vk = (i) => p.locator("button.vak").nth(i);
+  await vk(3).click(); await knop(a[3]).click(); await vk(1).click(); await knop(a[1]).click(); await kiek("11-woordle");
+  await knop("Raad").click(); await p.getByText("Een woord heeft vijf letters").waitFor();
+  // wissen pakt de laatst getypte letter, niet de letter die je alvast had ingevuld
+  await knop(a[0]).click(); await knop("Wis letter").click(); assert.equal((await p.locator("button.vak").allTextContents()).join("-"), `-${a[1]}--${a[3]}-`);
+  await knop(a[0]).click(); await knop(a[2]).click(); await knop(a[4]).click(); await knop("Wis letter").click(); await knop(a[4]).click();
+  await vk(2).click(); await knop("q").click(); await vk(2).click(); await knop("Wis letter").click(); await knop(a[2]).click();
+  assert.equal((await p.locator("button.vak").allTextContents()).join(""), a); await knop("Raad").click(); }
 await p.getByText("Opgelost").waitFor(); await kiek("12-woordle-af"); await terug();
 
 // Verbanden, met een fout

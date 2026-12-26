@@ -69,7 +69,8 @@ class RondgangTest {
         fun typ(w: String) { w.forEach { r.onNodeWithContentDescription(it.uppercase()).performClick() }; r.onNodeWithContentDescription("Raad").performClick(); r.waitForIdle() }
         typ("xxxxx"); wacht("staat niet in de woordenlijst")
         repeat(5) { r.onNodeWithContentDescription("Wis letter").performClick() }
-        typ("regel"); typ("motor"); foto("05-woordle"); typ(antwoord)
+        typ("regel"); typ("motor"); r.onNodeWithContentDescription("Vakje 4").performClick(); r.onNodeWithContentDescription(antwoord[3].uppercase()).performClick(); foto("05-woordle")
+        typ(antwoord.removeRange(3, 4))
         wacht("Opgelost"); wacht("Hilda"); foto("06-woordle-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
 

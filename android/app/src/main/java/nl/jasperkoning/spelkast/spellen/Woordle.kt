@@ -48,19 +48,40 @@ fun beoordeel(gok: String, antwoord: String): List<Kleur> {
 @Composable
 fun vakKleur(k: Kleur) = when (k) { Kleur.GOED -> K.goed; Kleur.PLEK -> K.plek; Kleur.FOUT -> K.fout }
 
+/**
+ * Het woord dat je aan het invullen bent. Een spatie is een leeg vakje. Gewoon typen vult van links naar rechts;
+ * wie wil, tikt een vakje aan (gekozen). Wissen haalt de letter weg die je het laatst typte. Zelfde regels als in web/dag.tsx.
+ */
+private data class Invoer(val w: String = "     ", val gekozen: Int? = null, val volg: List<Int> = emptyList()) {
+    fun typ(l: Char): Invoer {
+        val i = gekozen ?: w.indexOf(' ')
+        return if (i < 0) this else Invoer(w.replaceRange(i, i + 1, l.toString()), null, volg - i + i)
+    }
+    fun wis(): Invoer {
+        val i = gekozen?.takeIf { w[it] != ' ' } ?: volg.lastOrNull() ?: return this
+        return Invoer(w.replaceRange(i, i + 1, " "), if (gekozen == null) null else i, volg - i)
+    }
+}
+
 @Composable
 fun Woordle(s: DagSpel) {
     val antwoord = s.puzzel["antwoord"]!!.jsonPrimitive.content
     val gokken = s.zetten.map { it.jsonPrimitive.content }
     val eerder = remember { gokken.size } // deze rijen niet nog eens omdraaien
-    var invoer by remember { mutableStateOf("") }
+    var v by remember { mutableStateOf(Invoer()) }
+    val invoer = v.w
     val af = s.klaar || antwoord in gokken || gokken.size >= 6
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
         for (r in 0 until 6) Row(Modifier.widthIn(max = 330.dp), Arrangement.spacedBy(6.dp)) {
             val gok = gokken.getOrNull(r)
             val kleuren = gok?.let { beoordeel(it, antwoord) }
-            for (c in 0 until 5) Vak(gok?.get(c) ?: if (r == gokken.size) invoer.getOrNull(c) else null, kleuren?.get(c), Modifier.weight(1f), if (r >= eerder) c * 170 else -1)
+            val bezig = !af && r == gokken.size
+            for (c in 0 until 5) Vak(
+                gok?.get(c) ?: if (bezig) invoer[c].takeIf { it != ' ' } else null, kleuren?.get(c),
+                Modifier.weight(1f).then(if (bezig) Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Kies dit vakje") { v = v.copy(gekozen = if (v.gekozen == c) null else c) }.semantics { contentDescription = "Vakje ${c + 1}" } else Modifier),
+                if (r >= eerder) c * 170 else -1, bezig && v.gekozen == c,
+            )
         }
     }
     Tussen(16)
@@ -72,10 +93,10 @@ fun Woordle(s: DagSpel) {
     gokken.forEach { g -> beoordeel(g, antwoord).forEachIndexed { i, k -> bekend.merge(g[i], k) { a, b -> if (a < b) a else b } } }
     fun enter() {
         when {
-            invoer.length < 5 -> s.zeg("Een woord heeft vijf letters")
+            ' ' in invoer -> s.zeg("Een woord heeft vijf letters")
             invoer in gokken -> s.zeg("Dat woord heb je al geprobeerd")
             !Woorden.bevat(invoer) && invoer != antwoord -> s.zeg("${invoer.uppercase()} staat niet in de woordenlijst")
-            else -> { s.doe(JsonPrimitive(invoer)); invoer = "" }
+            else -> { s.doe(JsonPrimitive(invoer)); v = Invoer() }
         }
     }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(7.dp)) {
@@ -86,7 +107,7 @@ fun Woordle(s: DagSpel) {
                     val speciaal = ch == '>' || ch == '<'
                     Box(
                         Modifier.weight(if (speciaal) 1.55f else 1f).height(52.dp).clip(RoundedCornerShape(9.dp)).background(if (ch == '>') spelKleur("woordle") else k?.let { vakKleur(it) } ?: K.vak)
-                            .clickable { when (ch) { '>' -> enter(); '<' -> invoer = invoer.dropLast(1); else -> if (invoer.length < 5) invoer += ch } }
+                            .clickable { when (ch) { '>' -> enter(); '<' -> v = v.wis(); else -> v = v.typ(ch) } }
                             .semantics { contentDescription = when (ch) { '>' -> "Raad"; '<' -> "Wis letter"; else -> ch.uppercase() } },
                         Alignment.Center,
                     ) {
@@ -103,14 +124,14 @@ fun Woordle(s: DagSpel) {
 }
 
 @Composable
-private fun Vak(letter: Char?, kleur: Kleur?, modifier: Modifier, vertraging: Int) {
+private fun Vak(letter: Char?, kleur: Kleur?, modifier: Modifier, vertraging: Int, hier: Boolean) {
     var om by remember(kleur) { mutableStateOf(vertraging < 0) }
     LaunchedEffect(kleur) { if (kleur != null) om = true }
     val d by animateFloatAsState(if (kleur != null && om) 1f else 0f, tween(360, vertraging.coerceAtLeast(0)), label = "omdraaien")
     val toon = kleur != null && d > 0.5f
     Box(
         modifier.aspectRatio(1f).graphicsLayer { scaleY = if (d < 0.5f) 1 - 2 * d else 2 * d - 1 }.clip(RoundedCornerShape(10.dp)).background(if (toon) vakKleur(kleur!!) else K.kaart)
-            .then(if (toon) Modifier else Modifier.randje(RoundedCornerShape(10.dp), if (letter != null) K.zacht else K.lijn, 2.dp)),
+            .then(if (toon) Modifier else Modifier.randje(RoundedCornerShape(10.dp), if (hier) spelKleur("woordle") else if (letter != null) K.zacht else K.lijn, if (hier) 3.dp else 2.dp)),
         Alignment.Center,
     ) { if (letter != null) Kop(letter.uppercase(), maat = 30, kleur = if (toon) Color.White else K.inkt) }
 }
