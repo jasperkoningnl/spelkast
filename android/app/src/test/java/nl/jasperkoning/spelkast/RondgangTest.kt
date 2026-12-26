@@ -143,7 +143,7 @@ class RondgangTest {
         for (q in 2 until kn) kroon(q, ko[q])
         wacht("Opgelost"); foto("47-kroon-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
-        wacht("Tegen elkaar"); foto("15-vandaag-klaar")
+        wacht("Hoi Jasper"); foto("15-vandaag-klaar")
 
         // Quiz
         r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Speel om de beurt"); foto("16-samen")
@@ -162,7 +162,7 @@ class RondgangTest {
 
         // Scrabble
         wacht("Speel om de beurt")
-        tik("Scrabble"); wacht("Met wie?"); tik("Hilda"); tik("Start Scrabble"); wacht("Blanco of niet".take(0).ifEmpty { "in de zak" })
+        tik("Daag uit"); wacht("Met wie?"); tik("Scrabble"); tik("Hilda"); tik("Start Scrabble"); wacht("Blanco of niet".take(0).ifEmpty { "in de zak" })
         val h = als("hilda@test.nl")
         val spelers = mapOf(1 to staat.api, 2 to h)
         fun stand(a: Api) = runBlocking { a.haal("partijen/2").als<Partij>() }
@@ -235,7 +235,7 @@ class RondgangTest {
         // Zeeslag: opstellen, draaien, slepen en winnen
         fun zet(a: Api, id: Int, z: JsonObjectBuilder.() -> Unit) = runBlocking { a.stuur("partijen/$id/zet") { put("zet", buildJsonObject(z)) }.als<Partij>() }
         fun getallen(l: List<Int>) = JsonArray(l.map { JsonPrimitive(it) })
-        wacht("Speel om de beurt"); r.onAllNodesWithText("Zeeslag").onFirst().performScrollTo().performClick(); wacht("Met wie?"); tik("Hilda"); tik("Start Zeeslag"); wacht("Sleep een schip"); foto("50-opstel")
+        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Met wie?"); r.onAllNodesWithText("Zeeslag").onFirst().performClick(); tik("Hilda"); tik("Start Zeeslag"); wacht("Sleep een schip"); foto("50-opstel")
         tik("Schud")
         fun TouchInjectionScope.zee(i: Int) = androidx.compose.ui.geometry.Offset((i % 10 + 0.5f) * width / 10f, (i / 10 + 0.5f) * height / 10f)
         for (i in 0..99 step 7) { r.onNodeWithTag("opstel").performTouchInput { click(zee(i)) }; r.waitForIdle() }
@@ -264,7 +264,7 @@ class RondgangTest {
         r.onNodeWithContentDescription("Terug").performClick()
 
         // Krabbel: tekenen, weglopen, raden
-        wacht("Speel om de beurt"); r.onAllNodesWithText("Krabbel").onFirst().performScrollTo().performClick(); wacht("Met wie?"); listOf("Hilda", "Martijn", "Lena").forEach { tik(it) }; tik("Start Krabbel")
+        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Met wie?"); r.onAllNodesWithText("Krabbel").onFirst().performClick(); listOf("Hilda", "Martijn", "Lena").forEach { tik(it) }; tik("Start Krabbel")
         wacht("Maak je tekening"); foto("55-krabbel"); tik("Maak je tekening"); wacht("Wat ga je tekenen?"); foto("56-woorden")
         val keus = runBlocking { staat.api.haal("partijen/4").jsonObject["beeld"]!!.jsonObject["teken"]!!.jsonObject["keuzes"]!!.jsonArray[0].jsonPrimitive.content }
         tik(keus)

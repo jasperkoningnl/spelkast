@@ -162,7 +162,7 @@ fun Schuif(modifier: Modifier = Modifier, boven: Boolean = false, naarBoven: Any
     val schuif = rememberScrollState()
     LaunchedEffect(naarBoven) { schuif.scrollTo(0) }
     Column(
-        Modifier.widthIn(max = 560.dp).fillMaxSize().verticalScroll(schuif).then(if (boven) Modifier.statusBarsPadding() else Modifier).imePadding().padding(horizontal = 18.dp, vertical = 14.dp),
+        Modifier.then(if (boven) Modifier.statusBarsPadding() else Modifier).widthIn(max = 560.dp).fillMaxSize().verticalScroll(schuif).imePadding().padding(horizontal = 18.dp, vertical = 14.dp),
         content = inhoud,
     )
 }

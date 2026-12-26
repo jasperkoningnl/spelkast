@@ -146,7 +146,7 @@ if (!(await p.locator(".bord .steen").count())) console.log("let op: leeg bord")
 await terug();
 
 // Quiz
-await knop("Quiz", false).first().click(); await p.getByRole("checkbox", { name: "Hilda" }).click(); await knop("Start Quiz").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Quiz" }).click(); await p.getByRole("checkbox", { name: "Hilda" }).click(); await knop("Start Quiz").click();
 await p.getByText("Tien vragen, twintig").waitFor(); await kiek("60-quiz");
 await knop("Begin").click();
 for (let i = 0; i < 10; i++) {
@@ -162,7 +162,7 @@ await terug(); await knop("Quiz met Hilda", false).first().click(); await p.getB
 await p.goBack(); await p.getByText("Speel om de beurt").waitFor();
 
 // Zeeslag: opstellen, draaien, schieten
-await knop("Zeeslag", false).first().click(); await kiek("80-nieuw"); await p.getByRole("checkbox", { name: "Hilda" }).click(); await knop("Start Zeeslag").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Zeeslag" }).click(); await kiek("80-nieuw"); await p.getByRole("checkbox", { name: "Hilda" }).click(); await knop("Start Zeeslag").click();
 const zo = p.locator("[data-zee=opstel]"); await zo.waitFor(); await kiek("81-opstel"); await knop("Schud").click();
 { const q = await zo.boundingBox(); for (let i = 0; i < 100; i += 7) await p.mouse.click(q.x + ((i % 10) + 0.5) * q.width / 10, q.y + (Math.floor(i / 10) + 0.5) * q.height / 10); await p.mouse.move(q.x + 20, q.y + 20); await p.mouse.down(); await p.mouse.move(q.x + 200, q.y + 200, { steps: 6 }); await p.mouse.up(); }
 await kiek("82-opstel"); await knop("Klaar").click(); await p.getByText("Wacht tot Hilda").waitFor();
@@ -184,7 +184,7 @@ for (let q = 0; !zs.klaar; q++) {
 await p.getByText("Jij hebt gewonnen").waitFor(); await kiek("85-zee-af"); await terug();
 
 // Krabbel: tekenen, herladen, raden
-await knop("Krabbel", false).first().click(); await p.getByRole("checkbox", { name: "Hilda" }).click(); await p.getByRole("checkbox", { name: "Martijn" }).click(); await p.getByRole("checkbox", { name: "Lena" }).click(); await knop("Start Krabbel").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Krabbel" }).click(); await p.getByRole("checkbox", { name: "Hilda" }).click(); await p.getByRole("checkbox", { name: "Martijn" }).click(); await p.getByRole("checkbox", { name: "Lena" }).click(); await knop("Start Krabbel").click();
 await knop("Maak je tekening").waitFor(); await kiek("90-krabbel");
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "krabbel").id;
 await knop("Maak je tekening").click(); await p.getByText("Wat ga je tekenen?").waitFor(); await kiek("91-woorden");
@@ -201,7 +201,7 @@ await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "teken", nr: hw.nr, k
 await knop("Raad de tekening van Hilda").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
 await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await knop("Raad").click(); await p.getByText("70 punten voor jou").waitFor(); await kiek("95-goed"); await knop("Verder").click(); await p.locator(".galerij button").first().click(); await kiek("96-groot"); await knop("Sluiten").click(); await terug();
 
-await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand"); assert(await p.getByText("van 6 puzzels, gemiddeld").count() > 0); await p.getByRole("tab", { name: "Week" }).click(); await p.waitForTimeout(400); await kiek("70-week");
+await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 0)); await kiek("69-samen"); await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand"); assert(await p.getByText("van 6 puzzels, gemiddeld").count() > 0); await p.getByRole("tab", { name: "Week" }).click(); await p.waitForTimeout(400); await kiek("70-week");
 await knop("Ideeën").click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await knop("Voeg toe").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
 await knop("Vandaag").click(); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel");
 const breed = await p.evaluate(() => document.querySelector(".schuif").scrollWidth - innerWidth); assert(breed <= 0, "niets steekt uit");

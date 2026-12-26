@@ -106,8 +106,7 @@ const mijnBeurt = (t: Thuis, p: PartijInfo) => !p.klaar && p.spelers.some((s) =>
 export function Vandaag({ t }: { t: Thuis }) {
   const st = useStaat();
   const dag = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${t.dag}T12:00:00Z`));
-  const open = t.partijen.filter((p) => !p.klaar);
-  const beurt = open.filter((p) => mijnBeurt(t, p));
+  const beurt = t.partijen.filter((p) => mijnBeurt(t, p));
   const rijen = [t.dagspellen.slice(0, 2), t.dagspellen.slice(2, 4), t.dagspellen.slice(4)].filter((r) => r.length);
   return (
     <Schuif>
@@ -142,12 +141,14 @@ export function Vandaag({ t }: { t: Thuis }) {
           <b />
         </div>
       ))}
-      <div className="rij midden"><Kop maat={21} stijl={{ flex: 1 }}>{beurt.length ? "Jij bent aan de beurt" : "Tegen elkaar"}</Kop><IcoonKnop n="plus" naam="Nieuwe partij" op={() => st.naar({ s: "nieuw" })} /></div>
-      {!beurt.length && <Klein>{open.length ? `Je wacht op ${open.length === 1 ? "één partij" : `${open.length} partijen`}.` : "Er loopt nog geen partij. Daag iemand uit voor een van de vier spellen."}</Klein>}
+      {beurt.length > 0 && <Kop maat={21}>Jij bent aan de beurt</Kop>}
       <div className="lijst">{beurt.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div>
     </Schuif>
   );
 }
+
+// Bij veel spelers alleen de eerste twee namen.
+const kort = (n: string[]) => (n.length > 3 ? `${n.slice(0, 2).join(", ")} en ${n.length - 2} anderen` : opsomming(n));
 
 function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
   const st = useStaat();
@@ -158,8 +159,8 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
       <span className="rij midden">
         <DoosTegel id={p.spel} maat={52} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b>{t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel} met {opsomming(anderen.map((s) => st.lid(s.id).naam))}</b>
-          <Klein>{p.klaar ? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${opsomming(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`}</Klein>
+          <b>{t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel} met {kort(anderen.map((s) => st.lid(s.id).naam))}</b>
+          <Klein>{p.klaar ? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`}</Klein>
         </span>
         {eerste ? <Pil achter="var(--goed)" voor="#fff">{p.spelers.filter((s) => s.plek === 1).length > 1 ? "Gelijk" : "Gewonnen"}</Pil> : mijnBeurt(t, p) && <span className="stip" style={{ background: spelKleur(p.spel) }} />}
       </span>
@@ -174,16 +175,19 @@ export function Samen({ t }: { t: Thuis }) {
   const groepen: [string, PartijInfo[]][] = [["Jij bent aan de beurt", mijn], ["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
   return (
     <Schuif>
-      <Kop maat={30}>Samen</Kop>
-      <Klein>Speel om de beurt, wanneer het jou uitkomt.</Klein>
-      <div className="tweeop" style={{ marginTop: 16 }}>
+      <div className="rij midden">
+        <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt, wanneer het jou uitkomt.</Klein></div>
+        <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>
+      </div>
+      {/* Zonder partijen laten we zien wat er te spelen valt. */}
+      {!t.partijen.length && <div className="tweeop" style={{ marginTop: 16 }}>
         {t.duels.filter((d) => kent(d.id)).map((d) => (
           <button type="button" key={d.id} className="dueldoos" style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}>
             <DoosTegel id={d.id} h={68} />
             <span><span className="kop" style={{ fontSize: 21 }}>{d.naam}</span><br />{d.min === d.max ? d.min : `${d.min} tot ${d.max}`} spelers</span>
           </button>
         ))}
-      </div>
+      </div>}
       {groepen.map(([kop, l]) => l.length > 0 && <div key={kop} style={{ marginTop: 24 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>)}
       {!t.partijen.length && <Klein stijl={{ marginTop: 24 }}>Je lopende partijen komen hier te staan.</Klein>}
     </Schuif>

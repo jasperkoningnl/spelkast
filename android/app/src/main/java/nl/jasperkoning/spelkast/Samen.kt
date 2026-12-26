@@ -42,13 +42,13 @@ fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DoosTegel(p.spel, Modifier.size(52.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text("$naam met ${opsomming(anderen.map { staat.lid(it.id).naam })}", fontWeight = FontWeight.Bold)
+                Text("$naam met ${kort(anderen.map { staat.lid(it.id).naam })}", fontWeight = FontWeight.Bold)
                 val ikZet = p.spelers.any { it.id == t.ik.id && it.aanZet }
                 Klein(
                     when {
                         p.klaar -> p.spelers.joinToString(", ") { "${if (it.id == t.ik.id) "jij" else staat.lid(it.id).naam} ${it.score}" }
                         ikZet -> "Jij bent aan de beurt"
-                        else -> "Wacht op ${opsomming(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}"
+                        else -> "Wacht op ${kort(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}"
                     },
                 )
             }
@@ -58,12 +58,21 @@ fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
     }
 }
 
+/** Bij veel spelers alleen de eerste twee namen. */
+private fun kort(namen: List<String>) = if (namen.size > 3) "${namen.take(2).joinToString(", ")} en ${namen.size - 2} anderen" else opsomming(namen)
+
 @Composable
 fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
-    Kop("Samen", maat = 30)
-    Klein("Speel om de beurt, wanneer het jou uitkomt.")
-    Tussen(16)
-    t.duels.filter { Spelregister.kent(it.id) }.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 10.dp)) {
+            Kop("Samen", maat = 30)
+            Klein("Speel om de beurt, wanneer het jou uitkomt.")
+        }
+        Knop("Daag uit", { staat.naar(Scherm.NieuwePartij(null)) }, icoon = Iconen.Plus)
+    }
+    // Zonder partijen laten we zien wat er te spelen valt.
+    if (t.partijen.isEmpty()) Tussen(16)
+    if (t.partijen.isEmpty()) t.duels.filter { Spelregister.kent(it.id) }.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
         rij.forEach { d ->
             Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(spelKleur(d.id)).clickable(role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }) {
                 DoosTegel(d.id, Modifier.fillMaxWidth().size(104.dp))
