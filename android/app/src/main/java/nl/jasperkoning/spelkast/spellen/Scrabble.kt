@@ -1,11 +1,15 @@
 package nl.jasperkoning.spelkast.spellen
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,8 +38,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,22 +53,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -68,9 +84,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import nl.jasperkoning.spelkast.*
-import kotlin.math.roundToInt
 
 const val N = 15
+private const val GROOT = 1.8f
 private val WAARDE = mapOf(
     '_' to 0, 'E' to 1, 'N' to 1, 'A' to 1, 'O' to 1, 'I' to 1, 'D' to 2, 'R' to 2, 'S' to 2, 'T' to 2, 'G' to 3, 'K' to 3, 'L' to 3, 'M' to 3, 'B' to 3, 'P' to 3,
     'U' to 4, 'F' to 4, 'H' to 4, 'J' to 4, 'V' to 4, 'Z' to 4, 'C' to 5, 'W' to 5, 'X' to 8, 'Y' to 8, 'Q' to 10,
@@ -151,11 +167,15 @@ fun Scrabble(s: DuelSpel) {
     var blancoOp by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var ruilen by remember { mutableStateOf<Set<Int>?>(null) }
     var vraag by remember { mutableStateOf<String?>(null) }
-    var menu by remember { mutableStateOf(false) }
+    var verloop by remember { mutableStateOf(false) }
     var bezig by remember { mutableStateOf(false) }
-    var groot by remember { mutableStateOf(false) }
+    var zoom by remember { mutableStateOf(1f) }
     var schuif by remember { mutableStateOf(Offset.Zero) }
-    var bordPlek by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var raam by remember { mutableStateOf<LayoutCoordinates?>(null) } // het bord zoals je het ziet, ook als het vergroot is
+    var rekPlek by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val loop = rememberCoroutineScope()
+    val til = with(LocalDensity.current) { 44.dp.toPx() } // zo ver zweeft een steen boven je vinger
+    val tril = LocalHapticFeedback.current
     var wortel by remember { mutableStateOf(Offset.Zero) }
     var sleep by remember { mutableStateOf<Pair<Int, Offset>?>(null) } // steennummer en plek van de vinger
 
@@ -166,25 +186,95 @@ fun Scrabble(s: DuelSpel) {
         if (letterVan(nr) == "_") { if (gelegd[nr] != null) gelegd = gelegd + (nr to gelegd[nr]!!.copy(i = i)) else blancoOp = nr to i }
         else gelegd = gelegd + (nr to Tegel(i, letterVan(nr)[0], false))
     }
-    fun vakOnder(p: Offset): Int? {
-        val c = bordPlek?.takeIf { it.isAttached } ?: return null
-        val l = c.windowToLocal(p)
-        val cel = c.size.width / N.toFloat()
-        val k = (l.x / cel).toInt()
-        val r = (l.y / cel).toInt()
-        return if (l.x < 0 || l.y < 0 || k >= N || r >= N) null else r * N + k
+    fun binnen(o: Offset, z: Float): Offset {
+        val ruimte = (raam?.size?.width ?: 0) * (z - 1)
+        return Offset(o.x.coerceIn(-ruimte, 0f), o.y.coerceIn(-ruimte, 0f))
+    }
+    /** Vergroot of verkleint, waarbij het punt onder je vinger op zijn plek blijft. */
+    fun zoomNaar(z: Float, om: Offset) { schuif = binnen(om - (om - schuif) * (z / zoom), z); zoom = z }
+    fun wissel(om: Offset) { val doel = if (zoom > 1f) 1f else GROOT; loop.launch { animate(zoom, doel) { z, _ -> zoomNaar(z, om) } } }
+    fun vakOp(l: Offset): Int? {
+        val cel = (raam?.size?.width ?: return null) * zoom / N
+        val k = floor((l.x - schuif.x) / cel).toInt()
+        val r = floor((l.y - schuif.y) / cel).toInt()
+        return if (k in 0 until N && r in 0 until N) r * N + k else null
+    }
+    fun opRek(vinger: Offset) = rekPlek?.takeIf { it.isAttached }?.let { vinger.y >= it.positionInWindow().y } == true
+    /** Het vakje onder de zwevende steen. Is dat bezet, dan het dichtstbijzijnde vrije vakje ernaast. */
+    fun doelVak(nr: Int, vinger: Offset): Int? {
+        val c = raam?.takeIf { it.isAttached } ?: return null
+        if (opRek(vinger)) return null
+        val l = c.windowToLocal(vinger - Offset(0f, til))
+        val cel = c.size.width * zoom / N
+        val rand = if (zoom > 1f) 0f else cel * 0.6f
+        if (l.x < -rand || l.y < -rand || l.x > c.size.width + rand || l.y > c.size.height + rand) return null
+        val bezet = gelegd.filterKeys { it != nr }.values.map { it.i }
+        return (0 until N * N).filter { b.bord[it].isEmpty() && it !in bezet }
+            .map { it to (Offset((it % N + 0.5f) * cel, (it / N + 0.5f) * cel) + schuif - l).getDistance() }
+            .minByOrNull { it.second }?.takeIf { it.second < cel * 1.15f }?.first
+    }
+    fun laatLos() {
+        val (nr, p) = sleep ?: return
+        sleep = null
+        gekozen = null
+        val i = doelVak(nr, p)
+        if (i != null) { leg(nr, i); return }
+        gelegd = gelegd - nr
+        val c = rekPlek?.takeIf { it.isAttached && opRek(p) } ?: return
+        val naar = floor(c.windowToLocal(p).x / c.size.width * 7).toInt().coerceIn(0, rek.size - 1)
+        val steen = rek.first { it.first == nr }
+        rek = (rek - steen).toMutableList().apply { add(naar, steen) }
     }
     fun stuur(z: JsonObject) {
         bezig = true
         s.staat.doe { try { if (s.zet(z) != null) s.staat.ververs() } finally { bezig = false } }
     }
+    fun regel(h: Beurt): String {
+        val wie = if (h.speler == s.ik) "Jij" else s.staat.lid(h.speler).naam
+        return when (h.soort) {
+            "leg" -> "$wie: ${h.woorden.joinToString(", ")}, ${h.punten} punten"
+            "ruil" -> "$wie: ${h.woorden[0]} ${if (h.woorden[0] == "1") "letter" else "letters"} geruild"
+            "pas" -> "$wie: gepast"
+            "stop" -> "$wie: gestopt"
+            else -> if (h.punten > 0) "$wie: ${h.punten} punten erbij voor de letters van anderen" else "$wie: ${h.punten} voor overgebleven letters"
+        }
+    }
     val telling = remember(gelegd, b.bord) { runCatching { berekenLeg(b.bord, gelegd.values.toList()) } }
     val mis = telling.getOrNull()?.woorden?.map { it.first }?.filter { !Woorden.bevat(it) } ?: emptyList()
 
+    val doel = sleep?.let { (nr, p) -> doelVak(nr, p) }
+    LaunchedEffect(doel) { if (doel != null) tril.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    // Sleep je op een vergroot bord naar de rand, dan schuift het bord mee.
+    val sleepNu by rememberUpdatedState(sleep)
+    LaunchedEffect(sleep != null && zoom > 1f) {
+        while (sleepNu != null && zoom > 1f) {
+            withFrameNanos { }
+            val c = raam?.takeIf { it.isAttached && zoom > 1f } ?: continue
+            val p = sleepNu?.second ?: continue
+            if (opRek(p)) continue
+            val l = c.windowToLocal(p - Offset(0f, til))
+            val rand = c.size.width * 0.09f
+            fun kant(x: Float) = if (x < rand) 1f else if (x > c.size.width - rand) -1f else 0f
+            schuif = binnen(schuif + Offset(kant(l.x), kant(l.y)) * (til * 0.13f), zoom)
+        }
+    }
+    // De gebaren blijven lopen als het scherm opnieuw wordt opgebouwd; hierlangs zien ze altijd de stand van nu.
+    val loslaten by rememberUpdatedState { laatLos() }
+    val tikNu by rememberUpdatedState { i: Int ->
+        val hier = gelegd.entries.find { it.value.i == i }
+        val g = gekozen
+        when {
+            hier != null -> { gelegd = gelegd - hier.key; true }
+            g != null -> { leg(g, i); true }
+            else -> false
+        }
+    }
+    val steenOp by rememberUpdatedState { i: Int? -> gelegd.entries.find { it.value.i == i }?.key }
+
     Box(Modifier.fillMaxSize().onGloballyPositioned { wortel = it.positionInWindow() }) {
         Blad(s.staat, "Scrabble", rechts = {
-            IcoonKnop(Iconen.Loep, if (groot) "Hele bord" else "Vergroot", { groot = !groot; schuif = Offset.Zero })
-            if (!s.partij.klaar && s.ik !in b.gestopt) IcoonKnop(Iconen.Meer, "Meer", { menu = true })
+            IcoonKnop(Iconen.Loep, if (zoom > 1f) "Hele bord" else "Vergroot", { raam?.size?.let { wissel(Offset(it.width / 2f, it.height / 2f)) } })
+            if (!s.partij.klaar && s.ik !in b.gestopt) IcoonKnop(Iconen.Meer, "Stoppen met deze partij", { vraag = "stop" })
         }) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
                 b.spelers.forEachIndexed { i, id ->
@@ -199,55 +289,64 @@ fun Scrabble(s: DuelSpel) {
                     }
                 }
             }
-            Tussen(8)
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                val schaal by animateFloatAsState(if (groot) 1.75f else 1f, label = "schaal")
-                val grootNu by rememberUpdatedState(groot)
-                val tikNu by rememberUpdatedState { i: Int ->
-                    val hier = gelegd.entries.find { it.value.i == i }
-                    val g = gekozen
-                    if (hier != null) gelegd = gelegd - hier.key
-                    else if (g != null) leg(g, i)
-                }
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), Alignment.Center) {
                 Box(
-                    Modifier.padding(horizontal = 6.dp).widthIn(max = 560.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clipToBounds()
-                        .then(if (groot) Modifier.pointerInput(Unit) {
-                            detectDragGestures { c, d ->
-                                c.consume()
-                                val ruimte = size.width * 0.75f
-                                schuif = Offset((schuif.x + d.x).coerceIn(-ruimte, 0f), (schuif.y + d.y).coerceIn(-ruimte, 0f))
+                    Modifier.widthIn(max = 600.dp).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clipToBounds().onGloballyPositioned { raam = it }
+                        .pointerInput(Unit) {
+                            var vorigeTik = 0L
+                            awaitEachGesture {
+                                val neer = awaitFirstDown()
+                                val steen = steenOp(vakOp(neer.position))
+                                var ver = false
+                                var knijp = false
+                                while (true) {
+                                    val e = awaitPointerEvent()
+                                    if (e.changes.count { it.pressed } > 1 && sleep == null) {
+                                        knijp = true
+                                        val midden = e.calculateCentroid()
+                                        if (midden != Offset.Unspecified) { zoomNaar((zoom * e.calculateZoom()).coerceIn(1f, 2.6f), midden); schuif = binnen(schuif + e.calculatePan(), zoom) }
+                                        e.changes.forEach { it.consume() }
+                                        continue
+                                    }
+                                    val c = e.changes.firstOrNull { it.id == neer.id } ?: if (e.changes.any { it.pressed }) continue else break
+                                    if (!c.pressed) { if (e.changes.any { it.pressed }) continue else break }
+                                    if (!ver && !knijp && (c.position - neer.position).getDistance() > viewConfiguration.touchSlop) ver = true
+                                    if (!ver && !knijp) continue
+                                    if (steen != null && !knijp) raam?.let { sleep = steen to it.localToWindow(c.position) }
+                                    else if (zoom > 1f) schuif = binnen(schuif + c.position - c.previousPosition, zoom)
+                                    c.consume()
+                                }
+                                if (sleep != null) loslaten()
+                                else if (knijp) { if (zoom < 1.12f) zoomNaar(1f, Offset.Zero) }
+                                else if (!ver) {
+                                    // Een tik legt of pakt meteen; twee tikken op een leeg vakje vergroten het bord daar.
+                                    val gedaan = vakOp(neer.position)?.let { tikNu(it) } == true
+                                    if (!gedaan && neer.uptimeMillis - vorigeTik < 350) { wissel(neer.position); vorigeTik = 0 } else vorigeTik = if (gedaan) 0 else neer.uptimeMillis
+                                }
                             }
-                        } else Modifier),
+                        },
                 ) {
                     val laatste = b.historie.lastOrNull { it.soort == "leg" }?.cellen ?: emptyList()
-                    Box(
-                        Modifier.fillMaxSize().graphicsLayer { transformOrigin = TransformOrigin(0f, 0f); scaleX = schaal; scaleY = schaal; translationX = if (grootNu) schuif.x else 0f; translationY = if (grootNu) schuif.y else 0f }
-                            .onGloballyPositioned { bordPlek = it }.testTag("bord")
-                            .pointerInput(Unit) { detectTapGestures { o -> val c = size.width / N.toFloat(); tikNu((o.y / c).toInt().coerceIn(0, 14) * N + (o.x / c).toInt().coerceIn(0, 14)) } },
-                    ) { Bord(b.bord, gelegd.values, laatste, sleep?.let { vakOnder(it.second) }) }
+                    Box(Modifier.fillMaxSize().graphicsLayer { transformOrigin = TransformOrigin(0f, 0f); scaleX = zoom; scaleY = zoom; translationX = schuif.x; translationY = schuif.y }.testTag("bord")) {
+                        val los = sleep?.first
+                        Bord(b.bord, gelegd.filterKeys { it != los }.values, laatste, doel?.let { it to (gelegd[los]?.letter ?: letterVan(los!!)[0]) })
+                    }
                 }
-                Tussen(6)
-                b.historie.asReversed().take(12).forEachIndexed { i, h ->
-                    val wie = if (h.speler == s.ik) "Jij" else s.staat.lid(h.speler).naam
-                    Klein(
-                        when (h.soort) {
-                            "leg" -> "$wie: ${h.woorden.joinToString(", ")}, ${h.punten} punten"
-                            "ruil" -> "$wie: ${h.woorden[0]} ${if (h.woorden[0] == "1") "letter" else "letters"} geruild"
-                            "pas" -> "$wie: gepast"
-                            "stop" -> "$wie: gestopt"
-                            else -> if (h.punten > 0) "$wie: ${h.punten} punten erbij voor de letters van anderen" else "$wie: ${h.punten} voor overgebleven letters"
-                        },
-                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 2.dp), kleur = if (i == 0) K.inkt else K.zacht,
-                    )
-                }
-                if (b.historie.isEmpty()) Klein("Het eerste woord gaat over de ster in het midden.", Modifier.padding(horizontal = 18.dp))
-                Klein("Nog ${b.zak} letters in de zak", Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp))
+            }
+            // De laatste zet op één regel; een tik laat alle zetten zien.
+            Row(
+                Modifier.fillMaxWidth().clickable(onClickLabel = "Alle zetten") { verloop = true }.padding(start = 18.dp, end = 12.dp).height(40.dp),
+                Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            ) {
+                Text(b.historie.lastOrNull()?.let(::regel) ?: "Begin over de ster in het midden", Modifier.weight(1f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Klein("${b.zak} in de zak")
+                Icon(Iconen.Op, null, Modifier.size(18.dp), K.zacht)
             }
             // Onderkant: het rek en de knoppen
             Column(Modifier.fillMaxWidth().background(K.kaart).navPad().padding(horizontal = 10.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (s.partij.klaar) { EindUitslag(s); return@Column }
+                if (s.partij.klaar) { Column(Modifier.heightIn(max = 290.dp).verticalScroll(rememberScrollState())) { EindUitslag(s) }; return@Column }
                 if (s.ik in b.gestopt) { Klein("Je bent gestopt met deze partij."); return@Column }
-                Row(Modifier.widthIn(max = 460.dp).fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.widthIn(max = 460.dp).fillMaxWidth().onGloballyPositioned { rekPlek = it }, Arrangement.spacedBy(5.dp)) {
                     rek.forEach { (nr, l) ->
                         val weg = nr in gelegd || sleep?.first == nr
                         val aan = gekozen == nr || ruilen?.contains(nr) == true
@@ -258,7 +357,7 @@ fun Scrabble(s: DuelSpel) {
                                 .pointerInput(nr) {
                                     detectDragGestures(
                                         onDragStart = { o -> if (magSlepen) plek?.let { sleep = nr to it.localToWindow(o) } },
-                                        onDragEnd = { sleep?.let { (n, p) -> vakOnder(p)?.let { leg(n, it) } }; sleep = null },
+                                        onDragEnd = { loslaten() },
                                         onDragCancel = { sleep = null },
                                     ) { c, _ -> if (sleep != null) { c.consume(); plek?.let { sleep = nr to it.localToWindow(c.position) } } }
                                 }
@@ -271,18 +370,22 @@ fun Scrabble(s: DuelSpel) {
                     }
                     repeat(7 - rek.size) { Box(Modifier.weight(1f).aspectRatio(0.94f)) }
                 }
-                Tussen(10)
+                Tussen(12)
                 val r = ruilen
                 if (r != null) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                     Knop("Toch niet", { ruilen = null }, Modifier.weight(1f), vol = false)
                     Knop("Ruil ${r.size}", { stuur(buildJsonObject { put("soort", "ruil"); put("letters", JsonArray(r.map { JsonPrimitive(letterVan(it)) })) }); ruilen = null }, Modifier.weight(1f), aan = r.isNotEmpty() && !bezig, kleur = spelKleur("scrabble"))
+                }
+                else if (s.mijnBeurt && gelegd.isEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                    Actie("Pas", Iconen.Pas, Modifier.weight(1f)) { vraag = "pas" }
+                    Actie("Schud", Iconen.Schud, Modifier.weight(1f)) { rek = rek.shuffled() }
+                    Actie("Ruil", Iconen.Ruil, Modifier.weight(1f), aan = b.zak >= 7) { gekozen = null; ruilen = emptySet() }
                 }
                 else Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
                     if (gelegd.isEmpty()) IcoonKnop(Iconen.Schud, "Schud je letters", { rek = rek.shuffled() }) else IcoonKnop(Iconen.Neer, "Letters terug", { gelegd = emptyMap() })
                     val t = telling.getOrNull()
                     val tekst = when {
                         !s.mijnBeurt -> "Wacht op ${s.staat.lid(b.beurt ?: 0).naam}"
-                        gelegd.isEmpty() -> "Leg een woord"
                         t == null -> telling.exceptionOrNull()?.message ?: ""
                         mis.isNotEmpty() -> "${mis.first()} staat niet in de lijst"
                         else -> "Leg ${t.woorden.first().first}, ${t.punten} ${if (t.punten == 1) "punt" else "punten"}"
@@ -296,21 +399,20 @@ fun Scrabble(s: DuelSpel) {
                 }
             }
         }
-        // De steen onder je vinger
-        sleep?.let { (nr, p) ->
+        // De steen boven je vinger; boven een vrij vakje ligt hij al op het bord.
+        if (doel == null) sleep?.let { (nr, p) ->
             val maat = 54.dp
             val px = with(LocalDensity.current) { maat.toPx() }
-            SteenBeeld(letterVan(nr), true, Modifier.offset { IntOffset((p.x - wortel.x - px / 2).roundToInt(), (p.y - wortel.y - px * 0.95f).roundToInt()) }.size(maat))
+            SteenBeeld(gelegd[nr]?.letter?.toString() ?: letterVan(nr), true, Modifier.offset { IntOffset((p.x - wortel.x - px / 2).roundToInt(), (p.y - wortel.y - til - px / 2).roundToInt()) }.size(maat))
         }
     }
 
-    if (menu) AlertDialog(
-        onDismissRequest = { menu = false }, confirmButton = { TextButton({ menu = false }) { Text("Sluiten", color = K.inkt) } }, title = { Kop("Wat wil je doen?", maat = 21) },
+    if (verloop) AlertDialog(
+        onDismissRequest = { verloop = false }, confirmButton = { TextButton({ verloop = false }) { Text("Sluiten", color = K.inkt) } }, title = { Kop("Alle zetten", maat = 21) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (b.zak >= 7) Knop("Letters ruilen", { menu = false; gelegd = emptyMap(); gekozen = null; ruilen = emptySet() }, Modifier.fillMaxWidth(), aan = s.mijnBeurt, vol = false, icoon = Iconen.Ruil)
-                Knop("Beurt overslaan", { menu = false; vraag = "pas" }, Modifier.fillMaxWidth(), aan = s.mijnBeurt, vol = false)
-                Knop("Stoppen met deze partij", { menu = false; vraag = "stop" }, Modifier.fillMaxWidth(), vol = false)
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
+                b.historie.asReversed().forEachIndexed { i, h -> Klein(regel(h), kleur = if (i == 0) K.inkt else K.zacht) }
+                if (b.historie.isEmpty()) Klein("Er is nog niets gelegd.")
             }
         },
     )
@@ -345,7 +447,18 @@ private fun SteenBeeld(l: String, aan: Boolean, modifier: Modifier) = BoxWithCon
 }
 
 @Composable
-private fun Bord(bord: List<String>, gelegd: Collection<Tegel>, laatste: List<Int>, boven: Int?) {
+private fun Actie(tekst: String, icoon: ImageVector, modifier: Modifier, aan: Boolean = true, op: () -> Unit) = Row(
+    modifier.height(50.dp).clip(RoundedCornerShape(14.dp)).background(K.vak).clickable(enabled = aan, role = Role.Button, onClick = op),
+    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+) {
+    val kleur = if (aan) K.inkt else K.zacht.copy(alpha = 0.5f)
+    Icon(icoon, null, Modifier.size(20.dp), kleur)
+    Text(tekst, color = kleur, fontWeight = FontWeight.Bold, maxLines = 1)
+}
+
+/** boven: het vakje waar de zwevende steen terechtkomt, met de letter. */
+@Composable
+private fun Bord(bord: List<String>, gelegd: Collection<Tegel>, laatste: List<Int>, boven: Pair<Int, Char>?) {
     val meter = rememberTextMeasurer(400)
     val donker = K.donker
     val leegVak = K.vak
@@ -377,7 +490,11 @@ private fun Bord(bord: List<String>, gelegd: Collection<Tegel>, laatste: List<In
                 if (i == 112) midden("★", o.x + m.width / 2, o.y + m.height / 2, c * 0.6f, if (donker) Color.White else Color(0xFF8E2A25), 700)
                 else if (soort != '.') midden(when (soort) { 'W' -> "3W"; 'w' -> "2W"; 'L' -> "3L"; else -> "2L" }, o.x + m.width / 2, o.y + m.height / 2, c * 0.36f, if (soort.isUpperCase() || donker) Color.White else inkt, 700)
             }
-            if (i == boven) drawRoundRect(Color(0xFFE0A614), o, m, rond, style = Stroke(c * 0.12f))
+            if (i == boven?.first) {
+                drawRoundRect(SteenNieuw, o, m, rond)
+                if (boven.second != '_') midden("${boven.second}", o.x + m.width / 2, o.y + m.height * 0.46f, c * 0.66f, SteenInkt, 800, KopLetter)
+                drawRoundRect(Color(0xFFE0A614), o, m, rond, style = Stroke(c * 0.12f))
+            }
         }
     }
 }

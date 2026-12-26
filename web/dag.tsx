@@ -212,9 +212,10 @@ function Strengen(s: Spel) {
   const tegoed = Math.floor(extra.length / 3) - zetten.filter((z) => z.t === "h").length;
   const dien = (sel: number[]) => {
     zetKeuze([]);
-    if (sel.length < 4) { if (sel.length > 1) s.zeg("Een woord heeft minstens vier letters"); return; }
     const w = sel.map((i) => p.letters[i]).join("");
     const raak = p.woorden.find((x) => x.woord === w);
+    // Een themawoord mag korter zijn.
+    if (sel.length < 4 && !raak) { if (sel.length > 1) s.zeg("Een woord heeft minstens vier letters"); return; }
     if (gevonden.includes(w) || extra.includes(w)) s.zeg("Die had je al");
     else if (raak) { s.zeg(raak.spangram ? "Spangram!" : "Themawoord!"); s.doe({ t: "w", w }); }
     else if (!isWoord(w)) s.zeg("Geen woord uit de lijst");
@@ -231,7 +232,7 @@ function Strengen(s: Spel) {
   const neer = (e: Wijs<HTMLDivElement>) => {
     const b = af || !e.isPrimary ? null : vak(e, true);
     if (b === null) return;
-    if (keuze.length >= 4 && keuze[keuze.length - 1] === b) return dien(keuze);
+    if (keuze.length >= 3 && keuze[keuze.length - 1] === b) return dien(keuze);
     e.currentTarget.setPointerCapture(e.pointerId);
     const sel = keuze.length && !keuze.includes(b) && buur(keuze[keuze.length - 1], b) ? [...keuze, b] : keuze.length >= 2 && keuze[keuze.length - 2] === b ? keuze.slice(0, -1) : [b];
     sleep.current = { sel, gesleept: false };
@@ -266,7 +267,7 @@ function Strengen(s: Spel) {
       </div>
       {!af && <div className="rij" style={{ marginTop: 12 }}>
         <Knop vol={false} icoon="idee" aan={tegoed > 0 && !(hint && volgorde)} op={() => s.doe({ t: "h" })}>{hint && !volgorde && tegoed > 0 ? "Toon volgorde" : tegoed > 0 ? `Hint (${tegoed})` : `Hint ${extra.length % 3}/3`}</Knop>
-        <Knop kleur={spelKleur("strengen")} aan={keuze.length >= 4} op={() => dien(keuze)}>Invoeren</Knop>
+        <Knop kleur={spelKleur("strengen")} aan={keuze.length >= 3} op={() => dien(keuze)}>Invoeren</Knop>
       </div>}
     </div>
   );

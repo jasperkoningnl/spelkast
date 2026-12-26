@@ -20,8 +20,8 @@ android {
         applicationId = "nl.jasperkoning.spelkast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.1.1"
         val server = providers.gradleProperty("spelkastServer").getOrElse("https://spelkast.vercel.app")
         buildConfigField("String", "SERVER", "\"$server\"")
         // Alleen een testserver op je eigen computer mag zonder https.

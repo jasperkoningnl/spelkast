@@ -128,14 +128,20 @@ if (st.beeld.rek[0] === "_") await knop("E").click();
 await p.locator('[data-i="110"].nieuw').waitFor();
 await p.locator(".rek button").nth(1).click(); await p.locator('[data-i="95"]').click();
 if (st.beeld.rek[1] === "_") await knop("E").click();
-await p.locator('[data-i="95"].nieuw').waitFor(); await knop("Vergroot").click(); await kiek("53-vergroot"); await knop("Hele bord").click();
+await p.locator('[data-i="95"].nieuw').waitFor();
+// versleep een gelegde letter op het bord, en eentje terug naar het rek
+await p.mouse.move(...(await vak(95))); await p.mouse.down(); await p.mouse.move(...(await vak(80)), { steps: 6 }); await p.mouse.up();
+await p.locator('[data-i="80"].nieuw').waitFor(); assert.equal(await p.locator('.bord .nieuw').count(), 2, "de letter is verplaatst");
+await p.mouse.move(...(await vak(80))); await p.mouse.down(); await p.mouse.move(...(await steen(3)), { steps: 6 }); await p.mouse.up();
+assert.equal(await p.locator('.bord .nieuw').count(), 1, "de letter ligt weer op het rek"); assert.equal(await p.locator('.rek button').nth(3).getAttribute("aria-label"), st.beeld.rek[1] === "_" ? "Blanco" : `Letter ${st.beeld.rek[1]}`);
+await knop("Vergroot").click(); await kiek("53-vergroot"); await knop("Hele bord").click();
 await knop("Letters terug").click(); assert.equal(await p.locator(".bord .nieuw").count(), 0);
 if (!st.beeld.bord.some(Boolean)) {
-  const w = zoek(st.beeld.rek), rek = [...st.beeld.rek];
-  for (const [k, l] of [...w].entries()) { const n = rek.indexOf(l); rek[n] = "#"; await p.locator(".rek button").nth(n).click(); await p.locator(`[data-i="${112 + k}"]`).click(); }
+  const w = zoek(st.beeld.rek);
+  for (const [k, l] of [...w].entries()) { await p.locator(".rek").getByRole("button", { name: `Letter ${l}`, exact: true }).first().click(); await p.locator(`[data-i="${112 + k}"]`).click(); }
   await kiek("54-woord"); await knop(`Leg ${w}`, false).click();
-} else { await knop("Meer").click(); await kiek("55-menu"); await knop("Beurt overslaan").click(); await knop("Overslaan").click(); }
-await knop("Wacht op Hilda").waitFor(); await kiek("56-wacht");
+} else { await kiek("55-acties"); await knop("Pas").click(); await knop("Overslaan").click(); }
+await knop("Wacht op Hilda").waitFor(); await kiek("56-wacht"); await knop("Alle zetten").click(); await p.locator(".verloop").waitFor(); await kiek("57-zetten"); await knop("Sluiten").click();
 if (!(await p.locator(".bord .steen").count())) console.log("let op: leeg bord");
 await terug();
 
@@ -172,7 +178,7 @@ for (let q = 0; !zs.klaar; q++) {
   else {
     for (const i of vl.slice(js, js + n)) await p.locator(".zeevakken button").nth(i).click();
     js += n; if (js === 5 || js === 6) await kiek("83-richten");
-    await knop(`Vuur (${n} van ${n})`).click(); await p.waitForTimeout(400); if (js === 8 || js === 9) await kiek("84-zee");
+    await knop(`Vuur (${n} van ${n})`).click(); await p.waitForTimeout(400); if (js === 8 || js === 9) { await kiek("84-zee"); await knop("Jouw vloot", false).click(); await kiek("84-vloot"); await knop("Sluiten").click(); }
   }
 }
 await p.getByText("Jij hebt gewonnen").waitFor(); await kiek("85-zee-af"); await terug();

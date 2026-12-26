@@ -62,7 +62,7 @@ export function controleer(): Controle[] {
     fouten: [
       ...dubbel(STRENGEN.map((t) => t.id)),
       ...STRENGEN.flatMap((t) => {
-        const f = [t.spangram, ...t.woorden].filter((w) => !/^[A-Z]{3,15}$/.test(w)).map((w) => `${t.id}: ${w} mag niet`);
+        const f = [t.spangram, ...t.woorden].filter((w) => !/^[A-Z]{4,15}$/.test(w)).map((w) => `${t.id}: ${w} mag niet`);
         for (const dag of ["2027-01-10", "2027-06-01", "2028-02-02"]) {
           try {
             f.push(...controleerPuzzel(maakStrengen(t.id, dag)).map((x) => `${t.id}: ${x}`));

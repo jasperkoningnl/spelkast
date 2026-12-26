@@ -319,5 +319,6 @@ object Iconen {
     val Op = lijnIcoon("M6 15L12 9L18 15")
     val Af = lijnIcoon("M6 9L12 15L18 9")
     val Ruil = lijnIcoon("M4 8H19M15.5 4.5L19 8L15.5 11.5M20 16H5M8.5 12.5L5 16L8.5 19.5")
+    val Pas = lijnIcoon("M3.5 16.5C5.5 9 14 7 20 13.5M20.5 7.5V14H14")
     val Meer = lijnIcoon("M5 12H5.01M12 12H12.01M19 12H19.01")
 }

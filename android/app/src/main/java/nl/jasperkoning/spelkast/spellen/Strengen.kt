@@ -75,9 +75,10 @@ fun Strengen(s: DagSpel) {
 
     fun dien(sel: List<Int>) {
         keuze = emptyList()
-        if (sel.size < 4) { if (sel.size > 1) s.zeg("Een woord heeft minstens vier letters"); return }
         val woord = sel.joinToString("") { p.letters[it] }
         val raak = p.woorden.find { it.woord == woord }
+        // Een themawoord mag korter zijn.
+        if (sel.size < 4 && raak == null) { if (sel.size > 1) s.zeg("Een woord heeft minstens vier letters"); return }
         when {
             raak != null && woord in gevonden || woord in extra -> s.zeg("Die had je al")
             raak != null -> { s.zeg(if (raak.spangram) "Spangram!" else "Themawoord!"); s.doe(zet("w", woord)) }
@@ -114,7 +115,7 @@ fun Strengen(s: DagSpel) {
                         val begin = op(neer.position, true) ?: return@awaitEachGesture
                         var sel = keuzeNu
                         var gesleept = false
-                        if (sel.size >= 4 && sel.last() == begin) { dienNu(sel); return@awaitEachGesture }
+                        if (sel.size >= 3 && sel.last() == begin) { dienNu(sel); return@awaitEachGesture }
                         sel = when {
                             sel.isNotEmpty() && begin !in sel && buren(sel.last(), begin) -> sel + begin
                             sel.size >= 2 && sel[sel.size - 2] == begin -> sel.dropLast(1)
@@ -169,7 +170,7 @@ fun Strengen(s: DagSpel) {
             Tussen(12)
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                 Knop(if (hintWoord != null && !hintVolgorde && tegoed > 0) "Toon volgorde" else if (tegoed > 0) "Hint ($tegoed)" else "Hint ${extra.size % 3}/3", { s.doe(zet("h")) }, Modifier.weight(1f), aan = hintKan, vol = false, icoon = Iconen.Idee)
-                Knop("Invoeren", { dien(keuze) }, Modifier.weight(1f), aan = keuze.size >= 4, kleur = spelKleur("strengen"))
+                Knop("Invoeren", { dien(keuze) }, Modifier.weight(1f), aan = keuze.size >= 3, kleur = spelKleur("strengen"))
             }
         }
     }

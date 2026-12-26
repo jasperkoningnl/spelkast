@@ -35,6 +35,7 @@ export function Zeeslag({ t, p, zet }: Duel) {
   const [doel, zetDoel] = useState<number[]>([]);
   const [bezig, zetBezig] = useState(false);
   const [stop, zetStop] = useState(false);
+  const [eigen, zetEigen] = useState(false);
   const [nieuws, zetNieuws] = useState<string | null>(null);
   const hij = st.lid(b.ander).naam, kleur = spelKleur("zeeslag");
   const beurt = p.aanZet.includes(t.ik.id);
@@ -58,6 +59,8 @@ export function Zeeslag({ t, p, zet }: Duel) {
   };
   const meer = !p.klaar && <IcoonKnop n="meer" naam="Meer" op={() => zetStop(true)} />;
   const venster = stop && <Venster titel="De strijd opgeven?" dicht={() => zetStop(false)}><p>Dan wint {hij}. Dit kun je niet terugdraaien.</p><div className="rij"><Knop vol={false} op={() => zetStop(false)}>Terug</Knop><Knop kleur="var(--scrabble)" op={() => { zetStop(false); stuur({ soort: "stop" }); }}>Opgeven</Knop></div></Venster>;
+  const schade = b.zijnLaatste.length > 0 && <Klein>{hij} schoot {b.zijnLaatste.filter((i) => b.zijnRaak.includes(i)).length || "niets"} raak</Klein>;
+  const zee = (soort: string) => <span className={`zeebord ${soort}`} style={{ display: "block" }}><svg viewBox={`0 0 ${ZN} ${ZN}`} role="img" aria-label="Jouw zee"><Lijnen />{b.mijnVloot?.map((s, i) => <Boot key={i} s={s} op={s.every((x) => b.zijnRaak.includes(x)) ? "weg" : ""} />)}{b.zijnMis.map((i) => <Schot key={i} i={i} raak={false} vers={b.zijnLaatste.includes(i)} />)}{b.zijnRaak.map((i) => <Schot key={i} i={i} raak vers={b.zijnLaatste.includes(i)} />)}</svg></span>;
   if (!p.klaar && !b.mijnVloot) return <Blad titel="Zeeslag" rechts={meer}><Opstellen klaar={(schepen) => stuur({ soort: "vloot", schepen })} bezig={bezig} />{venster}</Blad>;
   return (
     <Blad titel={`Zeeslag tegen ${hij}`} rechts={meer}><Schuif>
@@ -75,8 +78,11 @@ export function Zeeslag({ t, p, zet }: Duel) {
         <div className="vloot" aria-label={`Nog ${b.gezonken.filter((x) => !x).length} schepen van ${hij}`}>{VLOOT.map((l, i) => <span key={i} className={b.gezonken[i] && b.gezonken[i]!.every((x) => b.raak.includes(x)) ? "weg" : ""}>{Array.from({ length: l }, (_, k) => <i key={k} />)}</span>)}</div>
         {!p.klaar && <Knop kleur={kleur} aan={beurt && doel.length === b.schoten && !bezig} op={vuur}>{beurt ? `Vuur (${doel.length} van ${b.schoten})` : `Wacht op ${hij}`}</Knop>}
       </>}
-      <div className="rij midden" style={{ margin: "20px 0 8px" }}><Kop maat={18} stijl={{ flex: 1 }}>Jouw vloot</Kop>{b.zijnLaatste.length > 0 && <Klein>{hij} schoot {b.zijnLaatste.filter((i) => b.zijnRaak.includes(i)).length || "niets"} raak</Klein>}</div>
-      <div className="zeebord klein"><svg viewBox={`0 0 ${ZN} ${ZN}`} role="img" aria-label="Jouw zee"><Lijnen />{b.mijnVloot?.map((s, i) => <Boot key={i} s={s} op={s.every((x) => b.zijnRaak.includes(x)) ? "weg" : ""} />)}{b.zijnMis.map((i) => <Schot key={i} i={i} raak={false} vers={b.zijnLaatste.includes(i)} />)}{b.zijnRaak.map((i) => <Schot key={i} i={i} raak vers={b.zijnLaatste.includes(i)} />)}</svg></div>
+      {b.opgesteld && !p.klaar
+        // Tijdens het schieten is je eigen vloot een balkje; een tik laat hem groot zien.
+        ? <button type="button" className="vlootbalk" onClick={() => zetEigen(true)}>{zee("")}<span><b>Jouw vloot</b><Klein>Nog {b.mijnVloot?.filter((s) => !s.every((x) => b.zijnRaak.includes(x))).length} van {VLOOT.length} schepen</Klein>{schade}</span><Icoon n="op" maat={20} /></button>
+        : <><Kop maat={18} stijl={{ margin: "20px 0 8px" }}>Jouw vloot</Kop>{zee(p.klaar ? "klein" : "")}</>}
+      {eigen && <Venster titel="Jouw vloot" dicht={() => zetEigen(false)}>{zee("")}{schade}<Knop vol={false} op={() => zetEigen(false)}>Sluiten</Knop></Venster>}
       {venster}
     </Schuif></Blad>
   );

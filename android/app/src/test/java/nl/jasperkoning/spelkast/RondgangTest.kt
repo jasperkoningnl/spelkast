@@ -162,7 +162,7 @@ class RondgangTest {
 
         // Scrabble
         wacht("Speel om de beurt")
-        tik("Scrabble"); wacht("Met wie?"); tik("Hilda"); tik("Start Scrabble"); wacht("Blanco of niet".take(0).ifEmpty { "letters in de zak" })
+        tik("Scrabble"); wacht("Met wie?"); tik("Hilda"); tik("Start Scrabble"); wacht("Blanco of niet".take(0).ifEmpty { "in de zak" })
         val h = als("hilda@test.nl")
         val spelers = mapOf(1 to staat.api, 2 to h)
         fun stand(a: Api) = runBlocking { a.haal("partijen/2").als<Partij>() }
@@ -185,7 +185,7 @@ class RondgangTest {
         }
         if (stand(staat.api).aanZet.firstOrNull() == 2) runBlocking { h.stuur("partijen/2/zet") { putJsonObject("zet") { put("soort", "pas") } } }
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Jij bent aan de beurt"); foto("21-samen")
-        tik("Scrabble met Hilda"); wacht("letters in de zak"); r.waitForIdle(); foto("22-scrabble")
+        tik("Scrabble met Hilda"); wacht("in de zak"); r.waitForIdle(); foto("22-scrabble")
         // Een echt woord leggen door te tikken
         val beeld = stand(staat.api).beeld
         val z = Zoeker.beste(beeld["bord"]!!.jsonArray.map { it.jsonPrimitive.content }, beeld["rek"]!!.jsonArray.map { it.jsonPrimitive.content }.filter { it != "_" })
@@ -197,7 +197,7 @@ class RondgangTest {
                     val hier = steen.fetchSemanticsNode().boundsInRoot
                     steen.performTouchInput {
                         down(center)
-                        val doel = androidx.compose.ui.geometry.Offset(bord.left + (t.i % 15 + 0.5f) * bord.width / 15 - hier.left, bord.top + (t.i / 15 + 0.5f) * bord.height / 15 - hier.top)
+                        val doel = androidx.compose.ui.geometry.Offset(bord.left + (t.i % 15 + 0.5f) * bord.width / 15 - hier.left, bord.top + (t.i / 15 + 0.5f) * bord.height / 15 - hier.top + 44 * density)
                         for (q in 1..10) moveTo(center + (doel - center) * (q / 10f))
                     }
                     foto("23-scrabble-slepen")
@@ -208,12 +208,28 @@ class RondgangTest {
                 }
                 r.waitForIdle()
             }
+            // Een gelegde letter verslepen naar een ander vakje en weer terug
+            val vast = beeld["bord"]!!.jsonArray.map { it.jsonPrimitive.content }
+            val bezet = z.first.map { it.i }
+            val van = bezet[0]
+            val ander = (0 until 225).filter { vast[it].isEmpty() && it !in bezet && it / 15 in 3..11 }.minBy { kotlin.math.abs(it - van) }
+            fun versleep(a: Int, b: Int) {
+                r.onNodeWithTag("bord").performTouchInput {
+                    fun v(i: Int) = androidx.compose.ui.geometry.Offset((i % 15 + 0.5f) * width / 15f, (i / 15 + 0.5f) * height / 15f)
+                    val doel = v(b) + androidx.compose.ui.geometry.Offset(0f, 44 * density)
+                    down(v(a)); for (q in 1..10) moveTo(v(a) + (doel - v(a)) * (q / 10f)); up()
+                }
+                r.waitForIdle()
+            }
+            r.onAllNodesWithText("${z.second} punt", true).onLast().assertExists()
+            versleep(van, ander); foto("23b-scrabble-verlegd"); check(r.onAllNodesWithText("Leg ${z.first.size}", true).fetchSemanticsNodes().isEmpty())
+            versleep(ander, van)
             foto("24-scrabble-gelegd")
             r.onAllNodesWithText("${z.second} punt", true).onLast().performClick()
             wacht("Wacht op Hilda")
         }
         r.onNodeWithContentDescription("Vergroot").performClick(); foto("25-scrabble-groot")
-        r.onNodeWithContentDescription("Meer").performClick(); foto("26-menu"); tik("Sluiten")
+        r.onNodeWithContentDescription("Hele bord").performClick(); tik("in de zak", true); wacht("Alle zetten"); foto("26-zetten"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick()
 
         // Zeeslag: opstellen, draaien, slepen en winnen

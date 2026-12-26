@@ -2,11 +2,13 @@ package nl.jasperkoning.spelkast.spellen
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,6 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -86,12 +93,12 @@ private fun DrawScope.boot(s: List<Int>, kleur: Color, door: Float = 1f) {
 }
 
 @Composable
-private fun Zee(modifier: Modifier, naam: String, teken: DrawScope.(bootKleur: Color) -> Unit) {
+private fun Zee(modifier: Modifier, naam: String, lijnen: Boolean = true, teken: DrawScope.(bootKleur: Color) -> Unit) {
     val lijn = if (K.donker) Color(0xFF2A4C5B) else Color(0xFFA9C8D9)
     val boot = if (K.donker) Color(0xFF9DB4C0) else Color(0xFF56707F)
-    Canvas(modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(if (K.donker) Color(0xFF17323F) else Color(0xFFCFE3EE)).semantics { contentDescription = naam }) {
+    Canvas(modifier.aspectRatio(1f).clip(RoundedCornerShape(if (lijnen) 12.dp else 9.dp)).background(if (K.donker) Color(0xFF17323F) else Color(0xFFCFE3EE)).semantics { contentDescription = naam }) {
         val c = size.width / ZN
-        for (i in 1 until ZN) { drawLine(lijn, Offset(i * c, 0f), Offset(i * c, size.height), 1.dp.toPx()); drawLine(lijn, Offset(0f, i * c), Offset(size.width, i * c), 1.dp.toPx()) }
+        if (lijnen) for (i in 1 until ZN) { drawLine(lijn, Offset(i * c, 0f), Offset(i * c, size.height), 1.dp.toPx()); drawLine(lijn, Offset(0f, i * c), Offset(size.width, i * c), 1.dp.toPx()) }
         teken(boot)
     }
 }
@@ -116,6 +123,7 @@ fun Zeeslag(s: DuelSpel) {
     var doel by remember { mutableStateOf(listOf<Int>()) }
     var bezig by remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
+    var eigen by remember { mutableStateOf(false) }
     var nieuws by remember { mutableStateOf<String?>(null) }
     val hij = s.staat.lid(b.ander).naam
     val kleur = spelKleur("zeeslag")
@@ -135,6 +143,11 @@ fun Zeeslag(s: DuelSpel) {
             doel.size < b.schoten -> doel = doel + i
             else -> doel = doel.drop(1) + i
         }
+    }
+    val schade = if (b.zijnLaatste.isEmpty()) null else "$hij schoot ${b.zijnLaatste.count { it in b.zijnRaak }.takeIf { it > 0 } ?: "niets"} raak"
+    @Composable fun Eigen(modifier: Modifier, lijnen: Boolean = true) = Zee(modifier, "Jouw zee: ${b.zijnRaak.size} keer geraakt", lijnen) { boot ->
+        b.mijnVloot?.forEach { q -> boot(q, boot, if (q.all { it in b.zijnRaak }) 0.55f else 1f) }
+        schoten(b.zijnRaak, b.zijnMis, b.zijnLaatste, inkt, zacht)
     }
     Blad(s.staat, if (b.mijnVloot == null && !klaar) "Zeeslag" else "Zeeslag tegen $hij", rechts = { if (!klaar) IcoonKnop(Iconen.Meer, "Meer", { stop = true }) }) {
         Schuif {
@@ -177,16 +190,30 @@ fun Zeeslag(s: DuelSpel) {
                     }
                 }, Modifier.fillMaxWidth(), aan = s.mijnBeurt && doel.size == b.schoten && !bezig, kleur = kleur)
             }
-            Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Kop("Jouw vloot", Modifier.weight(1f), 18)
-                if (b.zijnLaatste.isNotEmpty()) Klein("$hij schoot ${b.zijnLaatste.count { it in b.zijnRaak }.takeIf { it > 0 } ?: "niets"} raak")
-            }
-            Zee(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 230.dp).fillMaxWidth(), "Jouw zee: ${b.zijnRaak.size} keer geraakt") { boot ->
-                b.mijnVloot?.forEach { q -> boot(q, boot, if (q.all { it in b.zijnRaak }) 0.55f else 1f) }
-                schoten(b.zijnRaak, b.zijnMis, b.zijnLaatste, inkt, zacht)
+            if (b.opgesteld && !klaar) {
+                // Tijdens het schieten is je eigen vloot een balkje; een tik laat hem groot zien.
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(K.vak).clickable(onClickLabel = "Bekijk je vloot") { eigen = true }.padding(8.dp),
+                    Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+                ) {
+                    Eigen(Modifier.size(64.dp), lijnen = false)
+                    Column(Modifier.weight(1f)) {
+                        Text("Jouw vloot", fontWeight = FontWeight.Bold)
+                        Klein("Nog ${b.mijnVloot?.count { q -> !q.all { it in b.zijnRaak } } ?: 0} van ${VLOOT.size} schepen")
+                        if (schade != null) Klein(schade)
+                    }
+                    Icon(Iconen.Op, null, Modifier.padding(end = 6.dp).size(20.dp), K.zacht)
+                }
+            } else {
+                Kop("Jouw vloot", Modifier.padding(top = 20.dp, bottom = 8.dp), 18)
+                Eigen(Modifier.align(Alignment.CenterHorizontally).widthIn(max = if (klaar) 230.dp else 440.dp).fillMaxWidth())
             }
         }
     }
+    if (eigen) AlertDialog(
+        onDismissRequest = { eigen = false }, confirmButton = { TextButton({ eigen = false }) { Text("Sluiten", color = K.inkt) } }, title = { Kop("Jouw vloot", maat = 21) },
+        text = { Column { Eigen(Modifier.fillMaxWidth()); if (schade != null) Klein(schade, Modifier.padding(top = 10.dp)) } },
+    )
     if (stop) Bevestig("De strijd opgeven?", "Dan wint $hij. Dit kun je niet terugdraaien.", "Opgeven", { stop = false }) { stuur(buildJsonObject { put("soort", "stop") }) }
 }
 
