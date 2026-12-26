@@ -51,7 +51,7 @@ export function metLogica(gegeven: number[]): number[] | null {
 
 export function maakSudoku(dag: string): SudokuPuzzel {
   const rng = maakRng(`sudoku-${dag}`);
-  const doel = [40, 38, 35, 33, 31, 28, 27][weekdag(dag) - 1]; // door de week makkelijker
+  const doel = [42, 41, 40, 38, 37, 34, 36][weekdag(dag) - 1]; // maandag het makkelijkst, zaterdag het lastigst
   const oplossing = vol(rng), gegeven = [...oplossing];
   for (const i of schud([...Array(81).keys()], rng)) {
     if (gegeven.filter(Boolean).length <= doel) break;

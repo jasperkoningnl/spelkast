@@ -104,7 +104,8 @@ function plattegrond(n: number, aantal: number, rng: Rng): number[] | null {
 }
 
 export function maakDader(dag: string): DaderPuzzel {
-  const n = weekdag(dag) >= 6 ? 7 : 6, aantal = n, v = aantal - 1;
+  const pittig = weekdag(dag) === 6; // alleen op zaterdag een groter bord en zo min mogelijk aanwijzingen
+  const n = pittig ? 7 : 6, aantal = n, v = aantal - 1;
   const rng = maakRng(`dader-${dag}`);
   const dagnr = Math.round(Date.parse(`${dag}T00:00:00Z`) / 86400000);
   const plekken = PLEKKEN[dagnr % PLEKKEN.length];
@@ -163,6 +164,12 @@ export function maakDader(dag: string): DaderPuzzel {
     // Een tweede aanwijzing die niet nodig is, gaat weg.
     for (const t of schud(tips, rng)) if (tips.filter((q) => q.wie === t.wie).length > 1 && oplossingen(zaak, tips.filter((q) => q !== t)).length === 1) tips = tips.filter((q) => q !== t);
     if (tips.filter((t) => t.soort === "kamer").length > 2 || !metLogica(zaak, tips)) continue;
+    // Op gewone dagen krijgt elke verdachte twee aanwijzingen, ook als het met minder kan.
+    if (!pittig) for (let wie = 0; wie < v; wie++) {
+      const heeft = tips.filter((t) => t.wie === wie);
+      const meer = waar[wie].filter((t) => t.soort !== "stand" && heeft.every((q) => q.soort !== t.soort && !(q.soort === "kamer" && t.soort === "niet") && !(q.soort === "niet" && t.soort === "kamer")));
+      if (heeft.length < 2 && meer.length) tips.push(loot(meer));
+    }
     return {
       n, titel: plekken.titel, kamers: kamers.map((k) => k[0]), kamer, dingen, plek: pl, dader,
       mensen: [...mensen.map(([naam, rol], p) => ({ naam, rol, tips: tips.filter((t) => t.wie === p).map((t) => t.tekst) })), { naam: kies(SLACHTOFFERS, rng), rol: "het slachtoffer", tips: ["was alleen in de kamer met de dader"] }],
