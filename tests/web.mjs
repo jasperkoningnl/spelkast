@@ -144,7 +144,7 @@ await p.mouse.move(...(await vak(80))); await p.mouse.down(); await p.mouse.move
 assert.equal(await p.locator('.bord .nieuw').count(), 1, "de letter ligt weer op het rek"); assert.equal(await p.locator('.rek button').nth(3).getAttribute("aria-label"), st.beeld.rek[1] === "_" ? "Blanco" : `Letter ${st.beeld.rek[1]}`);
 await knop("Vergroot").click(); await kiek("53-vergroot"); await knop("Hele bord").click();
 await knop("Letters terug").click(); assert.equal(await p.locator(".bord .nieuw").count(), 0);
-if (!st.beeld.bord.some(Boolean)) {
+if (!st.beeld.bord.some(Boolean) && zoek(st.beeld.rek)) {
   const w = zoek(st.beeld.rek);
   for (const [k, l] of [...w].entries()) { await p.locator(".rek").getByRole("button", { name: `Letter ${l}`, exact: true }).first().click(); await p.locator(`[data-i="${112 + k}"]`).click(); }
   await kiek("54-woord"); await knop(`Leg ${w}`, false).click();
