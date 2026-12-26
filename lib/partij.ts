@@ -81,13 +81,15 @@ export async function haalPartij(lid: number, id: number, versie?: number) {
   }
   const [p] = await sql("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
   if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
-  if (p.status === "vervallen") throw new Spelfout("Deze partij is vervallen, want niemand reageerde op tijd.", 404);
+  if (p.status === "vervallen") throw new Spelfout("Deze partij is vervallen, want er is geweigerd of niet op tijd gespeeld.", 404);
   return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid, p.verlopen));
 }
 
 const metRating = async <T extends { id: number; klaar: boolean }>(p: T) => ({ ...p, rating: p.klaar ? await ratingVan(p.id) : null });
 
 export async function zetInPartij(lid: number, id: number, zet: Record<string, unknown>) {
+  // Stoppen voor je begonnen bent, is weigeren en kost dus niets. Oudere apps hebben geen aparte knop.
+  if (zet.soort === "stop" && (await weiger(lid, id))) throw new Spelfout("Geweigerd. Dit kost je geen punten.", 410);
   return metRating(await transactie(async (c) => {
     const { rows } = await c.query("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1 for update of p", [id, lid]);
     const p = rows[0];
@@ -99,6 +101,47 @@ export async function zetInPartij(lid: number, id: number, zet: Record<string, u
     return naarBuiten(id, d, stand, p.versie + 1, lid);
   }));
 }
+
+const vervalt = async (c: PoolClient, id: number) => {
+  await c.query("update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now() where id = $1", [id]);
+  await c.query("update partij_spelers set aan_zet = false where partij_id = $1", [id]);
+};
+
+// Haalt spelers uit een partij waar ze nog niets in deden. Blijft er maar een over, dan vervalt de partij (null).
+async function haalEraf(c: PoolClient, id: number, d: Duel, stand: unknown, wie: number[], tijd: boolean): Promise<unknown | null> {
+  await c.query("update partijen set weigeraars = weigeraars || $2::jsonb where id = $1", [id, JSON.stringify(wie.map((lid) => ({ lid, tijd })))]);
+  const [{ n }] = (await c.query("select count(*)::int as n from partij_spelers where partij_id = $1 and lid_id <> all($2)", [id, wie])).rows;
+  if (n < 2 || !d.zonder) {
+    await vervalt(c, id);
+    return null;
+  }
+  let na = stand;
+  for (const l of wie) na = d.zonder(na, l, rng);
+  await c.query("delete from partij_spelers where partij_id = $1 and lid_id = any($2)", [id, wie]);
+  await bewaar(c, id, d, na, null);
+  return na;
+}
+
+/** Nee zeggen tegen een uitdaging. Kan zolang je zelf nog niets deed. Geeft de andere spelers terug, of null als het niet meer kan. */
+export async function weiger(lid: number, id: number): Promise<number[] | null> {
+  return transactie(async (c) => {
+    const p = (await c.query("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1 for update of p", [id, lid])).rows[0];
+    if (!p || p.status !== "bezig" || p.door === lid) return null;
+    const d = haalDuel(p.spel);
+    if (d.begonnen(p.stand, lid)) return null;
+    const mee = (await c.query("select lid_id from partij_spelers where partij_id = $1 and lid_id <> $2", [id, lid])).rows.map((x) => x.lid_id as number);
+    await haalEraf(c, id, d, p.stand, [lid], false);
+    return mee;
+  });
+}
+
+// Uitdagingen van de laatste dagen waar iemand niet aan meedeed, om de anderen bericht te geven.
+export const nietMee = (lid: number) =>
+  sql<{ id: number; spel: string; status: string; door: number; weigeraars: { lid: number; tijd: boolean }[] }>(
+    `select p.id, p.spel, p.status, p.door, p.weigeraars from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $1
+     where p.bijgewerkt > now() - interval '3 days' and (p.status = 'vervallen' or p.weigeraars <> '[]') order by p.id`,
+    [lid],
+  );
 
 // Wie zijn beurt te lang laat liggen, verliest. Geeft de spelers terug van partijen waarin iets veranderde.
 export async function ruimOp(): Promise<number[]> {
@@ -114,18 +157,25 @@ export async function ruimOp(): Promise<number[]> {
         const laat = wie.filter((w) => w.laat).map((w) => w.lid_id);
         if (!laat.length) return;
         wie.forEach((w) => geraakt.add(w.lid_id));
-        const weg: number[] = [...((p.stand as { gestopt?: number[] | number | null }).gestopt ? [(p.stand as { gestopt: number[] | number }).gestopt].flat() : []), ...laat];
-        // Liet iedereen het liggen, dan wint er niemand en telt de partij niet mee.
-        if (wie.every((w) => weg.includes(w.lid_id))) {
-          await c.query("update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now() where id = $1", [id]);
-          await c.query("update partij_spelers set aan_zet = false where partij_id = $1", [id]);
-          return;
-        }
         const d = haalDuel(p.spel);
         let stand = p.stand as unknown;
-        for (const l of laat) if (!d.uitslag(stand)) stand = d.zet(stand, l, { soort: "stop", tijd: true }, Date.now(), rng);
+        // Wie nooit begon, verliest niets: die doet gewoon niet mee. Dat geldt ook voor de uitdager als verder niemand begon.
+        const iemand = wie.some((w) => w.lid_id !== p.door && d.begonnen(stand, w.lid_id));
+        const nooit = laat.filter((l) => !d.begonnen(stand, l) && !(l === p.door && iemand));
+        if (nooit.length) {
+          const na = await haalEraf(c, id, d, stand, nooit, true);
+          if (!na) return;
+          stand = na;
+        }
+        const te = laat.filter((l) => !nooit.includes(l));
+        if (!te.length) return;
+        const over = wie.filter((w) => !nooit.includes(w.lid_id)).map((w) => w.lid_id);
+        const weg = [(stand as { gestopt?: number[] | number | null }).gestopt ?? []].flat();
+        // Liet iedereen het liggen, dan wint er niemand en telt de partij niet mee.
+        if (over.every((l) => weg.includes(l) || te.includes(l))) return void (await vervalt(c, id));
+        for (const l of te) if (!d.uitslag(stand)) stand = d.zet(stand, l, { soort: "stop", tijd: true }, Date.now(), rng);
         await bewaar(c, id, d, stand, null);
-        await c.query("update partijen set verlopen = verlopen || $2::jsonb where id = $1", [id, JSON.stringify(laat)]);
+        await c.query("update partijen set verlopen = verlopen || $2::jsonb where id = $1", [id, JSON.stringify(te)]);
       });
     } catch (e) {
       console.error("Bedenktijd", id, e); // een kapotte partij mag de rest niet ophouden
@@ -151,6 +201,9 @@ export async function mijnPartijen(lid: number) {
     bijgewerkt: new Date(p.bijgewerkt).getTime(),
     sleutel: duel(p.spel)?.beurtSleutel(p.stand, lid) ?? "",
     verlopen: p.verlopen as number[],
+    begonnen: duel(p.spel)?.begonnen(p.stand, lid) ?? true,
+    // Je bent uitgedaagd en deed nog niets: je kunt weigeren.
+    uitdaging: p.status === "bezig" && p.door !== lid && !duel(p.spel)?.begonnen(p.stand, lid),
     // tot: wanneer de bedenktijd van deze speler om is
     spelers: (p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; sinds: number }[]).map(({ sinds, ...s }) => ({ ...s, tot: s.aanZet ? Number(sinds) + TERMIJN : null })),
   }));

@@ -39,7 +39,7 @@ Schaken en dammen delen `lib/spellen/bordspel.ts`: de server stuurt alle toegest
 
 ## Bedenktijd
 
-Wie bij een partij 72 uur zijn beurt laat liggen, verliest (`lib/termijn.ts`, `ruimOp` in `lib/partij.ts`). Lieten alle spelers het liggen, dan vervalt de partij. De controle gebeurt bij elke opvraging, dus ook als een Android-app elk kwartier naar meldingen kijkt. Een nieuw duel moet `{ soort: "stop" }` kennen.
+Wie bij een partij 72 uur zijn beurt laat liggen, verliest (`lib/termijn.ts`, `ruimOp` in `lib/partij.ts`). Lieten alle spelers het liggen, dan vervalt de partij. De controle gebeurt bij elke opvraging, dus ook als een Android-app elk kwartier naar meldingen kijkt. Wie nog niets deed (`begonnen` van het spel), kan weigeren en verliest nooit op tijd: die wordt eruit gehaald, en met minder dan twee spelers vervalt de partij. Een nieuw duel moet `{ soort: "stop" }` en `begonnen` kennen, en `zonder` bij meer dan twee spelers.
 
 ## Avatars
 

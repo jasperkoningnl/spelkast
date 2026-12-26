@@ -128,6 +128,19 @@ export const scrabble: Duel<ScrabbleStand> = {
     historie: s.historie.slice(-40),
     klaar: s.klaar,
   }),
+  begonnen: (s, speler) => s.historie.some((h) => h.speler === speler),
+  zonder: (oud, speler, rng) => {
+    const s: ScrabbleStand = structuredClone(oud), k = s.spelers.indexOf(speler);
+    s.zak = schud([...s.zak, ...s.rekken[speler]], rng);
+    delete s.rekken[speler];
+    delete s.scores[speler];
+    s.spelers = s.spelers.filter((p) => p !== speler);
+    if (k < s.beurt) s.beurt--;
+    s.beurt %= s.spelers.length;
+    if (s.spelers.length - s.gestopt.length < 2) s.klaar = true;
+    else if (s.gestopt.includes(s.spelers[s.beurt])) volgende(s);
+    return s;
+  },
   aanZet: (s) => (s.klaar ? [] : [s.spelers[s.beurt]]),
   beurtSleutel: (s) => String(s.historie.length),
   uitslag: (s): Uitslag | null =>

@@ -3,7 +3,7 @@ import { datumSleutel, plusDagen, uurNu, weekdag, weekNummer } from "./datum";
 import { sql } from "./db";
 import { Spelfout } from "./fout";
 import type { Lid } from "./inlog";
-import { mijnPartijen, ruimOp } from "./partij";
+import { mijnPartijen, nietMee, ruimOp } from "./partij";
 import { fase, TERMIJN, urenOver } from "./termijn";
 import { spelNaam } from "./spellen/register";
 import { bekerNaam, bekers, leesDagen, leesPartijen, opsomming, reeksen } from "./stand";
@@ -22,9 +22,9 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
   for (const p of partijen) {
     const anderen = opsomming(p.spelers.filter((s) => s.id !== lid.id).map((s) => naam(s.id)));
     if (!p.klaar && p.spelers.find((s) => s.id === lid.id)?.aanZet) {
-      uit.push({ id: `beurt:${p.id}:${p.sleutel}`, titel: `${spelNaam(p.spel)}: jij bent`, tekst: `Partij tegen ${anderen}`, doel: `partij/${p.id}` });
+      uit.push({ id: `beurt:${p.id}:${p.sleutel}`, ...(p.uitdaging ? { titel: `${naam(p.door)} daagt je uit: ${spelNaam(p.spel)}`, tekst: "Doe mee met je eerste zet, of weiger bij Samen." } : { titel: `${spelNaam(p.spel)}: jij bent`, tekst: `Partij tegen ${anderen}` }), doel: `partij/${p.id}` });
       const sinds = p.spelers.find((s) => s.id === lid.id)!.tot! - TERMIJN, f = fase(sinds, nu), uren = urenOver(sinds, nu);
-      if (f) uit.push({ id: `tijd:${p.id}:${sinds}:${f}`, titel: `${spelNaam(p.spel)}: je hebt nog ${uren} uur`, tekst: `${f === 3 ? "Laatste waarschuwing. " : ""}Speel tegen ${anderen}, anders verlies je de partij.`, doel: `partij/${p.id}` });
+      if (f) uit.push({ id: `tijd:${p.id}:${sinds}:${f}`, titel: `${spelNaam(p.spel)}: je hebt nog ${uren} uur`, tekst: `${f === 3 ? "Laatste waarschuwing. " : ""}${p.begonnen ? `Speel tegen ${anderen}, anders verlies je de partij.` : `Doe je mee tegen ${anderen}? Anders vervalt de uitdaging.`}`, doel: `partij/${p.id}` });
     }
     if (p.klaar) {
       const eersten = p.spelers.filter((s) => s.plek === 1).map((s) => (s.id === lid.id ? "jij" : naam(s.id)));
@@ -36,6 +36,12 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
         doel: `partij/${p.id}`,
       });
     }
+  }
+  for (const p of await nietMee(lid.id)) {
+    const weg = p.weigeraars.filter((w) => w.lid !== lid.id);
+    if (p.status === "vervallen" && !p.weigeraars.length) uit.push({ id: `vervallen:${p.id}`, titel: `${spelNaam(p.spel)} is vervallen`, tekst: "Niemand speelde op tijd. De partij telt niet mee.", doel: "thuis" });
+    for (const w of weg)
+      uit.push({ id: `nee:${p.id}:${w.lid}`, titel: `${naam(w.lid)} doet niet mee met ${spelNaam(p.spel)}`, tekst: (w.tijd ? "Er kwam binnen 72 uur geen eerste zet. " : "") + (p.status === "vervallen" ? "De partij vervalt en telt niet mee." : "De rest speelt door."), doel: p.status === "vervallen" ? "thuis" : `partij/${p.id}` });
   }
   const dag = datumSleutel(), uur = uurNu();
   const alle = uur >= 8 ? await leesDagen() : [];

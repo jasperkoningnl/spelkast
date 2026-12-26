@@ -64,6 +64,7 @@ export const zeeslag: Duel<ZeeslagStand> = {
       gestopt: s.gestopt,
     };
   },
+  begonnen: (s, p) => !!s.vloot[p],
   aanZet: (s) => (winnaar(s) !== null ? [] : opgesteld(s) ? [s.spelers[s.beurt]] : s.spelers.filter((p) => !s.vloot[p])),
   beurtSleutel: (s) => (opgesteld(s) ? String(s.salvos.length) : "vloot"),
   uitslag: (s): Uitslag | null => {

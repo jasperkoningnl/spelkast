@@ -60,6 +60,7 @@ fun PartijScherm(staat: Staat, t: Thuis, id: Int, spel: String) {
                 staat.api.stuur("partijen/$id/zet") { put("zet", z) }.als<Partij>().also { partij = it }
             } catch (e: ApiFout) {
                 staat.fout(e)
+                if (e.status == 410) { staat.terug(); staat.ververs() } // geweigerd
                 null
             }
         })

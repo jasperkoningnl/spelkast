@@ -103,6 +103,9 @@ export const krabbel: Duel<KrabbelStand> = {
       spelers: s.spelers.map((p) => ({ id: p, punten: score(s, p), bezig: !af && !s.gestopt.includes(p) && (teTekenen(s, p) >= 0 || teRaden(s, p).length > 0) })),
     };
   },
+  begonnen: (s, p) => s.gestopt.includes(p) || s.tekeningen.some((t) => (t.door === p && !!t.woord) || t.punten[p] !== undefined || !!t.gokken[p]?.length),
+  // De tekeningen blijven in de rij staan, zodat hun nummers gelijk blijven voor wie net zit te tekenen.
+  zonder: (s, p) => ({ ...s, spelers: s.spelers.filter((x) => x !== p), tekeningen: s.tekeningen.map((t) => (t.door === p ? { ...t, weg: true } : t)) }),
   aanZet: (s) => (klaar(s) ? [] : actief(s).filter((p) => teTekenen(s, p) >= 0 || teRaden(s, p).length > 0)),
   // Verandert met wat je zelf deed: je krijgt dus bericht als er na jouw laatste zet weer iets voor je klaarligt.
   beurtSleutel: (s, p) => String(s.tekeningen.filter((t) => (t.door === p ? t.woord : t.punten[p] !== undefined)).length),

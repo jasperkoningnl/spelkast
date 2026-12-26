@@ -69,6 +69,9 @@ do $$ declare t text; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'verlopen') then
     alter table partijen add column verlopen jsonb not null default '[]';
   end if;
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'weigeraars') then
+    alter table partijen add column weigeraars jsonb not null default '[]';
+  end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
     and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd')

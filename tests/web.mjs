@@ -230,6 +230,12 @@ await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "teken", nr: hw.nr, k
 await knop("Raad de tekening van Hilda").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
 await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await knop("Raad").click(); await p.getByText("70 punten voor jou").waitFor(); await kiek("95-goed"); await knop("Verder").click(); await p.locator(".galerij button").first().click(); await kiek("96-groot"); await knop("Sluiten").click(); await terug();
 
+// Uitgedaagd worden en weigeren
+{ const ik = (await api(A, "GET", "thuis")).ik.id; await api(H, "POST", "partijen", { spel: "quiz", spelers: [ik] }); await api(H, "POST", "partijen", { spel: "krabbel", spelers: [ik] });
+  await p.reload(); await p.getByRole("button", { name: "Samen" }).last().click().catch(() => {}); await p.getByText("Hilda daagt je uit voor Krabbel").first().waitFor(); await kiek("96-uitdaging");
+  for (let n = 1; n >= 0; n--) { await knop("Weiger").first().click(); await p.getByText("Geweigerd").waitFor(); await p.waitForFunction((n) => [...document.querySelectorAll("button")].filter((b) => b.textContent === "Weiger").length === n, n); }
+  assert(!(await api(H, "GET", "thuis")).partijen.some((x) => !x.klaar && x.door !== ik && x.spelers.some((s) => s.id === ik) && ["quiz", "krabbel"].includes(x.spel) && x.uitdaging)); }
+
 // Schaken en dammen
 const bordTik = (b, i) => p.locator("[data-bord] button").nth(b.ik === 1 ? b.n * b.n - 1 - i : i).click();
 for (const [spel, naam] of [["schaken", "Schaken"], ["dammen", "Dammen"]]) {

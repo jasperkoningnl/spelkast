@@ -31,6 +31,10 @@ export type Duel<S = unknown> = {
   // Elk spel kent { soort: "stop" }. Met tijd: true is de bedenktijd om; dat stuurt alleen de server.
   zet: (stand: S, speler: number, zet: Record<string, unknown>, nu: number, rng: Rng) => S;
   beeld: (stand: S, speler: number, nu: number) => unknown;
+  // Deed deze speler zelf al iets? Zo niet, dan kan die de uitdaging nog weigeren.
+  begonnen: (stand: S, speler: number) => boolean;
+  // Haalt iemand eruit die nog niets deed. Alleen nodig als er meer dan twee kunnen spelen.
+  zonder?: (stand: S, speler: number, rng: Rng) => S;
   aanZet: (stand: S) => number[];
   // Verandert als deze speler een nieuwe melding moet krijgen. Krijgt de stand zonder "lijnen", want tekeningen zijn groot.
   beurtSleutel: (stand: S, speler: number) => string;

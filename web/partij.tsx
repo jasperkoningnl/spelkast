@@ -45,6 +45,7 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
       return n;
     } catch (e) {
       st.fout(e);
+      if ((e as Los).status === 410) { st.terug(); st.ververs(); } // geweigerd
       return null;
     }
   };

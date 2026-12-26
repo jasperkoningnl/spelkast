@@ -1,7 +1,8 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 9, naam: "1.2.2", pad: "/spelkast.apk", nieuw: "Bij partijen tegen elkaar zie je hoeveel bedenktijd er nog is" };
+export const APP = { code: 10, naam: "1.2.3", pad: "/spelkast.apk", nieuw: "Uitdagingen kun je nu weigeren" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.2.3", datum: "26 december 2026", punten: ["Een uitdaging kun je weigeren zolang je zelf nog niets deed. Dat kost geen punten. Je eerste zet telt als ja.", "Begint iemand binnen 72 uur niet, dan vervalt de uitdaging zonder winst of verlies."] },
   { versie: "1.2.2", datum: "26 december 2026", punten: ["Partijen tegen elkaar: je hebt 72 uur per beurt. Je krijgt drie herinneringen, en wie dan nog niet speelt, verliest de partij."] },
   { versie: "1.2.1", datum: "26 december 2026", punten: ["Sudoku: haal in een keer al je fouten weg (8 punten) of begin opnieuw met een leeg bord (gratis).", "Sudoku en De Dader zijn makkelijker. Alleen op zaterdag zijn ze pittig."] },
   { versie: "1.2.0", datum: "26 december 2026", punten: ["Nieuwe dagpuzzels: Sudoku en De Dader, een moordzaak op een plattegrond.", "Nieuw tegen elkaar: schaken en dammen.", "Eerlijkere stand: elke puzzel is evenveel waard. Je beste vijf puzzels tellen, en meer spelen levert een beetje extra op.", "Partijen tegen elkaar hebben een eigen ranglijst met een rating.", "Prijzenkast: bekers voor de dag, de week, je reeks en per spel, en elke maand unieke bekers.", "Kies tot zes favoriete spellen en zet ze in je eigen volgorde, bij Vandaag en bij Samen."] },

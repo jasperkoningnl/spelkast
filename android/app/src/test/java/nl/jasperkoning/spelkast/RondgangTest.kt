@@ -346,6 +346,11 @@ class RondgangTest {
             foto("85-$spel-klaar"); r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
         foto("86-samen")
+        // Uitgedaagd worden en weigeren
+        runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }
+        staat.doe { staat.ververs() }; r.waitForIdle()
+        wacht("Hilda daagt je uit voor Quiz"); foto("86-uitdaging"); tik("Weiger"); wacht("Geweigerd")
+        r.waitUntil(15000) { r.onAllNodesWithText("Hilda daagt je uit voor Quiz").fetchSemanticsNodes().isEmpty() }
 
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Deel deze stand"); foto("27-stand")
         r.onAllNodesWithText("Hilda").onFirst().performClick(); foto("28-stand-open")

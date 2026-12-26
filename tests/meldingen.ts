@@ -31,6 +31,7 @@ const echt = wp.sendNotification;
   await m.stuurMeldingen([2]);
   await m.stuurMeldingen([2]);
   assert.equal(uit.length, 1, "een keer per beurt");
+  await zetInPartij(2, id, { soort: "volgende" });
   await zetInPartij(1, id, { soort: "stop" });
   await zetInPartij(2, id, { soort: "stop" });
   await Promise.all([m.stuurMeldingen(), m.stuurMeldingen()]);

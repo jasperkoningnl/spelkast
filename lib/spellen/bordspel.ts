@@ -54,6 +54,7 @@ export function maakBordspel<S extends Basis>(r: BordRegels<S>): Duel<S> {
       remise: s.einde ? null : s.remise,
       einde: s.einde,
     }),
+    begonnen: (s, speler) => s.aantal > s.spelers.indexOf(speler), // wit doet de eerste zet, zwart de tweede
     aanZet: (s) => (s.einde ? [] : [s.spelers[r.beurt(s)]]),
     beurtSleutel: (s) => String(s.aantal),
     uitslag: (s): Uitslag | null =>

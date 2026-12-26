@@ -5,7 +5,7 @@ export type Lid = { id: number; naam: string; kleur: number; avatar?: string; ac
 export type DagUitslag = { lid: number; punten: number; bonus: number; score: number; ms: number; gewonnen: boolean };
 export type DagInfo = { id: string; naam: string; status: "open" | "bezig" | "klaar"; reeks: number; gespeeld: number[]; uitslagen: DagUitslag[] };
 export type DuelInfo = { id: string; naam: string; min: number; max: number };
-export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; tot: number | null }[]; verlopen: number[] };
+export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; tot: number | null }[]; verlopen: number[]; uitdaging: boolean };
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
   leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[];

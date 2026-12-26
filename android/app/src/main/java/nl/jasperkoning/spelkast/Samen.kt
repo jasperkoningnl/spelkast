@@ -38,6 +38,31 @@ import nl.jasperkoning.spelkast.spellen.Spelregister
 
 fun opsomming(n: List<String>) = if (n.size < 2) n.firstOrNull() ?: "" else n.dropLast(1).joinToString(", ") + " en " + n.last()
 
+@Composable
+private fun Uitdaging(staat: Staat, t: Thuis, p: PartijInfo, naam: String, anderen: List<PartijSpeler>) = Kaart(vulling = 12.dp) {
+    val ik = p.spelers.filter { it.id == t.ik.id && it.aanZet }
+    val ook = anderen.filter { it.id != p.door }.map { staat.lid(it.id).naam }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DoosTegel(p.spel, Modifier.size(52.dp))
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text("${staat.lid(p.door).naam} daagt je uit voor $naam", fontWeight = FontWeight.Bold)
+            Klein(
+                (if (ik.isNotEmpty()) "Jij mag meteen beginnen" + nogTijd(ik) else "${kort(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })} is eerst aan de beurt" + nogTijd(anderen)) +
+                    if (ook.isEmpty()) "" else ". Ook ${kort(ook)} ${if (ook.size > 1) "zijn" else "is"} gevraagd",
+            )
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(10.dp)) {
+        Knop("Weiger", {
+            staat.doe {
+                staat.thuis = staat.api.stuur("partijen/${p.id}/weiger").als<Thuis>()
+                staat.melding = "Geweigerd. Dit kost je geen punten."
+            }
+        }, Modifier.weight(1f), vol = false)
+        Knop(if (ik.isNotEmpty()) "Doe mee" else "Bekijk", { staat.naar(Scherm.Partij(p.id, p.spel)) }, Modifier.weight(1f), kleur = spelKleur(p.spel))
+    }
+}
+
 /** Hoe lang iemand nog heeft voor zijn beurt. */
 private fun nogTijd(l: List<PartijSpeler>): String {
     val tot = l.filter { it.aanZet }.mapNotNull { it.tot }.minOrNull() ?: return ""
@@ -52,6 +77,7 @@ val ZONDER_SCORE = setOf("schaken", "dammen")
 fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
     val naam = t.duels.find { it.id == p.spel }?.naam ?: p.spel
     val anderen = p.spelers.filter { it.id != t.ik.id }
+    if (p.uitdaging) return Uitdaging(staat, t, p, naam, anderen)
     Kaart(op = { staat.naar(Scherm.Partij(p.id, p.spel)) }, vulling = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DoosTegel(p.spel, Modifier.size(52.dp))
@@ -85,7 +111,9 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
         }
         Knop("Daag uit", { staat.naar(Scherm.NieuwePartij(null)) }, icoon = Iconen.Plus)
     }
-    val (af, open) = t.partijen.partition { it.klaar }
+    val (af, lopend) = t.partijen.partition { it.klaar }
+    val (daagt, open) = lopend.partition { it.uitdaging }
+    Groep(staat, t, "Je bent uitgedaagd", daagt)
     val mijn = open.filter { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
     Groep(staat, t, "Jij bent aan de beurt", mijn)
     Tussen(22)

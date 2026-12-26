@@ -167,8 +167,22 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
   const st = useStaat();
   const anderen = p.spelers.filter((s) => s.id !== t.ik.id);
   const eerste = p.klaar && p.spelers.find((s) => s.id === t.ik.id)?.plek === 1;
+  const open = () => st.naar({ s: "partij", id: p.id, spel: p.spel });
+  if (p.uitdaging) {
+    const tot = p.spelers.filter((s) => s.aanZet && (s.id === t.ik.id || !mijnBeurt(t, p))).flatMap((s) => (s.tot ? [s.tot] : []));
+    return (
+      <Kaart stijl={{ padding: 12 }}>
+        <div className="rij midden"><DoosTegel id={p.spel} maat={52} /><div style={{ flex: 1, minWidth: 0 }}><b>{st.lid(p.door).naam} daagt je uit voor {t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel}</b>
+          <Klein>{mijnBeurt(t, p) ? "Jij mag meteen beginnen" : `${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))} is eerst aan de beurt`}{nogTijd(tot)}{anderen.length > 1 && `. Ook ${kort(anderen.filter((s) => s.id !== p.door).map((s) => st.lid(s.id).naam))} ${anderen.length > 2 ? "zijn" : "is"} gevraagd`}</Klein></div></div>
+        <div className="rij" style={{ marginTop: 10 }}>
+          <Knop vol={false} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>(`partijen/${p.id}/weiger`); st.zeg("Geweigerd. Dit kost je geen punten."); })}>Weiger</Knop>
+          <Knop kleur={spelKleur(p.spel)} op={open}>{mijnBeurt(t, p) ? "Doe mee" : "Bekijk"}</Knop>
+        </div>
+      </Kaart>
+    );
+  }
   return (
-    <Kaart op={() => st.naar({ s: "partij", id: p.id, spel: p.spel })} stijl={{ padding: 12 }}>
+    <Kaart op={open} stijl={{ padding: 12 }}>
       <span className="rij midden">
         <DoosTegel id={p.spel} maat={52} />
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -183,8 +197,9 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
 
 export function Samen({ t }: { t: Thuis }) {
   const st = useStaat();
-  const mijn = t.partijen.filter((p) => mijnBeurt(t, p));
-  const wacht = t.partijen.filter((p) => !p.klaar && !mijn.includes(p));
+  const daagt = t.partijen.filter((p) => p.uitdaging);
+  const mijn = t.partijen.filter((p) => !p.uitdaging && mijnBeurt(t, p));
+  const wacht = t.partijen.filter((p) => !p.klaar && !p.uitdaging && !mijn.includes(p));
   const groepen: [string, PartijInfo[]][] = [["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
   const groep = ([kop, l]: [string, PartijInfo[]]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>;
   return (
@@ -193,6 +208,7 @@ export function Samen({ t }: { t: Thuis }) {
         <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein></div>
         <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>
       </div>
+      {groep(["Je bent uitgedaagd", daagt])}
       {groep(["Jij bent aan de beurt", mijn])}
       <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>Daag iemand uit</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button></div>
       <div className="uitdagen">{t.duels.slice(0, t.favorieten.samen.length).filter((d) => kent(d.id)).map((d) => (

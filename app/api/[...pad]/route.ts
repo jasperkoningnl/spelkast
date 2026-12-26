@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
-import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, zetInPartij } from "@/lib/partij";
+import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
 import { dagpunten, kast, leesDagen, maakStand, Periode, ranglijst, reeksen } from "@/lib/stand";
 import AVATARS from "@/data/avatars.json";
@@ -157,6 +157,12 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     }
     case "GET partijen/#":
       return haalPartij(lid.id, nr, Number(url.searchParams.get("versie")) || undefined);
+    case "POST partijen/#/weiger": {
+      const mee = await weiger(lid.id, nr);
+      if (!mee) throw new Spelfout("Je bent al begonnen of de partij is afgelopen. Weigeren kan niet meer.");
+      after(() => stuurMeldingen(mee).catch((e) => console.error("Meldingen", e)));
+      return thuis(lid);
+    }
     case "POST partijen/#/zet":
       return naBeurt(lid.id, nr, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
     case "GET webpush":

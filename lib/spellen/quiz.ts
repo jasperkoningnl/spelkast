@@ -107,6 +107,8 @@ export const quiz: Duel<QuizStand> = {
         : null,
     };
   },
+  begonnen: (s, p) => s.antwoorden[p].length > 0 || s.gestart[p] !== null,
+  zonder: (s, p) => ({ ...s, spelers: s.spelers.filter((x) => x !== p) }),
   aanZet: (s) => s.spelers.filter((p) => !klaarMet(s, p)),
   beurtSleutel: () => "start",
   uitslag: (s): Uitslag | null =>
