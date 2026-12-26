@@ -33,7 +33,7 @@ Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan van
 
 ## Een nieuwe apk maken
 
-1. Zet `spelkast.jks` en `sleutel.properties` in `android/` (`bestand=../spelkast.jks`). Ze staan bewust niet in de repo. Zonder deze sleutel kan niemand een bestaande installatie bijwerken.
+1. Zet `spelkast.jks` en `sleutel.properties` in `android/` (`bestand=../spelkast.jks`). Ze staan bewust niet in de repo. Ze staan in de Google Drive van de beheerder, map "Spelkast sleutel (privé)". Zonder deze sleutel kan niemand een bestaande installatie bijwerken.
 2. Verhoog `versionCode` en `versionName` in `android/app/build.gradle.kts` en hetzelfde in `lib/versie.ts`.
 3. `cd android && ./gradlew assembleRelease`
 4. Kopieer `app/build/outputs/apk/release/app-release.apk` naar `public/spelkast.apk` en push.
