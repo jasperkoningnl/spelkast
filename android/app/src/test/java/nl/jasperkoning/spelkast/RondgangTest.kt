@@ -299,6 +299,8 @@ class RondgangTest {
         r.onNodeWithText("Jouw idee").performTextInput("Boggle"); tik("Voeg toe"); wacht("van Jasper"); foto("29-ideeen")
         r.onAllNodesWithText("Vandaag").onLast().performClick()
         r.onAllNodesWithContentDescription("Jasper").onFirst().performClick(); wacht("Voorraad puzzels"); foto("30-profiel")
+        r.onNodeWithContentDescription("Kokosnootje").performScrollTo().performClick(); foto("31-avatar"); r.onNodeWithText("Bewaar").performScrollTo().performClick(); wacht("Bewaard")
+        check(runBlocking { h.haal("thuis").als<Thuis>() }.leden.first { it.naam == "Jasper" }.avatar == "kokosnootje")
         r.onNodeWithText("Voorraad puzzels").performScrollTo(); foto("31-beheer")
     }
 }

@@ -211,7 +211,7 @@ await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await kn
 
 await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 0)); await kiek("69-samen"); await knop("Stand").click(); await p.locator(".meter").first().waitFor(); await p.locator(".kaart").first().click(); await kiek("70-stand"); assert(await p.getByText("van 6 puzzels, gemiddeld").count() > 0); await p.getByRole("tab", { name: "Week" }).click(); await p.waitForTimeout(400); await kiek("70-week");
 await knop("Ideeën").click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await knop("Voeg toe").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
-await knop("Vandaag").click(); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel");
+await knop("Vandaag").click(); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel"); await p.getByRole("radio", { name: "Kroon", exact: true }).click(); await kiek("74-avatars"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.equal((await api(H, "GET", "thuis")).leden.find((x) => x.naam === "Jasper").avatar, "kroon"); await terug(); await kiek("75-vandaag-kroon"); await knop("Profiel").click();
 const breed = await p.evaluate(() => document.querySelector(".schuif").scrollWidth - innerWidth); assert(breed <= 0, "niets steekt uit");
 await knop("Uitloggen").click(); await p.getByText("beginscherm").first().or(p.getByLabel("Je e-mailadres")).first().waitFor();
 await b.close();

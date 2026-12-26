@@ -63,7 +63,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
                 Text(" ${t.reeks}", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
             Box(Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profiel") { staat.naar(Scherm.Profiel) }, Alignment.Center) {
-                Gezicht(Lid(t.ik.id, t.ik.naam, t.ik.kleur), 42.dp)
+                Gezicht(Lid(t.ik.id, t.ik.naam, t.ik.kleur, avatar = t.ik.avatar), 42.dp)
             }
         }
         if (t.app.code > BuildConfig.VERSION_CODE) {

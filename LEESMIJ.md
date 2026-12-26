@@ -31,6 +31,10 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
 
+## Avatars
+
+De plaatjes staan in `data/avatars.json` als paden op een veld van 24 bij 24. Kopieer het bestand na een wijziging naar `android/app/src/main/assets/`. Verander een `id` nooit, want die staat bij de spelers in de database.
+
 ## Een nieuwe apk maken
 
 1. Zet `spelkast.jks` en `sleutel.properties` in `android/` (`bestand=../spelkast.jks`). Ze staan bewust niet in de repo. Ze staan in de Google Drive van de beheerder, map "Spelkast sleutel (privé)". Zonder deze sleutel kan niemand een bestaande installatie bijwerken.

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -179,7 +180,15 @@ fun IcoonKnop(icoon: ImageVector, naam: String, op: () -> Unit, modifier: Modifi
 @Composable
 fun Gezicht(lid: Lid, maat: Dp = 36.dp, modifier: Modifier = Modifier) = Box(
     modifier.size(maat).clip(CircleShape).background(LidKleuren[lid.kleur.mod(LidKleuren.size)]).semantics { contentDescription = lid.naam }, Alignment.Center,
-) { Text(lid.naam.take(1).uppercase(), color = Color.White, style = TextStyle(fontFamily = KopLetter, fontWeight = FontWeight.Bold, fontSize = (maat.value * 0.46f).sp)) }
+) {
+    val vormen = Avatars.lijst(LocalContext.current).find { it.id == lid.avatar }?.vormen
+    if (vormen == null) Text(if (lid.naam.isEmpty()) "?" else lid.naam.substring(0, lid.naam.offsetByCodePoints(0, 1)).uppercase(), color = Color.White, style = TextStyle(fontFamily = KopLetter, fontWeight = FontWeight.Bold, fontSize = (maat.value * 0.46f).sp))
+    else Canvas(Modifier.size(maat * 0.8f)) {
+        withTransform({ scale(size.width / 24, size.width / 24, Offset.Zero) }) {
+            vormen.forEach { v -> if (v.l == null) drawPath(v.pad, v.kleur) else drawPath(v.pad, v.kleur, style = Stroke(v.l, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+        }
+    }
+}
 
 @Composable
 fun Pil(tekst: String, achter: Color, voor: Color, modifier: Modifier = Modifier) =

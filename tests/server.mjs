@@ -103,6 +103,10 @@ while (!zee.klaar) {
 }
 assert.deepEqual(zee.uitslag.map((x) => x.score)[0], 17);
 assert.equal((await roep("POST", "partijen", A, { spel: "zeeslag", spelers: [ids.Hilda, ids.Martijn] })).s, 400);
+assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0, avatar: "kroon" })).ik.avatar, "kroon");
+assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0 })).ik.avatar, "kroon", "oude app wist de avatar niet");
+assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0, avatar: "<x>" })).ik.avatar, "", "onbekende avatar");
+{ const { readFileSync } = await import("node:fs"); assert.equal(readFileSync("data/avatars.json", "utf8"), readFileSync("android/app/src/main/assets/avatars.json", "utf8"), "kopieer data/avatars.json naar de app"); }
 const m = await ok("GET", "meldingen", H);
 console.log(m.meldingen);
 await ok("POST", "suggesties", H, { tekst: "Schaken!" });

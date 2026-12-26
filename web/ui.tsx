@@ -1,4 +1,5 @@
 "use client";
+import RUW from "@/data/avatars.json";
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
@@ -42,8 +43,14 @@ export const Klein = ({ children, stijl }: { children: ReactNode; stijl?: CSSPro
 export const Kaart = ({ children, op, kleur, stijl }: { children: ReactNode; op?: () => void; kleur?: string; stijl?: CSSProperties }) =>
   op ? <button type="button" className="kaart" onClick={op} style={stijl}>{children}</button> : <div className={`kaart ${kleur ? "gekleurd" : ""}`} style={{ ...(kleur ? { background: kleur } : {}), ...stijl }}>{children}</div>;
 export const Pil = ({ children, achter, voor }: { children: ReactNode; achter: string; voor: string }) => <span className="pil" style={{ background: achter, color: voor }}>{children}</span>;
-export const Gezicht = ({ lid, maat = 36, rand }: { lid: Pick<Lid, "naam" | "kleur">; maat?: number; rand?: boolean }) => (
-  <span className={`gezicht ${rand ? "rand" : ""}`} role="img" aria-label={lid.naam} style={{ width: maat, height: maat, fontSize: maat * 0.46, background: LID[lid.kleur % 12] }}>{lid.naam.slice(0, 1).toUpperCase()}</span>
+export const AVATARS: { id: string; naam: string; groep: string; vormen: { k: string; d: string; l?: number }[] }[] = RUW;
+export const Avatar = ({ id }: { id: string }) => (
+  <svg viewBox="0 0 24 24" width="80%" height="80%" aria-hidden strokeLinecap="round" strokeLinejoin="round">
+    {AVATARS.find((a) => a.id === id)?.vormen.map((v, i) => <path key={i} d={v.d} fill={v.l ? "none" : v.k} stroke={v.l ? v.k : undefined} strokeWidth={v.l} />)}
+  </svg>
+);
+export const Gezicht = ({ lid, maat = 36, rand }: { lid: Pick<Lid, "naam" | "kleur" | "avatar">; maat?: number; rand?: boolean }) => (
+  <span className={`gezicht ${rand ? "rand" : ""}`} role="img" aria-label={lid.naam} style={{ width: maat, height: maat, fontSize: maat * 0.46, background: LID[lid.kleur % 12] }}>{AVATARS.some((a) => a.id === lid.avatar) ? <Avatar id={lid.avatar!} /> : [...lid.naam][0]?.toUpperCase()}</span>
 );
 
 export function Veld({ waarde, op, naam, soort = "text", klaar, regels, ...rest }: { waarde: string; op: (s: string) => void; naam: string; soort?: string; klaar?: () => void; regels?: number; inputMode?: "numeric" | "email"; autoComplete?: string; className?: string; maxLength?: number }) {

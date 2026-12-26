@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
 import { deel, duur, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat } from "./staat";
-import { DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
+import { Avatar, AVATARS, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
   woordle: "Raad het woord van vijf letters in zes beurten. Groen staat goed, geel zit in het woord maar op een andere plek.",
@@ -320,6 +320,7 @@ export function Profiel({ t }: { t: Thuis }) {
   const st = useStaat();
   const [naam, zetNaam] = useState(t.ik.naam);
   const [kleur, zetKleur] = useState(t.ik.kleur);
+  const [avatar, zetAvatar] = useState(t.ik.avatar ?? "");
   const [meld, zetMeld] = useState<boolean | null>(null);
   const [b, zetB] = useState<BeheerInfo | null>(null);
   const [nieuw, zetNieuw] = useState({ naam: "", email: "" });
@@ -331,9 +332,15 @@ export function Profiel({ t }: { t: Thuis }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Blad titel="Profiel"><Schuif>
-      <Veld waarde={naam} op={zetNaam} naam="Je naam" maxLength={20} />
+      <div className="rij midden"><Gezicht lid={{ naam: naam.trim() || "?", kleur, avatar }} maat={64} /><div style={{ flex: 1 }}><Veld waarde={naam} op={zetNaam} naam="Je naam" maxLength={20} /></div></div>
       <div className="kleuren" role="radiogroup" aria-label="Kleur">{LID.map((k, i) => <button type="button" key={k} role="radio" aria-checked={i === kleur} aria-label={`Kleur ${i + 1}`} onClick={() => zetKleur(i)}><i style={{ background: k }} /></button>)}</div>
-      <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur)} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur }); st.zeg("Bewaard"); })}>Bewaar</Knop>
+      <div role="radiogroup" aria-label="Plaatje">
+        {[...new Set(AVATARS.map((a) => a.groep))].map((g) => <div key={g}><Klein stijl={{ marginTop: 10 }}>{g}</Klein><div className="avatars">
+          {g === "Spellen" && <button type="button" role="radio" aria-checked={!avatar} aria-label="Je eerste letter" onClick={() => zetAvatar("")}><i style={{ background: LID[kleur] }}>{[...(naam.trim() || "?")][0].toUpperCase()}</i></button>}
+          {AVATARS.filter((a) => a.groep === g).map((a) => <button type="button" key={a.id} role="radio" aria-checked={avatar === a.id} aria-label={a.naam} onClick={() => zetAvatar(a.id)}><i style={{ background: LID[kleur] }}><Avatar id={a.id} /></i></button>)}
+        </div></div>)}
+      </div>
+      <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
       {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet De Spelkast op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
       {meld === false && app && <Kaart stijl={{ marginTop: 18 }} op={() => st.doe(async () => {
         if (await meldAan(st).catch((e: Los) => { if (e?.status) throw e; return false; })) { zetMeld(true); st.zeg("Meldingen staan aan"); } else st.zeg("Zet meldingen eerst aan bij de instellingen van je telefoon");

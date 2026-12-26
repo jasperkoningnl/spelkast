@@ -58,8 +58,8 @@ class Api(private val basis: String, var token: String?) {
 
 inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx.serialization.serializer<T>(), this)
 
-@Serializable data class Ik(val id: Int, val naam: String, val kleur: Int, val beheerder: Boolean = false, val email: String = "")
-@Serializable data class Lid(val id: Int, val naam: String, val kleur: Int = 0, val actief: Boolean = true, val email: String = "", val beheerder: Boolean = false)
+@Serializable data class Ik(val id: Int, val naam: String, val kleur: Int, val avatar: String = "", val beheerder: Boolean = false, val email: String = "")
+@Serializable data class Lid(val id: Int, val naam: String, val kleur: Int = 0, val actief: Boolean = true, val email: String = "", val beheerder: Boolean = false, val avatar: String = "")
 @Serializable data class DagUitslag(val lid: Int, val punten: Int, val bonus: Int, val ms: Long, val gewonnen: Boolean)
 @Serializable data class DagInfo(val id: String, val naam: String, val status: String, val reeks: Int, val gespeeld: List<Int>, val uitslagen: List<DagUitslag>)
 @Serializable data class DuelInfo(val id: String, val naam: String, val min: Int, val max: Int)

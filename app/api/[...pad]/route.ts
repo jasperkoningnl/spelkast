@@ -8,13 +8,14 @@ import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldi
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN } from "@/lib/spellen/register";
 import { leesDagen, maakStand, Periode, reeksen, snelheidsbonus } from "@/lib/stand";
+import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 type Lichaam = Record<string, unknown>;
-const publiek = (l: Lid) => ({ id: l.id, naam: l.naam, kleur: l.kleur, actief: l.actief });
+const publiek = (l: Lid) => ({ id: l.id, naam: l.naam, kleur: l.kleur, avatar: l.avatar, actief: l.actief });
 
 function schoonNaam(n: unknown): string {
   const naam = String(n ?? "").replace(/[*_~`\n]/g, "").trim().slice(0, 20);
@@ -34,7 +35,7 @@ async function thuis(lid: Lid) {
   const bonus = snelheidsbonus(vandaag);
   const r = reeksen(alle, lid.id, dag);
   return {
-    ik: { id: lid.id, naam: lid.naam, kleur: lid.kleur, beheerder: lid.beheerder, email: lid.email },
+    ik: { id: lid.id, naam: lid.naam, kleur: lid.kleur, avatar: lid.avatar, beheerder: lid.beheerder, email: lid.email },
     leden: leden.map(publiek),
     dag,
     reeks: r.samen.nu,
@@ -150,9 +151,13 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       if (!weg.length) await sql("insert into stemmen (suggestie_id, lid_id) select id, $2 from suggesties where id = $1 on conflict do nothing", [nr, lid.id]);
       return suggesties(lid);
     }
-    case "POST profiel":
-      await sql("update leden set naam = $2, kleur = $3 where id = $1", [lid.id, schoonNaam(l.naam), Math.max(0, Math.min(11, Math.trunc(Number(l.kleur)) || 0))]);
-      return thuis({ ...lid, naam: schoonNaam(l.naam), kleur: Math.max(0, Math.min(11, Math.trunc(Number(l.kleur)) || 0)) });
+    case "POST profiel": {
+      const naam = schoonNaam(l.naam), kleur = Math.max(0, Math.min(11, Math.trunc(Number(l.kleur)) || 0));
+      // Oudere apps sturen geen avatar mee; dan blijft staan wat er stond.
+      const avatar = l.avatar === undefined ? lid.avatar : AVATARS.some((a) => a.id === l.avatar) ? String(l.avatar) : "";
+      await sql("update leden set naam = $2, kleur = $3, avatar = $4 where id = $1", [lid.id, naam, kleur, avatar]);
+      return thuis({ ...lid, naam, kleur, avatar });
+    }
     case "POST uitloggen":
       await uitloggen(req);
       return { ok: true };
@@ -160,7 +165,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
 
   // Alleen voor de beheerder
   if (!lid.beheerder) throw new Spelfout("Dit kan alleen de beheerder.", 403);
-  const beheer = async () => ({ leden: await sql("select id, naam, email, kleur, beheerder, actief from leden where bevestigd order by lower(naam)"), voorraad: await voorraad() });
+  const beheer = async () => ({ leden: await sql("select id, naam, email, kleur, avatar, beheerder, actief from leden where bevestigd order by lower(naam)"), voorraad: await voorraad() });
   switch (route) {
     case "GET beheer":
       return beheer();

@@ -7,7 +7,7 @@ import { mijnPartijen } from "./partij";
 import { spelNaam } from "./spellen/register";
 import { leesDagen, opsomming, reeksen } from "./stand";
 
-export const ledenLijst = () => sql<Lid>("select id, naam, kleur, beheerder, actief from leden where bevestigd order by lower(naam)");
+export const ledenLijst = () => sql<Lid>("select id, naam, kleur, avatar, beheerder, actief from leden where bevestigd order by lower(naam)");
 
 type Melding = { id: string; titel: string; tekst: string; doel: string };
 

@@ -1,13 +1,13 @@
 "use client";
 import { createContext, useContext, useSyncExternalStore } from "react";
 
-export type Lid = { id: number; naam: string; kleur: number; actief: boolean; email?: string; beheerder?: boolean };
+export type Lid = { id: number; naam: string; kleur: number; avatar?: string; actief: boolean; email?: string; beheerder?: boolean };
 export type DagUitslag = { lid: number; punten: number; bonus: number; ms: number; gewonnen: boolean };
 export type DagInfo = { id: string; naam: string; status: "open" | "bezig" | "klaar"; reeks: number; gespeeld: number[]; uitslagen: DagUitslag[] };
 export type DuelInfo = { id: string; naam: string; min: number; max: number };
 export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null }[] };
 export type Thuis = {
-  ik: { id: number; naam: string; kleur: number; beheerder: boolean; email: string };
+  ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
   leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; partijen: PartijInfo[];
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

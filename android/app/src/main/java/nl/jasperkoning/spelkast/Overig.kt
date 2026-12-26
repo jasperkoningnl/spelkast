@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -84,11 +86,15 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
     val context = LocalContext.current
     var naam by remember { mutableStateOf(t.ik.naam) }
     var kleur by remember { mutableStateOf(t.ik.kleur) }
+    var avatar by remember { mutableStateOf(t.ik.avatar) }
     var beheer by remember { mutableStateOf<Beheer?>(null) }
     if (t.ik.beheerder) LaunchedEffect(Unit) { try { beheer = staat.api.haal("beheer").als<Beheer>() } catch (e: ApiFout) { staat.fout(e) } }
     Blad(staat, "Profiel") {
         Schuif {
-            Veld(naam, { naam = it.take(20) }, "Je naam")
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Gezicht(Lid(t.ik.id, naam.trim(), kleur, avatar = avatar), 64.dp)
+                Box(Modifier.weight(1f)) { Veld(naam, { naam = it.take(20) }, "Je naam") }
+            }
             Tussen(14)
             LidKleuren.indices.chunked(6).forEach { rij ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceBetween) {
@@ -99,8 +105,23 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
                     }
                 }
             }
+            val alle = Avatars.lijst(context)
+            alle.map { it.groep }.distinct().forEach { groep ->
+                Klein(groep, Modifier.padding(top = 10.dp))
+                val keus = (if (groep == "Spellen") listOf("" to "Je eerste letter") else emptyList()) + alle.filter { it.groep == groep }.map { it.id to it.naam }
+                keus.chunked(6).forEach { rij ->
+                    Row(Modifier.fillMaxWidth()) {
+                        rij.forEach { (id, uitleg) ->
+                            Box(Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.RadioButton) { avatar = id }.semantics(mergeDescendants = true) { selected = id == avatar; contentDescription = uitleg }, Alignment.Center) {
+                                Box(Modifier.size(52.dp).then(if (id == avatar) Modifier.randje(CircleShape, K.inkt, 3.dp) else Modifier), Alignment.Center) { Box(Modifier.clearAndSetSemantics {}) { Gezicht(Lid(0, naam.trim(), kleur, avatar = id), 42.dp) } }
+                            }
+                        }
+                        repeat(6 - rij.size) { Box(Modifier.weight(1f)) }
+                    }
+                }
+            }
             Tussen(12)
-            Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur) }.als<Thuis>(); staat.melding = "Bewaard" } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur))
+            Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur); put("avatar", avatar) }.als<Thuis>(); staat.melding = "Bewaard" } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur || avatar != t.ik.avatar))
             if (!Kijker.magMelden(context)) {
                 Tussen(18)
                 Kaart(op = { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) {
