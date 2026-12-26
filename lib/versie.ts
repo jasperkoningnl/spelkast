@@ -1,5 +1,5 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 3, naam: "1.1.0", pad: "/spelkast.apk", nieuw: "Vier nieuwe spellen: Prikker, Kroontjes, Krabbel en Zeeslag" };
+export const APP = { code: 4, naam: "1.1.1", pad: "/spelkast.apk", nieuw: "Handiger Scrabble, een dagstand en een kleinere vloot bij Zeeslag" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
   { versie: "Web 1.1", datum: "26 december 2026", punten: ["Scrabble: een letter valt waar je hem ziet zweven, en je kunt letters op het bord verslepen.", "Scrabble: pas, schud en ruil staan onder je letters. De zetten staan op één regel; tik erop voor de hele lijst.", "Scrabble: vergroot het bord door twee keer te tikken.", "Zeeslag: je eigen vloot staat klein onderaan; tik erop om hem groot te zien.", "De tussenstand van vandaag staat onder elke opgeloste puzzel, ook als je de eerste bent.", "Stand: een dagstand die elke dag opnieuw begint, met het gemiddelde per puzzel.", "Samen: uitdagen doe je bovenaan met één knop, met daaronder meteen je partijen."] },
