@@ -1,6 +1,6 @@
 # De Spelkast
 
-Spellenapp voor de familie: elke dag zes puzzels (Woordle, Verbanden, Strengen, Top 5, Prikker, Kroontjes) en vier spellen tegen elkaar (Scrabble, Quiz, Krabbel, Zeeslag). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor de familie: elke dag acht puzzels (Woordle, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader) en zes spellen tegen elkaar (Scrabble, Quiz, Krabbel, Zeeslag, Schaken, Dammen). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
@@ -30,6 +30,12 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 4. Verhoog de versie op twee plekken en maak een nieuwe apk.
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
+
+## Stand, rating en bekers
+
+Alles staat in `lib/stand.ts` en wordt steeds opnieuw uitgerekend uit de gespeelde puzzels en partijen, er wordt niets van bewaard. Een puzzel geeft 50 punten (niet gelukt 20) en tot 50 extra voor je plek van die dag. Een dag telt de beste vijf puzzels, een week de beste vijf dagen, een maand de beste twintig. Partijen hebben een aparte rating, met 1000 als begin. Verander je de telling, dan veranderen ook oude standen en bekers.
+
+Schaken en dammen delen `lib/spellen/bordspel.ts`: de server stuurt alle toegestane zetten mee, de apps kennen de regels niet. Schaakstukken, bekers en meubels staan in `data/tekeningen.json`; kopieer dat bestand na een wijziging ook naar `android/app/src/main/assets/`.
 
 ## Avatars
 

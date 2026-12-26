@@ -49,6 +49,8 @@ sealed interface Scherm {
     data object Stand : Scherm
     data object Ideeen : Scherm
     data object Profiel : Scherm
+    data object Favorieten : Scherm
+    data class Kast(val id: Int) : Scherm
     data class Dag(val spel: String) : Scherm
     data class Partij(val id: Int, val spel: String) : Scherm
     data class NieuwePartij(val spel: String?) : Scherm
@@ -114,7 +116,7 @@ class Staat(val api: Api, val opslag: Opslag, private val scope: CoroutineScope)
         ingelogd = false
     }
 
-    /** Opent wat er in een melding staat: "partij/12", "stand" of "thuis". */
+    /** Opent wat er in een melding staat: "partij/12", "stand", "kast" of "thuis". */
     fun open(doel: String) = doe {
         when {
             doel.startsWith("partij/") -> {
@@ -123,6 +125,7 @@ class Staat(val api: Api, val opslag: Opslag, private val scope: CoroutineScope)
                 naar(Scherm.Partij(p.id, p.spel))
             }
             doel == "stand" -> tab(Scherm.Stand)
+            doel == "kast" -> { if (thuis == null) ververs(); tab(Scherm.Vandaag); thuis?.let { naar(Scherm.Kast(it.ik.id)) } }
             else -> tab(Scherm.Vandaag)
         }
     }

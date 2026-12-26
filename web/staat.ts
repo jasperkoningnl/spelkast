@@ -2,21 +2,22 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 
 export type Lid = { id: number; naam: string; kleur: number; avatar?: string; actief: boolean; email?: string; beheerder?: boolean };
-export type DagUitslag = { lid: number; punten: number; bonus: number; ms: number; gewonnen: boolean };
+export type DagUitslag = { lid: number; punten: number; bonus: number; score: number; ms: number; gewonnen: boolean };
 export type DagInfo = { id: string; naam: string; status: "open" | "bezig" | "klaar"; reeks: number; gespeeld: number[]; uitslagen: DagUitslag[] };
 export type DuelInfo = { id: string; naam: string; min: number; max: number };
 export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null }[] };
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
-  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; partijen: PartijInfo[];
+  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[];
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Los = any;
 export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number };
-export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; beeld: Los };
+export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; rating: Record<string, number> | null; beeld: Los };
 
 export type Scherm =
-  | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" }
+  | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" | "favorieten" }
+  | { s: "kast"; id: number }
   | { s: "dag"; spel: string }
   | { s: "partij"; id: number; spel: string }
   | { s: "nieuw"; spel?: string };
@@ -177,7 +178,11 @@ export class Staat {
       if (doel.startsWith("partij/")) {
         const p = await this.haal<Partij>(`partijen/${Number(doel.slice(7))}`);
         this.zetPad([VANDAAG, { s: "samen" }, { s: "partij", id: p.id, spel: p.spel }], false);
-      } else this.tab(doel === "stand" ? { s: "stand" } : VANDAAG);
+      } else {
+        if (doel === "kast" && !this.thuis) await this.ververs();
+        if (doel === "kast" && this.thuis) this.zetPad([VANDAAG, { s: "kast", id: this.thuis.ik.id }], false);
+        else this.tab(doel === "stand" ? { s: "stand" } : VANDAAG);
+      }
     });
   }
 }

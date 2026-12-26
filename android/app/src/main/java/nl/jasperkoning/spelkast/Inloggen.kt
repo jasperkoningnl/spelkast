@@ -45,7 +45,7 @@ import kotlinx.serialization.json.put
 @Composable
 fun Plank(modifier: Modifier = Modifier) = Column(modifier) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.Bottom) {
-        listOf("woordle" to 92, "prikker" to 118, "verbanden" to 128, "kroontjes" to 84, "strengen" to 78, "top5" to 108, "zeeslag" to 96, "scrabble" to 138, "krabbel" to 112, "quiz" to 88).forEach { (id, h) ->
+        listOf("woordle" to 92, "schaken" to 126, "prikker" to 118, "verbanden" to 128, "kroontjes" to 84, "strengen" to 78, "top5" to 108, "zeeslag" to 96, "scrabble" to 138, "krabbel" to 112, "quiz" to 88).forEach { (id, h) ->
             Canvas(Modifier.weight(1f, false).widthIn(max = 44.dp).fillMaxWidth().height(h.dp).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)).background(spelKleur(id))) {
                 drawRect(Color.White.copy(alpha = 0.85f), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 26.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 7.dp.toPx()))
                 drawRect(Color.White.copy(alpha = 0.35f), topLeft = androidx.compose.ui.geometry.Offset(0f, 14.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 3.dp.toPx()))
@@ -96,7 +96,7 @@ fun Inloggen(staat: Staat) {
     Column(Modifier.fillMaxSize().background(Color(0xFF0E4A52))) {
         Column(Modifier.fillMaxWidth().weight(1f).statusBarsPadding().padding(horizontal = 28.dp), Arrangement.Bottom) {
             Kop("De Spelkast", maat = 44, kleur = Color.White)
-            Text("Elke dag zes puzzels, en de rest van de familie om van te winnen.", Modifier.padding(top = 6.dp, bottom = 28.dp), color = Color(0xFFC7DEE0), fontSize = 18.sp, lineHeight = 25.sp)
+            Text("Elke dag nieuwe puzzels, en de rest van de familie om van te winnen.", Modifier.padding(top = 6.dp, bottom = 28.dp), color = Color(0xFFC7DEE0), fontSize = 18.sp, lineHeight = 25.sp)
             Plank()
         }
         Column(Modifier.fillMaxWidth().background(K.papier).imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

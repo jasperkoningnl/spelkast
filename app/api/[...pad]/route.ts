@@ -1,13 +1,13 @@
 import { after } from "next/server";
 import { datumSleutel } from "@/lib/datum";
-import { begin, speel, voorraad } from "@/lib/dag";
+import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, vinkAf } from "@/lib/melding";
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, zetInPartij } from "@/lib/partij";
-import { DAGSPELLEN } from "@/lib/spellen/register";
-import { leesDagen, maakStand, Periode, reeksen, snelheidsbonus } from "@/lib/stand";
+import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
+import { dagpunten, kast, leesDagen, maakStand, Periode, ranglijst, reeksen } from "@/lib/stand";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
 
@@ -23,6 +23,14 @@ function schoonNaam(n: unknown): string {
   return naam;
 }
 
+// Hoogstens zes favorieten per scherm. Wie niets koos, krijgt de eerste zes.
+const VAST = 6;
+const orde = (alle: { id: string }[], gekozen?: string[]) => {
+  const er = (gekozen ?? []).filter((id) => alle.some((s) => s.id === id));
+  return (er.length ? er : alle.map((s) => s.id)).slice(0, VAST);
+};
+const opVolgorde = <T extends { id: string }>(l: T[], eerst: string[]) => [...eerst.map((id) => l.find((s) => s.id === id)!), ...l.filter((s) => !eerst.includes(s.id))];
+
 async function thuis(lid: Lid) {
   const dag = datumSleutel();
   const [leden, alle, open, partijen] = await Promise.all([
@@ -32,7 +40,8 @@ async function thuis(lid: Lid) {
     mijnPartijen(lid.id),
   ]);
   const vandaag = alle.filter((r) => r.dag === dag);
-  const bonus = snelheidsbonus(vandaag);
+  const punten = dagpunten(vandaag);
+  const favorieten = { dag: orde(DAGSPELLEN, lid.favorieten?.dag), samen: orde(DUELS, lid.favorieten?.samen) };
   const r = reeksen(alle, lid.id, dag);
   return {
     ik: { id: lid.id, naam: lid.naam, kleur: lid.kleur, avatar: lid.avatar, beheerder: lid.beheerder, email: lid.email },
@@ -40,7 +49,8 @@ async function thuis(lid: Lid) {
     dag,
     reeks: r.samen.nu,
     besteReeks: r.samen.beste,
-    dagspellen: DAGSPELLEN.map((s) => {
+    favorieten,
+    dagspellen: opVolgorde(DAGSPELLEN, favorieten.dag).map((s) => {
       const mijn = vandaag.find((x) => x.spel === s.id && x.lid_id === lid.id);
       return {
         id: s.id,
@@ -52,12 +62,12 @@ async function thuis(lid: Lid) {
         uitslagen: mijn
           ? vandaag
               .filter((x) => x.spel === s.id)
-              .map((x) => ({ lid: x.lid_id, punten: x.punten, bonus: bonus.get(x) ?? 0, ms: x.ms, gewonnen: x.gewonnen }))
-              .sort((a, b) => b.punten + b.bonus - a.punten - a.bonus || a.ms - b.ms)
+              .map((x) => ({ lid: x.lid_id, punten: punten.get(x)!, bonus: 0, score: x.punten, ms: x.ms, gewonnen: x.gewonnen }))
+              .sort((a, b) => b.punten - a.punten || a.ms - b.ms)
           : [],
       };
     }),
-    duels: duelLijst(),
+    duels: opVolgorde(duelLijst(), favorieten.samen),
     partijen,
     app: APP,
   };
@@ -103,6 +113,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
 
   if (route === "GET avond") {
     // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
+    await maakKlaar();
     await stuurMeldingen();
     return { ok: true };
   }
@@ -120,6 +131,19 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "GET stand": {
       const p = url.searchParams.get("periode");
       return maakStand((["dag", "week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
+    }
+    case "GET ranglijst": {
+      const spel = url.searchParams.get("spel") ?? "partijen";
+      if (spel !== "partijen" && ![...DAGSPELLEN, ...DUELS].some((s) => s.id === spel)) throw new Spelfout("Dit spel bestaat niet.", 404);
+      return ranglijst(spel, (await ledenLijst()).filter((x) => x.actief));
+    }
+    case "GET kast/#":
+      return kast(nr);
+    case "POST favorieten": {
+      const lijst = (x: unknown, alle: { id: string }[]) => orde(alle, Array.isArray(x) ? [...new Set(x.map(String))] : []);
+      const favorieten = { dag: lijst(l.dag, DAGSPELLEN), samen: lijst(l.samen, DUELS) };
+      await sql("update leden set favorieten = $2 where id = $1", [lid.id, JSON.stringify(favorieten)]);
+      return thuis({ ...lid, favorieten });
     }
     case "POST partijen": {
       const id = await nieuwePartij(lid.id, String(l.spel), l.spelers);

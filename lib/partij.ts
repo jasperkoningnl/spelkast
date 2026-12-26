@@ -4,6 +4,7 @@ import { sql, transactie } from "./db";
 import { Spelfout } from "./fout";
 import { DUELS, duel } from "./spellen/register";
 import type { Duel, Uitslag } from "./spellen/soorten";
+import { ratingVan } from "./stand";
 
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32;
 
@@ -76,11 +77,13 @@ export async function haalPartij(lid: number, id: number, versie?: number) {
   }
   const [p] = await sql("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
   if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
-  return naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid);
+  return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid));
 }
 
+const metRating = async <T extends { id: number; klaar: boolean }>(p: T) => ({ ...p, rating: p.klaar ? await ratingVan(p.id) : null });
+
 export async function zetInPartij(lid: number, id: number, zet: Record<string, unknown>) {
-  return transactie(async (c) => {
+  return metRating(await transactie(async (c) => {
     const { rows } = await c.query("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1 for update of p", [id, lid]);
     const p = rows[0];
     if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
@@ -89,7 +92,7 @@ export async function zetInPartij(lid: number, id: number, zet: Record<string, u
     const stand = d.zet(p.stand, lid, zet, Date.now(), rng);
     await bewaar(c, id, d, stand);
     return naarBuiten(id, d, stand, p.versie + 1, lid);
-  });
+  }));
 }
 
 export async function mijnPartijen(lid: number) {

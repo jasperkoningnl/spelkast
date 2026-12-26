@@ -9,11 +9,15 @@ import { prikker } from "./prikker";
 import { kroontjes } from "./kroontjes";
 import { krabbel } from "./krabbel";
 import { zeeslag } from "./zeeslag";
+import { sudoku } from "./sudoku";
+import { dader } from "./dader";
+import { schaken } from "./schaken";
+import { dammen } from "./dammen";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const DAGSPELLEN: Dagspel<any, any>[] = [woordle, verbanden, strengen, top5, prikker, kroontjes];
+export const DAGSPELLEN: Dagspel<any, any>[] = [woordle, verbanden, strengen, top5, prikker, kroontjes, sudoku, dader];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const DUELS: Duel<any>[] = [scrabble, quiz, krabbel, zeeslag];
+export const DUELS: Duel<any>[] = [scrabble, quiz, krabbel, zeeslag, schaken, dammen];
 
 export const dagspel = (id: string) => DAGSPELLEN.find((s) => s.id === id);
 export const duel = (id: string) => DUELS.find((s) => s.id === id);

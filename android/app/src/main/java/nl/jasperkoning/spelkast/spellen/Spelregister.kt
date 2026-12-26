@@ -44,12 +44,16 @@ object Spelregister {
         "top5" to Dag("Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.") { Top5(it) },
         "prikker" to Dag("Prik vijf plaatsen op een kaart zonder namen, van makkelijk naar lastig. Hoe dichterbij, hoe meer punten. De laatste twee tellen driedubbel.") { Prikker(it) },
         "kroontjes" to Dag("Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.") { Kroontjes(it) },
+        "sudoku" to Dag("Vul het bord zo dat elk cijfer van 1 tot en met 9 een keer voorkomt in elke rij, elke kolom en elk blok. Door de week is hij makkelijker dan in het weekend.") { Sudoku(it) },
+        "dader" to Dag("Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.") { Dader(it) },
     )
     private val duel = mapOf(
         "scrabble" to Duel("Leg om de beurt een woord. Woorden worden nagekeken met de lijst van OpenTaal.") { Scrabble(it) },
         "quiz" to Duel("Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.") { Quiz(it) },
         "krabbel" to Duel("Teken een woord en laat de anderen raden wat het is. Je tekent en raadt wanneer het jou uitkomt.") { Krabbel(it) },
         "zeeslag" to Duel("Leg je vloot klaar en breng die van de ander tot zinken. Je schiet drie keer per beurt.") { Zeeslag(it) },
+        "schaken" to Duel("Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.") { Bordspel(it) },
+        "dammen" to Duel("Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.") { Bordspel(it) },
     )
 
     fun kent(id: String) = id in dag || id in duel

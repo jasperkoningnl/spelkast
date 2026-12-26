@@ -73,7 +73,7 @@ fun EindUitslag(s: DuelSpel) {
     Kaart(kleur = spelKleur(s.partij.spel)) {
         Kop(
             when {
-                eersten.size > 1 -> "Gelijkspel"
+                eersten.size > 1 -> if (s.partij.spel in ZONDER_SCORE) "Remise" else "Gelijkspel"
                 eersten[0].speler == s.ik -> "Jij hebt gewonnen"
                 else -> "${s.staat.lid(eersten[0].speler).naam} heeft gewonnen"
             },
@@ -84,8 +84,8 @@ fun EindUitslag(s: DuelSpel) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Gezicht(s.staat.lid(it.speler), 28.dp)
                 Text(if (it.speler == s.ik) "Jij" else s.staat.lid(it.speler).naam, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("${it.score}", color = Color.White, fontWeight = FontWeight.ExtraBold)
-                Text("  +${it.punten} punten", color = Color.White.copy(alpha = 0.85f))
+                if (s.partij.spel !in ZONDER_SCORE) Text("${it.score}", color = Color.White, fontWeight = FontWeight.ExtraBold)
+                s.partij.rating?.get("${it.speler}")?.let { q -> Text("  rating ${if (q > 0) "+" else ""}$q", color = Color.White.copy(alpha = 0.85f)) }
             }
         }
     }

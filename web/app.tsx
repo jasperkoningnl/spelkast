@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { DagScherm } from "./dag";
 import { PartijScherm } from "./partij";
 import { magMelden, meldAan } from "./push";
-import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, StandScherm, Vandaag } from "./schermen";
+import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, Vandaag } from "./schermen";
+import { StandScherm } from "./stand";
+import { Favorieten, KastScherm } from "./kast";
 import { laadWoorden, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
 import { Icoon, IcoonNaam, Laden } from "./ui";
 
@@ -61,6 +63,8 @@ function Inhoud({ s, t }: { s: Scherm; t: Thuis }) {
   if (s.s === "samen") return <Samen t={t} />;
   if (s.s === "stand") return <StandScherm t={t} />;
   if (s.s === "ideeen") return <Ideeen t={t} />;
+  if (s.s === "kast") return <KastScherm t={t} id={s.id} />;
+  if (s.s === "favorieten") return <Favorieten t={t} />;
   if (s.s === "profiel") return <Profiel t={t} />;
   if (s.s === "dag" && t.dagspellen.some((d) => d.id === s.spel)) return <DagScherm t={t} id={s.spel} />;
   if (s.s === "partij") return <PartijScherm t={t} id={s.id} spel={s.spel} />;

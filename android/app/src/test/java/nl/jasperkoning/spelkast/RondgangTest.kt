@@ -144,6 +144,35 @@ class RondgangTest {
         for (q in 2 until kn) kroon(q, ko[q])
         wacht("Opgelost"); foto("47-kroon-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
+        wacht("Hoi Jasper"); r.onNodeWithText("Meer puzzels").performScrollTo(); foto("70-meer")
+
+        // Sudoku: notities, een dubbel cijfer, een hint en weglopen
+        tik("Sudoku"); wacht("Begin"); foto("71-sudoku-voor"); tik("Begin"); wacht("Notities")
+        val sp = runBlocking { staat.api.stuur("dag/sudoku/begin").jsonObject["puzzel"]!!.jsonObject }
+        val sg = sp["gegeven"]!!.jsonArray.map { it.jsonPrimitive.int }
+        val so = sp["oplossing"]!!.jsonArray.map { it.jsonPrimitive.int }
+        val open = sg.indices.filter { sg[it] == 0 }
+        fun vak(i: Int) { r.onNodeWithTag("sudoku").performTouchInput { click(androidx.compose.ui.geometry.Offset((i % 9 + 0.5f) * width / 9f, (i / 9 + 0.5f) * height / 9f)) }; r.waitForIdle() }
+        fun cijfer(c: Int) { r.onNodeWithContentDescription("Cijfer $c").performClick(); r.waitForIdle() }
+        tik("Notities"); vak(open[1]); listOf(1, 5, 9).forEach(::cijfer); tik("Notities")
+        vak(open[0]); cijfer(sg.subList(open[0] / 9 * 9, open[0] / 9 * 9 + 9).first { it > 0 }); wacht("staan dubbel"); foto("72-sudoku")
+        r.onNodeWithContentDescription("Ongedaan maken").performClick(); tik("Hint"); r.waitForIdle()
+        vak(open[1]); cijfer(so[open[1]])
+        r.onNodeWithContentDescription("Terug").performClick(); wacht("Ga verder"); tik("Sudoku"); wacht("Notities")
+        open.drop(2).forEach { vak(it); cijfer(so[it]) }
+        wacht("Opgelost"); foto("73-sudoku-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+
+        // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
+        tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")
+        val dp = runBlocking { staat.api.stuur("dag/dader/begin").jsonObject["puzzel"]!!.jsonObject }
+        val dn = dp["n"]!!.jsonPrimitive.int
+        val dpl = dp["plek"]!!.jsonArray.map { it.jsonPrimitive.int }
+        fun zetNeer(q: Int) {
+            if (q % 2 == 0) r.onNodeWithTag("verdachte$q").performScrollTo().performClick() else r.onNodeWithContentDescription("Kies ${dp["mensen"]!!.jsonArray[q].jsonObject["naam"]!!.jsonPrimitive.content}").performClick()
+            r.onNodeWithTag("plattegrond").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset((dpl[q] % dn + 0.5f) * width / dn, (dpl[q] / dn + 0.5f) * height / dn)) }; r.waitForIdle()
+        }
+        zetNeer(0); foto("76-dader-een"); tik("Hint"); r.waitForIdle(); (2 until dn).forEach(::zetNeer); foto("77-dader-vol")
+        tik("Los op"); wacht("Zaak opgelost"); foto("78-dader-klaar"); r.onNodeWithContentDescription("Terug").performClick()
         wacht("Hoi Jasper"); foto("15-vandaag-klaar")
 
         // Quiz
@@ -293,14 +322,46 @@ class RondgangTest {
         tik("Verder"); wacht("Tekeningen"); tik(keus); wacht("nog niet"); foto("62-groot"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
 
+        // Schaken en dammen
+        for ((spel, naam, id) in listOf(Triple("schaken", "Schaken", 5), Triple("dammen", "Dammen", 6))) {
+            tik("Daag uit"); wacht("Met wie?"); tik(naam); tik("Hilda"); tik("Start $naam")
+            r.waitUntil(15000) { r.onAllNodesWithTag("speelbord").fetchSemanticsNodes().isNotEmpty() }; foto("80-$spel")
+            fun beeld(a: Api) = runBlocking { a.haal("partijen/$id").als<Partij>() }.beeld
+            fun hilda(voorstel: Boolean) { val z = beeld(h)["zetten"]!!.jsonArray[0].jsonObject; zet(h, id) { put("soort", "zet"); put("p", z["p"]!!); put("voorstel", voorstel) } }
+            for (q in 0 until 5) {
+                if (beeld(staat.api)["zetten"]!!.jsonArray.isEmpty()) { hilda(q == 4); r.mainClock.advanceTimeBy(7100) }
+                r.waitUntil(20000) { r.onAllNodesWithText("Jij bent aan zet").fetchSemanticsNodes().size + r.onAllNodesWithText("Je staat schaak").fetchSemanticsNodes().size > 0 }
+                val v = beeld(staat.api)
+                val n = v["n"]!!.jsonPrimitive.int
+                val zwart = v["ik"]!!.jsonPrimitive.int == 1
+                val z = v["zetten"]!!.jsonArray.let { it[(q * 5) % it.size] }.jsonObject["p"]!!.jsonArray.map { it.jsonPrimitive.int }
+                fun veld(i: Int) { val d = if (zwart) n * n - 1 - i else i; r.onNodeWithTag("speelbord").performTouchInput { click(androidx.compose.ui.geometry.Offset((d % n + 0.5f) * width / n, (d / n + 0.5f) * height / n)) }; r.waitForIdle() }
+                veld(z[0]); if (q == 1) foto("81-$spel-doel")
+                z.drop(1).forEach(::veld); if (q == 1) foto("82-$spel-klaar")
+                tik("Speel deze zet"); wacht("Hilda is aan de beurt")
+            }
+            hilda(true); r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Hilda stelt remise voor").fetchSemanticsNodes().isNotEmpty() }; foto("83-$spel-remise")
+            if (spel == "schaken") { tik("Remise aannemen"); wacht("afgesproken") } else { r.onNodeWithContentDescription("Meer").performClick(); foto("84-opgeven"); tik("Opgeven"); wacht("opgegeven") }
+            foto("85-$spel-klaar"); r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
+        }
+        foto("86-samen")
+
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Deel deze stand"); foto("27-stand")
         r.onAllNodesWithText("Hilda").onFirst().performClick(); foto("28-stand-open")
+        r.onAllNodesWithText("Partijen").onFirst().performScrollTo().performClick(); wacht("Iedereen begint op 1000"); foto("87-partijen")
+        tik("Per spel"); wacht("gemiddelde aantal punten"); foto("88-perspel")
+        tik("Mijn prijzenkast"); wacht("Tik op een beker"); foto("89-kast"); r.onAllNodesWithContentDescription("Dagwinnaar", true).onFirst().performClick(); wacht("hoogste score van de dag"); foto("90-beker"); tik("Sluiten")
+        r.onNodeWithContentDescription("Terug").performClick()
+        r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Niet bij je favorieten"); foto("91-favorieten")
+        r.onNodeWithContentDescription("Woordle weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
+        repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Hoi Jasper"); foto("93-vandaag")
+        check(runBlocking { staat.api.haal("thuis").als<Thuis>() }.favorieten.dag.take(2) == listOf("sudoku", "verbanden"))
         r.onAllNodesWithText("Ideeën").onLast().performClick(); wacht("Schaken")
         r.onNodeWithText("Jouw idee").performTextInput("Boggle"); tik("Voeg toe"); wacht("van Jasper"); foto("29-ideeen")
         r.onAllNodesWithText("Vandaag").onLast().performClick()
         r.onAllNodesWithContentDescription("Jasper").onFirst().performClick(); wacht("Voorraad puzzels"); foto("30-profiel")
-        r.onNodeWithContentDescription("Kokosnootje").performScrollTo().performClick(); foto("31-avatar"); r.onNodeWithText("Bewaar").performScrollTo().performClick(); wacht("Bewaard")
-        check(runBlocking { h.haal("thuis").als<Thuis>() }.leden.first { it.naam == "Jasper" }.avatar == "kokosnootje")
+        r.onNodeWithContentDescription("Kokosnootje").performScrollTo().performClick(); foto("31-avatar"); r.onNodeWithText("Bewaar").performScrollTo().performClick()
+        r.waitUntil(15000) { r.waitForIdle(); runBlocking { h.haal("thuis").als<Thuis>() }.leden.first { it.naam == "Jasper" }.avatar == "kokosnootje" }
         r.onNodeWithText("Voorraad puzzels").performScrollTo(); foto("31-beheer")
     }
 }

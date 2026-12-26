@@ -123,8 +123,8 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
     Kaart(kleur = spelKleur(info.id)) {
         val mijn = info.uitslagen.find { it.lid == t.ik.id }
-        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
-        Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten + (mijn?.bonus ?: 0)} punten" + (if ((mijn?.bonus ?: 0) > 0) ", waarvan ${mijn!!.bonus} voor snelheid." else "."), color = Color.White)
+        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
+        Text("${s.samenvatting}, in ${duur(s.ms)}. Score ${s.punten}" + (if (mijn != null) ", nu goed voor ${mijn.punten} punten in de dagstand." else "."), color = Color.White)
         if (info.uitslagen.isNotEmpty()) {
             Tussen(12)
             Text("Tussenstand van vandaag", color = Color.White, fontWeight = FontWeight.Bold)

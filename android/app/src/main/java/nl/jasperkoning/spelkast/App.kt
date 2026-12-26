@@ -58,6 +58,7 @@ import nl.jasperkoning.spelkast.spellen.PartijScherm
 @Composable
 fun App(staat: Staat) {
     val context = LocalContext.current
+    remember { Tekeningen.laad(context) }
     LaunchedEffect(Unit) { Woorden.laad(context) }
     Box(Modifier.fillMaxSize().background(K.papier)) {
         if (!staat.ingelogd) Inloggen(staat)
@@ -77,6 +78,8 @@ fun App(staat: Staat) {
                         Scherm.Stand -> StandScherm(staat, thuis)
                         Scherm.Ideeen -> IdeeenScherm(staat, thuis)
                         Scherm.Profiel -> ProfielScherm(staat, thuis)
+                        Scherm.Favorieten -> FavorietenScherm(staat, thuis)
+                        is Scherm.Kast -> key(s) { KastScherm(staat, thuis, s.id) }
                         is Scherm.Dag -> key(s) { DagScherm(staat, thuis, s.spel) }
                         is Scherm.Partij -> key(s) { PartijScherm(staat, thuis, s.id, s.spel) }
                         is Scherm.NieuwePartij -> NieuwePartijScherm(staat, thuis, s.spel)

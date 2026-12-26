@@ -100,6 +100,10 @@ fun spelKleur(id: String) = when (id) {
     "kroontjes" -> Color(0xFF86630A)
     "krabbel" -> Color(0xFF4C55B5)
     "zeeslag" -> Color(0xFF27496D)
+    "sudoku" -> Color(0xFF5A6B1F)
+    "dader" -> Color(0xFF64294F)
+    "schaken" -> Color(0xFF4D3D34)
+    "dammen" -> Color(0xFF9A4A30)
     else -> Color(0xFF56696D)
 }
 
@@ -255,7 +259,7 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
         // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
-        "prikker", "kroontjes", "krabbel", "zeeslag" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
             val y = h / w * 100
             fun pad(d: String) = PathParser().parsePathString(d).toPath()
             fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -283,6 +287,31 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
                     trek("M10 ${q + 25}C30 ${q + 19} 52 ${q + 30} 78 ${q + 22}", lijn(0.35f, 4f))
                     withTransform({ translate(67f, q + 2); rotate(38f, Offset.Zero) }) {
                         drawPath(pad("M0 0L-5.5 -11V-40H5.5V-11Z"), licht); drawPath(pad("M0 0L-2.4 -4.8H2.4Z"), Color(0xFF17252A)); drawPath(pad("M-5.5 -34H5.5V-40A5.5 4 0 0 0 -5.5 -40Z"), Color(0xFFF7CF2E))
+                    }
+                }
+                "sudoku" -> {
+                    val s = 100f / 6
+                    for (r in 0..4) for (x in 0..5) drawRoundRect(a(if ((x / 3 + r / 3) % 2 == 1) 0.14f else 0.26f), Offset(x * s + 0.8f + (if (x > 2) 0.8f else 0f), r * s + 0.8f + (if (r > 2) 0.8f else 0f)), Size(s - 1.8f, s - 1.8f), CornerRadius(1.6f))
+                    // De cijfers als lijnen, want hier is geen lettertype bij de hand.
+                    val cijfer = mapOf(7 to "M-3 -4.4H3L-1 4.4", 2 to "M-2.8 -2.2C-2.6 -5.2 2.9 -5.2 2.8 -1.8C2.7 0.4 -2.8 2 -3 4.4H3", 4 to "M1.6 4.4V-4.4L-3 2H3.2", 9 to "M2.8 -1.6A2.8 2.8 0 1 1 -2.8 -1.6A2.8 2.8 0 1 1 2.8 -1.6C2.8 1.6 1.4 3.6 -1.6 4.4", 5 to "M2.6 -4.4H-2.2L-2.6 -0.6C-0.6 -1.8 3 -1.2 3 1.6C3 4.8 -1.6 5.2 -3 3.4", 1 to "M-1.8 -2.8L0.6 -4.4V4.4", 8 to "M0 -0.4A2 2 0 1 1 0.01 -0.4A2.5 2.4 0 1 1 0 -0.4Z", 6 to "M-2.8 1.6A2.8 2.8 0 1 1 2.8 1.6A2.8 2.8 0 1 1 -2.8 1.6C-2.8 -1.6 -1.4 -3.6 1.6 -4.4")
+                    listOf(Triple(1, 0, 7), Triple(4, 0, 2), Triple(0, 1, 4), Triple(3, 1, 9), Triple(2, 2, 5), Triple(5, 2, 1), Triple(1, 3, 8), Triple(4, 3, 6)).forEach { (x, r, c) -> withTransform({ translate((x + 0.5f) * s, (r + 0.5f) * s) }) { trek(cijfer.getValue(c), lijn(1f, 2.1f)) } }
+                }
+                "dader" -> {
+                    val q = y * 0.38f
+                    trek("M8 ${q + 26}V${q - 28}H52V${q - 6}M52 ${q + 8}V${q + 26}H92V${q - 28}H52M8 ${q}H30", lijn(0.4f, 3f))
+                    drawPath(pad("M24 ${q + 22}C24 ${q + 13} 31 ${q + 13} 31 ${q + 13}S38 ${q + 13} 38 ${q + 22}Z"), a(0.55f)); drawCircle(a(0.55f), 5f, Offset(31f, q + 7))
+                    drawCircle(a(0.18f), 15f, Offset(67f, q - 6)); drawCircle(licht, 15f, Offset(67f, q - 6), style = Stroke(4.5f)); trek("M78 ${q + 5}L90 ${q + 18}", lijn(1f, 7f))
+                    trek("M62 ${q - 10}C62 ${q - 17} 73 ${q - 17} 73 ${q - 10}C73 ${q - 6} 67.5 ${q - 6} 67.5 ${q - 2}M67.5 ${q + 3}V${q + 3.1f}", lijn(1f, 3f))
+                }
+                "schaken", "dammen" -> {
+                    val s = 20f
+                    for (r in 0..4) for (x in 0..4) if ((x + r) % 2 == 1) drawRect(a(0.17f), Offset(x * s, r * s), Size(s, s))
+                    if (id == "schaken") {
+                        op24(Offset(30f, y * 0.02f), 64.8f) { drawPath(Tekeningen.nu.stukken.getValue("k").vlakPad, licht) }
+                        op24(Offset(2f, y * 0.2f), 42f) { drawPath(Tekeningen.nu.stukken.getValue("n").vlakPad, a(0.55f)) }
+                    } else listOf(Triple(1, 0, true), Triple(3, 0, true), Triple(2, 1, false), Triple(4, 1, true), Triple(1, 2, false), Triple(3, 2, false)).forEach { (x, r, wit) ->
+                        val m = Offset((x + 0.5f) * s, (r + 0.5f) * s)
+                        drawCircle(if (wit) licht else Color(0xFF2A1510), 8f, m); drawCircle((if (wit) Color(0xFF9A4A30) else licht).copy(alpha = 0.6f), 4.8f, m, style = Stroke(1.4f))
                     }
                 }
                 else -> {

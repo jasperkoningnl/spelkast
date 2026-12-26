@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { sql, transactie } from "./db";
 import { Spelfout } from "./fout";
 
-export type Lid = { id: number; naam: string; email: string; kleur: number; avatar: string; beheerder: boolean; actief: boolean };
+export type Lid = { id: number; naam: string; email: string; kleur: number; avatar: string; favorieten?: { dag?: string[]; samen?: string[] }; beheerder: boolean; actief: boolean };
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const schoonEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();

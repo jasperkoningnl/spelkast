@@ -1,6 +1,7 @@
 "use client";
 import { PointerEvent as Wijs, useEffect, useMemo, useRef, useState } from "react";
 import { berekenLeg, N, Tegel, vakSoort, WAARDE } from "@/lib/spellen/scrabble-regels";
+import { Bordspel } from "./bord";
 import { EindUitslag } from "./eind";
 import { Krabbel } from "./krabbel";
 import { isWoord, Los, mv, opsomming, Partij, schudden, Thuis, useStaat } from "./staat";
@@ -52,7 +53,7 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
   return <Toon t={t} p={p} zet={zet} />;
 }
 
-const DUELS: Record<string, (d: Duel) => React.ReactNode> = { scrabble: Scrabble, quiz: Quiz, krabbel: Krabbel, zeeslag: Zeeslag };
+const DUELS: Record<string, (d: Duel) => React.ReactNode> = { scrabble: Scrabble, quiz: Quiz, krabbel: Krabbel, zeeslag: Zeeslag, schaken: Bordspel, dammen: Bordspel };
 
 // ---------- Quiz
 

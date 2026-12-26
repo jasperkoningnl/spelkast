@@ -76,15 +76,40 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
         if (staat.laadfout != null) { Tussen(12); Klein(staat.laadfout!!, kleur = spelKleur("scrabble")) }
         Tussen(18)
 
-        t.dagspellen.chunked(2).forEach { rij ->
+        val vast = t.dagspellen.take(t.favorieten.dag.size.takeIf { it > 0 } ?: t.dagspellen.size)
+        val meer = t.dagspellen.drop(vast.size)
+        vast.chunked(2).forEach { rij ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(12.dp)) {
                 rij.forEach { d -> Doos(staat, t, d, Modifier.weight(1f)) }
                 if (rij.size == 1) Box(Modifier.weight(1f))
             }
-            // de plank waar de dozen op staan
-            Box(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(3.dp)).background(if (K.donker) Color(0xFF2B4247) else K.petrol))
-            Tussen(18)
+            Plankje()
+            Tussen(6)
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Kop(if (meer.isEmpty()) "" else "Meer puzzels", Modifier.weight(1f), 21)
+            Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten) }
+        }
+        meer.chunked(2).forEach { rij ->
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(10.dp)) {
+                rij.forEach { d ->
+                    val mijn = d.uitslagen.find { it.lid == t.ik.id }
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(K.kaart).randje().clickable(role = Role.Button) { staat.naar(Scherm.Dag(d.id)) }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DoosTegel(d.id, Modifier.size(48.dp))
+                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                            Text(d.naam, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Klein(if (mijn != null) "${mijn.punten} punten" else if (d.status == "bezig") "Ga verder" else if (d.gespeeld.isNotEmpty()) "${d.gespeeld.size} gespeeld" else "Speel")
+                        }
+                        if (mijn != null) Icon(Iconen.Vink, "klaar", Modifier.size(18.dp), K.goed)
+                    }
+                }
+                if (rij.size == 1) Box(Modifier.weight(1f))
+            }
+        }
+        Tussen(22)
 
         val beurt = t.partijen.filter { p -> !p.klaar && p.spelers.any { it.id == t.ik.id && it.aanZet } }
         if (beurt.isNotEmpty()) Kop("Jij bent aan de beurt", maat = 21)

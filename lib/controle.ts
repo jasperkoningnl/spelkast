@@ -10,6 +10,8 @@ import { datumSleutel, plusDagen } from "./datum";
 import { plat } from "./spellen/krabbel-regels";
 import { maakKroontjes, oplossingen as kroonOplossingen } from "./spellen/kroontjes";
 import { maakPrikker } from "./spellen/prikker";
+import { maakDader } from "./spellen/dader";
+import { maakSudoku, metLogica } from "./spellen/sudoku";
 import { isWoord } from "./woordenboek";
 
 export type Controle = { naam: string; aantal: string; fouten: string[] };
@@ -128,6 +130,10 @@ export function controleer(): Controle[] {
       }
     }),
   });
+  const morgen = Array.from({ length: 3 }, (_, i) => plusDagen(datumSleutel(), i + 1));
+  const proef = (f: (d: string) => string[], n = 3) => morgen.slice(0, n).flatMap((d) => { try { return f(d).map((x) => `${d}: ${x}`); } catch (e) { return [(e as Error).message]; } });
+  uit.push({ naam: "Sudoku", aantal: "3 puzzels op proef", fouten: proef((d) => { const p = maakSudoku(d); return String(metLogica(p.gegeven)) === String(p.oplossing) ? [] : ["niet op te lossen zonder gokken"]; }) });
+  uit.push({ naam: "De Dader", aantal: "1 zaak op proef", fouten: proef((d) => { const p = maakDader(d); return p.plek.filter((i) => p.kamer[i] === p.kamer[p.plek[p.n - 1]]).length === 2 ? [] : ["de dader klopt niet"]; }, 1) });
   const woorden = KRABBEL.flat().flatMap((w) => [w.woord, ...w.ook]);
   uit.push({ naam: "Krabbel", aantal: `${KRABBEL.flat().length} woorden`, fouten: [...dubbel(woorden), ...KRABBEL.flat().filter((w) => plat(w.woord).length < 2 || /\s/.test(w.woord)).map((w) => `${w.woord} mag niet`)] });
   return uit;

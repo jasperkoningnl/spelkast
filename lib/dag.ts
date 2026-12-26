@@ -17,6 +17,11 @@ export async function puzzelVan(spel: Dagspel, dag: string): Promise<unknown> {
   return (await sql("select data from puzzels where spel = $1 and dag = $2", [spel.id, dag]))[0].data;
 }
 
+// Zet de puzzels van morgen vast klaar, want sommige kosten rekentijd.
+export async function maakKlaar() {
+  for (const s of DAGSPELLEN) if (s.eindeloos) await puzzelVan(s, plusDagen(datumSleutel(), 1));
+}
+
 export function kiesBron(spel: Dagspel, dag: string, gebruikt: string[]): string {
   if (spel.eindeloos) return dag;
   const alle = spel.voorraad();

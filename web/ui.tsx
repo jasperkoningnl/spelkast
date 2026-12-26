@@ -1,9 +1,10 @@
 "use client";
 import RUW from "@/data/avatars.json";
+import TEKENING from "@/data/tekeningen.json";
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
-export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag"].includes(id) ? id : "zacht"})`;
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen"].includes(id) ? id : "zacht"})`;
 export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
 
 const PAD = {
@@ -144,6 +145,22 @@ export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) v.push(<circle key={`${x}${y}`} cx={(x + 0.5) * s} cy={(y + 0.5) * s} r={1.7} {...wit(0.28)} />);
     v.push(<path key="s" transform={`translate(${s} ${s}) scale(${s})`} d="M.12 .5Q.12 .14 .5 .14H3.25Q3.7 .2 3.92 .5Q3.7 .8 3.25 .86H.5Q.12 .86 .12 .5Z" fill="#fff" />, <circle key="r" cx={s * 2.5} cy={s * 1.5} r={5.4} fill="#c93a33" />, <circle key="r2" cx={s * 3.5} cy={s * 1.5} r={5.4} fill="#c93a33" />,
       <circle key="m" cx={s * 4.5} cy={s * 0.5} r={4.6} {...lijn(0.8, 1.6)} />, <circle key="m2" cx={s * 1.5} cy={s * 2.5} r={4.6} {...lijn(0.8, 1.6)} />);
+  } else if (id === "sudoku") {
+    const s = w / 6;
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) v.push(<rect key={`${x}${y}`} x={x * s + 0.8 + (x > 2 ? 0.8 : 0)} y={y * s + 0.8 + (y > 2 ? 0.8 : 0)} width={s - 1.8} height={s - 1.8} rx={1.6} {...wit((Math.floor(x / 3) + Math.floor(y / 3)) % 2 ? 0.14 : 0.26)} />);
+    [[1, 0, 7], [4, 0, 2], [0, 1, 4], [3, 1, 9], [2, 2, 5], [5, 2, 1], [1, 3, 8], [4, 3, 6]].forEach(([x, y, c]) => v.push(<text key={`t${x}${y}`} x={(x + 0.5) * s} y={(y + 0.5) * s + 4.6} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff" style={{ fontFamily: "Kop, sans-serif" }}>{c}</text>));
+  } else if (id === "dader") {
+    const y = h * 0.38;
+    v.push(<path key="k" d={`M8 ${y + 26}V${y - 28}H52V${y - 6}M52 ${y + 8}V${y + 26}H92V${y - 28}H52M8 ${y}H30`} {...lijn(0.4, 3)} />,
+      <g key="v" fill="#fff"><path d={`M24 ${y + 22}C24 ${y + 13} 31 ${y + 13} 31 ${y + 13}S38 ${y + 13} 38 ${y + 22}Z`} opacity={0.55} /><circle cx={31} cy={y + 7} r={5} opacity={0.55} /></g>,
+      <circle key="l" cx={67} cy={y - 6} r={15} fill="#fff" fillOpacity={0.18} stroke="#fff" strokeWidth={4.5} />, <path key="s" d={`M78 ${y + 5}L90 ${y + 18}`} {...lijn(1, 7)} />, <path key="q" d={`M62 ${y - 10}C62 ${y - 17} 73 ${y - 17} 73 ${y - 10}C73 ${y - 6} 67.5 ${y - 6} 67.5 ${y - 2}M67.5 ${y + 3}V${y + 3.1}`} {...lijn(1, 3)} />);
+  } else if (id === "schaken" || id === "dammen") {
+    const s = w / 5;
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if ((x + y) % 2) v.push(<rect key={`${x}${y}`} x={x * s} y={y * s} width={s} height={s} {...wit(0.17)} />);
+    if (id === "schaken") {
+      const K = TEKENING.stukken.k, N = TEKENING.stukken.n;
+      v.push(<path key="k" d={K.vlak} fill="#fff" transform={`translate(30 ${h * 0.02}) scale(2.7)`} />, <path key="n" d={N.vlak} fill="#fff" opacity={0.55} transform={`translate(2 ${h * 0.2}) scale(1.75)`} />);
+    } else [[1, 0, 1], [3, 0, 1], [2, 1, 0], [4, 1, 1], [1, 2, 0], [3, 2, 0]].forEach(([x, y, l]) => v.push(<g key={`d${x}${y}`} transform={`translate(${(x + 0.5) * s} ${(y + 0.5) * s})`}><circle r={s * 0.4} fill={l ? "#fff" : "#2a1510"} /><circle r={s * 0.24} fill="none" stroke={l ? "#9a4a30" : "#fff"} strokeOpacity={0.6} strokeWidth={1.4} /></g>));
   } else {
     const mx = w * 0.68, my = h * 0.36, s = Math.min(w, h * 1.3) * 0.2;
     for (let i = 0; i < 3; i++) v.push(<circle key={i} cx={mx} cy={my} r={w * (0.52 - i * 0.13)} {...wit(0.13 + i * 0.05)} />);
@@ -157,7 +174,7 @@ export const DoosTegel = ({ id, maat, h }: { id: string; maat?: number; h?: numb
 
 export const Plank = () => (
   <div className="plank" aria-hidden>
-    <div>{[["woordle", 92], ["prikker", 118], ["verbanden", 128], ["kroontjes", 84], ["strengen", 78], ["top5", 108], ["zeeslag", 96], ["scrabble", 138], ["krabbel", 112], ["quiz", 88]].map(([id, h]) => <i key={id} style={{ height: h, background: spelKleur(String(id)) }} />)}</div>
+    <div>{[["woordle", 92], ["prikker", 118], ["verbanden", 128], ["kroontjes", 84], ["strengen", 78], ["top5", 108], ["schaken", 126], ["zeeslag", 96], ["scrabble", 138], ["sudoku", 90], ["dader", 122], ["krabbel", 112], ["quiz", 88]].map(([id, h]) => <i key={id} style={{ height: h, background: spelKleur(String(id)) }} />)}</div>
     <b />
   </div>
 );

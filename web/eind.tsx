@@ -9,8 +9,8 @@ export function EindUitslag({ t, p }: { t: Thuis; p: Partij }) {
   const eersten = u.filter((x) => x.plek === 1);
   return (
     <Kaart kleur={spelKleur(p.spel)} stijl={{ marginBottom: 14 }}>
-      <Kop maat={25} stijl={{ marginBottom: 8 }}>{eersten.length > 1 ? "Gelijkspel" : eersten[0].speler === t.ik.id ? "Jij hebt gewonnen" : `${st.lid(eersten[0].speler).naam} heeft gewonnen`}</Kop>
-      {u.map((x) => <div key={x.speler} className="rij midden regel"><Gezicht lid={st.lid(x.speler)} maat={28} rand /><b style={{ flex: 1 }}>{x.speler === t.ik.id ? "Jij" : st.lid(x.speler).naam}</b><b>{x.score}</b><span>+{x.punten} punten</span></div>)}
+      <Kop maat={25} stijl={{ marginBottom: 8 }}>{eersten.length > 1 ? (["schaken", "dammen"].includes(p.spel) ? "Remise" : "Gelijkspel") : eersten[0].speler === t.ik.id ? "Jij hebt gewonnen" : `${st.lid(eersten[0].speler).naam} heeft gewonnen`}</Kop>
+      {u.map((x) => <div key={x.speler} className="rij midden regel"><Gezicht lid={st.lid(x.speler)} maat={28} rand /><b style={{ flex: 1 }}>{x.speler === t.ik.id ? "Jij" : st.lid(x.speler).naam}</b>{!["schaken", "dammen"].includes(p.spel) && <b>{x.score}</b>}{p.rating?.[x.speler] !== undefined && <span>rating {p.rating[x.speler] > 0 ? "+" : ""}{p.rating[x.speler]}</span>}</div>)}
     </Kaart>
   );
 }

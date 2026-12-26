@@ -38,11 +38,11 @@ const M = (await ok("POST", "inlog/link", null, { t: (await login("martijn@test.
 assert.equal((await roep("GET", "beheer", H)).s, 403);
 
 for (const [t, wacht] of [[A, 0], [H, 1100]]) {
-  for (const spel of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"]) {
+  for (const spel of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader"]) {
     const b = await ok("POST", `dag/${spel}/begin`, t);
     await new Promise((k) => setTimeout(k, wacht));
     const p = b.puzzel;
-    const z = spel === "woordle" ? ["appel", p.antwoord] : spel === "verbanden" ? p.groepen.map((g) => g.woorden) : spel === "strengen" ? p.woorden.map((w) => ({ t: "w", w: w.woord })) : spel === "top5" ? [p.top.map((o) => o.naam)] : spel === "prikker" ? p.plaatsen.map((x) => [x.lat, x.lon]) : [{ t: "h", r: 0 }, { t: "k", k: p.oplossing }];
+    const z = spel === "woordle" ? ["appel", p.antwoord] : spel === "verbanden" ? p.groepen.map((g) => g.woorden) : spel === "strengen" ? p.woorden.map((w) => ({ t: "w", w: w.woord })) : spel === "top5" ? [p.top.map((o) => o.naam)] : spel === "prikker" ? p.plaatsen.map((x) => [x.lat, x.lon]) : spel === "kroontjes" ? [{ t: "h", r: 0 }, { t: "k", k: p.oplossing }] : spel === "sudoku" ? [{ t: "h", i: p.gegeven.indexOf(0) }, { t: "k", v: p.oplossing }] : [{ t: "f" }, { t: "k", plek: p.plek }];
     const half = await ok("POST", `dag/${spel}/zetten`, t, { dag: b.dag, zetten: z.slice(0, Math.max(0, z.length - 1)) });
     assert.equal(half.klaar, false);
     const u = await ok("POST", `dag/${spel}/zetten`, t, { dag: b.dag, zetten: z });
@@ -53,7 +53,9 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
   }
 }
 const th = await ok("GET", "thuis", A);
-assert.equal(th.dagspellen[0].uitslagen[0].bonus, 15);
+assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), [88, 63]);
+assert.equal(th.dagspellen.length, 8);
+assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
 
@@ -90,6 +92,37 @@ for (const t of [A, H, M]) for (let i = 0; i < 4; i++) {
 assert(k.klaar && k.uitslag.length === 3 && k.uitslag[2].speler === ids.Martijn, JSON.stringify(k.uitslag));
 assert.deepEqual(await ok("GET", `partijen/${k.id}?versie=${k.versie}`, A), { gelijk: true });
 
+// Schaken: herdersmat, met een remisevoorstel onderweg
+const veld = (q) => (8 - Number(q[1])) * 8 + q.charCodeAt(0) - 97;
+let sch = await ok("POST", "partijen", A, { spel: "schaken", spelers: [ids.Hilda] });
+const wieA = th.ik.id, tok = () => (sch.aanZet[0] === wieA ? A : H);
+for (const [van, naar] of [["e2", "e4"], ["e7", "e5"], ["f1", "c4"], ["b8", "c6"], ["d1", "h5"], ["g8", "f6"], ["h5", "f7"]]) {
+  const v = await ok("GET", `partijen/${sch.id}`, tok()), z = v.beeld.zetten.find((x) => x.p[0] === veld(van) && x.p[1] === veld(naar));
+  assert(z, van + naar);
+  const ander = tok() === A ? H : A;
+  assert.equal((await ok("GET", `partijen/${sch.id}`, ander)).beeld.zetten.length, 0);
+  assert.equal((await roep("POST", `partijen/${sch.id}/zet`, ander, { zet: { soort: "zet", p: z.p } })).s, 400);
+  sch = await zet(sch.id, tok(), { soort: "zet", p: z.p, voorstel: van === "e2" });
+}
+assert.equal(sch.beeld.einde.hoe, "schaakmat");
+assert(sch.rating[sch.uitslag[0].speler] > 10 && sch.rating[sch.uitslag[1].speler] < -10, "rating verandert");
+// Dammen: willekeurig tot het einde
+let dm = await ok("POST", "partijen", A, { spel: "dammen", spelers: [ids.Hilda] });
+for (let n = 0; !dm.klaar && n < 400; n++) {
+  const t = dm.aanZet[0] === wieA ? A : H, v = await ok("GET", `partijen/${dm.id}`, t), z = v.beeld.zetten[(n * 7) % v.beeld.zetten.length];
+  dm = await zet(dm.id, t, { soort: "zet", p: z.p });
+  assert.equal(dm.beeld.bord, z.na, "voorbeeld klopt met het bord");
+}
+assert(dm.klaar, "dammen eindigt"); console.log("dammen:", dm.beeld.lijst.length, "zetten,", dm.beeld.einde.hoe);
+{ const f = await ok("POST", "favorieten", A, { dag: ["sudoku", "onzin", "dader", "sudoku"], samen: ["schaken"] });
+  assert.deepEqual(f.favorieten, { dag: ["sudoku", "dader"], samen: ["schaken"] });
+  assert.deepEqual(f.dagspellen.map((x) => x.id).slice(0, 3), ["sudoku", "dader", "woordle"]);
+  assert.equal((await ok("GET", "thuis", A)).duels[0].id, "schaken"); }
+{ const rl = await ok("GET", "ranglijst?spel=schaken", A); assert.deepEqual(rl.rang.map((x) => x.rating), [1016, 984]);
+  assert.equal((await ok("GET", "ranglijst?spel=woordle", A)).rang[0].gemiddeld, 88);
+  assert.equal((await roep("GET", "ranglijst?spel=onzin", A)).s, 404);
+  assert.equal((await ok("GET", `kast/${ids.Hilda}`, A)).trappen.length, 11); }
+
 let zee = await ok("POST", "partijen", A, { spel: "zeeslag", spelers: [ids.Hilda] });
 const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [40, 41]], doel = vloot.flat();
 for (const t of [A, H]) zee = await zet(zee.id, t, { soort: "vloot", schepen: vloot });
@@ -106,7 +139,7 @@ assert.equal((await roep("POST", "partijen", A, { spel: "zeeslag", spelers: [ids
 assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0, avatar: "kroon" })).ik.avatar, "kroon");
 assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0 })).ik.avatar, "kroon", "oude app wist de avatar niet");
 assert.equal((await ok("POST", "profiel", A, { naam: "Jasper", kleur: 0, avatar: "<x>" })).ik.avatar, "", "onbekende avatar");
-{ const { readFileSync } = await import("node:fs"); assert.equal(readFileSync("data/avatars.json", "utf8"), readFileSync("android/app/src/main/assets/avatars.json", "utf8"), "kopieer data/avatars.json naar de app"); }
+{ const { readFileSync } = await import("node:fs"); assert.equal(readFileSync("data/avatars.json", "utf8"), readFileSync("android/app/src/main/assets/avatars.json", "utf8"), "kopieer data/avatars.json naar de app"); assert.equal(readFileSync("data/tekeningen.json", "utf8"), readFileSync("android/app/src/main/assets/tekeningen.json", "utf8"), "kopieer data/tekeningen.json naar de app"); }
 const m = await ok("GET", "meldingen", H);
 console.log(m.meldingen);
 await ok("POST", "suggesties", H, { tekst: "Schaken!" });

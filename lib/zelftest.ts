@@ -1,5 +1,5 @@
 import type { Controle } from "./controle";
-import { reeks, snelheidsbonus } from "./stand";
+import { bekers, dagpunten, dagscores, ratings, reeks } from "./stand";
 import { verdeel } from "./partij";
 import { berekenLeg, N, scrabble, ScrabbleStand, STENEN, Tegel, vakSoort } from "./spellen/scrabble";
 import { beoordeel } from "./spellen/woordle";
@@ -10,6 +10,10 @@ import { krabbel } from "./spellen/krabbel";
 import { kroontjes, maakKroontjes } from "./spellen/kroontjes";
 import { prikker } from "./spellen/prikker";
 import { zeeslag } from "./spellen/zeeslag";
+import { schaken, SchaakStand } from "./spellen/schaken";
+import { BEGIN as DAMBEGIN, dammen, damZetten } from "./spellen/dammen";
+import { maakSudoku, sudoku } from "./spellen/sudoku";
+import { dader, maakDader } from "./spellen/dader";
 import { keurVloot, willekeurigeVloot } from "./spellen/zeeslag-regels";
 
 const KAART_NL: KaartVorm = { h: 1156, west: 3.2, noord: 53.62, sx: 240.96, sy: 393.1, mercator: false, land: "", grens: "" };
@@ -130,8 +134,48 @@ export function testSpellen(): Controle[] {
   is("Gelijkspel", verdeel([{ speler: 1, score: 5 }, { speler: 2, score: 5 }], 100).map((x) => [x.plek, x.punten]), [[1, 63], [1, 63]]);
   is("Reeks loopt door zonder vandaag", reeks(new Set(["2026-12-30", "2026-12-31", "2027-01-01"]), "2027-01-02"), { nu: 3, beste: 3 });
   is("Reeks breekt", reeks(new Set(["2026-12-28", "2026-12-29", "2026-12-31"]), "2026-12-31"), { nu: 1, beste: 2 });
-  const rij = (lid_id: number, ms: number, gewonnen = true) => ({ lid_id, spel: "woordle", dag: "2027-01-01", ms, gewonnen, punten: 80 });
-  is("Snelheidsbonus", [...snelheidsbonus([rij(1, 50), rij(2, 40), rij(3, 10, false)]).values()], [15, 10]);
+  const rij = (lid_id: number, ms: number, punten = 80, gewonnen = true, dag = "2027-01-04", spel = "woordle") => ({ lid_id, spel, dag, ms, gewonnen, punten });
+  is("Punten bij twee spelers", [...dagpunten([rij(1, 50), rij(2, 40)]).values()].sort(), [63, 88]);
+  is("Alleen gespeeld", [...dagpunten([rij(1, 50)]).values()], [75]);
+  is("Zeven spelers", [...dagpunten([1, 2, 3, 4, 5, 6, 7].map((x) => rij(x, x * 10))).values()].filter((_, i) => !(i % 6)), [96, 54]);
+  is("Niet gelukt staat onderaan", dagpunten([rij(1, 5, 0, false), rij(2, 90)]).size, 2);
+  const zes = ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"].map((x) => rij(1, 10, 80, true, "2027-01-04", x));
+  is("Beste vijf, een extra en de reeks", dagscores(zes).get(1)!.get("2027-01-04")!.score, 5 * 75 + 5 + 2);
+  const week = [4, 5, 6, 7, 8].flatMap((d) => [1, 2, 3].map((x) => rij(x, x * 10, 80, true, `2027-01-0${d}`)));
+  is("Bekers na een week", bekers(week, [], "2027-01-11").filter((b) => b.lid === 1).map((b) => b.soort).sort(), ["dag", "dag", "dag", "dag", "dag", "puzzel", "week"]);
+  is("Lopende week geeft nog geen weekbeker", bekers(week, [], "2027-01-09").some((b) => b.soort === "week"), false);
+  is("Met twee spelers geen beker", bekers(week.filter((x) => x.lid_id < 3), [], "2027-01-11"), []);
+  const pot = (id: number, a: number, b: number, plek = 2) => ({ id, spel: "schaken", dag: "2027-01-04", spelers: [{ id: a, score: 1, plek: 1 }, { id: b, score: 0, plek }] });
+  is("Rating na een zege", [1, 2].map((id) => ratings([pot(1, 1, 2)]).get(id)?.rating), [1016, 984]);
+  is("Remise kost niets", [...ratings([pot(1, 1, 2, 1)]).values()].map((x) => [x.rating, x.gelijk]), [[1000, 1], [1000, 1]]);
+  is("Maandkampioen", bekers([], [pot(1, 1, 2), pot(2, 1, 3), pot(3, 1, 2)], "2027-02-01"), [{ lid: 1, soort: "duel", dag: "2027-01-31", spel: "schaken" }]);
+
+  // Schaken: herdersmat, promotie en remise op voorstel
+  const speelLan = (s: SchaakStand, van: string, naar: string, x?: string, extra = {}) => { const v = (q: string) => (8 - Number(q[1])) * 8 + q.charCodeAt(0) - 97; return schaken.zet(s, s.spelers[s.zetten.length % 2], { soort: "zet", p: [v(van), v(naar)], ...(x ? { x } : {}), ...extra }, 0, rng); };
+  let sc = schaken.begin([1, 2], rng, []);
+  weigert("Pion drie vooruit", () => speelLan(sc, "e2", "e5"));
+  for (const [a, b] of [["e2", "e4"], ["e7", "e5"], ["f1", "c4"], ["b8", "c6"], ["d1", "h5"], ["g8", "f6"], ["h5", "f7"]]) sc = speelLan(sc, a, b);
+  is("Herdersmat", [sc.einde?.hoe, schaken.uitslag(sc)?.[0].speler], ["schaakmat", sc.spelers[0]]);
+  let sr = schaken.begin([1, 2], rng, [sc]);
+  is("Kleuren wisselen", sr.spelers, [...sc.spelers].reverse());
+  weigert("Remise zonder voorstel", () => schaken.zet(sr, sr.spelers[1], { soort: "remise" }, 0, rng));
+  sr = schaken.zet(speelLan(sr, "e2", "e4", undefined, { voorstel: true }), sr.spelers[1], { soort: "remise" }, 0, rng);
+  is("Remise afgesproken", schaken.uitslag(sr)?.map((x) => x.score), [1, 1]);
+
+  // Dammen: het bekende aantal standen na vier zetten, en slaan is verplicht
+  const tel = (b: string, t: number, d: number): number => (d ? damZetten(b, t).reduce((a, z) => a + tel(z.na, 1 - t, d - 1), 0) : 1);
+  is("Damzetten", [1, 2, 3, 4].map((d) => tel(DAMBEGIN, 0, d)), [9, 81, 658, 4265]);
+  const damBord = (w: number[], z: number[], W: number[] = []) => Array.from({ length: 100 }, (_, i) => (w.includes(i) ? "w" : z.includes(i) ? "z" : W.includes(i) ? "W" : ".")).join("");
+  is("Meeste stenen slaan", damZetten(damBord([67, 61], [56, 34, 50]), 0).map((x) => x.p), [[67, 45, 23]]);
+  is("Dam slaat van ver", damZetten(damBord([], [54], [90]), 0).map((x) => x.p.at(-1)), [45, 36, 27, 18, 9]);
+  const db = dammen.begin([1, 2], rng, []);
+  weigert("Zwart begint niet", () => dammen.zet(db, db.spelers[1], { soort: "zet", p: [30, 41] }, 0, rng));
+
+  const su = maakSudoku("2027-01-04");
+  is("Sudoku met hint", sudoku.oordeel(su, [{ t: "h", i: su.gegeven.indexOf(0) }, { t: "k", v: su.oplossing }]).punten, 92);
+  weigert("Sudoku fout", () => sudoku.oordeel(su, [{ t: "k", v: su.gegeven }]));
+  const zk = maakDader("2027-01-04");
+  is("Zaak opgelost na een valse beschuldiging", dader.oordeel(zk, [{ t: "f" }, { t: "k", plek: zk.plek }]).punten, 90);
 
   return [{ naam: "Spelregels", aantal: `${n} controles`, fouten }];
 }

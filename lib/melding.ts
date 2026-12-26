@@ -1,11 +1,11 @@
 import * as webpush from "web-push";
-import { datumSleutel, uurNu, weekdag, weekNummer } from "./datum";
+import { datumSleutel, plusDagen, uurNu, weekdag, weekNummer } from "./datum";
 import { sql } from "./db";
 import { Spelfout } from "./fout";
 import type { Lid } from "./inlog";
 import { mijnPartijen } from "./partij";
 import { spelNaam } from "./spellen/register";
-import { leesDagen, opsomming, reeksen } from "./stand";
+import { bekerNaam, bekers, leesDagen, leesPartijen, opsomming, reeksen } from "./stand";
 
 export const ledenLijst = () => sql<Lid>("select id, naam, kleur, avatar, beheerder, actief from leden where bevestigd order by lower(naam)");
 
@@ -33,9 +33,14 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
       });
     }
   }
-  const dag = datumSleutel();
-  if (uurNu() >= 19) {
-    const alle = await leesDagen();
+  const dag = datumSleutel(), uur = uurNu();
+  const alle = uur >= 8 ? await leesDagen() : [];
+  if (uur >= 8) {
+    const gisteren = plusDagen(dag, -1);
+    const nieuw = bekers(alle, await leesPartijen(), dag).filter((b) => b.lid === lid.id && b.dag === gisteren);
+    if (nieuw.length) uit.push({ id: `beker:${gisteren}`, titel: nieuw.length === 1 ? "Nieuwe beker in je kast" : `${nieuw.length} nieuwe bekers in je kast`, tekst: opsomming(nieuw.map(bekerNaam)), doel: "kast" });
+  }
+  if (uur >= 19) {
     const mijn = reeksen(alle, lid.id, dag).samen.nu;
     if (mijn >= 2 && !alle.some((r) => r.lid_id === lid.id && r.dag === dag))
       uit.push({ id: `reeks:${dag}`, titel: `Je reeks van ${mijn} dagen loopt af`, tekst: "Los vandaag nog één puzzel op.", doel: "thuis" });

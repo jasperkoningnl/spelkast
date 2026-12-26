@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
-import { deel, duur, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat } from "./staat";
+import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat } from "./staat";
 import { Avatar, AVATARS, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
@@ -14,6 +14,10 @@ export const UITLEG: Record<string, string> = {
   kroontjes: "Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.",
   krabbel: "Teken een woord en laat de anderen raden wat het is. Je tekent en raadt wanneer het jou uitkomt.",
   zeeslag: "Leg je vloot klaar en breng die van de ander tot zinken. Je schiet drie keer per beurt.",
+  sudoku: "Vul het bord zo dat elk cijfer van 1 tot en met 9 een keer voorkomt in elke rij, elke kolom en elk blok. Door de week is hij makkelijker dan in het weekend.",
+  dader: "Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.",
+  schaken: "Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.",
+  dammen: "Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.",
   quiz: "Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.",
 };
 const kent = (id: string) => id in UITLEG;
@@ -58,7 +62,7 @@ export function Inloggen() {
   });
   return (
     <div className="inlog">
-      <div className="inlog-boven"><Kop maat={44} kleur="#fff">De Spelkast</Kop><p>Elke dag zes puzzels, en de rest van de familie om van te winnen.</p><Plank /></div>
+      <div className="inlog-boven"><Kop maat={44} kleur="#fff">De Spelkast</Kop><p>Elke dag nieuwe puzzels, en de rest van de familie om van te winnen.</p><Plank /></div>
       <div className="inlog-onder"><div>
         {uitleg ? (
           <>
@@ -107,7 +111,8 @@ export function Vandaag({ t }: { t: Thuis }) {
   const st = useStaat();
   const dag = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${t.dag}T12:00:00Z`));
   const beurt = t.partijen.filter((p) => mijnBeurt(t, p));
-  const rijen = [t.dagspellen.slice(0, 2), t.dagspellen.slice(2, 4), t.dagspellen.slice(4)].filter((r) => r.length);
+  const vast = t.dagspellen.slice(0, t.favorieten.dag.length), meer = t.dagspellen.slice(vast.length);
+  const rijen = [vast.slice(0, 2), vast.slice(2, 4), vast.slice(4)].filter((r) => r.length);
   return (
     <Schuif>
       <div className="rij midden">
@@ -130,7 +135,7 @@ export function Vandaag({ t }: { t: Thuis }) {
                   <span className="doos-onder" style={{ background: spelKleur(d.id) }}>
                     <span className="kop" style={{ fontSize: 23 }}>{d.naam}</span>
                     <span className="doos-rij">
-                      {mijn ? <span className="score" role="img" aria-label={`${mijn.punten + mijn.bonus} punten`}><Icoon n="vink" maat={14} kleur={spelKleur(d.id)} />{mijn.punten + mijn.bonus}</span> : <Pil achter="#fff" voor="#12282D">{d.status === "bezig" ? "Ga verder" : "Speel"}</Pil>}
+                      {mijn ? <span className="score" role="img" aria-label={`${mijn.punten} punten`}><Icoon n="vink" maat={14} kleur={spelKleur(d.id)} />{mijn.punten}</span> : <Pil achter="#fff" voor="#12282D">{d.status === "bezig" ? "Ga verder" : "Speel"}</Pil>}
                       <span className="gezichten">{anderen.slice(0, anderen.length > 3 ? 2 : 3).map((i) => <Gezicht key={i} lid={st.lid(i)} maat={24} rand />)}{anderen.length > 3 && <span className="gezicht rand meer" role="img" aria-label={`en ${anderen.length - 2} anderen`}>+{anderen.length - 2}</span>}</span>
                     </span>
                   </span>
@@ -141,7 +146,12 @@ export function Vandaag({ t }: { t: Thuis }) {
           <b />
         </div>
       ))}
-      {beurt.length > 0 && <Kop maat={21}>Jij bent aan de beurt</Kop>}
+      <div className="rij midden" style={{ marginBottom: 8 }}><Kop maat={21} stijl={{ flex: 1 }}>{meer.length ? "Meer puzzels" : ""}</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button></div>
+      <div className="meerspellen">{meer.map((d) => {
+        const mijn = d.uitslagen.find((u) => u.lid === t.ik.id);
+        return <button type="button" key={d.id} onClick={() => st.naar({ s: "dag", spel: d.id })}><DoosTegel id={d.id} maat={48} /><span><b>{d.naam}</b><Klein>{mijn ? `${mijn.punten} punten` : d.status === "bezig" ? "Ga verder" : d.gespeeld.length ? `${d.gespeeld.length} gespeeld` : "Speel"}</Klein></span>{mijn && <Icoon n="vink" maat={18} kleur="var(--juist)" titel="klaar" />}</button>;
+      })}</div>
+      {beurt.length > 0 && <Kop maat={21} stijl={{ marginTop: 22 }}>Jij bent aan de beurt</Kop>}
       <div className="lijst">{beurt.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div>
     </Schuif>
   );
@@ -149,6 +159,9 @@ export function Vandaag({ t }: { t: Thuis }) {
 
 // Bij veel spelers alleen de eerste twee namen.
 const kort = (n: string[]) => (n.length > 3 ? `${n.slice(0, 2).join(", ")} en ${n.length - 2} anderen` : opsomming(n));
+
+// Bij schaken en dammen zegt een score niets.
+const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
 
 function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
   const st = useStaat();
@@ -160,7 +173,7 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
         <DoosTegel id={p.spel} maat={52} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <b>{t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel} met {kort(anderen.map((s) => st.lid(s.id).naam))}</b>
-          <Klein>{p.klaar ? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`}</Klein>
+          <Klein>{p.klaar ? uitslagTekst(t, p, st.lid(anderen[0].id).naam) ?? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`}</Klein>
         </span>
         {eerste ? <Pil achter="var(--goed)" voor="#fff">{p.spelers.filter((s) => s.plek === 1).length > 1 ? "Gelijk" : "Gewonnen"}</Pil> : mijnBeurt(t, p) && <span className="stip" style={{ background: spelKleur(p.spel) }} />}
       </span>
@@ -172,23 +185,20 @@ export function Samen({ t }: { t: Thuis }) {
   const st = useStaat();
   const mijn = t.partijen.filter((p) => mijnBeurt(t, p));
   const wacht = t.partijen.filter((p) => !p.klaar && !mijn.includes(p));
-  const groepen: [string, PartijInfo[]][] = [["Jij bent aan de beurt", mijn], ["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
+  const groepen: [string, PartijInfo[]][] = [["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
+  const groep = ([kop, l]: [string, PartijInfo[]]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>;
   return (
     <Schuif>
       <div className="rij midden">
         <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt, wanneer het jou uitkomt.</Klein></div>
         <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>
       </div>
-      {/* Zonder partijen laten we zien wat er te spelen valt. */}
-      {!t.partijen.length && <div className="tweeop" style={{ marginTop: 16 }}>
-        {t.duels.filter((d) => kent(d.id)).map((d) => (
-          <button type="button" key={d.id} className="dueldoos" style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}>
-            <DoosTegel id={d.id} h={68} />
-            <span><span className="kop" style={{ fontSize: 21 }}>{d.naam}</span><br />{d.min === d.max ? d.min : `${d.min} tot ${d.max}`} spelers</span>
-          </button>
-        ))}
-      </div>}
-      {groepen.map(([kop, l]) => l.length > 0 && <div key={kop} style={{ marginTop: 24 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>)}
+      {groep(["Jij bent aan de beurt", mijn])}
+      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>Daag iemand uit</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button></div>
+      <div className="uitdagen">{t.duels.slice(0, t.favorieten.samen.length).filter((d) => kent(d.id)).map((d) => (
+        <button type="button" key={d.id} style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><Patroon id={d.id} h={62} /><b style={{ background: spelKleur(d.id) }}>{d.naam}</b></button>
+      ))}</div>
+      {groepen.map(groep)}
       {!t.partijen.length && <Klein stijl={{ marginTop: 24 }}>Je lopende partijen komen hier te staan.</Klein>}
     </Schuif>
   );
@@ -234,56 +244,6 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
         zetBezig(false);
       }}>{bezig ? "Bezig" : `Start ${d.naam}`}</Knop></div>
     </Blad>
-  );
-}
-
-type Rang = { id: number; naam: string; punten: number; dagpunten: number; puzzels: number; gewonnen: number; partijen: number; reeks: number; besteReeks: number; perSpel: Record<string, number> };
-type StandBeeld = { periode: string; rang: Rang[]; snelste: { spel: string; naam: string; speler: number; ms: number }[]; tekst: string };
-export function StandScherm({ t }: { t: Thuis }) {
-  const st = useStaat();
-  const [periode, zetPeriode] = useState("dag");
-  const [s, zet] = useState<StandBeeld | null>(null);
-  const [open, zetOpen] = useState<number | null>(null);
-  useEffect(() => {
-    let weg = false;
-    st.doe(async () => { const n = await st.haal<StandBeeld>(`stand?periode=${periode}`); if (!weg) zet(n); });
-    return () => void (weg = true);
-  }, [periode, st, t]);
-  const spellen = [...t.dagspellen, ...t.duels];
-  const top = Math.max(1, ...(s?.rang.map((r) => r.punten) ?? []));
-  return (
-    <Schuif>
-      <Kop maat={30}>Stand</Kop>
-      <div className="keuze" role="tablist">{[["dag", "Vandaag"], ["week", "Week"], ["maand", "Maand"], ["alles", "Altijd"]].map(([id, n]) => <button type="button" key={id} role="tab" aria-selected={id === periode} onClick={() => zetPeriode(id)}>{n}</button>)}</div>
-      {s && <>
-        <div className="lijst">
-          {s.rang.map((r) => {
-            const plek = s.rang.findIndex((x) => x.punten === r.punten) + 1;
-            return (
-              <Kaart key={r.id} op={() => zetOpen(open === r.id ? null : r.id)} stijl={{ padding: 13 }}>
-                <span className="rij midden" style={{ gap: 12 }}>
-                  <span className="kop" style={{ fontSize: 20, width: 16, color: plek === 1 && r.punten ? "var(--top5)" : "var(--zacht)" }}>{r.punten ? plek : "-"}</span>
-                  <Gezicht lid={st.lid(r.id)} maat={36} />
-                  <span style={{ flex: 1 }}>
-                    <span className="rij midden" style={{ gap: 5 }}><b>{r.naam}</b>{r.reeks > 0 && <span className="klein rij midden" style={{ gap: 2, marginLeft: 4 }}><Icoon n="vlam" maat={15} kleur="var(--top5)" titel="dagen op rij" />{r.reeks}</span>}</span>
-                    <span className="meter"><span style={{ width: `${(100 * r.punten) / top}%` }}>{spellen.map((x) => r.perSpel[x.id] > 0 && <i key={x.id} style={{ flex: r.perSpel[x.id], background: spelKleur(x.id) }} />)}</span></span>
-                    {s.periode === "dag" && <Klein stijl={{ display: "block", marginTop: 5 }}>{r.puzzels ? `${r.puzzels} van ${t.dagspellen.length} puzzels, gemiddeld ${Math.round(r.dagpunten / r.puzzels)}` : "Nog niet gespeeld"}</Klein>}
-                  </span>
-                  <span className="kop" style={{ fontSize: 21 }}>{r.punten}</span>
-                </span>
-                {open === r.id && <span style={{ display: "block", marginTop: 12 }}>
-                  {spellen.map((x) => r.perSpel[x.id] > 0 && <span key={x.id} className="rij midden regel"><span className="stip" style={{ background: spelKleur(x.id) }} /><span style={{ flex: 1 }}>{x.naam}</span><b>{r.perSpel[x.id]}</b></span>)}
-                  <Klein stijl={{ marginTop: 6 }}>{mv(r.puzzels, "puzzel", "puzzels")} gespeeld{r.puzzels > 0 && `, gemiddeld ${Math.round(r.dagpunten / r.puzzels)} punten`}{s.periode !== "dag" && `, ${r.gewonnen} van ${r.partijen} partijen gewonnen`}, langste reeks ooit {mv(r.besteReeks, "dag", "dagen")}.</Klein>
-                </span>}
-              </Kaart>
-            );
-          })}
-        </div>
-        {s.snelste.length > 0 && <><Kop maat={20} stijl={{ margin: "22px 0 8px" }}>Snelste oplossers</Kop><Kaart stijl={{ padding: 14 }}>{s.snelste.map((x) => <div key={x.spel} className="rij regel"><span style={{ flex: 1 }}>{x.naam}</span><b>{st.lid(x.speler).naam}&ensp;{duur(x.ms)}</b></div>)}</Kaart></>}
-        <Knop icoon="deel" op={() => deel(st, s.tekst)} stijl={{ marginTop: 18 }}>Deel deze stand in WhatsApp</Knop>
-        <Klein stijl={{ marginTop: 14 }}>De dagstand gaat alleen over de puzzels van vandaag en begint elke dag opnieuw. Een puzzel levert tot 100 punten op, plus 15, 10 of 5 voor de drie snelste oplossers van de dag. Winst bij Scrabble is 150 punten waard, bij Krabbel en Zeeslag 80 en bij de quiz 60.</Klein>
-      </>}
-    </Schuif>
   );
 }
 
@@ -341,6 +301,8 @@ export function Profiel({ t }: { t: Thuis }) {
         </div></div>)}
       </div>
       <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
+      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
+      <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "favorieten" })}><b>Favorieten</b><Klein>Kies welke spellen bovenaan staan, en in welke volgorde.</Klein></Kaart>
       {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet De Spelkast op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
       {meld === false && app && <Kaart stijl={{ marginTop: 18 }} op={() => st.doe(async () => {
         if (await meldAan(st).catch((e: Los) => { if (e?.status) throw e; return false; })) { zetMeld(true); st.zeg("Meldingen staan aan"); } else st.zeg("Zet meldingen eerst aan bij de instellingen van je telefoon");
@@ -355,7 +317,7 @@ export function Profiel({ t }: { t: Thuis }) {
         <Veld waarde={nieuw.naam} op={(n) => zetNieuw({ ...nieuw, naam: n })} naam="Naam" maxLength={20} />
         <Veld waarde={nieuw.email} op={(e) => zetNieuw({ ...nieuw, email: e })} naam="E-mailadres" soort="email" autoComplete="off" />
         <Knop aan={!!nieuw.naam.trim() && nieuw.email.includes("@")} op={() => st.doe(async () => {
-          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met De Spelkast? Elke dag zes puzzels, en spellen als Scrabble en Zeeslag tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
+          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met De Spelkast? Elke dag nieuwe puzzels, en spellen als Scrabble en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
           zetB(await st.stuur("beheer/leden", nieuw));
           zetNieuw({ naam: "", email: "" });
           await deel(st, tekst);
@@ -365,7 +327,7 @@ export function Profiel({ t }: { t: Thuis }) {
         <Kaart stijl={{ padding: 14 }}>{b.voorraad.map((v) => <div key={v.spel} className="rij regel"><span style={{ flex: 1 }}>{v.naam}</span><b>nog {v.over} van {v.totaal}</b></div>)}<Klein stijl={{ marginTop: 6 }}>Is een voorraad op, dan komen de oudste puzzels terug.</Klein></Kaart>
       </>}
       <Knop vol={false} stijl={{ marginTop: 26 }} op={async () => { await meldAf(st).catch(() => {}); await st.stuur("uitloggen").catch(() => {}); st.uit(); }}>Uitloggen</Knop>
-      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.</Klein>
+      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie. Schaakregels van chess.js. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.</Klein>
     </Schuif></Blad>
   );
 }
