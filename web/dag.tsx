@@ -106,7 +106,7 @@ function Uitslag({ t, info, s }: { t: Thuis; info: DagInfo; s: DagStand }) {
       <div>{s.samenvatting}, in {duur(s.ms)}. Score {s.punten}{mijn ? `, nu goed voor ${mijn.punten} punten in de dagstand.` : "."}</div>
       {info.uitslagen.length > 0 && <div style={{ marginTop: 12 }}><b>Tussenstand van vandaag</b>{info.uitslagen.map((u, i) => (
         <div key={u.lid} className="rij midden regel"><b>{i + 1}</b><Gezicht lid={st.lid(u.lid)} maat={28} rand /><b style={{ flex: 1 }}>{u.lid === t.ik.id ? "Jij" : st.lid(u.lid).naam}</b><span>{u.gewonnen || info.id === "prikker" ? duur(u.ms) : "niet gelukt"}</span><b style={{ minWidth: 30, textAlign: "right" }}>{u.punten}</b></div>
-      ))}{info.uitslagen.length === 1 && info.uitslagen[0].lid === t.ik.id && <div style={{ fontSize: 14, marginTop: 4 }}>Je bent de eerste. Wie na jou klaar is, komt hierbij te staan.</div>}</div>}
+      ))}</div>}
       <Knop icoon="deel" kleur="rgba(0,0,0,.24)" stijl={{ marginTop: 12 }} op={() => deel(st, `${info.naam} van ${Number(s.dag.slice(8))}-${Number(s.dag.slice(5, 7))}: ${s.samenvatting}, ${duur(s.ms)}\n${s.emoji}`)}>Deel zonder te verklappen</Knop>
     </Kaart>
   );

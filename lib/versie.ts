@@ -1,7 +1,8 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 10, naam: "1.2.3", pad: "/spelkast.apk", nieuw: "Uitdagingen kun je nu weigeren" };
+export const APP = { code: 11, naam: "1.2.4", pad: "/spelkast.apk", nieuw: "Overbodige tekst na een puzzel weggehaald" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.2.4", datum: "27 december 2026", punten: ["Overbodige tekst na het oplossen van een puzzel weggehaald."] },
   { versie: "1.2.3", datum: "26 december 2026", punten: ["Een uitdaging kun je weigeren zolang je zelf nog niets deed. Dat kost geen punten. Je eerste zet telt als ja.", "Begint iemand binnen 72 uur niet, dan vervalt de uitdaging zonder winst of verlies."] },
   { versie: "1.2.2", datum: "26 december 2026", punten: ["Partijen tegen elkaar: je hebt 72 uur per beurt. Je krijgt drie herinneringen, en wie dan nog niet speelt, verliest de partij."] },
   { versie: "1.2.1", datum: "26 december 2026", punten: ["Sudoku: haal in een keer al je fouten weg (8 punten) of begin opnieuw met een leeg bord (gratis).", "Sudoku en De Dader zijn makkelijker. Alleen op zaterdag zijn ze pittig."] },

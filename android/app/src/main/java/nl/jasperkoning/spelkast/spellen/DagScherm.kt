@@ -137,7 +137,6 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
                     Text("${u.punten + u.bonus}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            if (info.uitslagen.singleOrNull()?.lid == t.ik.id) Text("Je bent de eerste. Wie na jou klaar is, komt hierbij te staan.", color = Color.White, fontSize = 14.sp)
         }
         Tussen(12)
         Knop("Deel zonder te verklappen", { deel(context, "${info.naam} van ${s.dag.drop(8).trimStart('0')}-${s.dag.substring(5, 7).trimStart('0')}: ${s.samenvatting}, ${duur(s.ms)}\n${s.emoji}") }, Modifier.fillMaxWidth(), kleur = Color.Black.copy(alpha = 0.24f), icoon = Iconen.Deel)

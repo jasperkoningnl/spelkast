@@ -72,7 +72,7 @@ await sleepWoord(w0.cellen, "30-strengen"); await p.getByText(`1 van ${pz.streng
 for (const i of w1.cellen) await p.mouse.click(...plek(i));
 await knop("Invoeren").click(); await p.getByText(`2 van ${pz.strengen.woorden.length}`).waitFor();
 for (const w of rest) { await sleepWoord(w.cellen); await p.waitForTimeout(120); }
-await p.getByText("Opgelost").waitFor(); await p.getByText("Je bent de eerste").waitFor(); await kiek("31-strengen-af"); await terug();
+await p.getByText("Opgelost").waitFor(); await kiek("31-strengen-af"); await terug();
 
 // Top 5
 await knop("Top 5", false).click(); await knop("Begin").click();
