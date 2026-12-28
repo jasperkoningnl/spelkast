@@ -368,7 +368,7 @@ class RondgangTest {
         // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
         tik("Kamer"); wacht("LOGE23"); wacht("Nodig iemand uit"); foto("94-kamer"); r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Vandaag").onLast().performClick(); r.onAllNodesWithContentDescription("Sam").onFirst().performClick(); wacht("Voorraad puzzels")
-        tik("Kamers"); wacht("Start een kamer"); r.onNodeWithText("Naam van de kamer").performScrollTo().performTextInput("Vrienden"); foto("95-kamers"); tik("Start kamer")
+        tik("Kamers"); wacht("Open een spelkamer"); r.onNodeWithText("Naam van de kamer").performScrollTo().performTextInput("Vrienden"); foto("95-kamers"); tik("Open spelkamer")
         wacht("De stand begint bij 3 spelers"); foto("96-nieuwe-kamer")
         r.onNodeWithContentDescription("Terug").performClick(); r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Vrienden heeft er nu 1"); foto("97-stand-wacht")

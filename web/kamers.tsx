@@ -17,7 +17,7 @@ export function KamerKaart({ t }: { t: Thuis }) {
     return (
       <Kaart stijl={{ marginTop: 14 }} op={() => st.naar({ s: "kamers" })}>
         <b>Speel samen in een kamer</b>
-        <Klein>Start een kamer voor je familie of vrienden, of doe mee met een uitnodiging. De puzzels kun je nu al spelen.</Klein>
+        <Klein>Open een spelkamer voor je familie of vrienden, of doe mee met een uitnodiging. De puzzels kun je nu al spelen.</Klein>
       </Kaart>
     );
   const wacht = t.kamers.find((k) => !k.gestart);
@@ -44,7 +44,7 @@ export function KamerKeuze({ t }: { t: Thuis }) {
 /** Wat Stand laat zien zolang er geen stand is. */
 export function GeenStand({ t, k }: { t: Thuis; k: KamerApp | null }) {
   const st = useStaat();
-  if (!k) return <Kaart stijl={{ marginTop: 14 }} op={() => st.naar({ s: "kamers" })}><b>Nog geen kamer</b><Klein>De stand en de bekers horen bij een kamer. Start er een, of doe mee met een uitnodiging.</Klein></Kaart>;
+  if (!k) return <Kaart stijl={{ marginTop: 14 }} op={() => st.naar({ s: "kamers" })}><b>Nog geen kamer</b><Klein>De stand en de bekers horen bij een kamer. Open er een, of doe mee met een uitnodiging.</Klein></Kaart>;
   return (
     <Kaart stijl={{ marginTop: 14 }} op={() => st.naar({ s: "kamer", id: k.id })}>
       <b>De stand begint bij {k.min} spelers</b>
@@ -70,7 +70,7 @@ export function KamersScherm({ t }: { t: Thuis }) {
       <Klein stijl={{ marginBottom: 8 }}>Vul de code van zes tekens in, of plak de hele link.</Klein>
       <Veld waarde={code} op={zetCode} naam="Code" autoComplete="off" />
       <Knop aan={code.replace(/[^a-z0-9]/gi, "").length >= 6} op={() => st.naar({ s: "meedoen", code })}>Verder</Knop>
-      <Kop maat={20} stijl={{ margin: "28px 0 6px" }}>Start een kamer</Kop>
+      <Kop maat={20} stijl={{ margin: "28px 0 6px" }}>Open een spelkamer</Kop>
       <Klein stijl={{ marginBottom: 8 }}>Jij wordt beheerder en nodigt de anderen uit. De stand begint zodra er drie spelers zijn.</Klein>
       <Veld waarde={naam} op={zetNaam} naam="Naam van de kamer" maxLength={30} />
       <Knop aan={naam.trim().length >= 2} op={() => st.doe(async () => {
@@ -80,7 +80,7 @@ export function KamersScherm({ t }: { t: Thuis }) {
         const nieuw = n.kamers.find((k) => !voor.has(k.id));
         zetNaam("");
         if (nieuw) { st.kiesKamer(nieuw.id); st.vervang({ s: "kamer", id: nieuw.id }); }
-      })}>Start kamer</Knop>
+      })}>Open spelkamer</Knop>
       <div style={{ height: 24 }} />
     </Schuif></Blad>
   );
@@ -144,7 +144,7 @@ export function KamerScherm({ t, id }: { t: Thuis; id: number }) {
           <Gezicht lid={st.lid(m.id)} maat={32} />
           <div style={{ flex: 1, minWidth: 0 }}><b>{st.lid(m.id).naam}{m.id === t.ik.id ? " (jij)" : ""}</b>{m.beheerder && <Klein>Beheerder</Klein>}</div>
           {k.ikBeheer && m.id !== t.ik.id && <>
-            {!m.beheerder && <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} beheerder maken?`, tekst: "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", knop: "Maak beheerder", pad: `kamers/${k.id}/leden/${m.id}/beheerder` })}>Beheerder</button>}
+            {!m.beheerder && <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} beheerder maken?`, tekst: "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", knop: "Maak beheerder", pad: `kamers/${k.id}/leden/${m.id}/beheerder` })}>Maak beheerder</button>}
             <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} verwijderen?`, tekst: "Wat al gespeeld is, blijft in de stand van eerdere weken staan. Maak ook een nieuwe link, anders kan iemand er zo weer in.", knop: "Verwijder uit de kamer", pad: `kamers/${k.id}/leden/${m.id}/weg`, weg: true })}>Verwijder</button>
           </>}
         </div>

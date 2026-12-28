@@ -50,7 +50,7 @@ fun KamerKaart(staat: Staat, t: Thuis) {
         Tussen(14)
         Kaart(op = { staat.naar(Scherm.Kamers) }) {
             Text("Speel samen in een kamer", fontWeight = FontWeight.Bold)
-            Klein("Start een kamer voor je familie of vrienden, of doe mee met een uitnodiging. De puzzels kun je nu al spelen.")
+            Klein("Open een spelkamer voor je familie of vrienden, of doe mee met een uitnodiging. De puzzels kun je nu al spelen.")
         }
         return
     }
@@ -83,7 +83,7 @@ fun GeenStand(staat: Staat, k: KamerApp?) {
     Tussen(14)
     if (k == null) Kaart(op = { staat.naar(Scherm.Kamers) }) {
         Text("Nog geen kamer", fontWeight = FontWeight.Bold)
-        Klein("De stand en de bekers horen bij een kamer. Start er een, of doe mee met een uitnodiging.")
+        Klein("De stand en de bekers horen bij een kamer. Open er een, of doe mee met een uitnodiging.")
     } else Kaart(op = { staat.naar(Scherm.Kamer(k.id)) }) {
         Text("De stand begint bij ${k.min} spelers", fontWeight = FontWeight.Bold)
         Klein("${k.naam} heeft er nu ${k.leden.size}. ${if (k.ikBeheer) "Tik om iemand uit te nodigen." else "Vraag de beheerder om meer spelers uit te nodigen."}")
@@ -109,11 +109,11 @@ fun KamersScherm(staat: Staat, t: Thuis) = Blad(staat, "Kamers") {
         Tussen(10)
         Knop("Verder", { staat.naar(Scherm.Meedoen(code)) }, Modifier.fillMaxWidth(), aan = code.count { it.isLetterOrDigit() } >= 6)
         Tussen(28)
-        Kop("Start een kamer", maat = 20)
+        Kop("Open een spelkamer", maat = 20)
         Klein("Jij wordt beheerder en nodigt de anderen uit. De stand begint zodra er drie spelers zijn.", Modifier.padding(top = 4.dp, bottom = 8.dp))
         Veld(naam, { naam = it.take(30) }, "Naam van de kamer")
         Tussen(10)
-        Knop("Start kamer", {
+        Knop("Open spelkamer", {
             staat.doe {
                 val voor = t.kamers.map { it.id }.toSet()
                 val n = staat.api.stuur("kamers") { put("naam", naam) }.als<Thuis>()
@@ -198,7 +198,7 @@ fun KamerScherm(staat: Staat, t: Thuis, id: Int) {
                             if (m.beheerder) Klein("Beheerder")
                         }
                         if (k.ikBeheer && m.id != t.ik.id) {
-                            if (!m.beheerder) Pil("Beheerder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {
+                            if (!m.beheerder) Pil("Maak beheerder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {
                                 vraag = Vraag("${l.naam} beheerder maken?", "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", "Maak beheerder", "kamers/${k.id}/leden/${m.id}/beheerder")
                             })
                             Pil("Verwijder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {

@@ -128,7 +128,7 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
             Tussen(12)
             Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur); put("avatar", avatar) }.als<Thuis>(); staat.melding = "Bewaard" } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur || avatar != t.ik.avatar))
             Tussen(18)
-            Kaart(op = { staat.naar(Scherm.Kamers) }) { Text("Kamers", fontWeight = FontWeight.Bold); Klein(if (t.kamers.isEmpty()) "Start een kamer of doe mee met een uitnodiging." else t.kamers.joinToString(", ") { it.naam }) }
+            Kaart(op = { staat.naar(Scherm.Kamers) }) { Text("Kamers", fontWeight = FontWeight.Bold); Klein(if (t.kamers.isEmpty()) "Open een spelkamer of doe mee met een uitnodiging." else t.kamers.joinToString(", ") { it.naam }) }
             Tussen(8)
             Kaart(op = { staat.naar(Scherm.Kast(t.ik.id)) }) { Text("Jouw prijzenkast", fontWeight = FontWeight.Bold); Klein("Bekijk welke bekers je hebt en welke er nog te winnen zijn.") }
             Tussen(8)

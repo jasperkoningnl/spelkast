@@ -328,7 +328,7 @@ export function Profiel({ t }: { t: Thuis }) {
         </div>
       </div>
       <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
-      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kamers" })}><b>Kamers</b><Klein>{t.kamers.length ? t.kamers.map((k) => k.naam).join(", ") : "Start een kamer of doe mee met een uitnodiging."}</Klein></Kaart>
+      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kamers" })}><b>Kamers</b><Klein>{t.kamers.length ? t.kamers.map((k) => k.naam).join(", ") : "Open een spelkamer of doe mee met een uitnodiging."}</Klein></Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "favorieten" })}><b>Favorieten</b><Klein>Kies welke spellen bovenaan staan, en in welke volgorde.</Klein></Kaart>
       {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet Spelkamer op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}

@@ -94,8 +94,8 @@ export async function startKamer(lid: number, naamRuw: unknown) {
     `select count(*)::int as n, count(*) filter (where to_char(gemaakt at time zone 'Europe/Amsterdam', 'YYYY-MM-DD') = $2)::int as "vandaagAl" from kamers where door = $1`,
     [lid, vandaag],
   );
-  if (n >= MAX_ZELF) throw new Spelfout(`Je kunt hooguit ${MAX_ZELF} kamers starten.`);
-  if (vandaagAl) throw new Spelfout("Je hebt vandaag al een kamer gestart. Morgen kan het weer.");
+  if (n >= MAX_ZELF) throw new Spelfout(`Je kunt hooguit ${MAX_ZELF} spelkamers openen.`);
+  if (vandaagAl) throw new Spelfout("Je hebt vandaag al een spelkamer geopend. Morgen kan het weer.");
   return transactie(async (c) => {
     for (let poging = 0; ; poging++) {
       const { rows } = await c.query("insert into kamers (naam, code, door) values ($1, $2, $3) on conflict (code) do nothing returning id", [naam, nieuweCode(), lid]);

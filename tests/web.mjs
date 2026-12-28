@@ -270,7 +270,7 @@ await knop("Prijzenkast").click(); await p.locator(".bekerplank").first().waitFo
 await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug();
 // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
 await knop("Kamer").click(); await p.getByText("LOGE23").waitFor(); await kiek("79-kamer"); await terug();
-await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Kamers", { exact: true }).click(); await p.getByLabel("Naam van de kamer").fill("Vrienden"); await kiek("79-kamers"); await knop("Start kamer").click();
+await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Kamers", { exact: true }).click(); await p.getByLabel("Naam van de kamer").fill("Vrienden"); await kiek("79-kamers"); await knop("Open spelkamer").click();
 await p.getByText("De stand begint bij 3 spelers").waitFor(); await kiek("79-nieuwe-kamer");
 await terug(); await terug(); await knop("Stand").click();
 await p.getByRole("radio", { name: "Vrienden" }).waitFor(); await kiek("79-stand-wacht");
