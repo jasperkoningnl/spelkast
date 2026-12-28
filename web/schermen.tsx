@@ -67,6 +67,7 @@ export function Inloggen() {
     <div className="inlog">
       <div className="inlog-boven"><Kop maat={44} kleur="#fff">Spelkamer</Kop><p>Elke dag nieuwe puzzels, en familie en vrienden om van te winnen.</p><Plank /></div>
       <div className="inlog-onder"><div>
+        <NieuwAdres />
         {uitleg ? (
           <>
             <Kop maat={21}>Zet hem eerst op je beginscherm</Kop>
@@ -111,6 +112,19 @@ function MeldingVraag() {
 
 const mijnBeurt = (t: Thuis, p: PartijInfo) => !p.klaar && p.spelers.some((s) => s.id === t.ik.id && s.aanZet);
 
+/** Op het oude adres: Spelkamer is verhuisd. Je login gaat niet mee, dus daar log je een keer opnieuw in. */
+export function NieuwAdres() {
+  const [oud, zet] = useState(false);
+  useEffect(() => zet(location.hostname === "spelkast.vercel.app"), []);
+  if (!oud) return null;
+  return (
+    <Kaart stijl={{ marginTop: 14, borderColor: "var(--top5)" }} op={() => void (location.href = "https://spelkamer.eu/spelen")}>
+      <b>Spelkamer heeft een nieuw adres</b>
+      <Klein>Speel voortaan op spelkamer.eu. Je logt daar een keer opnieuw in met je mailadres; je stand en bekers blijven gewoon staan. Staat Spelkamer op je beginscherm, zet dan het nieuwe adres erop en haal het oude weg. Tik om te gaan.</Klein>
+    </Kaart>
+  );
+}
+
 export function Vandaag({ t }: { t: Thuis }) {
   const st = useStaat();
   const dag = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${t.dag}T12:00:00Z`));
@@ -124,6 +138,7 @@ export function Vandaag({ t }: { t: Thuis }) {
         {t.reeks > 0 && <span className="vlam"><Icoon n="vlam" maat={20} kleur="var(--top5)" titel="Dagen op rij" />{t.reeks}</span>}
         <button type="button" className="kaal" aria-label="Profiel" onClick={() => st.naar({ s: "profiel" })}><Gezicht lid={t.ik} maat={42} /></button>
       </div>
+      <NieuwAdres />
       <MeldingVraag />
       <KamerKaart t={t} />
       {st.laadfout && <p style={{ color: "var(--scrabble)" }}>{st.laadfout}</p>}
