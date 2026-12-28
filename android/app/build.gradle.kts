@@ -17,7 +17,7 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "nl.jasperkoning.spelkamer"
+        applicationId = "eu.spelkamer.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 13

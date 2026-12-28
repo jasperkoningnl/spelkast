@@ -23,7 +23,7 @@ export function Doorsturen({ t }: { t: string }) {
       {android ? (
         <>
           <p>Tik op de knop om Spelkamer te openen op deze telefoon.</p>
-          <a className="knop" href={`intent://inloggen?t=${t}#Intent;scheme=spelkamer;package=nl.jasperkoning.spelkamer;end`}>Open Spelkamer</a>
+          <a className="knop" href={`intent://inloggen?t=${t}#Intent;scheme=spelkamer;package=eu.spelkamer.app;end`}>Open Spelkamer</a>
           <p className="zacht">Gebeurt er niets? Vul dan de code uit de e-mail in de app in. Heb je de app nog niet, <a href="/">download hem hier</a>.</p>
         </>
       ) : (
