@@ -97,7 +97,7 @@ export async function stuurMeldingen(spelers?: number[]) {
   );
   if (!doelen.length) return;
   const { publicKey, privateKey } = await sleutels();
-  const vapidDetails = { subject: "https://spelkast.vercel.app", publicKey, privateKey };
+  const vapidDetails = { subject: "https://spelkamer.eu", publicKey, privateKey };
   for (const lid of new Set(doelen.map((d) => d.lid_id as number))) {
     for (const m of await nieuw(lid, await meldingenVoor({ id: lid }))) {
       await Promise.all(

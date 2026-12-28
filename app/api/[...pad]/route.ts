@@ -118,6 +118,12 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   if (route === "POST inlog/code") return { token: await metCode(l.email, l.code) };
   if (route === "POST inlog/link") return { token: await metLink(l.t) };
 
+  if (route === "GET ideeen/opruimen") {
+    // Doet alleen iets als er ideeën op GitHub moeten of over tijd zijn, dus iedereen mag hem aanroepen.
+    await ruimIdeeenOp();
+    return { ok: true };
+  }
+
   if (route === "GET avond") {
     // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
     await maakKlaar();
