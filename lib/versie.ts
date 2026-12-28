@@ -1,5 +1,6 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 13, naam: "1.4.0", pad: "/spelkamer.apk", nieuw: "De Spelkast heet nu Spelkamer" };
+// 1.4.0 (nieuwe app-ID) wordt pas aangeboden als naam en domein vastliggen; tot die tijd blijft 1.3.0 de app.
+export const APP = { code: 12, naam: "1.3.0", pad: "/spelkast.apk", nieuw: "Nieuwe stand met bekers en een prijzenkast" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
   { versie: "1.4.0", datum: "28 december 2026", punten: ["De Spelkast heet nu Spelkamer. Op Android is het een nieuwe app: installeer hem, log opnieuw in en verwijder daarna de oude.", "Woordle heet nu Woordje, met blauw voor goed en oranje voor een andere plek. Scrabble heet nu Woordbouwer, met een eigen bord voor nieuwe partijen.", "Nieuwe plaatjes, allemaal in één lijst.", "De ideeënbus vraagt waar je idee over gaat, en je ziet alleen je eigen ideeën.", "Een pagina Over Spelkamer, en je kunt je account verwijderen.", "Bij een nieuwe beker hoef je niet meer op de animatie te wachten."] },
