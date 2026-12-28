@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 13, naam: "1.4.0", pad: "/spelkamer.apk", nieuw: "Nieuwe naam: Spelkamer. Installeer hem, log in en verwijder daarna De Spelkast." };
+export const APP = { code: 14, naam: "1.4.1", pad: "/spelkamer.apk", nieuw: "Nieuwe naam: Spelkamer. Kom je van De Spelkast? Log in de nieuwe app in en verwijder daarna De Spelkast" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.4.1", datum: "28 december 2026", punten: ["Lange spelnamen zoals Woordbouwer passen weer op de tegel bij Samen."] },
   { versie: "1.4.0", datum: "28 december 2026", punten: ["De Spelkast heet nu Spelkamer. Op Android is het een nieuwe app: installeer hem, log opnieuw in en verwijder daarna de oude.", "Woordle heet nu Woordje, met blauw voor goed en oranje voor een andere plek. Scrabble heet nu Woordbouwer, met een eigen bord voor nieuwe partijen.", "Nieuwe plaatjes, allemaal in één lijst.", "De ideeënbus vraagt waar je idee over gaat, en je ziet alleen je eigen ideeën.", "Een pagina Over Spelkamer, en je kunt je account verwijderen.", "Bij een nieuwe beker hoef je niet meer op de animatie te wachten."] },
   { versie: "1.3.0", datum: "28 december 2026", punten: ["Je score bij een puzzel hangt alleen af van hoe jij het doet.", "Elke week krijgt de winnaar van elk spel een bronzen beker, de winnaar van de maand zilver en van het jaar goud. Bij de puzzels telt je puntentotaal, bij gelijkspel je reeks. Bij de partijen telt het aantal overwinningen.", "Je prijzenkast toont je bekers per spel. De stand telt de bekers van dit jaar.", "Partijen speel je voortaan een tegen een."] },
   { versie: "1.2.4", datum: "27 december 2026", punten: ["Overbodige tekst na het oplossen van een puzzel weggehaald."] },

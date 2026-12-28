@@ -1,5 +1,8 @@
 package nl.jasperkoning.spelkast
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,7 +129,8 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
             rij.forEach { d ->
                 Box(Modifier.weight(1f).aspectRatio(1.16f).clip(RoundedCornerShape(13.dp)).background(spelKleur(d.id)).clickable(role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }) {
                     Canvas(Modifier.fillMaxSize()) { doosPatroon(d.id) }
-                    Text(d.naam, Modifier.align(Alignment.BottomStart).fillMaxWidth().background(spelKleur(d.id)).padding(start = 9.dp, top = 3.dp, bottom = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                    // Lange namen als Woordbouwer krimpen tot ze passen, ook bij grote letters in de telefooninstellingen.
+                    BasicText(d.naam, Modifier.align(Alignment.BottomStart).fillMaxWidth().background(spelKleur(d.id)).padding(start = 9.dp, end = 6.dp, top = 3.dp, bottom = 6.dp), style = TextStyle(fontFamily = TekstLetter, color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 15.sp, 0.5.sp))
                 }
             }
             repeat(3 - rij.size) { Box(Modifier.weight(1f)) }
