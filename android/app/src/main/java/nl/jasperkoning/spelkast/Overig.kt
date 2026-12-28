@@ -67,7 +67,7 @@ fun IdeeenScherm(staat: Staat, t: Thuis) {
             }
         }, Modifier.fillMaxWidth(), aan = soort.isNotEmpty() && tekst.trim().length >= 3)
         val l = lijst.orEmpty()
-        if (l.isNotEmpty()) { Tussen(24); Kop(if (t.ik.beheerder) "Alle ideeën" else "Jouw ideeën", maat = 20); Tussen(8) }
+        if (l.isNotEmpty()) { Tussen(24); Kop(if (t.ik.beheerder) "Alle ideeën" else "Jouw ideeën", maat = 20); Tussen(4); Klein("Een idee dat gemaakt is of niet doorgaat, verdwijnt na 30 dagen uit deze lijst."); Tussen(8) }
         l.forEach { s ->
             Kaart(Modifier.padding(bottom = 8.dp), vulling = 12.dp) {
                 Text(s.tekst, fontWeight = FontWeight.SemiBold)

@@ -1,5 +1,5 @@
 import { naamProbleem } from "@/lib/namen";
-import { naarGitHub, SOORTEN } from "@/lib/ideeen";
+import { BEWAARDAGEN, naarGitHub, ruimIdeeenOp, SOORTEN } from "@/lib/ideeen";
 import { after } from "next/server";
 import { datumSleutel } from "@/lib/datum";
 import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
@@ -80,6 +80,7 @@ async function thuis(lid: Lid) {
 
 async function suggesties(lid: Lid) {
   return {
+    bewaardagen: BEWAARDAGEN,
     suggesties: await sql(
       // Je ziet alleen je eigen ideeën; de beheerder ziet ze allemaal.
       `select s.id, s.lid_id as lid, s.tekst, s.soort, s.status, (select count(*)::int from stemmen t where t.suggestie_id = s.id) as stemmen,
@@ -121,6 +122,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
     await maakKlaar();
     await ruimOp();
+    await ruimIdeeenOp().catch((e) => console.error("Ideeën opruimen", e));
     await stuurMeldingen();
     return { ok: true };
   }
@@ -198,7 +200,14 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       const soort = Object.hasOwn(SOORTEN, String(l.soort)) ? String(l.soort) : "overig";
       const [{ id }] = await sql("insert into suggesties (lid_id, tekst, soort) values ($1, $2, $3) returning id", [lid.id, tekst, soort]);
       await sql("insert into stemmen (suggestie_id, lid_id) values ($1, $2)", [id, lid.id]);
-      after(() => naarGitHub(id, soort, tekst, `${lid.naam} (speler ${lid.id})`).then((u) => u !== "ok" && console.error("Idee naar GitHub", u)).catch((e) => console.error("Idee naar GitHub", e)));
+      after(() =>
+        naarGitHub(id, soort, tekst, `${lid.naam} (speler ${lid.id})`)
+          .then(async (u) => {
+            if (u === "ok") await sql("update suggesties set op_github = true where id = $1", [id]);
+            else console.error("Idee naar GitHub", u);
+          })
+          .catch((e) => console.error("Idee naar GitHub", e)),
+      );
       return suggesties(lid);
     }
     case "POST suggesties/#/stem": {
@@ -251,7 +260,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       return beheer();
     }
     case "POST beheer/suggesties/#":
-      await sql("update suggesties set status = $2 where id = $1", [nr, ["open", "gemaakt", "nee"].includes(String(l.status)) ? l.status : "open"]);
+      await sql("update suggesties set status = $2, afgehandeld = case when $2 = 'open' then null else coalesce(afgehandeld, now()) end where id = $1", [nr, ["open", "gemaakt", "nee"].includes(String(l.status)) ? l.status : "open"]);
       return suggesties(lid);
   }
   throw new Spelfout("Deze pagina bestaat niet.", 404);

@@ -280,6 +280,7 @@ export function Ideeen({ t }: { t: Thuis }) {
       <Veld waarde={tekst} op={zetTekst} naam="Jouw idee" regels={3} maxLength={300} />
       <Knop aan={!!soort && tekst.trim().length >= 3} op={() => st.doe(async () => { zet((await st.stuur<{ suggesties: Suggestie[] }>("suggesties", { tekst, soort })).suggesties); zetTekst(""); zetSoort(""); st.zeg("Verstuurd, dank je wel"); })}>Stuur in</Knop>
       {lijst.length > 0 && <Kop maat={20} stijl={{ margin: "24px 0 8px" }}>{t.ik.beheerder ? "Alle ideeën" : "Jouw ideeën"}</Kop>}
+      {lijst.length > 0 && <Klein stijl={{ marginBottom: 8 }}>Een idee dat gemaakt is of niet doorgaat, verdwijnt na 30 dagen uit deze lijst.</Klein>}
       <div className="lijst">
         {lijst.map((s) => (
           <Kaart key={s.id} stijl={{ padding: 12 }}>
