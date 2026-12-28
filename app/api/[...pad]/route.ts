@@ -131,7 +131,9 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   }
 
   if (route === "GET avond") {
-    // Elke avond door Vercel aangeroepen. Verstuurt alleen wat nog niet verstuurd is, dus vaker mag.
+    // Elke avond door Vercel aangeroepen. Vercel stuurt de geheime sleutel CRON_SECRET mee; zonder die sleutel gebeurt er niets.
+    const geheim = process.env.CRON_SECRET;
+    if (geheim && req.headers.get("authorization") !== `Bearer ${geheim}`) throw new Spelfout("Niet toegestaan.", 401);
     await maakKlaar();
     await ruimOp();
     await ruimIdeeenOp().catch((e) => console.error("Ideeën opruimen", e));

@@ -291,4 +291,7 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(await vraag("vijf@test.nl", "10.0.0.3"), 429, "hooguit vier per uur");
   assert.equal(await vraag("sam@test.nl", "10.0.0.1"), 200, "bestaande spelers hebben er geen last van");
   await c.end(); }
+// De avondronde zonder de geheime sleutel doet niets
+assert.equal((await fetch(`${B}/api/avond`)).status, 401, "avond zonder sleutel");
+assert.equal((await fetch(`${B}/api/avond`, { headers: { authorization: "Bearer testgeheim" } })).status, 200, "avond met sleutel");
 console.log("server: alles goed");
