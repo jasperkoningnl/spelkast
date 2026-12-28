@@ -31,6 +31,10 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
 
+## Avondronde
+
+Vercel roept elke avond om 19:30 `GET /api/avond` aan (zie `vercel.json`): puzzels klaarzetten, verlopen partijen afsluiten, opruimen en meldingen sturen. Vercel stuurt daarbij de sleutel `CRON_SECRET` mee; zonder die sleutel geeft de route 401. Lokaal zet `/tmp/start.sh` een testsleutel.
+
 ## Kamers
 
 Een kamer is een groep spelers met een eigen stand en eigen bekers (`lib/kamers.ts`, tabellen `kamers`, `kamerleden`, `kamerpogingen`).
