@@ -6,6 +6,7 @@ import { magMelden, meldAan } from "./push";
 import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, Vandaag, Over } from "./schermen";
 import { StandScherm } from "./stand";
 import { Favorieten, KastScherm } from "./kast";
+import { KamerScherm, KamersScherm, Meedoen } from "./kamers";
 import { BekerMelding } from "./beker";
 import { laadWoorden, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
 import { Icoon, IcoonNaam, Laden } from "./ui";
@@ -17,10 +18,12 @@ export function Spelkast() {
     st.start();
     zetEr(true);
     laadWoorden();
-    const doel = new URLSearchParams(location.search).get("doel");
+    const zoek = new URLSearchParams(location.search), doel = zoek.get("doel");
+    if (zoek.get("k")) st.bewaarUitnodiging(zoek.get("k")!);
     st.ververs().then(() => {
       if (!st.token) return;
       if (doel) st.open(doel);
+      st.pakUitnodiging();
       // Hernieuwt de aanmelding, want een browser mag het adres voor meldingen veranderen.
       if (magMelden()) meldAan(st).catch(() => {});
     });
@@ -65,7 +68,10 @@ function Inhoud({ s, t }: { s: Scherm; t: Thuis }) {
   if (s.s === "samen") return <Samen t={t} />;
   if (s.s === "stand") return <StandScherm t={t} />;
   if (s.s === "ideeen") return <Ideeen t={t} />;
-  if (s.s === "kast") return <KastScherm t={t} id={s.id} />;
+  if (s.s === "kast") return <KastScherm t={t} id={s.id} kamer={s.kamer} />;
+  if (s.s === "kamers") return <KamersScherm t={t} />;
+  if (s.s === "kamer") return <KamerScherm t={t} id={s.id} />;
+  if (s.s === "meedoen") return <Meedoen t={t} code={s.code} />;
   if (s.s === "favorieten") return <Favorieten t={t} />;
   if (s.s === "profiel") return <Profiel t={t} />;
   if (s.s === "over") return <Over />;

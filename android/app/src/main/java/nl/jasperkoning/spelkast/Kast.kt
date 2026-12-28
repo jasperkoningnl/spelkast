@@ -93,18 +93,20 @@ fun Uitleg(titel: String, weg: () -> Unit, inhoud: @Composable ColumnScope.() ->
 )
 
 @Composable
-fun KastScherm(staat: Staat, t: Thuis, id: Int) {
+fun KastScherm(staat: Staat, t: Thuis, id: Int, kamer: Int? = null) {
     var kast by remember { mutableStateOf<Prijzenkast?>(null) }
     var fout by remember { mutableStateOf<String?>(null) }
     var poging by remember { mutableStateOf(0) }
     var open by remember { mutableStateOf<BekerInfo?>(null) }
-    LaunchedEffect(poging) { try { kast = staat.api.haal("prijzenkast/$id").als<Prijzenkast>() } catch (e: ApiFout) { if (e.status == 401) staat.fout(e) else fout = e.message } }
+    val km = t.kamers.firstOrNull { it.id == kamer } ?: if (id == t.ik.id) staat.kamer(t) else null
+    LaunchedEffect(poging, km?.id) { try { kast = staat.api.haal("prijzenkast/$id" + (km?.let { "?kamer=${it.id}" } ?: "")).als<Prijzenkast>() } catch (e: ApiFout) { if (e.status == 401) staat.fout(e) else fout = e.message } }
     val alle = t.dagspellen.map { it.id to it.naam } + t.duels.map { it.id to it.naam }
     fun spelNaam(s: String) = alle.firstOrNull { it.first == s }?.second ?: s
     Blad(staat, if (id == t.ik.id) "Jouw prijzenkast" else "Prijzenkast van ${staat.lid(id).naam}") {
         val k = kast
         if (k == null) Laden(fout) { fout = null; poging++ }
         else Schuif {
+            if (km != null && t.kamers.size > 1) Klein("Bekers in ${km.naam}", Modifier.padding(top = 4.dp))
             if (k.bekers.isEmpty()) Klein("Nog leeg.", Modifier.padding(top = 8.dp))
             alle.forEach { (spel, naam) ->
                 val hier = k.bekers.filter { it.spel == spel }

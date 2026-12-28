@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { datumSleutel, maandagVan, plusDagen } from "./datum";
 import { DAGSPELLEN, DUELS, spelNaam } from "./spellen/register";
+import { KamerInfo, lidOp } from "./kamers";
 
 // De stand. Bij een dagspel telt alleen je eigen score in het spel; bij een samenspel tellen de partijen die je won.
 // Per spel is er elke week een bronzen, elke maand een zilveren en elk jaar een gouden beker.
@@ -58,17 +59,32 @@ export function reeksen(dagen: DagRij[], lid: number, vandaag: string) {
   };
 }
 
-export async function leesDagen(): Promise<DagRij[]> {
-  return sql("select d.lid_id, d.spel, d.dag, d.ms, d.gewonnen, d.punten from dagspellen d join leden l on l.id = d.lid_id and l.actief where d.klaar");
+/** Opgeloste puzzels van deze spelers. */
+export async function leesDagen(ids: number[]): Promise<DagRij[]> {
+  return sql("select d.lid_id, d.spel, d.dag, d.ms, d.gewonnen, d.punten from dagspellen d join leden l on l.id = d.lid_id and l.actief where d.klaar and d.lid_id = any($1)", [ids]);
 }
-/** Afgelopen partijen, de oudste eerst. De dag is de dag waarop de partij afliep. */
-export async function leesPartijen(): Promise<PartijRij[]> {
+/** Afgelopen partijen waar alleen deze spelers in zaten, de oudste eerst. De dag is de dag waarop de partij afliep. */
+export async function leesPartijen(ids: number[]): Promise<PartijRij[]> {
   return sql(
     `select p.id, p.spel, to_char(p.bijgewerkt at time zone 'Europe/Amsterdam', 'YYYY-MM-DD') as dag,
        json_agg(json_build_object('id', s.lid_id, 'score', s.score, 'plek', s.plek) order by s.plek, s.volgorde) as spelers
-     from partijen p join partij_spelers s on s.partij_id = p.id where p.status = 'klaar' group by p.id order by p.bijgewerkt, p.id`,
+     from partijen p join partij_spelers s on s.partij_id = p.id where p.status = 'klaar' group by p.id
+     having bool_and(s.lid_id = any($1)) order by p.bijgewerkt, p.id`,
+    [ids],
   );
 }
+
+/** Wat in een kamer meetelt: alleen vanaf de start van de kamer, en alleen wat leden speelden terwijl ze lid waren. */
+export function inKamer(k: KamerInfo, rijen: DagRij[], partijen: PartijRij[]) {
+  if (!k.gestart) return { rijen: [] as DagRij[], partijen: [] as PartijRij[] };
+  const g = k.gestart;
+  return {
+    rijen: rijen.filter((r) => r.dag >= g && lidOp(k, r.lid_id, r.dag)),
+    partijen: partijen.filter((p) => p.dag >= g && p.spelers.every((s) => lidOp(k, s.id, p.dag))),
+  };
+}
+const iedereenOoit = (kamers: KamerInfo[]) => [...new Set(kamers.flatMap((k) => k.leden.map((m) => m.lid)))];
+export const ledenNu = (k: KamerInfo) => k.leden.filter((m) => m.tot === null).map((m) => ({ id: m.lid }));
 
 // ---------- Stand per spel en periode
 
@@ -134,7 +150,7 @@ function winnaars(rijen: DagRij[], partijen: PartijRij[], spel: string, van: str
 // ---------- Bekers
 
 export type Beker = {
-  id: string; lid: number; spel: string; periode: Periode; metaal: "brons" | "zilver" | "goud";
+  id: string; kamer?: number; lid: number; spel: string; periode: Periode; metaal: "brons" | "zilver" | "goud";
   van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[];
 };
 
@@ -156,36 +172,49 @@ export function bekers(rijen: DagRij[], partijen: PartijRij[], vandaag: string):
   return uit.sort((a, b) => a.tot.localeCompare(b.tot) || PERIODES.indexOf(a.periode) - PERIODES.indexOf(b.periode));
 }
 
-export async function alleBekers() {
-  const [rijen, partijen] = await Promise.all([leesDagen(), leesPartijen()]);
-  return bekers(rijen, partijen, datumSleutel());
+/** De bekers van een kamer. Hun naam begint met het nummer van de kamer, want dezelfde week kan in twee kamers een beker opleveren. */
+export function kamerBekers(k: KamerInfo, rijen: DagRij[], partijen: PartijRij[], vandaag: string): Beker[] {
+  const hier = inKamer(k, rijen, partijen);
+  return bekers(hier.rijen, hier.partijen, vandaag).map((b) => ({ ...b, id: `${k.id}:${b.id}`, kamer: k.id }));
+}
+/** Alle bekers in deze kamers, in een keer gelezen. */
+export async function bekersVan(kamers: KamerInfo[], vandaag = datumSleutel()) {
+  const ids = iedereenOoit(kamers);
+  const [rijen, partijen] = await Promise.all([leesDagen(ids), leesPartijen(ids)]);
+  return kamers.flatMap((k) => kamerBekers(k, rijen, partijen, vandaag));
 }
 
 const SPELORDE = [...DAGSPELLEN, ...DUELS].map((s) => s.id);
-/** De prijzenkast: per spel, goud eerst, de nieuwste vooraan. */
-export async function prijzenkast(lid: number) {
-  const mijn = (await alleBekers()).filter((b) => b.lid === lid);
+/** De prijzenkast in een kamer: per spel, goud eerst, de nieuwste vooraan. */
+export async function prijzenkast(lid: number, k: KamerInfo | null) {
+  const mijn = k ? (await bekersVan([k])).filter((b) => b.lid === lid) : [];
   mijn.sort((a, b) => SPELORDE.indexOf(a.spel) - SPELORDE.indexOf(b.spel) || PERIODES.indexOf(b.periode) - PERIODES.indexOf(a.periode) || b.tot.localeCompare(a.tot));
-  return { lid, bekers: mijn };
+  return { lid, kamer: k?.id ?? null, bekers: mijn };
 }
 
 /** Medaillespiegel van een jaar: goud telt eerst, dan zilver, dan brons. Een beker hoort bij het jaar waarin zijn periode eindigt. */
-export async function medailles(leden: { id: number }[]) {
+export async function medailles(k: KamerInfo | null) {
   const jaar = datumSleutel().slice(0, 4);
-  const b = (await alleBekers()).filter((x) => x.tot.startsWith(jaar));
+  const leden = k ? ledenNu(k) : [];
+  const b = (k ? await bekersVan([k]) : []).filter((x) => x.tot.startsWith(jaar));
   const rang = leden
     .map((l) => ({ id: l.id, goud: 0, zilver: 0, brons: 0, ...Object.fromEntries((["goud", "zilver", "brons"] as const).map((m) => [m, b.filter((x) => x.lid === l.id && x.metaal === m).length])) }))
     .filter((r) => r.goud + r.zilver + r.brons > 0)
     .sort((a, c) => c.goud - a.goud || c.zilver - a.zilver || c.brons - a.brons);
-  return { jaar: Number(jaar), rang };
+  return { jaar: Number(jaar), kamer: k?.id ?? null, rang };
 }
 
 /** De lopende stand van een spel in deze week, maand of dit jaar. */
-export async function klassement(spel: string, p: Periode, leden: { id: number }[]) {
+export async function klassement(spel: string, p: Periode, k: KamerInfo | null) {
   const vandaag = datumSleutel(), van = beginVan(vandaag, p), tot = eindVan(vandaag, p);
-  const dag = isDag(spel), ids = new Set(leden.map((l) => l.id));
-  const rang = (dag ? dagStand(await leesDagen(), spel, van, tot) : samenStand(await leesPartijen(), spel, van, tot)).filter((r) => ids.has(r.id));
-  return { spel, periode: p, naam: periodeNaam(van, p), soort: dag ? "dag" : "samen", vanaf: dag ? 1 : MIN_PARTIJEN, rang };
+  const dag = isDag(spel), ids = new Set(k ? ledenNu(k).map((l) => l.id) : []);
+  let rang: (DagPlek | SamenPlek)[] = [];
+  if (k) {
+    const alle = iedereenOoit([k]);
+    const hier = inKamer(k, dag ? await leesDagen(alle) : [], dag ? [] : await leesPartijen(alle));
+    rang = (dag ? dagStand(hier.rijen, spel, van, tot) : samenStand(hier.partijen, spel, van, tot)).filter((r) => ids.has(r.id));
+  }
+  return { spel, periode: p, kamer: k?.id ?? null, naam: periodeNaam(van, p), soort: dag ? "dag" : "samen", vanaf: dag ? 1 : MIN_PARTIJEN, rang };
 }
 
 export const opsomming = (n: string[]) => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} en ${n[n.length - 1]}`);
@@ -196,7 +225,7 @@ const OUD: Record<string, Periode | "dag" | "alles"> = { dag: "dag", week: "week
 export async function oudeStand(periode: string, leden: { id: number; naam: string }[]) {
   const vandaag = datumSleutel(), p = OUD[periode] ?? "week";
   const van = p === "dag" ? vandaag : p === "alles" ? "0000" : beginVan(vandaag, p);
-  const alle = await leesDagen(), rijen = alle.filter((r) => r.dag >= van);
+  const alle = await leesDagen(leden.map((l) => l.id)), rijen = alle.filter((r) => r.dag >= van);
   const rang = leden.map((l) => {
     const mijn = rijen.filter((r) => r.lid_id === l.id), r = reeksen(alle, l.id, vandaag);
     const perSpel = Object.fromEntries(DAGSPELLEN.map((s) => [s.id, mijn.filter((x) => x.spel === s.id).reduce((t, x) => t + x.punten, 0)]));
@@ -205,8 +234,8 @@ export async function oudeStand(periode: string, leden: { id: number; naam: stri
   }).sort((a, b) => b.punten - a.punten);
   return { periode: p, titel: "", rang, snelste: [], tekst: "Werk de app bij om de nieuwe stand te zien." };
 }
-export const oudeKast = async (lid: number) => ({
+export const oudeKast = async (lid: number, k: KamerInfo | null) => ({
   lid,
   trappen: [],
-  uniek: (await prijzenkast(lid)).bekers.map((b) => ({ naam: `${b.metaal === "goud" ? "Gouden" : b.metaal === "zilver" ? "Zilveren" : "Bronzen"} beker ${spelNaam(b.spel)}`, maand: b.naam, spel: b.spel })),
+  uniek: (await prijzenkast(lid, k)).bekers.map((b) => ({ naam: `${b.metaal === "goud" ? "Gouden" : b.metaal === "zilver" ? "Zilveren" : "Bronzen"} beker ${spelNaam(b.spel)}`, maand: b.naam, spel: b.spel })),
 });

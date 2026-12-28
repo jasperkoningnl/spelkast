@@ -7,16 +7,18 @@ import { Blad, Gezicht, Icoon, IcoonKnop, DoosTegel, Klein, Knop, Kop, Laden, Sc
 type Kast = { lid: number; bekers: BekerInfo[] };
 const NAAM = { brons: "Bronzen beker", zilver: "Zilveren beker", goud: "Gouden beker" };
 
-export function KastScherm({ t, id }: { t: Thuis; id: number }) {
+export function KastScherm({ t, id, kamer }: { t: Thuis; id: number; kamer?: number }) {
   const st = useStaat();
   const [k, zet] = useState<Kast | null>(null);
   const [open, zetOpen] = useState<BekerInfo | null>(null);
-  useEffect(() => { st.doe(async () => zet(await st.haal<Kast>(`prijzenkast/${id}`))); }, [id, st]);
+  const km = t.kamers.find((x) => x.id === kamer) ?? (id === t.ik.id ? st.kamer(t) : null);
+  useEffect(() => { st.doe(async () => zet(await st.haal<Kast>(`prijzenkast/${id}${km ? `?kamer=${km.id}` : ""}`))); }, [id, km, st]);
   const ik = id === t.ik.id;
   const spellen = [...t.dagspellen, ...t.duels].filter((s) => k?.bekers.some((b) => b.spel === s.id));
   const spelNaam = (s: string) => [...t.dagspellen, ...t.duels].find((x) => x.id === s)?.naam ?? s;
   return (
     <Blad titel={ik ? "Jouw prijzenkast" : `Prijzenkast van ${st.lid(id).naam}`}>{!k ? <Laden fout={null} opnieuw={() => {}} /> : <Schuif>
+      {km && t.kamers.length > 1 && <Klein stijl={{ marginTop: 4 }}>Bekers in {km.naam}</Klein>}
       {!k.bekers.length && <Klein stijl={{ marginTop: 8 }}>Nog leeg.</Klein>}
       {spellen.map((s) => {
         const hier = k.bekers.filter((b) => b.spel === s.id);

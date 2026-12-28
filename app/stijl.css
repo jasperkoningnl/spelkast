@@ -10,3 +10,4 @@ h2 { font-size: 20px; margin: 32px 0 8px; }
 .kast i { border-radius: 5px 5px 0 0; }
 li { margin: 6px 0; }
 .ok { color: #1d7a4f; font-weight: 700; } .mis { color: #b3261e; font-weight: 700; }
+.kamercode { font-size: 34px; letter-spacing: 6px; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; }

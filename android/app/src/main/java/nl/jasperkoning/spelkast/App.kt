@@ -80,7 +80,10 @@ fun App(staat: Staat) {
                         Scherm.Profiel -> ProfielScherm(staat, thuis)
                         Scherm.Favorieten -> FavorietenScherm(staat, thuis)
                         Scherm.Over -> OverScherm(staat)
-                        is Scherm.Kast -> key(s) { KastScherm(staat, thuis, s.id) }
+                        is Scherm.Kast -> key(s) { KastScherm(staat, thuis, s.id, s.kamer) }
+                        Scherm.Kamers -> KamersScherm(staat, thuis)
+                        is Scherm.Kamer -> key(s) { KamerScherm(staat, thuis, s.id) }
+                        is Scherm.Meedoen -> key(s) { MeedoenScherm(staat, s.code) }
                         is Scherm.Dag -> key(s) { DagScherm(staat, thuis, s.spel) }
                         is Scherm.Partij -> key(s) { PartijScherm(staat, thuis, s.id, s.spel) }
                         is Scherm.NieuwePartij -> NieuwePartijScherm(staat, thuis, s.spel)

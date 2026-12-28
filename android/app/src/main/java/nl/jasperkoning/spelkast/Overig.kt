@@ -128,6 +128,8 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
             Tussen(12)
             Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur); put("avatar", avatar) }.als<Thuis>(); staat.melding = "Bewaard" } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur || avatar != t.ik.avatar))
             Tussen(18)
+            Kaart(op = { staat.naar(Scherm.Kamers) }) { Text("Kamers", fontWeight = FontWeight.Bold); Klein(if (t.kamers.isEmpty()) "Start een kamer of doe mee met een uitnodiging." else t.kamers.joinToString(", ") { it.naam }) }
+            Tussen(8)
             Kaart(op = { staat.naar(Scherm.Kast(t.ik.id)) }) { Text("Jouw prijzenkast", fontWeight = FontWeight.Bold); Klein("Bekijk welke bekers je hebt en welke er nog te winnen zijn.") }
             Tussen(8)
             Kaart(op = { staat.naar(Scherm.Favorieten) }) { Text("Favorieten", fontWeight = FontWeight.Bold); Klein("Kies welke spellen bovenaan staan, en in welke volgorde.") }
@@ -157,11 +159,8 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
 
 @Composable
 private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Unit) {
-    val context = LocalContext.current
-    var naam by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
     Tussen(28)
-    Kop("Spelers", maat = 20)
+    Kop("Alle spelers van de app", maat = 20)
     Tussen(8)
     Kaart(vulling = 14.dp) {
         b.leden.forEach { l ->
@@ -175,21 +174,6 @@ private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Uni
             }
         }
     }
-    Tussen(16)
-    Text("Speler toevoegen", fontWeight = FontWeight.Bold)
-    Tussen(6)
-    Veld(naam, { naam = it.take(20) }, "Naam")
-    Tussen(8)
-    Veld(email, { email = it }, "E-mailadres", soort = KeyboardType.Email)
-    Tussen(10)
-    Knop("Voeg toe en stuur uitnodiging", {
-        staat.doe {
-            nieuw(staat.api.stuur("beheer/leden") { put("naam", naam); put("email", email) }.als<Beheer>())
-            deel(context, "Hoi ${naam.trim()}! Doe je mee met Spelkamer? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
-            naam = ""; email = ""
-            staat.ververs()
-        }
-    }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && email.contains("@"))
     Tussen(24)
     Kop("Voorraad puzzels", maat = 20)
     Tussen(8)

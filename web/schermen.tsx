@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
 import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat, nogTijd } from "./staat";
+import { KamerKaart } from "./kamers";
 import { Avatar, AVATARS, Venster, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
@@ -37,8 +38,10 @@ export function Inloggen() {
   const [verstuurd, zetVerstuurd] = useState(false);
   const [bezig, zetBezig] = useState(false);
   const [uitleg, zetUitleg] = useState(false);
+  const [uitgenodigd, zetUitgenodigd] = useState(false);
   useEffect(() => {
     zetEmail(opslag.lees("email") ?? "");
+    zetUitgenodigd(!!opslag.lees("uitnodiging"));
     zetUitleg(isApple() && !isApp());
     // Wie naar de mail wisselt en terugkomt, moet het codeveld nog zien, ook als iOS de app intussen sloot.
     if (Date.now() - Number(opslag.lees("gevraagd")) < 20 * 60000) zetVerstuurd(true);
@@ -72,6 +75,7 @@ export function Inloggen() {
           </>
         ) : !verstuurd ? (
           <>
+            {uitgenodigd && <Klein stijl={{ marginBottom: 10 }}>Je bent uitgenodigd voor een kamer. Log eerst in, daarna doe je mee.</Klein>}
             <Veld waarde={email} op={zetEmail} naam="Je e-mailadres" soort="email" autoComplete="email" klaar={vraag} />
             <Knop op={vraag} aan={!bezig && email.includes("@")}>{bezig ? "Bezig" : "Stuur mij een inlogcode"}</Knop>
           </>
@@ -121,6 +125,7 @@ export function Vandaag({ t }: { t: Thuis }) {
         <button type="button" className="kaal" aria-label="Profiel" onClick={() => st.naar({ s: "profiel" })}><Gezicht lid={t.ik} maat={42} /></button>
       </div>
       <MeldingVraag />
+      <KamerKaart t={t} />
       {st.laadfout && <p style={{ color: "var(--scrabble)" }}>{st.laadfout}</p>}
       <div style={{ height: 18 }} />
       {rijen.map((rij, k) => (
@@ -227,7 +232,9 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   const [gekozen, zet] = useState<number[]>([]);
   const [bezig, zetBezig] = useState(false);
   const d = duels.find((x) => x.id === spel)!;
-  const anderen = t.leden.filter((l) => l.actief && l.id !== t.ik.id);
+  // Alleen wie nu met je in een kamer zit.
+  const genoten = new Set(t.kamers.flatMap((k) => k.leden.map((m) => m.id)));
+  const anderen = t.leden.filter((l) => l.actief && l.id !== t.ik.id && genoten.has(l.id));
   const kies = (id: number) => {
     zet(gekozen.includes(id) ? [] : [id]); // altijd een tegen een
   };
@@ -243,7 +250,7 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
         </div>
         <Klein stijl={{ margin: "8px 0 20px" }}>{UITLEG[spel]}</Klein>
         <Kop maat={20}>Tegen wie?</Kop>
-        {!anderen.length && <Klein>Er zijn nog geen andere spelers.</Klein>}
+        {!anderen.length && <Klein>Er zit nog niemand anders in je kamers. Nodig iemand uit bij Stand, Kamer.</Klein>}
         <div className="lijst" role="radiogroup" aria-label="Tegen wie?">
           {anderen.map((l) => (
             <button type="button" key={l.id} role="radio" aria-checked={gekozen.includes(l.id)} className="keus" style={{ borderColor: gekozen.includes(l.id) ? spelKleur(spel) : undefined }} onClick={() => kies(l.id)}>
@@ -303,7 +310,6 @@ export function Profiel({ t }: { t: Thuis }) {
   const [weg, zetWeg] = useState(false);
   const [meld, zetMeld] = useState<boolean | null>(null);
   const [b, zetB] = useState<BeheerInfo | null>(null);
-  const [nieuw, zetNieuw] = useState({ naam: "", email: "" });
   const [app, zetApp] = useState(true);
   useEffect(() => {
     zetMeld(kanMelden() ? magMelden() : null);
@@ -322,28 +328,19 @@ export function Profiel({ t }: { t: Thuis }) {
         </div>
       </div>
       <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
-      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
+      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kamers" })}><b>Kamers</b><Klein>{t.kamers.length ? t.kamers.map((k) => k.naam).join(", ") : "Start een kamer of doe mee met een uitnodiging."}</Klein></Kaart>
+      <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "favorieten" })}><b>Favorieten</b><Klein>Kies welke spellen bovenaan staan, en in welke volgorde.</Klein></Kaart>
       {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet Spelkamer op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
       {meld === false && app && <Kaart stijl={{ marginTop: 18 }} op={() => st.doe(async () => {
         if (await meldAan(st).catch((e: Los) => { if (e?.status) throw e; return false; })) { zetMeld(true); st.zeg("Meldingen staan aan"); } else st.zeg("Zet meldingen eerst aan bij de instellingen van je telefoon");
       })}><b>Meldingen staan uit</b><Klein>Tik om ze aan te zetten. Dan hoor je het als je aan de beurt bent.</Klein></Kaart>}
       {b && <>
-        <Kop maat={20} stijl={{ margin: "28px 0 8px" }}>Spelers</Kop>
+        <Kop maat={20} stijl={{ margin: "28px 0 8px" }}>Alle spelers van de app</Kop>
         <Kaart stijl={{ padding: 14 }}>{b.leden.map((l) => (
           <div key={l.id} className="rij midden regel"><Gezicht lid={l} maat={32} /><div style={{ flex: 1, minWidth: 0, opacity: l.actief ? 1 : 0.6 }}><b>{l.naam}</b><Klein stijl={{ overflowWrap: "anywhere" }}>{l.email}{!l.actief && ", uitgezet"}</Klein></div>
             {l.id !== t.ik.id && <button type="button" className="pil" onClick={() => st.doe(async () => zetB(await st.stuur(`beheer/leden/${l.id}`, { actief: !l.actief })))}>{l.actief ? "Zet uit" : "Zet aan"}</button>}</div>))}
         </Kaart>
-        <Kop maat={20} stijl={{ margin: "22px 0 8px" }}>Iemand uitnodigen</Kop>
-        <Veld waarde={nieuw.naam} op={(n) => zetNieuw({ ...nieuw, naam: n })} naam="Naam" maxLength={20} />
-        <Veld waarde={nieuw.email} op={(e) => zetNieuw({ ...nieuw, email: e })} naam="E-mailadres" soort="email" autoComplete="off" />
-        <Knop aan={!!nieuw.naam.trim() && nieuw.email.includes("@")} op={() => st.doe(async () => {
-          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met Spelkamer? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
-          zetB(await st.stuur("beheer/leden", nieuw));
-          zetNieuw({ naam: "", email: "" });
-          await deel(st, tekst);
-          await st.ververs();
-        })}>Voeg toe en stuur uitnodiging</Knop>
         <Kop maat={20} stijl={{ margin: "24px 0 8px" }}>Voorraad puzzels</Kop>
         <Kaart stijl={{ padding: 14 }}>{b.voorraad.map((v) => <div key={v.spel} className="rij regel"><span style={{ flex: 1 }}>{v.naam}</span><b>nog {v.over} van {v.totaal}</b></div>)}<Klein stijl={{ marginTop: 6 }}>Is een voorraad op, dan komen de oudste puzzels terug.</Klein></Kaart>
       </>}

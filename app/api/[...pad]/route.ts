@@ -9,7 +9,8 @@ import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, 
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
-import { bekers, klassement, leesDagen, leesPartijen, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
+import { bekersVan, klassement, leesDagen, ledenNu, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
+import { bekijkCode, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, startKamer, uitAlleKamers, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
 
@@ -36,25 +37,30 @@ const opVolgorde = <T extends { id: string }>(l: T[], eerst: string[]) => [...ee
 
 async function thuis(lid: Lid) {
   const dag = datumSleutel();
-  const [leden, alle, open, partijen, afgelopen] = await Promise.all([
+  const kamers = await kamersVan(lid.id);
+  const wij = genoten(kamers, lid.id);
+  const [leden, alle, open, partijen, bekerLijst] = await Promise.all([
     ledenLijst(),
-    leesDagen(),
+    leesDagen([...wij]),
     sql("select spel from dagspellen where lid_id = $1 and dag = $2 and not klaar", [lid.id, dag]),
     mijnPartijen(lid.id),
-    leesPartijen(),
+    bekersVan(kamers, dag),
   ]);
+  // Je ziet de spelers uit je kamers, en wie verder nog in je partijen zit.
+  const zichtbaar = new Set([...wij, ...partijen.flatMap((p) => p.spelers.map((s) => s.id))]);
   const vandaag = alle.filter((r) => r.dag === dag);
   const favorieten = { dag: orde(DAGSPELLEN, lid.favorieten?.dag), samen: orde(DUELS, lid.favorieten?.samen) };
   const r = reeksen(alle, lid.id, dag);
   return {
     ik: { id: lid.id, naam: lid.naam, kleur: lid.kleur, avatar: lid.avatar, beheerder: lid.beheerder, email: lid.email },
-    leden: leden.map(publiek),
+    leden: leden.filter((l) => zichtbaar.has(l.id)).map(publiek),
+    kamers: kamersVoorApp(kamers, lid.id),
     dag,
     reeks: r.samen.nu,
     besteReeks: r.samen.beste,
     favorieten,
     // Bekers die nog niet in de kast zijn gezet; de app laat ze een voor een zien.
-    nieuweBekers: bekers(alle, afgelopen, dag).filter((b) => b.lid === lid.id && !(lid.gezien ?? []).includes(b.id)),
+    nieuweBekers: bekerLijst.filter((b) => b.lid === lid.id && !(lid.gezien ?? []).includes(b.id)),
     dagspellen: opVolgorde(DAGSPELLEN, favorieten.dag).map((s) => {
       const mijn = vandaag.find((x) => x.spel === s.id && x.lid_id === lid.id);
       return {
@@ -149,15 +155,44 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "GET meldingen":
       return { meldingen: await meldingenVoor(lid), app: APP };
     case "GET medailles":
-      return medailles((await ledenLijst()).filter((x) => x.actief));
+      return medailles(kies(await kamersVan(lid.id), url.searchParams.get("kamer")));
     case "GET klassement": {
       const spel = url.searchParams.get("spel") ?? "";
       const p = url.searchParams.get("periode") as Periode;
       if (![...DAGSPELLEN, ...DUELS].some((s) => s.id === spel)) throw new Spelfout("Dit spel bestaat niet.", 404);
-      return klassement(spel, PERIODES.includes(p) ? p : "week", (await ledenLijst()).filter((x) => x.actief));
+      return klassement(spel, PERIODES.includes(p) ? p : "week", kies(await kamersVan(lid.id), url.searchParams.get("kamer")));
     }
-    case "GET prijzenkast/#":
-      return prijzenkast(nr);
+    case "GET prijzenkast/#": {
+      // Alleen de kast van iemand uit dezelfde kamer.
+      const kamers = await kamersVan(lid.id);
+      const gevraagd = url.searchParams.get("kamer");
+      const k = gevraagd ? kies(kamers, gevraagd) : (kamers.find((x) => x.leden.some((m) => m.lid === nr && m.tot === null)) ?? null);
+      if (nr !== lid.id && !k?.leden.some((m) => m.lid === nr && m.tot === null)) throw new Spelfout("Deze speler zit niet in je kamer.", 404);
+      return prijzenkast(nr, k);
+    }
+    case "POST kamers":
+      await startKamer(lid.id, l.naam);
+      return thuis(lid);
+    case "GET kamers/code":
+      return bekijkCode(lid.id, url.searchParams.get("code"));
+    case "POST kamers/meedoen":
+      await doeMee(lid.id, l.code);
+      return thuis(lid);
+    case "POST kamers/#/naam":
+      await hernoem(lid.id, nr, l.naam);
+      return thuis(lid);
+    case "POST kamers/#/code":
+      await vernieuwCode(lid.id, nr);
+      return thuis(lid);
+    case "POST kamers/#/verlaat":
+      await verlaat(lid.id, nr);
+      return thuis(lid);
+    case "POST kamers/#/leden/#/beheerder":
+      await maakBeheerder(lid.id, nr, Number(pad[3]));
+      return thuis(lid);
+    case "POST kamers/#/leden/#/weg":
+      await verwijder(lid.id, nr, Number(pad[3]));
+      return thuis(lid);
     case "POST bekers/gezien": {
       const ids = (Array.isArray(l.ids) ? l.ids : []).map(String).slice(0, 200);
       await sql("update leden set gezien = (select coalesce(jsonb_agg(distinct x), '[]') from jsonb_array_elements_text(gezien || $2::jsonb) x) where id = $1", [lid.id, JSON.stringify(ids)]);
@@ -165,11 +200,14 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     }
     // Voor oudere apps
     case "GET stand":
-      return oudeStand(url.searchParams.get("periode") ?? "week", (await ledenLijst()).filter((x) => x.actief));
+    {
+      const k = kies(await kamersVan(lid.id), null), ids = new Set(k ? ledenNu(k).map((x) => x.id) : [lid.id]);
+      return oudeStand(url.searchParams.get("periode") ?? "week", (await ledenLijst()).filter((x) => x.actief && ids.has(x.id)));
+    }
     case "GET ranglijst":
       return { spel: url.searchParams.get("spel") ?? "partijen", soort: DAGSPELLEN.some((s) => s.id === url.searchParams.get("spel")) ? "puzzel" : "rating", vanaf: 1, rang: [] };
     case "GET kast/#":
-      return oudeKast(nr);
+      return oudeKast(nr, kies(await kamersVan(nr), null));
     case "POST favorieten": {
       const lijst = (x: unknown, alle: { id: string }[]) => orde(alle, Array.isArray(x) ? [...new Set(x.map(String))] : []);
       const favorieten = { dag: lijst(l.dag, DAGSPELLEN), samen: lijst(l.samen, DUELS) };
@@ -238,6 +276,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
         [lid.id],
       );
       for (const t of ["sessies", "inlogcodes", "webpush", "verstuurd", "stemmen", "suggesties"]) await sql(`delete from ${t} where lid_id = $1`, [lid.id]);
+      await uitAlleKamers(lid.id);
       return { ok: true };
     }
     case "POST uitloggen":

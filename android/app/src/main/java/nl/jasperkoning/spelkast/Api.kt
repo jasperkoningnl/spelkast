@@ -70,7 +70,11 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class Thuis(
     val ik: Ik, val leden: List<Lid>, val dag: String, val reeks: Int, val besteReeks: Int,
     val dagspellen: List<DagInfo>, val duels: List<DuelInfo>, val partijen: List<PartijInfo>, val app: AppVersie, val favorieten: Favorieten = Favorieten(), val nieuweBekers: List<BekerInfo> = emptyList(),
+    val kamers: List<KamerApp> = emptyList(),
 )
+@Serializable data class KamerLid(val id: Int, val beheerder: Boolean = false)
+@Serializable data class KamerApp(val id: Int, val naam: String, val gestart: Boolean, val ikBeheer: Boolean = false, val code: String? = null, val leden: List<KamerLid> = emptyList(), val max: Int = 50, val min: Int = 3)
+@Serializable data class CodeInfo(val id: Int, val naam: String, val aantal: Int, val vol: Boolean, val alLid: Boolean)
 
 @Serializable data class DagStand(
     val dag: String, val puzzel: JsonObject, val zetten: List<JsonElement>, val klaar: Boolean, val gewonnen: Boolean,
@@ -85,9 +89,9 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
     val naam: String, val waarde: Double, val eenheid: String, val met: List<Int> = emptyList(),
 )
 @Serializable data class MedailleRij(val id: Int, val goud: Int = 0, val zilver: Int = 0, val brons: Int = 0)
-@Serializable data class Medailles(val jaar: Int, val rang: List<MedailleRij>)
+@Serializable data class Medailles(val jaar: Int, val rang: List<MedailleRij>, val kamer: Int? = null)
 @Serializable data class KlassPlek(val id: Int, val punten: Double, val reeks: Int = 0, val keer: Int = 0, val gewonnen: Int = 0, val gelijk: Int = 0, val verloren: Int = 0)
-@Serializable data class Klassement(val spel: String, val periode: String, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>)
+@Serializable data class Klassement(val spel: String, val periode: String, val kamer: Int? = null, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>)
 @Serializable data class Prijzenkast(val lid: Int, val bekers: List<BekerInfo>)
 
 @Serializable data class Suggestie(val id: Int, val lid: Int, val tekst: String, val soort: String = "overig", val status: String, val stemmen: Int, val ikStem: Boolean)

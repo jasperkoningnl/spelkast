@@ -51,7 +51,10 @@ sealed interface Scherm {
     data object Profiel : Scherm
     data object Favorieten : Scherm
     data object Over : Scherm
-    data class Kast(val id: Int) : Scherm
+    data class Kast(val id: Int, val kamer: Int? = null) : Scherm
+    data object Kamers : Scherm
+    data class Kamer(val id: Int) : Scherm
+    data class Meedoen(val code: String) : Scherm
     data class Dag(val spel: String) : Scherm
     data class Partij(val id: Int, val spel: String) : Scherm
     data class NieuwePartij(val spel: String?) : Scherm
@@ -72,6 +75,22 @@ class Staat(val api: Api, val opslag: Opslag, private val scope: CoroutineScope)
 
     fun lid(id: Int): Lid = thuis?.leden?.find { it.id == id } ?: Lid(id, "?", 0)
 
+    // De kamer die je bij Stand bekijkt: de laatst gekozen, of anders de eerste.
+    private var kamerKeuze by mutableStateOf(opslag.lees("kamer")?.toIntOrNull())
+    fun kamer(t: Thuis): KamerApp? = t.kamers.find { it.id == kamerKeuze } ?: t.kamers.firstOrNull()
+    fun kiesKamer(id: Int) { kamerKeuze = id; opslag.bewaar("kamer", "$id") }
+
+    /** Een uitnodiging uit een link. Wie nog niet is ingelogd, ziet hem na het inloggen. */
+    fun uitnodiging(code: String) {
+        if (ingelogd && thuis != null) naar(Scherm.Meedoen(code)) else opslag.bewaar("uitnodiging", code)
+    }
+    private fun pakUitnodiging() {
+        val c = opslag.lees("uitnodiging") ?: return
+        if (thuis == null) return
+        opslag.bewaar("uitnodiging", null)
+        tab(Scherm.Vandaag); naar(Scherm.Meedoen(c))
+    }
+
     /** Voert werk uit en toont een fout als melding onderin. */
     fun doe(werk: suspend () -> Unit) = scope.launch {
         try { werk() } catch (e: ApiFout) { fout(e) }
@@ -85,6 +104,7 @@ class Staat(val api: Api, val opslag: Opslag, private val scope: CoroutineScope)
         try {
             thuis = api.haal("thuis").als<Thuis>()
             laadfout = null
+            pakUitnodiging()
         } catch (e: ApiFout) {
             if (e.status == 401) uit() else laadfout = e.message
         } catch (e: CancellationException) {

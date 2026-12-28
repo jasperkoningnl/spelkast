@@ -156,7 +156,9 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
     var gekozen by remember { mutableStateOf(setOf<Int>()) }
     var bezig by remember { mutableStateOf(false) }
     val d = duels.first { it.id == spel }
-    val anderen = t.leden.filter { it.actief && it.id != t.ik.id }
+    // Alleen wie nu met je in een kamer zit.
+    val genoten = t.kamers.flatMap { k -> k.leden.map { it.id } }.toSet()
+    val anderen = t.leden.filter { it.actief && it.id != t.ik.id && it.id in genoten }
     Blad(staat, "Nieuwe partij") {
         Schuif(Modifier.weight(1f)) {
             duels.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
@@ -176,7 +178,7 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
             Klein(Spelregister.duelUitleg(spel))
             Tussen(20)
             Kop("Tegen wie?", maat = 20)
-            if (anderen.isEmpty()) Klein("Er zijn nog geen andere spelers." + if (t.ik.beheerder) " Nodig ze uit bij je profiel." else "")
+            if (anderen.isEmpty()) Klein("Er zit nog niemand anders in je kamers. Nodig iemand uit bij Stand, Kamer.")
             anderen.forEach { l ->
                 val aan = l.id in gekozen
                 Tussen(8)

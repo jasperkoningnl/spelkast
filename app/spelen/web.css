@@ -164,3 +164,4 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .vloot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 12px 0 14px; } .vloot span { display: flex; gap: 2px; } .vloot i { width: 11px; height: 11px; border-radius: 3px; background: var(--boot); } .vloot .weg i { background: var(--scrabble); opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .sk *, .sk *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
 .sk button.weglink { display: block; margin: 18px auto 0; color: var(--scrabble); font-weight: 600; text-decoration: underline; }
+.sk .kamercode { font-family: Kop, sans-serif; font-size: 32px; letter-spacing: 6px; font-weight: 800; margin: 10px 0 2px; text-align: center; }

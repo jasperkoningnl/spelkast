@@ -7,6 +7,10 @@ await fetch(`${B}/api/inlog/vraag`, { method: "POST", body: JSON.stringify({ ema
 await c.query("truncate leden, puzzels, partijen, suggesties restart identity cascade");
 const n = [["Sam", "sam@test.nl", 0, true], ["Noor", "noor@test.nl", 1, false], ["Daan", "daan@test.nl", 4, false], ["Lotte", "lotte@test.nl", 3, false], ["Eva", "eva@test.nl", 6, false], ["Fien", "fien@test.nl", 5, false]];
 for (const r of n) await c.query("insert into leden (naam,email,kleur,beheerder) values ($1,$2,$3,$4)", r);
+// De familie zit in de Koninklijke Loge, zoals na de overstap naar kamers.
+await c.query("truncate kamers restart identity cascade");
+await c.query("insert into kamers (naam, code, door, gestart) values ('Koninklijke Loge', 'LOGE23', null, '2000-01-01')");
+for (let id = 1; id <= 6; id++) await c.query("insert into kamerleden (kamer_id, lid_id, sinds, beheerder) values (1, $1, '2000-01-01', $2)", [id, id === 1]);
 const dag = (k) => new Date(Date.now() - k * 86400000).toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
 let z = 7;
 const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;

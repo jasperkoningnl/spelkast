@@ -6,11 +6,12 @@ export type DagUitslag = { lid: number; punten: number; bonus: number; score: nu
 export type DagInfo = { id: string; naam: string; status: "open" | "bezig" | "klaar"; reeks: number; gespeeld: number[]; uitslagen: DagUitslag[] };
 export type DuelInfo = { id: string; naam: string; min: number; max: number };
 export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; tot: number | null }[]; verlopen: number[]; uitdaging: boolean };
+export type KamerApp = { id: number; naam: string; gestart: boolean; ikBeheer: boolean; code: string | null; leden: { id: number; beheerder: boolean }[]; max: number; min: number };
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
-  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[]; nieuweBekers: Beker[];
+  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[]; nieuweBekers: Beker[]; kamers: KamerApp[];
 };
-export type Beker = { id: string; lid: number; spel: string; periode: "week" | "maand" | "jaar"; metaal: "brons" | "zilver" | "goud"; van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[] };
+export type Beker = { id: string; kamer?: number; lid: number; spel: string; periode: "week" | "maand" | "jaar"; metaal: "brons" | "zilver" | "goud"; van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Los = any;
 export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number };
@@ -18,7 +19,10 @@ export type Partij = { id: number; spel: string; versie: number; klaar: boolean;
 
 export type Scherm =
   | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" | "favorieten" | "over" }
-  | { s: "kast"; id: number }
+  | { s: "kast"; id: number; kamer?: number }
+  | { s: "kamers" }
+  | { s: "kamer"; id: number }
+  | { s: "meedoen"; code: string }
   | { s: "dag"; spel: string }
   | { s: "partij"; id: number; spel: string }
   | { s: "nieuw"; spel?: string };
@@ -110,6 +114,27 @@ export class Staat {
     else if (this.pad.length > 1) this.zetPad(this.pad.slice(0, -1), false);
   }
 
+  /** De kamer die je bij Stand bekijkt: de laatst gekozen, of anders de eerste. */
+  kamer(t: Thuis): KamerApp | null {
+    const id = Number(lees("kamer"));
+    return t.kamers.find((k) => k.id === id) ?? t.kamers[0] ?? null;
+  }
+  kiesKamer(id: number) {
+    bewaar("kamer", String(id));
+    this.meld();
+  }
+  /** Een uitnodiging uit een link: na het inloggen meteen laten zien. */
+  bewaarUitnodiging(code: string) {
+    bewaar("uitnodiging", code);
+  }
+  pakUitnodiging() {
+    const c = lees("uitnodiging");
+    if (c && this.thuis) {
+      bewaar("uitnodiging", null);
+      this.zetPad([VANDAAG, { s: "meedoen", code: c }], false);
+    }
+  }
+
   lid(id: number): Lid {
     return this.thuis?.leden.find((l) => l.id === id) ?? { id, naam: "?", kleur: 0, actief: false };
   }
@@ -166,6 +191,7 @@ export class Staat {
     bewaar("token", token);
     this.zetPad([VANDAAG], false);
     await this.ververs();
+    this.pakUitnodiging();
   }
   uit() {
     this.token = this.thuis = null;

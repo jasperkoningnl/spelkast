@@ -19,12 +19,22 @@ assert.equal((await roep("POST", "inlog/code", null, { email: "sam@test.nl", cod
 const A = (await ok("POST", "inlog/code", null, { email: "sam@test.nl", code: a.code })).token;
 assert.equal((await roep("POST", "inlog/link", null, { t: a.link })).s, 401, "code en link samen eenmalig");
 assert.equal((await roep("GET", "thuis")).s, 401);
+// Sam start een kamer; wie de code heeft, doet mee.
+assert.deepEqual((await ok("GET", "thuis", A)).kamers, [], "nog in geen kamer");
+const K = (await ok("POST", "kamers", A, { naam: "Testkamer" })).kamers[0];
+assert.deepEqual([K.naam, K.ikBeheer, K.gestart, K.code.length], ["Testkamer", true, false, 6]);
+assert.equal((await roep("POST", "kamers", A, { naam: "Nog een" })).s, 400, "een kamer per dag");
 const v = await login("piet.de.boer@test.nl");
 assert.equal((await ok("GET", "thuis", A)).leden.length, 1, "nog geen speler zonder inloggen");
 const V = (await ok("POST", "inlog/code", null, { email: "piet.de.boer@test.nl", code: v.code })).token;
 const piet = (await ok("GET", "thuis", V)).ik;
 assert.deepEqual([piet.naam, piet.beheerder], ["Piet", false]);
-assert.equal((await ok("GET", "thuis", A)).leden.length, 2, "na inloggen wel");
+assert.equal((await ok("GET", "thuis", A)).leden.length, 1, "zonder kamer zie je elkaar niet");
+assert.equal((await roep("POST", "kamers/meedoen", V, { code: "ZZZZZZ" })).s, 404, "verkeerde code");
+assert.deepEqual((await ok("GET", `kamers/code?code=spelkamer.eu/k/${K.code.toLowerCase()}`, V)).naam, "Testkamer", "link of code, hoofdletters maken niet uit");
+const pk = (await ok("POST", "kamers/meedoen", V, { code: K.code })).kamers[0];
+assert.deepEqual([pk.ikBeheer, pk.code, pk.leden.length], [false, null, 2], "alleen de beheerder ziet de code");
+assert.equal((await ok("GET", "thuis", A)).leden.length, 2, "in dezelfde kamer wel");
 await ok("POST", `beheer/leden/${piet.id}`, A, { actief: false });
 assert.equal((await roep("GET", "thuis", V)).s, 401, "uitgezet is eruit");
 await ok("POST", "inlog/vraag", null, { email: "piet.de.boer@test.nl" });
@@ -35,6 +45,8 @@ assert.equal(rem, 429, "rem op nieuwe adressen");
 for (const [n, e] of [["Noor", "noor@test.nl"], ["Daan", "daan@test.nl"], ["Lotte", "lotte@test.nl"]]) await ok("POST", "beheer/leden", A, { naam: n, email: e });
 const H = (await ok("POST", "inlog/link", null, { t: (await login("noor@test.nl")).link })).token;
 const M = (await ok("POST", "inlog/link", null, { t: (await login("daan@test.nl")).link })).token;
+assert.equal((await ok("POST", "kamers/meedoen", H, { code: K.code })).kamers[0].gestart, false, "uitgezette Piet telt niet mee");
+assert.equal((await ok("POST", "kamers/meedoen", M, { code: K.code })).kamers[0].gestart, true, "vanaf drie spelers begint de stand");
 assert.equal((await roep("GET", "beheer", H)).s, 403);
 
 for (const [t, wacht] of [[A, 0], [H, 1100]]) {
@@ -189,9 +201,10 @@ assert.equal((await ok("GET", "suggesties", A)).suggesties[0].stemmen, 1);
   assert.deepEqual(Object.fromEntries(sp), { [wieA]: 72, [ids.Noor]: 22 }); await c.end(); }
 // Bekers: een afgelopen week met twee spelers
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  await c.query("update kamers set gestart = '2000-01-01'"); await c.query("update kamerleden set sinds = '2000-01-01'");
   for (const [lid, punten] of [[wieA, 90], [ids.Noor, 70]]) await c.query("insert into dagspellen (lid_id, spel, dag, klaar, gewonnen, punten, ms, zetten) values ($1, 'woordle', '2026-11-03', true, true, $2, 60000, '[]') on conflict do nothing", [lid, punten]);
   await c.end(); }
-const nb = (await ok("GET", "thuis", A)).nieuweBekers; assert.deepEqual(nb.map((b) => [b.id, b.metaal, b.naam, b.waarde]), [["week:woordle:2026-11-02", "brons", "2 nov t/m 8 nov", 90], ["maand:woordle:2026-11-01", "zilver", "november 2026", 90]]);
+const nb = (await ok("GET", "thuis", A)).nieuweBekers; assert.deepEqual(nb.map((b) => [b.id, b.metaal, b.naam, b.waarde]), [[`${K.id}:week:woordle:2026-11-02`, "brons", "2 nov t/m 8 nov", 90], [`${K.id}:maand:woordle:2026-11-01`, "zilver", "november 2026", 90]]);
 assert.deepEqual((await ok("GET", "thuis", H)).nieuweBekers, []);
 await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] }); await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] });
 assert.deepEqual((await ok("GET", "thuis", A)).nieuweBekers.map((b) => b.id), [nb[1].id]);
@@ -199,6 +212,52 @@ assert.deepEqual((await ok("GET", `prijzenkast/${wieA}`, H)).bekers.map((b) => b
 assert.equal((await ok("GET", "medailles", A)).rang.find((x) => x.id === wieA).zilver, 1);
 const st = await ok("GET", "stand?periode=week", A);
 assert(st.rang.length > 0);
+// Kamers: een tweede kamer, grenzen, beheerders en vertrekken
+{ const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  await c.query("update kamers set gemaakt = now() - interval '2 days'");
+  const K2 = (await ok("POST", "kamers", H, { naam: "Tweede kamer" })).kamers.find((k) => k.naam === "Tweede kamer");
+  await ok("POST", "kamers/meedoen", A, { code: K2.code });
+  const twee = (await ok("GET", "thuis", A)).kamers; assert.deepEqual(twee.map((k) => [k.naam, k.ikBeheer]), [["Testkamer", true], ["Tweede kamer", false]]);
+  assert.equal((await roep("GET", `klassement?spel=woordle&periode=week&kamer=${K2.id}`, M)).s, 404, "geen lid, geen stand");
+  assert.deepEqual((await ok("GET", `klassement?spel=woordle&periode=week&kamer=${K2.id}`, A)).rang, [], "nog niet begonnen");
+  assert.deepEqual((await ok("GET", `medailles?kamer=${K2.id}`, A)).rang, [], "de oude bekers horen bij de andere kamer");
+  assert.equal((await roep("POST", "partijen", M, { spel: "schaken", spelers: [ids.Noor] })).s, 200, "samen in Testkamer");
+  await c.query("delete from inlogcodes where lid_id in (select id from leden where not bevestigd)");
+  // Buitenstaander uitdagen kan niet
+  const x = await login("buiten@test.nl"); const X = (await ok("POST", "inlog/code", null, { email: "buiten@test.nl", code: x.code })).token; const xid = (await ok("GET", "thuis", X)).ik.id;
+  assert.equal((await roep("POST", "partijen", A, { spel: "schaken", spelers: [xid] })).s, 400, "niet in een kamer");
+  assert.equal((await roep("GET", `prijzenkast/${xid}`, A)).s, 404, "geen kast van vreemden");
+  // Nieuwe code: de oude werkt niet meer
+  const oud = K.code, nieuw = (await ok("POST", `kamers/${K.id}/code`, A)).kamers.find((k) => k.id === K.id).code;
+  assert.notEqual(oud, nieuw); assert.equal((await roep("POST", "kamers/meedoen", X, { code: oud })).s, 404);
+  assert.equal((await roep("POST", `kamers/${K.id}/code`, H)).s, 403, "alleen de beheerder");
+  // Beheerder vertrekt pas als er een andere beheerder is
+  assert.equal((await roep("POST", `kamers/${K.id}/verlaat`, A)).s, 400);
+  await ok("POST", `kamers/${K.id}/leden/${ids.Daan}/beheerder`, A);
+  assert.equal((await ok("GET", "thuis", M)).kamers[0].code, nieuw, "nieuwe beheerder ziet de code");
+  await ok("POST", `kamers/${K.id}/naam`, M, { naam: "Kamer van Daan" });
+  assert.equal((await roep("POST", `kamers/${K.id}/naam`, M, { naam: "K4nk3rkamer" })).s, 400);
+  // Verwijderen: Noor is weg uit de kamer, haar oude bekers blijven in de stand
+  await ok("POST", `kamers/${K.id}/leden/${ids.Noor}/weg`, M);
+  assert(!(await ok("GET", "thuis", A)).kamers.find((k) => k.id === K.id).leden.some((l) => l.id === ids.Noor));
+  assert.equal((await roep("POST", `kamers/${K.id}/leden/${ids.Daan}/weg`, H)).s, 403);
+  // Vol: 50 spelers
+  for (let i = 0; i < 48; i++) { const r = await c.query("insert into leden (naam, email) values ($1, $2) returning id", [`Vul${i}`, `vul${i}@test.nl`]); await c.query("insert into kamerleden (kamer_id, lid_id, sinds) values ($1, $2, '2026-12-01')", [K.id, r.rows[0].id]); }
+  assert.match((await roep("POST", "kamers/meedoen", X, { code: nieuw })).j.fout, /vol/);
+  // Hooguit drie zelf gestarte kamers, een per dag
+  for (let i = 0; i < 2; i++) { await c.query("update kamers set gemaakt = now() - interval '2 days'"); await ok("POST", "kamers", X, { naam: `Kamer ${i}` }); }
+  await c.query("update kamers set gemaakt = now() - interval '2 days'"); await ok("POST", "kamers", X, { naam: "Kamer 3" });
+  await c.query("update kamers set gemaakt = now() - interval '2 days'"); assert.match((await roep("POST", "kamers", X, { naam: "Kamer 4" })).j.fout, /hooguit 3/);
+  // Te vaak een verkeerde code
+  let s429 = 0; for (let i = 0; i < 12; i++) s429 = (await roep("POST", "kamers/meedoen", X, { code: `QQQQ${i}` })).s; assert.equal(s429, 429);
+  // Wie zijn account verwijdert als enige beheerder, laat de kamer niet zonder beheerder achter
+  await c.query("update kamers set gemaakt = now() - interval '2 days'");
+  const y = await login("y@test.nl"), Y = (await ok("POST", "inlog/code", null, { email: "y@test.nl", code: y.code })).token;
+  const ky = (await ok("POST", "kamers", Y, { naam: "Kamer van Y" })).kamers[0];
+  await ok("POST", "kamers/meedoen", A, { code: ky.code });
+  await ok("POST", "account/verwijder", Y, { zeker: true });
+  assert((await ok("GET", "thuis", A)).kamers.find((k) => k.id === ky.id).ikBeheer, "het langst zittende lid wordt beheerder");
+  await c.end(); }
 // Namen, ideeën, het nieuwe bord van Woordbouwer en account verwijderen
 assert.equal((await roep("POST", "profiel", H, { naam: "K4nk3r", kleur: 1 })).s, 400);
 assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 })).s, 400);

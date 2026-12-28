@@ -76,13 +76,21 @@ fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     var periode by remember { mutableStateOf("week") }
     var m by remember { mutableStateOf<Medailles?>(null) }
     var k by remember { mutableStateOf<Klassement?>(null) }
-    LaunchedEffect(t) { try { m = staat.api.haal("medailles").als<Medailles>() } catch (e: ApiFout) { staat.fout(e) } }
-    LaunchedEffect(spel, periode, t) { try { k = staat.api.haal("klassement?spel=$spel&periode=$periode").als<Klassement>() } catch (e: ApiFout) { staat.fout(e) } }
+    val kamer = staat.kamer(t)
+    val kid = kamer?.takeIf { it.gestart }?.id
+    LaunchedEffect(t, kid) { if (kid != null) try { m = staat.api.haal("medailles?kamer=$kid").als<Medailles>() } catch (e: ApiFout) { staat.fout(e) } }
+    LaunchedEffect(spel, periode, t, kid) { if (kid != null) try { k = staat.api.haal("klassement?spel=$spel&periode=$periode&kamer=$kid").als<Klassement>() } catch (e: ApiFout) { staat.fout(e) } }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Kop("Stand", Modifier.weight(1f), 30)
-        Pilknop("Mijn prijzenkast") { staat.naar(Scherm.Kast(t.ik.id)) }
+        Column(Modifier.weight(1f)) {
+            Kop("Stand", maat = 30)
+            if (kamer != null && t.kamers.size < 2) Klein(kamer.naam)
+        }
+        if (kamer != null) Pilknop("Kamer") { staat.naar(Scherm.Kamer(kamer.id)) }
+        if (kid != null) { Box(Modifier.width(6.dp)); Pilknop("Prijzenkast") { staat.naar(Scherm.Kast(t.ik.id, kid)) } }
     }
-    m?.let { med ->
+    KamerKeuze(staat, t)
+    if (kid == null) { GeenStand(staat, kamer); return@Schuif }
+    m?.takeIf { it.kamer == kid }?.let { med ->
         Tussen(16)
         Kop("Bekers ${med.jaar}", maat = 20)
         Tussen(8)
@@ -90,7 +98,7 @@ fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
         else Kaart(vulling = 6.dp) {
             med.rang.forEachIndexed { i, r ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { staat.naar(Scherm.Kast(r.id)) }.padding(horizontal = 8.dp, vertical = 7.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { staat.naar(Scherm.Kast(r.id, kid)) }.padding(horizontal = 8.dp, vertical = 7.dp)
                         .clearAndSetSemantics { contentDescription = "${i + 1}, ${staat.lid(r.id).naam}: ${r.goud} goud, ${r.zilver} zilver, ${r.brons} brons" },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -125,7 +133,7 @@ fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     }
     Tussen(12)
     Keuze(listOf("week" to "Week", "maand" to "Maand", "jaar" to "Jaar"), periode) { periode = it }
-    val l = k?.takeIf { it.spel == spel && it.periode == periode } ?: return@Schuif
+    val l = k?.takeIf { it.spel == spel && it.periode == periode && it.kamer == kid } ?: return@Schuif
     Klein(l.naam, Modifier.padding(top = 10.dp, bottom = 8.dp))
     if (l.rang.isEmpty()) Klein("Nog niet gespeeld.")
     l.rang.forEach { r ->

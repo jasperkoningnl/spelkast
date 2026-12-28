@@ -73,6 +73,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
                 Klein("${t.app.nieuw}. Tik om te downloaden en open daarna het bestand.")
             }
         }
+        KamerKaart(staat, t)
         if (staat.laadfout != null) { Tussen(12); Klein(staat.laadfout!!, kleur = spelKleur("scrabble")) }
         Tussen(18)
 

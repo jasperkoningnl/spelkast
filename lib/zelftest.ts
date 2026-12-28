@@ -1,6 +1,6 @@
 import type { Controle } from "./controle";
 import { fase, momenten, urenOver } from "./termijn";
-import { type Beker, bekers, dagStand, reeks, samenStand } from "./stand";
+import { type Beker, bekers, dagStand, kamerBekers, reeks, samenStand } from "./stand";
 import { verdeel } from "./partij";
 import { berekenLeg, N, scrabble, ScrabbleStand, STENEN, Tegel, vakSoort } from "./spellen/scrabble";
 import { beoordeel } from "./spellen/woordle";
@@ -153,6 +153,14 @@ export function testSpellen(): Controle[] {
   is("Samenspel: meeste overwinningen", wk(bekers([], [pot(1, 1, 2), pot(2, 1, 3), pot(3, 2, 3)], "2027-01-11")).map((x) => [x[0], x[3]]), [[1, 2]]);
   is("Minstens twee partijen", bekers([], [pot(1, 1, 2)], "2027-01-11"), []);
   is("Remise telt half, onderling beslist", wk(bekers([], [pot(1, 1, 2, 1), pot(2, 1, 3), pot(3, 2, 3), pot(4, 2, 1, 2)], "2027-01-11")).map((x) => x[0]), [2]);
+  // Kamers: wie later komt of weggaat, verandert de oude stand niet; voor de start telt niets.
+  const kmr = (gestart: string | null, leden: [number, string, string | null][]) => ({ id: 7, naam: "Test", code: "", gestart, leden: leden.map(([lid, sinds, tot]) => ({ lid, sinds, tot, beheerder: false })) });
+  const drie = [rij(1, 9, 90), rij(2, 5, 60), rij(3, 5, 200)];
+  is("Kamer: later lid telt niet mee", wk(kamerBekers(kmr("2027-01-01", [[1, "2027-01-01", null], [2, "2027-01-01", null], [3, "2027-01-08", null]]), drie, [], "2027-01-11")).map((x) => x[0]), [1]);
+  is("Kamer: vertrokken lid blijft winnaar", wk(kamerBekers(kmr("2027-01-01", [[1, "2027-01-01", null], [2, "2027-01-01", null], [3, "2027-01-01", "2027-01-09"]]), drie, [], "2027-01-11")).map((x) => x[0]), [3]);
+  is("Kamer: nog niet gestart", kamerBekers(kmr(null, [[1, "2027-01-01", null], [2, "2027-01-01", null]]), drie, [], "2027-01-11"), []);
+  is("Kamer: beker heeft het kamernummer", kamerBekers(kmr("2027-01-01", [[1, "2027-01-01", null], [2, "2027-01-01", null]]), drie, [], "2027-01-11")[0]?.id, "7:week:woordle:2027-01-04");
+  is("Kamer: partij met buitenstaander telt niet", kamerBekers(kmr("2027-01-01", [[1, "2027-01-01", null], [2, "2027-01-01", null]]), [], [pot(1, 1, 2), pot(2, 1, 2), pot(3, 3, 2), pot(4, 3, 2)], "2027-01-11").map((x) => x.lid), [1]);
   is("Partijen tegen elkaar", samenStand([pot(1, 1, 2), pot(2, 2, 1, 1)], "schaken", "2027-01-04", "2027-01-10").map((x) => [x.id, x.gewonnen, x.gelijk, x.verloren]), [[1, 1, 1, 0], [2, 0, 1, 1]]);
 
   // Schaken: herdersmat, promotie en remise op voorstel

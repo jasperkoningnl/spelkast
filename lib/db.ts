@@ -50,9 +50,18 @@ create table if not exists webpush (
   endpoint text primary key, lid_id int not null references leden(id) on delete cascade, sleutels jsonb not null, gemaakt timestamptz not null default now());
 create table if not exists verstuurd (
   lid_id int not null references leden(id) on delete cascade, melding text not null, gemaakt timestamptz not null default now(), primary key (lid_id, melding));
+create table if not exists kamers (
+  id serial primary key, naam text not null, code text not null unique, door int references leden(id) on delete set null,
+  gemaakt timestamptz not null default now(), gestart text);
+create table if not exists kamerleden (
+  id serial primary key, kamer_id int not null references kamers(id) on delete cascade, lid_id int not null references leden(id) on delete cascade,
+  sinds text not null, tot text, beheerder boolean not null default false);
+create unique index if not exists kamerleden_nu on kamerleden (kamer_id, lid_id) where tot is null;
+create index if not exists kamerleden_lid on kamerleden (lid_id);
+create table if not exists kamerpogingen (lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now());
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
-do $$ declare t text; begin
+do $$ declare t text; k int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bevestigd') then
     alter table leden add column bevestigd boolean not null default true;
   end if;
@@ -81,9 +90,21 @@ do $$ declare t text; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'weigeraars') then
     alter table partijen add column weigeraars jsonb not null default '[]';
   end if;
+  -- Eenmalig: wie er al was, komt in de eerste kamer, de Koninklijke Loge. Die telt alles mee wat er al gespeeld is.
+  -- Bekers krijgen het nummer van hun kamer voor hun naam, dus ook wat al gezien was.
+  if not exists (select 1 from instellingen where naam = 'kamers_ingericht') then
+    if exists (select 1 from leden where bevestigd) then
+      insert into kamers (naam, code, door, gestart)
+        values ('Koninklijke Loge', translate(upper(substr(md5(random()::text), 1, 6)), '01', 'XY'), null, '2000-01-01')
+        returning id into k;
+      insert into kamerleden (kamer_id, lid_id, sinds, beheerder) select k, id, '2000-01-01', beheerder from leden where bevestigd and actief;
+      update leden set gezien = coalesce((select jsonb_agg(k || ':' || x) from jsonb_array_elements_text(gezien) x), '[]'::jsonb);
+    end if;
+    insert into instellingen (naam, waarde) values ('kamers_ingericht', 'true');
+  end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
-    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd')
+    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd','kamers','kamerleden','kamerpogingen')
   loop execute format('alter table %I enable row level security', t); end loop;
 end $$;
 `;

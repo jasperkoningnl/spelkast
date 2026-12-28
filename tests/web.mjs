@@ -266,14 +266,30 @@ for (const [spel, naam] of [["schaken", "Schaken"], ["dammen", "Dammen"]]) {
 await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 0)); await kiek("69-samen");
 await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor(); await p.locator(".lijst .kaart").first().waitFor(); await kiek("70-stand");
 await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");
-await knop("Mijn prijzenkast").click(); await p.locator(".bekerplank").first().waitFor(); await kiek("77-kast"); await p.locator(".bekerplank button").first().click(); await kiek("77-beker"); await knop("Sluiten").click(); await terug();
+await knop("Prijzenkast").click(); await p.locator(".bekerplank").first().waitFor(); await kiek("77-kast"); await p.locator(".bekerplank button").first().click(); await kiek("77-beker"); await knop("Sluiten").click(); await terug();
 await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug();
+// Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
+await knop("Kamer").click(); await p.getByText("LOGE23").waitFor(); await kiek("79-kamer"); await terug();
+await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Kamers", { exact: true }).click(); await p.getByLabel("Naam van de kamer").fill("Vrienden"); await kiek("79-kamers"); await knop("Start kamer").click();
+await p.getByText("De stand begint bij 3 spelers").waitFor(); await kiek("79-nieuwe-kamer");
+await terug(); await terug(); await knop("Stand").click();
+await p.getByRole("radio", { name: "Vrienden" }).waitFor(); await kiek("79-stand-wacht");
+await p.getByRole("radio", { name: "Koninklijke Loge" }).click(); await p.getByText(/^Bekers 20/).waitFor(); await kiek("79-stand-loge");
 await knop("Ideeën").click(); await p.getByRole("radio", { name: "Nieuw spel" }).click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await kiek("71-ideeen-voor"); await knop("Stuur in").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
 await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Over Spelkamer").click(); await p.getByText("Bronnen").waitFor(); await kiek("72-over"); await terug();
 await p.getByText("Account verwijderen").click(); await p.getByText("Ja, verwijder mijn account").waitFor(); await kiek("73-weg"); await knop("Toch niet").click(); await terug();
-await knop("Vandaag").click(); await knop("Kies je favorieten").click(); await kiek("78-favorieten"); await knop("Woordje weghalen").click(); await knop("Sudoku toevoegen").click(); for (let i = 0; i < 5; i++) await knop("Sudoku omhoog").click(); await kiek("78-favorieten-na"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.deepEqual((await api(A, "GET", "thuis")).favorieten.dag.slice(0, 2), ["sudoku", "verbanden"]); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel"); await p.getByRole("radio", { name: "Kroon", exact: true }).click(); await kiek("74-avatars"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.equal((await api(H, "GET", "thuis")).leden.find((x) => x.naam === "Sam").avatar, "kroon"); await terug(); await kiek("75-vandaag-kroon"); await knop("Profiel").click();
+await knop("Vandaag").click(); await knop("Kies je favorieten").click(); await kiek("78-favorieten"); await knop("Woordje weghalen").click(); await knop("Sudoku toevoegen").click(); for (let i = 0; i < 5; i++) await knop("Sudoku omhoog").click(); await kiek("78-favorieten-na"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.deepEqual((await api(A, "GET", "thuis")).favorieten.dag.slice(0, 2), ["sudoku", "verbanden"]); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Alle spelers van de app", { exact: true }).waitFor(); await kiek("73-profiel"); await p.getByRole("radio", { name: "Kroon", exact: true }).click(); await kiek("74-avatars"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.equal((await api(H, "GET", "thuis")).leden.find((x) => x.naam === "Sam").avatar, "kroon"); await terug(); await kiek("75-vandaag-kroon"); await knop("Profiel").click();
 const breed = await p.evaluate(() => document.querySelector(".schuif").scrollWidth - innerWidth); assert(breed <= 0, "niets steekt uit");
+const vcode = (await api(A, "GET", "thuis")).kamers.find((k) => k.naam === "Vrienden").code;
 await knop("Uitloggen").click(); await p.getByText("beginscherm").first().or(p.getByLabel("Je e-mailadres")).first().waitFor();
+// Uitgenodigd via een link, nog zonder account
+{
+  await p.goto(`${B}/k/${vcode}`); await p.getByText("Je bent uitgenodigd").waitFor(); await kiek("80-uitnodiging");
+  await p.goto(`${B}/spelen?k=${vcode}`); await knop("Liever in de browser spelen").click(); await p.getByText("Je bent uitgenodigd voor een kamer").waitFor(); await kiek("80-inloggen");
+  await p.getByLabel("Je e-mailadres").fill("nieuw@test.nl"); await knop("Stuur mij een inlogcode").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
+  await p.getByLabel("Code van zes cijfers").fill(code("nieuw@test.nl"));
+  await knop("Doe mee").click(); await p.getByText("Welkom in Vrienden").waitFor(); await kiek("80-welkom");
+  assert.equal((await api(H, "GET", "thuis")).kamers.length, 1, "Noor zit niet in Vrienden"); }
 await b.close();
 assert.deepEqual(fouten, []);
 console.log("web: alles goed");

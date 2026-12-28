@@ -31,6 +31,20 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
 
+## Kamers
+
+Een kamer is een groep spelers met een eigen stand en eigen bekers (`lib/kamers.ts`, tabellen `kamers`, `kamerleden`, `kamerpogingen`).
+
+- Wie een kamer start, is beheerder. Een beheerder ziet de uitnodigingscode (6 tekens, zonder I, O en Q), kan een nieuwe code maken, de naam wijzigen, anderen beheerder maken en spelers verwijderen.
+- Uitnodigen gaat met de link `/k/CODE` of de code. Op Android opent de link de app; de pagina `app/k/[code]` is er voor de rest.
+- Hooguit 50 spelers per kamer. Hooguit 3 zelf gestarte kamers per persoon, 1 per dag. Hooguit 10 verkeerde codes per uur.
+- De stand begint als de derde speler erbij komt (`kamers.gestart`). Wat eerder gespeeld is, telt niet.
+- Lidmaatschap heeft `sinds` en `tot` (datums). Een puzzel telt in een kamer als de speler die dag lid was; een partij als alle spelers die dag lid waren. Wie later komt of weggaat, verandert de oude stand dus niet.
+- Een beheerder kan pas weg als er een andere beheerder is. Wie zijn account verwijdert als laatste beheerder, maakt het langst zittende lid beheerder.
+- Uitdagen kan alleen binnen een kamer. Je ziet bij `thuis` alleen spelers uit je kamers en uit je partijen.
+- Bij de overstap (instelling `kamers_ingericht`) kwamen alle spelers in de Koninklijke Loge, met `sinds` en `gestart` op 2000-01-01, zodat de oude stand gelijk bleef. Beker-id's kregen het kamernummer ervoor, ook in `leden.gezien`.
+- Routes: `POST kamers`, `GET kamers/code?code=`, `POST kamers/meedoen`, `POST kamers/#/naam`, `POST kamers/#/code`, `POST kamers/#/verlaat`, `POST kamers/#/leden/#/beheerder`, `POST kamers/#/leden/#/weg`. Stand-routes nemen `?kamer=`; zonder kamer geldt je eerste kamer, zodat oudere apps blijven werken.
+
 ## Stand en bekers
 
 Alles staat in `lib/stand.ts` en wordt steeds opnieuw uitgerekend uit de gespeelde puzzels en partijen. Alleen welke bekers iemand al gezien heeft, staat in `leden.gezien`.

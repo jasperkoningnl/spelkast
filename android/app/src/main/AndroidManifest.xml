@@ -25,12 +25,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${serverHost}" android:path="/inloggen" />
+                <data android:pathPrefix="/k/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="spelkamer" android:host="inloggen" />
+                <data android:host="k" />
             </intent-filter>
         </activity>
     </application>

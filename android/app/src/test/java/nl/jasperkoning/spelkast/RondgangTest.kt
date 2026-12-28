@@ -363,8 +363,16 @@ class RondgangTest {
 
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Bekers 20", true); wacht("Per spel"); foto("27-stand")
         tik("Maand"); r.onAllNodesWithText("Schaken").onFirst().performScrollTo().performClick(); r.waitUntil(15000) { listOf("gewonnen", "Nog niet gespeeld").any { r.onAllNodesWithText(it, true).fetchSemanticsNodes().isNotEmpty() } }; foto("87-stand-schaken")
-        tik("Mijn prijzenkast"); wacht("Jouw prijzenkast"); r.waitUntil(15000) { r.onAllNodesWithContentDescription("Bronzen beker", true).fetchSemanticsNodes().isNotEmpty() }; foto("89-kast"); r.onAllNodesWithContentDescription("Bronzen beker", true).onFirst().performClick(); wacht(" punten", true); foto("90-beker"); tik("Sluiten")
+        tik("Prijzenkast"); wacht("Jouw prijzenkast"); r.waitUntil(15000) { r.onAllNodesWithContentDescription("Bronzen beker", true).fetchSemanticsNodes().isNotEmpty() }; foto("89-kast"); r.onAllNodesWithContentDescription("Bronzen beker", true).onFirst().performClick(); wacht(" punten", true); foto("90-beker"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick()
+        // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
+        tik("Kamer"); wacht("LOGE23"); wacht("Nodig iemand uit"); foto("94-kamer"); r.onNodeWithContentDescription("Terug").performClick()
+        r.onAllNodesWithText("Vandaag").onLast().performClick(); r.onAllNodesWithContentDescription("Sam").onFirst().performClick(); wacht("Voorraad puzzels")
+        tik("Kamers"); wacht("Start een kamer"); r.onNodeWithText("Naam van de kamer").performScrollTo().performTextInput("Vrienden"); foto("95-kamers"); tik("Start kamer")
+        wacht("De stand begint bij 3 spelers"); foto("96-nieuwe-kamer")
+        r.onNodeWithContentDescription("Terug").performClick(); r.onNodeWithContentDescription("Terug").performClick()
+        r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Vrienden heeft er nu 1"); foto("97-stand-wacht")
+        tik("Koninklijke Loge"); wacht("Bekers 20", true); foto("98-stand-loge")
         r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Niet bij je favorieten"); foto("91-favorieten")
         r.onNodeWithContentDescription("Woordje weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
         repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Hoi Sam"); foto("93-vandaag")

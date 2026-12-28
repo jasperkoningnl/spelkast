@@ -44,7 +44,7 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
       uit.push({ id: `nee:${p.id}:${w.lid}`, titel: `${naam(w.lid)} doet niet mee met ${spelNaam(p.spel)}`, tekst: (w.tijd ? "Er kwam binnen 72 uur geen eerste zet. " : "") + (p.status === "vervallen" ? "De partij vervalt en telt niet mee." : "De rest speelt door."), doel: p.status === "vervallen" ? "thuis" : `partij/${p.id}` });
   }
   const dag = datumSleutel(), uur = uurNu();
-  const alle = uur >= 8 ? await leesDagen() : [];
+  const alle = uur >= 8 ? await leesDagen([lid.id]) : [];
   if (uur >= 19) {
     const mijn = reeksen(alle, lid.id, dag).samen.nu;
     if (mijn >= 2 && !alle.some((r) => r.lid_id === lid.id && r.dag === dag))
