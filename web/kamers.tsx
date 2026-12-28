@@ -127,7 +127,8 @@ export function KamerScherm({ t, id }: { t: Thuis; id: number }) {
     if (melding) st.zeg(melding);
     if (weg) st.terug();
   });
-  const leden = [...k.leden].sort((a, b) => Number(b.beheerder) - Number(a.beheerder) || st.lid(a.id).naam.localeCompare(st.lid(b.id).naam));
+  // Jij bovenaan, dan de beheerders, dan op naam.
+  const leden = [...k.leden].sort((a, b) => Number(b.id === t.ik.id) - Number(a.id === t.ik.id) || Number(b.beheerder) - Number(a.beheerder) || st.lid(a.id).naam.localeCompare(st.lid(b.id).naam));
   return (
     <Blad titel={k.naam}><Schuif>
       <Klein>{mv(k.leden.length, "speler", "spelers")} van de {k.max}{k.gestart ? "" : `. De stand begint bij ${k.min} spelers.`}</Klein>

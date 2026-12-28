@@ -189,7 +189,7 @@ fun KamerScherm(staat: Staat, t: Thuis, id: Int) {
             Kop("Spelers", maat = 20)
             Tussen(8)
             Kaart(vulling = 12.dp) {
-                k.leden.sortedWith(compareBy<KamerLid> { !it.beheerder }.thenBy { staat.lid(it.id).naam.lowercase() }).forEach { m ->
+                k.leden.sortedWith(compareBy<KamerLid> { it.id != t.ik.id }.thenBy { !it.beheerder }.thenBy { staat.lid(it.id).naam.lowercase() }).forEach { m ->
                     val l = staat.lid(m.id)
                     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Gezicht(l, 32.dp)
