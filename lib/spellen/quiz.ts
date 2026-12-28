@@ -23,7 +23,7 @@ export const quiz: Duel<QuizStand> = {
   id: "quiz",
   naam: "Quiz",
   min: 2,
-  max: 8,
+  max: 2, // alleen nog een tegen een; oudere partijen met meer spelers lopen gewoon door
   gewicht: 60,
   begin: (spelers, rng, eerder) => {
     const gezien = new Map<string, number>();

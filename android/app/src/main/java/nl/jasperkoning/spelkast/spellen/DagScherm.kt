@@ -122,19 +122,17 @@ private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
 private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
     Kaart(kleur = spelKleur(info.id)) {
-        val mijn = info.uitslagen.find { it.lid == t.ik.id }
         Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
-        Text("${s.samenvatting}, in ${duur(s.ms)}. Score ${s.punten}" + (if (mijn != null) ", nu goed voor ${mijn.punten} punten in de dagstand." else "."), color = Color.White)
-        if (info.uitslagen.isNotEmpty()) {
+        Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten} punten.", color = Color.White)
+        if (info.uitslagen.size > 1) {
             Tussen(12)
-            Text("Tussenstand van vandaag", color = Color.White, fontWeight = FontWeight.Bold)
             info.uitslagen.forEachIndexed { i, u ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", Modifier.padding(end = 10.dp), color = Color.White, fontWeight = FontWeight.Bold)
                     Gezicht(staat.lid(u.lid), 28.dp, Modifier.randje(androidx.compose.foundation.shape.CircleShape, Color.White, 2.dp))
                     Text(if (u.lid == t.ik.id) "Jij" else staat.lid(u.lid).naam, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
                     Text(if (u.gewonnen || info.id == "prikker") duur(u.ms) else "niet gelukt", color = Color.White)
-                    Text("${u.punten + u.bonus}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
+                    Text("${u.punten}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

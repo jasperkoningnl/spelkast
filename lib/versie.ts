@@ -1,7 +1,8 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 11, naam: "1.2.4", pad: "/spelkast.apk", nieuw: "Overbodige tekst na een puzzel weggehaald" };
+export const APP = { code: 12, naam: "1.3.0", pad: "/spelkast.apk", nieuw: "Nieuwe stand met bekers en een prijzenkast" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.3.0", datum: "28 december 2026", punten: ["Je score bij een puzzel hangt alleen af van hoe jij het doet.", "Elke week krijgt de winnaar van elk spel een bronzen beker, de winnaar van de maand zilver en van het jaar goud. Bij de puzzels telt je puntentotaal, bij gelijkspel je reeks. Bij de partijen telt het aantal overwinningen.", "Je prijzenkast toont je bekers per spel. De stand telt de bekers van dit jaar.", "Partijen speel je voortaan een tegen een."] },
   { versie: "1.2.4", datum: "27 december 2026", punten: ["Overbodige tekst na het oplossen van een puzzel weggehaald."] },
   { versie: "1.2.3", datum: "26 december 2026", punten: ["Een uitdaging kun je weigeren zolang je zelf nog niets deed. Dat kost geen punten. Je eerste zet telt als ja.", "Begint iemand binnen 72 uur niet, dan vervalt de uitdaging zonder winst of verlies."] },
   { versie: "1.2.2", datum: "26 december 2026", punten: ["Partijen tegen elkaar: je hebt 72 uur per beurt. Je krijgt drie herinneringen, en wie dan nog niet speelt, verliest de partij."] },

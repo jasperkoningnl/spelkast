@@ -229,9 +229,7 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   const d = duels.find((x) => x.id === spel)!;
   const anderen = t.leden.filter((l) => l.actief && l.id !== t.ik.id);
   const kies = (id: number) => {
-    if (gekozen.includes(id)) zet(gekozen.filter((x) => x !== id));
-    else if (gekozen.length + 1 < d.max) zet([...gekozen, id]);
-    else st.zeg(d.max === 2 ? `${d.naam} speel je met z'n tweeën.` : `${d.naam} speel je met hoogstens ${d.max} mensen.`);
+    zet(gekozen.includes(id) ? [] : [id]); // altijd een tegen een
   };
   return (
     <Blad titel="Nieuwe partij">
@@ -244,11 +242,11 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
           ))}
         </div>
         <Klein stijl={{ margin: "8px 0 20px" }}>{UITLEG[spel]}</Klein>
-        <Kop maat={20}>Met wie?</Kop>
+        <Kop maat={20}>Tegen wie?</Kop>
         {!anderen.length && <Klein>Er zijn nog geen andere spelers.</Klein>}
-        <div className="lijst">
+        <div className="lijst" role="radiogroup" aria-label="Tegen wie?">
           {anderen.map((l) => (
-            <button type="button" key={l.id} role="checkbox" aria-checked={gekozen.includes(l.id)} className="keus" style={{ borderColor: gekozen.includes(l.id) ? spelKleur(spel) : undefined }} onClick={() => kies(l.id)}>
+            <button type="button" key={l.id} role="radio" aria-checked={gekozen.includes(l.id)} className="keus" style={{ borderColor: gekozen.includes(l.id) ? spelKleur(spel) : undefined }} onClick={() => kies(l.id)}>
               <Gezicht lid={l} maat={38} /><b style={{ flex: 1, textAlign: "left" }}>{l.naam}</b>{gekozen.includes(l.id) && <Icoon n="vink" kleur={spelKleur(spel)} />}
             </button>
           ))}

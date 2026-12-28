@@ -160,7 +160,7 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
                     val aan = x.id == spel
                     Row(
                         Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(x.id) else K.lijn, if (aan) 3.dp else 1.dp)
-                            .clickable(role = Role.RadioButton) { spel = x.id; gekozen = gekozen.take(x.max - 1).toSet() }.semantics { selected = aan }.padding(10.dp),
+                            .clickable(role = Role.RadioButton) { spel = x.id }.semantics { selected = aan }.padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         DoosTegel(x.id, Modifier.size(44.dp))
@@ -171,16 +171,14 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
             } }
             Klein(Spelregister.duelUitleg(spel))
             Tussen(20)
-            Kop("Met wie?", maat = 20)
+            Kop("Tegen wie?", maat = 20)
             if (anderen.isEmpty()) Klein("Er zijn nog geen andere spelers." + if (t.ik.beheerder) " Nodig ze uit bij je profiel." else "")
             anderen.forEach { l ->
                 val aan = l.id in gekozen
                 Tussen(8)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(K.kaart).randje(RoundedCornerShape(16.dp), if (aan) spelKleur(spel) else K.lijn, if (aan) 3.dp else 1.dp)
-                        .clickable(role = Role.Checkbox) {
-                            gekozen = if (aan) gekozen - l.id else if (gekozen.size + 1 < d.max) gekozen + l.id else gekozen.also { staat.melding = if (d.max == 2) "${d.naam} speel je met z'n tweeën." else "${d.naam} speel je met hoogstens ${d.max} mensen." }
-                        }.semantics { selected = aan }.padding(12.dp),
+                        .clickable(role = Role.RadioButton) { gekozen = if (aan) emptySet() else setOf(l.id) }.semantics { selected = aan }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Gezicht(l, 38.dp)

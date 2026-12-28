@@ -4,7 +4,6 @@ import { sql, transactie } from "./db";
 import { Spelfout } from "./fout";
 import { DUELS, duel } from "./spellen/register";
 import type { Duel, Uitslag } from "./spellen/soorten";
-import { ratingVan } from "./stand";
 import { TERMIJN } from "./termijn";
 
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32;
@@ -44,7 +43,7 @@ export async function nieuwePartij(door: number, spelId: string, anderen: unknow
   const d = haalDuel(spelId);
   const spelers = [...new Set([door, ...(Array.isArray(anderen) ? anderen.map(Number) : [])])];
   if (spelers.length < d.min) throw new Spelfout("Kies met wie je wilt spelen.");
-  if (spelers.length > d.max) throw new Spelfout(`${d.naam} speel je met hoogstens ${d.max} mensen.`);
+  if (spelers.length > d.max) throw new Spelfout("Je speelt tegen een iemand.");
   const [{ n }] = await sql("select count(*)::int as n from leden where id = any($1) and actief and bevestigd", [spelers]);
   if (n !== spelers.length) throw new Spelfout("Een van deze spelers bestaat niet.");
   const eerder = await sql(
@@ -85,7 +84,8 @@ export async function haalPartij(lid: number, id: number, versie?: number) {
   return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid, p.verlopen));
 }
 
-const metRating = async <T extends { id: number; klaar: boolean }>(p: T) => ({ ...p, rating: p.klaar ? await ratingVan(p.id) : null });
+// Er is geen rating meer; oudere apps verwachten het veld nog.
+const metRating = async <T extends { id: number; klaar: boolean }>(p: T) => ({ ...p, rating: null });
 
 export async function zetInPartij(lid: number, id: number, zet: Record<string, unknown>) {
   // Stoppen voor je begonnen bent, is weigeren en kost dus niets. Oudere apps hebben geen aparte knop.

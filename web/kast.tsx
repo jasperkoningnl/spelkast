@@ -1,47 +1,44 @@
 "use client";
 import { useEffect, useState } from "react";
-import TEKENING from "@/data/tekeningen.json";
-import { mv, Thuis, useStaat } from "./staat";
+import { Beker as BekerInfo, Thuis, useStaat } from "./staat";
+import { Beker, bekerRegel } from "./beker";
 import { Blad, Gezicht, Icoon, IcoonKnop, DoosTegel, Klein, Knop, Kop, Laden, Schuif, spelKleur, Venster } from "./ui";
 
-const METAAL = ["", "#c98148", "#aebbc1", "#efb229"];
-const NIVEAU = ["", "brons", "zilver", "goud"];
-/** niveau 0 is een lege plek. */
-export function Beker({ niveau, kleur, maat = 62 }: { niveau: number; kleur?: string; maat?: number }) {
-  const m = METAAL[niveau] || "none", rand = niveau ? "none" : "var(--zacht)";
+type Kast = { lid: number; bekers: BekerInfo[] };
+const NAAM = { brons: "Bronzen beker", zilver: "Zilveren beker", goud: "Gouden beker" };
+
+export function KastScherm({ t, id }: { t: Thuis; id: number }) {
+  const st = useStaat();
+  const [k, zet] = useState<Kast | null>(null);
+  const [open, zetOpen] = useState<BekerInfo | null>(null);
+  useEffect(() => { st.doe(async () => zet(await st.haal<Kast>(`prijzenkast/${id}`))); }, [id, st]);
+  const ik = id === t.ik.id;
+  const spellen = [...t.dagspellen, ...t.duels].filter((s) => k?.bekers.some((b) => b.spel === s.id));
+  const spelNaam = (s: string) => [...t.dagspellen, ...t.duels].find((x) => x.id === s)?.naam ?? s;
   return (
-    <svg viewBox="0 0 24 24" width={maat} height={maat} aria-hidden strokeLinejoin="round" strokeLinecap="round" style={{ opacity: niveau ? 1 : 0.45 }}>
-      <path d={TEKENING.beker.lijn} fill="none" stroke={niveau ? m : rand} strokeWidth={niveau ? 1.8 : 1} />
-      {TEKENING.beker.vlak.map((d, i) => <path key={i} d={d} fill={m} stroke={rand} strokeWidth="1" strokeDasharray={niveau ? undefined : "2 1.6"} />)}
-      {niveau > 0 && <><path d="M8 4.6V8.6C8 10.6 8.7 12 9.8 13" fill="none" stroke="#fff" strokeWidth="1.3" opacity=".6" />{kleur && <circle cx="12.6" cy="8.2" r="3" fill={kleur} stroke="#fff" strokeWidth=".8" />}</>}
-    </svg>
+    <Blad titel={ik ? "Jouw prijzenkast" : `Prijzenkast van ${st.lid(id).naam}`}>{!k ? <Laden fout={null} opnieuw={() => {}} /> : <Schuif>
+      {!k.bekers.length && <Klein stijl={{ marginTop: 8 }}>Nog leeg.</Klein>}
+      {spellen.map((s) => {
+        const hier = k.bekers.filter((b) => b.spel === s.id);
+        const rijen = Array.from({ length: Math.ceil(hier.length / 4) }, (_, i) => hier.slice(i * 4, i * 4 + 4));
+        return (
+          <div key={s.id} className="bekerplank">
+            <Kop maat={18}>{s.naam}</Kop>
+            {rijen.map((rij, i) => <div key={i}><div>{rij.map((b) => (
+              <button type="button" key={b.id} aria-label={`${NAAM[b.metaal]}, ${b.naam}`} onClick={() => zetOpen(b)}><Beker metaal={b.metaal} maat={46} /><Klein>{b.periode === "week" ? `wk ${weekNr(b.van)}` : b.periode === "maand" ? b.naam.replace(/^(\w{3})\w* /, "$1 ") : b.naam}</Klein></button>
+            ))}</div><hr /></div>)}
+          </div>
+        );
+      })}
+      {open && <Venster titel={NAAM[open.metaal]} dicht={() => zetOpen(null)}><p>{spelNaam(open.spel)} · {bekerRegel(open, spelNaam(open.spel))}{open.met.length > 0 && `, samen met ${open.met.map((x) => st.lid(x).naam).join(" en ")}`}</p><Knop vol={false} op={() => zetOpen(null)}>Sluiten</Knop></Venster>}
+    </Schuif>}</Blad>
   );
 }
 
-type Trap = { id: string; naam: string; spel: string | null; aantal: number; niveau: number; volgende: number | null; uitleg: string };
-type KastBeeld = { lid: number; trappen: Trap[]; uniek: { naam: string; maand: string; spel: string | null }[] };
-export function KastScherm({ t, id }: { t: Thuis; id: number }) {
-  const st = useStaat();
-  const [k, zet] = useState<KastBeeld | null>(null);
-  const [open, zetOpen] = useState<Trap | null>(null);
-  useEffect(() => { st.doe(async () => zet(await st.haal<KastBeeld>(`kast/${id}`))); }, [id, st]);
-  const ik = id === t.ik.id, lid = st.lid(id);
-  const rijen: Trap[][] = [];
-  k?.trappen.forEach((x, i) => { if (i % 3 === 0) rijen.push([]); rijen[rijen.length - 1].push(x); });
-  const aantal = (x: Trap) => (x.id === "reeks" ? mv(x.aantal, "dag", "dagen") : `${x.aantal} keer`);
-  return (
-    <Blad titel={ik ? "Jouw prijzenkast" : `Prijzenkast van ${lid.naam}`}>{!k ? <Laden fout={null} opnieuw={() => {}} /> : <Schuif>
-      <div className="rij midden" style={{ marginBottom: 14 }}><Gezicht lid={ik ? t.ik : lid} maat={48} /><div><Kop maat={22}>{mv(k.trappen.filter((x) => x.niveau).length + k.uniek.length, "beker", "bekers")}</Kop><Klein>Tik op een beker om te zien hoe je hem wint.</Klein></div></div>
-      {k.uniek.length > 0 && <div className="uniek">{k.uniek.map((u, i) => <div key={i}><Beker niveau={3} kleur={u.spel ? spelKleur(u.spel) : "#12282d"} maat={54} /><div><b>{u.naam}</b><Klein>{u.maand}</Klein></div></div>)}</div>}
-      {rijen.map((r, i) => <div key={i} className="bekerplank"><div>{r.map((x) => (
-        <button type="button" key={x.id} aria-label={`${x.naam}, ${x.niveau ? `${NIVEAU[x.niveau]}, ${aantal(x)}` : "nog niet gewonnen"}`} onClick={() => zetOpen(x)}>
-          <Beker niveau={x.niveau} kleur={x.spel ? spelKleur(x.spel) : undefined} /><b>{x.naam}</b><Klein>{x.aantal ? aantal(x) : "nog leeg"}</Klein>
-        </button>
-      ))}</div><hr /></div>)}
-      {open && <Venster titel={`${open.naam}${open.niveau ? `, ${NIVEAU[open.niveau]}` : ""}`} dicht={() => zetOpen(null)}><p>{open.uitleg} {open.volgende ? `Bij ${open.id === "reeks" ? `${open.volgende} dagen` : `${open.volgende} keer`} wordt hij ${NIVEAU[open.niveau + 1]}.` : "Hoger dan goud gaat niet, maar hij telt gewoon door."}</p><Knop vol={false} op={() => zetOpen(null)}>Sluiten</Knop></Venster>}
-      <Klein stijl={{ marginTop: 16 }}>Een beker van de dag of week wordt uitgereikt als minstens drie mensen speelden. Elke maand is er ook een algemeen kampioen en een kampioen per partijspel; die bekers zijn uniek.</Klein>
-    </Schuif>}</Blad>
-  );
+// ISO-weeknummer van een maandag
+function weekNr(maandag: string) {
+  const do_ = Date.parse(`${maandag}T12:00:00Z`) + 3 * 864e5, jaar = new Date(do_).getUTCFullYear();
+  return Math.floor((do_ - Date.UTC(jaar, 0, 1)) / 864e5 / 7) + 1;
 }
 
 const MAX = 6;

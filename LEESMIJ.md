@@ -31,11 +31,15 @@ Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en ve
 
 Inlog, beurten, scores, ranglijst, meldingen en de WhatsApp-tekst werken dan vanzelf. Wie nog een oude app heeft, krijgt de vraag om bij te werken.
 
-## Stand, rating en bekers
+## Stand en bekers
 
-Alles staat in `lib/stand.ts` en wordt steeds opnieuw uitgerekend uit de gespeelde puzzels en partijen, er wordt niets van bewaard. Een puzzel geeft 50 punten (niet gelukt 20) en tot 50 extra voor je plek van die dag. Een dag telt de beste vijf puzzels, een week de beste vijf dagen, een maand de beste twintig. Partijen hebben een aparte rating, met 1000 als begin. Verander je de telling, dan veranderen ook oude standen en bekers.
+Alles staat in `lib/stand.ts` en wordt steeds opnieuw uitgerekend uit de gespeelde puzzels en partijen. Alleen welke bekers iemand al gezien heeft, staat in `leden.gezien`.
 
-Schaken en dammen delen `lib/spellen/bordspel.ts`: de server stuurt alle toegestane zetten mee, de apps kennen de regels niet. Schaakstukken, bekers en meubels staan in `data/tekeningen.json`; kopieer dat bestand na een wijziging ook naar `android/app/src/main/assets/`.
+- Dagpuzzels: je score is de eigen score van het spel, los van anderen. In een week, maand of jaar tellen de scores bij elkaar op. Bij gelijke punten beslist de langste reeks van gewonnen dagen in die periode, daarna is de beker gedeeld.
+- Samenspellen (alleen nog een tegen een): meeste overwinningen in de periode, remise telt half, een partij telt in de week waarin hij afloopt. Je hebt minstens twee afgelopen partijen nodig. Bij gelijke stand beslist het onderlinge resultaat, daarna gedeeld.
+- Week (maandag t/m zondag) geeft brons, kalendermaand zilver, jaar goud. Een beker komt pas na afloop van de periode en alleen als minstens twee mensen meededen. Goud bestaat vanaf 2027.
+- De medaillespiegel telt de bekers van het lopende jaar: eerst goud, dan zilver, dan brons.
+- Routes: `GET medailles`, `GET klassement?spel=&periode=`, `GET prijzenkast/#`, `POST bekers/gezien`. `thuis` geeft `nieuweBekers` voor de melding. De oude routes `stand`, `ranglijst` en `kast/#` blijven bestaan voor apps van voor 1.3.0.
 
 ## Bedenktijd
 

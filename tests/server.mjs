@@ -53,7 +53,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
   }
 }
 const th = await ok("GET", "thuis", A);
-assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), [88, 63]);
+assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
 assert.equal(th.dagspellen.length, 8);
 assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
@@ -75,21 +75,22 @@ assert.equal(s.beeld.rek.length, 7);
 assert.equal((await roep("GET", `partijen/${s.id}`, M)).s, 404, "meekijken mag niet");
 assert.equal((await roep("POST", "partijen", A, { spel: "scrabble", spelers: [] })).s, 400);
 const zet = (id, t, z) => ok("POST", `partijen/${id}/zet`, t, { zet: z });
-let k = await ok("POST", "partijen", A, { spel: "krabbel", spelers: [ids.Hilda, ids.Martijn] });
+assert.equal((await roep("POST", "partijen", A, { spel: "krabbel", spelers: [ids.Hilda, ids.Martijn] })).s, 400, "alleen een tegen een");
+let k = await ok("POST", "partijen", A, { spel: "krabbel", spelers: [ids.Hilda] });
 const lijnen = [[0, 20, 100, 100, 900, 900], [1, 8, 100, 900, 900, 100]];
 assert.equal((await roep("POST", `partijen/${k.id}/zet`, A, { zet: { soort: "teken", nr: k.beeld.teken.nr, keuze: 0, lijnen: [[0, 20, -5, 1]] } })).s, 400);
-for (const t of [A, H, M]) for (let i = 0; i < 2; i++) {
+for (const t of [A, H]) for (let i = 0; i < 3; i++) {
   const v = await ok("GET", `partijen/${k.id}`, t);
-  await zet(k.id, t, { soort: "teken", nr: v.beeld.teken.nr, keuze: i, lijnen });
+  await zet(k.id, t, { soort: "teken", nr: v.beeld.teken.nr, keuze: i % 2, lijnen });
 }
-const woord = Object.fromEntries((await Promise.all([A, H, M].map((t) => ok("GET", `partijen/${k.id}`, t)))).flatMap((v) => v.beeld.galerij.map((g) => [g.nr, g.woord])));
+const woord = Object.fromEntries((await Promise.all([A, H].map((t) => ok("GET", `partijen/${k.id}`, t)))).flatMap((v) => v.beeld.galerij.map((g) => [g.nr, g.woord])));
 assert.equal(Object.keys(woord).length, 6, "ieder ziet alleen de eigen woorden");
-for (const t of [A, H, M]) for (let i = 0; i < 4; i++) {
+for (const t of [A, H]) for (let i = 0; i < 3; i++) {
   const v = await ok("GET", `partijen/${k.id}`, t);
   assert(!JSON.stringify(v.beeld.raad).includes(woord[v.beeld.raad.nr]), "het woord lekt niet");
-  k = await zet(k.id, t, t === M && i ? { soort: "opgeven", nr: v.beeld.raad.nr } : { soort: "raad", nr: v.beeld.raad.nr, tekst: woord[v.beeld.raad.nr] });
+  k = await zet(k.id, t, t === H && i ? { soort: "opgeven", nr: v.beeld.raad.nr } : { soort: "raad", nr: v.beeld.raad.nr, tekst: woord[v.beeld.raad.nr] });
 }
-assert(k.klaar && k.uitslag.length === 3 && k.uitslag[2].speler === ids.Martijn, JSON.stringify(k.uitslag));
+assert(k.klaar && k.uitslag.length === 2, JSON.stringify(k.uitslag));
 assert.deepEqual(await ok("GET", `partijen/${k.id}?versie=${k.versie}`, A), { gelijk: true });
 
 // Schaken: herdersmat, met een remisevoorstel onderweg
@@ -105,7 +106,6 @@ for (const [van, naar] of [["e2", "e4"], ["e7", "e5"], ["f1", "c4"], ["b8", "c6"
   sch = await zet(sch.id, tok(), { soort: "zet", p: z.p, voorstel: van === "e2" });
 }
 assert.equal(sch.beeld.einde.hoe, "schaakmat");
-assert(sch.rating[sch.uitslag[0].speler] > 10 && sch.rating[sch.uitslag[1].speler] < -10, "rating verandert");
 // Dammen: willekeurig tot het einde
 let dm = await ok("POST", "partijen", A, { spel: "dammen", spelers: [ids.Hilda] });
 for (let n = 0; !dm.klaar && n < 400; n++) {
@@ -118,10 +118,12 @@ assert(dm.klaar, "dammen eindigt"); console.log("dammen:", dm.beeld.lijst.length
   assert.deepEqual(f.favorieten, { dag: ["sudoku", "dader"], samen: ["schaken"] });
   assert.deepEqual(f.dagspellen.map((x) => x.id).slice(0, 3), ["sudoku", "dader", "woordle"]);
   assert.equal((await ok("GET", "thuis", A)).duels[0].id, "schaken"); }
-{ const rl = await ok("GET", "ranglijst?spel=schaken", A); assert.deepEqual(rl.rang.map((x) => x.rating), [1016, 984]);
-  assert.equal((await ok("GET", "ranglijst?spel=woordle", A)).rang[0].gemiddeld, 88);
-  assert.equal((await roep("GET", "ranglijst?spel=onzin", A)).s, 404);
-  assert.equal((await ok("GET", `kast/${ids.Hilda}`, A)).trappen.length, 11); }
+{ const kl = await ok("GET", "klassement?spel=schaken&periode=week", A); assert.equal(kl.soort, "samen"); assert.equal(kl.rang.reduce((t, x) => t + x.gewonnen, 0), 1);
+  const wd = await ok("GET", "klassement?spel=woordle&periode=maand", A); assert.equal(wd.soort, "dag"); assert(wd.rang[0].punten >= wd.rang.at(-1).punten);
+  assert.equal((await roep("GET", "klassement?spel=onzin", A)).s, 404);
+  assert.deepEqual((await ok("GET", `prijzenkast/${ids.Hilda}`, A)).bekers.filter((b) => b.lid !== ids.Hilda), []);
+  assert.equal(typeof (await ok("GET", "medailles", A)).jaar, "number");
+  assert(Array.isArray((await ok("GET", "kast/1", A)).uniek) && Array.isArray((await ok("GET", "ranglijst?spel=schaken", A)).rang), "oude apps"); }
 
 let zee = await ok("POST", "partijen", A, { spel: "zeeslag", spelers: [ids.Hilda] });
 const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [40, 41]], doel = vloot.flat();
@@ -161,10 +163,10 @@ assert.equal((await ok("GET", "suggesties", A)).suggesties[0].stemmen, 1);
     assert(!(await tijdM(ander)).some((x) => x.doel === `partij/${p.id}`), "wie wacht krijgt geen herinnering");
     await oud(p.id, 72.1);
     const na = await ok("GET", `partijen/${p.id}`, ander);
-    assert(na.klaar); assert.deepEqual(na.verlopen, [laat]); assert.notEqual(na.uitslag[0].speler, laat); assert.deepEqual(na.uitslag.map((u) => u.plek), [1, 2]); assert(na.rating[laat] < 0);
+    assert(na.klaar); assert.deepEqual(na.verlopen, [laat]); assert.notEqual(na.uitslag[0].speler, laat); assert.deepEqual(na.uitslag.map((u) => u.plek), [1, 2]);
     assert.match((await meld(ander, `klaar:${p.id}`)).tekst, /reageerde niet op tijd\. Jij hebt gewonnen/);
   }
-  const rating = async () => JSON.stringify((await ok("GET", "ranglijst?spel=partijen", A)).rang), voor = await rating();
+  const rating = async () => JSON.stringify(await Promise.all(["scrabble", "schaken", "dammen", "quiz", "krabbel", "zeeslag"].map((x) => ok("GET", `klassement?spel=${x}&periode=jaar`, A)))), voor = await rating();
   for (const spel of ["scrabble", "schaken", "dammen", "quiz", "krabbel", "zeeslag"]) {
     // Weigeren met de knop, en met stoppen zoals oudere apps doen
     let p = await daag(spel); assert.equal((await info(H, p.id)).uitdaging, true); assert.equal((await info(A, p.id)).uitdaging, false); assert.equal((await roep("POST", `partijen/${p.id}/weiger`, A)).s, 400);
@@ -177,22 +179,24 @@ assert.equal((await ok("GET", "suggesties", A)).suggesties[0].stemmen, 1);
     if (spel === "quiz") await zet(p.id, A, { soort: "volgende" });
     await oud(p.id, 80); assert(!(await info(A, p.id))); assert.match((await meld(A, `nee:${p.id}`)).tekst, /72 uur geen eerste zet/); assert.equal((await roep("GET", `partijen/${p.id}`, A)).s, 404);
   }
-  assert.equal(await rating(), voor, "niet begonnen kost geen rating");
+  assert.equal(await rating(), voor, "niet begonnen telt niet mee");
   // Begonnen aan de quiz en dan stil: dat is verlies.
   { const q = await daag("quiz"); await zet(q.id, H, { soort: "volgende" }); await oud(q.id, 80, ids.Hilda); await zet(q.id, A, { soort: "stop" });
     const e = await ok("GET", `partijen/${q.id}`, A); assert(e.klaar); assert.deepEqual(e.uitslag.map((u) => [u.speler, u.plek]), [[wieA, 1], [ids.Hilda, 2]]); }
-  // Met drie valt alleen de weigeraar af.
-  { const extra = (await c.query("insert into leden (naam, email) values ('Derde','derde@test.nl') returning id")).rows[0].id;
-    for (const spel of ["scrabble", "quiz", "krabbel"]) {
-      const p = await daag(spel, [ids.Hilda, extra]); await ok("POST", `partijen/${p.id}/weiger`, H);
-      const v = await ok("GET", `partijen/${p.id}`, A), i = await info(A, p.id); assert(!v.klaar); assert.deepEqual(i.spelers.map((x) => x.id).sort(), [wieA, extra].sort()); assert(!v.aanZet.includes(ids.Hilda) && v.aanZet.length);
-      assert.equal((await meld(A, `nee:${p.id}`)).tekst, "De rest speelt door."); assert.equal((await roep("GET", `partijen/${p.id}`, H)).s, 404); assert(!(await info(H, p.id)));
-      if (spel === "scrabble") assert.equal(v.beeld.zak, (await daag("scrabble")).beeld.zak, "letters terug in de zak");
-    } }
   // Je eigen zet zet je klok terug, die van een ander niet.
   const z = await ok("POST", "partijen", A, { spel: "quiz", spelers: [ids.Hilda] }); await oud(z.id, 50); await ok("POST", `partijen/${z.id}/zet`, A, { zet: { soort: "volgende" } });
   const sp = (await ok("GET", "thuis", A)).partijen.find((x) => x.id === z.id).spelers.map((s) => [s.id, Math.round((s.tot - Date.now()) / 3600000)]);
   assert.deepEqual(Object.fromEntries(sp), { [wieA]: 72, [ids.Hilda]: 22 }); await c.end(); }
+// Bekers: een afgelopen week met twee spelers
+{ const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  for (const [lid, punten] of [[wieA, 90], [ids.Hilda, 70]]) await c.query("insert into dagspellen (lid_id, spel, dag, klaar, gewonnen, punten, ms, zetten) values ($1, 'woordle', '2026-11-03', true, true, $2, 60000, '[]') on conflict do nothing", [lid, punten]);
+  await c.end(); }
+const nb = (await ok("GET", "thuis", A)).nieuweBekers; assert.deepEqual(nb.map((b) => [b.id, b.metaal, b.naam, b.waarde]), [["week:woordle:2026-11-02", "brons", "2 nov t/m 8 nov", 90], ["maand:woordle:2026-11-01", "zilver", "november 2026", 90]]);
+assert.deepEqual((await ok("GET", "thuis", H)).nieuweBekers, []);
+await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] }); await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] });
+assert.deepEqual((await ok("GET", "thuis", A)).nieuweBekers.map((b) => b.id), [nb[1].id]);
+assert.deepEqual((await ok("GET", `prijzenkast/${wieA}`, H)).bekers.map((b) => b.metaal), ["zilver", "brons"]);
+assert.equal((await ok("GET", "medailles", A)).rang.find((x) => x.id === wieA).zilver, 1);
 const st = await ok("GET", "stand?periode=week", A);
-console.log(st.tekst);
+assert(st.rang.length > 0);
 console.log("server: alles goed");

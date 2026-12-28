@@ -8,8 +8,9 @@ export type DuelInfo = { id: string; naam: string; min: number; max: number };
 export type PartijInfo = { id: number; spel: string; klaar: boolean; door: number; bijgewerkt: number; spelers: { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; tot: number | null }[]; verlopen: number[]; uitdaging: boolean };
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
-  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[];
+  leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[]; nieuweBekers: Beker[];
 };
+export type Beker = { id: string; lid: number; spel: string; periode: "week" | "maand" | "jaar"; metaal: "brons" | "zilver" | "goud"; van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Los = any;
 export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number };

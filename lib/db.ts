@@ -69,6 +69,9 @@ do $$ declare t text; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'verlopen') then
     alter table partijen add column verlopen jsonb not null default '[]';
   end if;
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'gezien') then
+    alter table leden add column gezien jsonb not null default '[]';
+  end if;
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'weigeraars') then
     alter table partijen add column weigeraars jsonb not null default '[]';
   end if;

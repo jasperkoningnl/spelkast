@@ -6,6 +6,7 @@ import { magMelden, meldAan } from "./push";
 import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, Vandaag } from "./schermen";
 import { StandScherm } from "./stand";
 import { Favorieten, KastScherm } from "./kast";
+import { BekerMelding } from "./beker";
 import { laadWoorden, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
 import { Icoon, IcoonNaam, Laden } from "./ui";
 
@@ -51,6 +52,7 @@ function Binnen() {
   return (
     <>
       <div className="inhoud" key={sleutel}><Inhoud s={s} t={t} /></div>
+      <BekerMelding t={t} />
       {TABS.some(([id]) => id === s.s) && <nav className="tabs">{TABS.map(([id, naam, icoon]) => (
         <button type="button" key={id} aria-label={id === "samen" && beurten ? `${naam}, ${beurten} keer aan de beurt` : naam} aria-current={id === s.s ? "page" : undefined} onClick={() => st.tab({ s: id } as Scherm)}>
           <span><Icoon n={icoon} maat={25} />{id === "samen" && beurten > 0 && <i>{beurten}</i>}</span>{naam}

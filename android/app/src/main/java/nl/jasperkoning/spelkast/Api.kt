@@ -69,7 +69,7 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class Favorieten(val dag: List<String> = emptyList(), val samen: List<String> = emptyList())
 @Serializable data class Thuis(
     val ik: Ik, val leden: List<Lid>, val dag: String, val reeks: Int, val besteReeks: Int,
-    val dagspellen: List<DagInfo>, val duels: List<DuelInfo>, val partijen: List<PartijInfo>, val app: AppVersie, val favorieten: Favorieten = Favorieten(),
+    val dagspellen: List<DagInfo>, val duels: List<DuelInfo>, val partijen: List<PartijInfo>, val app: AppVersie, val favorieten: Favorieten = Favorieten(), val nieuweBekers: List<BekerInfo> = emptyList(),
 )
 
 @Serializable data class DagStand(
@@ -80,17 +80,15 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class UitslagRegel(val speler: Int, val score: Int, val plek: Int, val punten: Int)
 @Serializable data class Partij(val id: Int, val spel: String, val versie: Int, val klaar: Boolean, val aanZet: List<Int>, val uitslag: List<UitslagRegel>? = null, val beeld: JsonObject, val rating: Map<String, Int>? = null, val verlopen: List<Int> = emptyList())
 
-@Serializable data class RangRegel(
-    val id: Int, val naam: String, val punten: Int, val dagpunten: Int, val duelpunten: Int, val puzzels: Int,
-    val gewonnen: Int, val partijen: Int, val reeks: Int, val besteReeks: Int, val perSpel: Map<String, Int>, val dagen: Int = 0, val reekspunten: Int = 0,
+@Serializable data class BekerInfo(
+    val id: String, val lid: Int, val spel: String, val periode: String, val metaal: String, val van: String, val tot: String,
+    val naam: String, val waarde: Double, val eenheid: String, val met: List<Int> = emptyList(),
 )
-@Serializable data class RangPlek(
-    val id: Int, val rating: Int = 0, val partijen: Int = 0, val gewonnen: Int = 0, val gelijk: Int = 0, val verloren: Int = 0, val laatste: Int = 0,
-    val gemiddeld: Int = 0, val keer: Int = 0, val reeks: Int = 0, val snelste: Long? = null,
-)
-@Serializable data class RangLijst(val spel: String, val soort: String, val vanaf: Int, val rang: List<RangPlek>)
-@Serializable data class Snelste(val spel: String, val naam: String, val speler: Int, val ms: Long)
-@Serializable data class StandBeeld(val periode: String, val titel: String, val rang: List<RangRegel>, val snelste: List<Snelste>, val tekst: String)
+@Serializable data class MedailleRij(val id: Int, val goud: Int = 0, val zilver: Int = 0, val brons: Int = 0)
+@Serializable data class Medailles(val jaar: Int, val rang: List<MedailleRij>)
+@Serializable data class KlassPlek(val id: Int, val punten: Double, val reeks: Int = 0, val keer: Int = 0, val gewonnen: Int = 0, val gelijk: Int = 0, val verloren: Int = 0)
+@Serializable data class Klassement(val spel: String, val periode: String, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>)
+@Serializable data class Prijzenkast(val lid: Int, val bekers: List<BekerInfo>)
 
 @Serializable data class Suggestie(val id: Int, val lid: Int, val tekst: String, val status: String, val stemmen: Int, val ikStem: Boolean)
 @Serializable data class Suggesties(val suggesties: List<Suggestie>)

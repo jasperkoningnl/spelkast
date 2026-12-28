@@ -38,7 +38,8 @@ function heel(n: number, vakken: number[], kleur: number): boolean {
 }
 
 // Lost op zoals een mens: zonder gokken. Alleen puzzels die zo lukken, komen in de app.
-export function metLogica(n: number, vakken: number[]): boolean {
+// Geeft terug in hoeveel rondes het lukt (meer is lastiger), of 0 als het niet zonder gokken kan.
+export function metLogica(n: number, vakken: number[]): number {
   const open = new Set(vakken.keys());
   const groepen = [...Array(n).keys()].flatMap((k) => [
     [...Array(n).keys()].map((c) => k * n + c),
@@ -50,7 +51,7 @@ export function metLogica(n: number, vakken: number[]): boolean {
     const dr = Math.abs(Math.floor(a / n) - Math.floor(b / n)), dc = Math.abs((a % n) - (b % n));
     return a !== b && (!dr || !dc || vakken[a] === vakken[b] || (dr === 1 && dc === 1));
   };
-  for (;;) {
+  for (let ronde = 1; ; ronde++) {
     const voor = open.size;
     // Een vak dat een hele rij, kolom of kleur onmogelijk maakt, valt af. Is er nog maar een vak over, dan volgt de rest hieruit.
     for (const i of [...open]) if (groepen.some((g) => !g.includes(i) && g.every((x) => !open.has(x) || raakt(i, x)))) open.delete(i);
@@ -66,15 +67,17 @@ export function metLogica(n: number, vakken: number[]): boolean {
         B.forEach((h, k) => { if (samen & (1 << k)) for (const x of h) if (open.has(x) && !wie.some((w) => A[w].includes(x))) open.delete(x); });
       }
     }
-    if (open.size === n) return true;
-    if (open.size === voor || open.size < n) return false;
+    if (open.size === n) return ronde;
+    if (open.size === voor || open.size < n) return 0;
   }
 }
 
 export function maakKroontjes(dag: string): KroonPuzzel {
-  const n = [7, 7, 8, 8, 8, 9, 9][weekdag(dag) - 1];
+  const w = weekdag(dag) - 1, n = [7, 8, 8, 8, 9, 9, 9][w];
+  // Een kleur van een vak is een weggever. Op maandag mag er een in, verder geen.
+  const gratis = w ? 0 : 1, rondes = [2, 2, 3, 3, 3, 4, 3][w];
   const rng = maakRng(`kroontjes-${dag}`);
-  for (let poging = 0; poging < 3000; poging++) {
+  for (let poging = 0; poging < 20000; poging++) {
     const oplossing = willekeurig(n, rng);
     const vakken = Array<number>(n * n).fill(-1);
     oplossing.forEach((c, r) => (vakken[r * n + c] = r));
@@ -102,7 +105,10 @@ export function maakKroontjes(dag: string): KroonPuzzel {
       }
       if (!gelukt) break;
     }
-    if (oplossingen(n, vakken).length === 1 && metLogica(n, vakken)) return { n, vakken, oplossing };
+    const maten = Array<number>(n).fill(0);
+    for (const k of vakken) maten[k]++;
+    if (maten.filter((m) => m === 1).length > gratis || maten.filter((m) => m <= 2).length > gratis + 2) continue;
+    if (oplossingen(n, vakken).length === 1 && metLogica(n, vakken) >= rondes) return { n, vakken, oplossing };
   }
   throw new Error(`Geen Kroontjes-puzzel te maken voor ${dag}`);
 }

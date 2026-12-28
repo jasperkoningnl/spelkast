@@ -1,6 +1,6 @@
 import type { Controle } from "./controle";
 import { fase, momenten, urenOver } from "./termijn";
-import { bekers, dagpunten, dagscores, ratings, reeks } from "./stand";
+import { type Beker, bekers, dagStand, reeks, samenStand } from "./stand";
 import { verdeel } from "./partij";
 import { berekenLeg, N, scrabble, ScrabbleStand, STENEN, Tegel, vakSoort } from "./spellen/scrabble";
 import { beoordeel } from "./spellen/woordle";
@@ -136,20 +136,24 @@ export function testSpellen(): Controle[] {
   is("Reeks loopt door zonder vandaag", reeks(new Set(["2026-12-30", "2026-12-31", "2027-01-01"]), "2027-01-02"), { nu: 3, beste: 3 });
   is("Reeks breekt", reeks(new Set(["2026-12-28", "2026-12-29", "2026-12-31"]), "2026-12-31"), { nu: 1, beste: 2 });
   const rij = (lid_id: number, ms: number, punten = 80, gewonnen = true, dag = "2027-01-04", spel = "woordle") => ({ lid_id, spel, dag, ms, gewonnen, punten });
-  is("Punten bij twee spelers", [...dagpunten([rij(1, 50), rij(2, 40)]).values()].sort(), [63, 88]);
-  is("Alleen gespeeld", [...dagpunten([rij(1, 50)]).values()], [75]);
-  is("Zeven spelers", [...dagpunten([1, 2, 3, 4, 5, 6, 7].map((x) => rij(x, x * 10))).values()].filter((_, i) => !(i % 6)), [96, 54]);
-  is("Niet gelukt staat onderaan", dagpunten([rij(1, 5, 0, false), rij(2, 90)]).size, 2);
-  const zes = ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes"].map((x) => rij(1, 10, 80, true, "2027-01-04", x));
-  is("Beste vijf, een extra en de reeks", dagscores(zes).get(1)!.get("2027-01-04")!.score, 5 * 75 + 5 + 2);
-  const week = [4, 5, 6, 7, 8].flatMap((d) => [1, 2, 3].map((x) => rij(x, x * 10, 80, true, `2027-01-0${d}`)));
-  is("Bekers na een week", bekers(week, [], "2027-01-11").filter((b) => b.lid === 1).map((b) => b.soort).sort(), ["dag", "dag", "dag", "dag", "dag", "puzzel", "week"]);
-  is("Lopende week geeft nog geen weekbeker", bekers(week, [], "2027-01-09").some((b) => b.soort === "week"), false);
-  is("Met twee spelers geen beker", bekers(week.filter((x) => x.lid_id < 3), [], "2027-01-11"), []);
-  const pot = (id: number, a: number, b: number, plek = 2) => ({ id, spel: "schaken", dag: "2027-01-04", spelers: [{ id: a, score: 1, plek: 1 }, { id: b, score: 0, plek }] });
-  is("Rating na een zege", [1, 2].map((id) => ratings([pot(1, 1, 2)]).get(id)?.rating), [1016, 984]);
-  is("Remise kost niets", [...ratings([pot(1, 1, 2, 1)]).values()].map((x) => [x.rating, x.gelijk]), [[1000, 1], [1000, 1]]);
-  is("Maandkampioen", bekers([], [pot(1, 1, 2), pot(2, 1, 3), pot(3, 1, 2)], "2027-02-01"), [{ lid: 1, soort: "duel", dag: "2027-01-31", spel: "schaken" }]);
+  // Bekers: de week van 4 t/m 10 januari 2027
+  const week = [4, 5, 6, 7].flatMap((d) => [rij(1, 9, 90, true, `2027-01-0${d}`), rij(2, 5, 95, true, `2027-01-0${d}`)]).concat([rij(1, 9, 90, true, "2027-01-08")]);
+  const wk = (b: Beker[]) => b.filter((x) => x.periode === "week").map((x) => [x.lid, x.metaal, x.naam, x.waarde]);
+  is("Eigen score, niet de plek", dagStand(week, "woordle", "2027-01-04", "2027-01-10").map((x) => [x.id, x.punten, x.reeks]), [[1, 450, 5], [2, 380, 4]]);
+  is("Weekbeker", wk(bekers(week, [], "2027-01-11")), [[1, "brons", "4 jan t/m 10 jan", 450]]);
+  is("Lopende week geeft nog geen beker", bekers(week, [], "2027-01-10"), []);
+  is("Alleen gespeeld geeft geen beker", bekers(week.filter((x) => x.lid_id === 1), [], "2027-01-11"), []);
+  const gelijk = [rij(1, 9, 90, true, "2027-01-04"), rij(1, 9, 90, true, "2027-01-05"), rij(2, 5, 180, true, "2027-01-06")];
+  is("Bij gelijke punten wint de reeks", wk(bekers(gelijk, [], "2027-01-11")).map((x) => x[0]), [1]);
+  is("Helemaal gelijk: samen", wk(bekers([rij(1, 9, 90), rij(2, 5, 90)], [], "2027-01-11")).map((x) => x[0]), [1, 2]);
+  const maand = [rij(1, 9, 90, true, "2027-01-04"), rij(2, 5, 60, true, "2027-01-05")];
+  is("Maand en jaar", bekers(maand, [], "2028-01-01").filter((x) => x.lid === 1).map((x) => [x.periode, x.metaal, x.naam]), [["week", "brons", "4 jan t/m 10 jan"], ["maand", "zilver", "januari 2027"], ["jaar", "goud", "2027"]]);
+  is("Geen goud over 2026", bekers([rij(1, 9, 90, true, "2026-12-14"), rij(2, 5, 60, true, "2026-12-15")], [], "2027-01-02").map((x) => x.periode), ["week", "maand"]);
+  const pot = (id: number, a: number, b: number, plek = 2, dag = "2027-01-05") => ({ id, spel: "schaken", dag, spelers: [{ id: a, score: 1, plek: 1 }, { id: b, score: plek === 1 ? 1 : 0, plek }] });
+  is("Samenspel: meeste overwinningen", wk(bekers([], [pot(1, 1, 2), pot(2, 1, 3), pot(3, 2, 3)], "2027-01-11")).map((x) => [x[0], x[3]]), [[1, 2]]);
+  is("Minstens twee partijen", bekers([], [pot(1, 1, 2)], "2027-01-11"), []);
+  is("Remise telt half, onderling beslist", wk(bekers([], [pot(1, 1, 2, 1), pot(2, 1, 3), pot(3, 2, 3), pot(4, 2, 1, 2)], "2027-01-11")).map((x) => x[0]), [2]);
+  is("Partijen tegen elkaar", samenStand([pot(1, 1, 2), pot(2, 2, 1, 1)], "schaken", "2027-01-04", "2027-01-10").map((x) => [x.id, x.gewonnen, x.gelijk, x.verloren]), [[1, 1, 1, 0], [2, 0, 1, 1]]);
 
   // Schaken: herdersmat, promotie en remise op voorstel
   const speelLan = (s: SchaakStand, van: string, naar: string, x?: string, extra = {}) => { const v = (q: string) => (8 - Number(q[1])) * 8 + q.charCodeAt(0) - 97; return schaken.zet(s, s.spelers[s.zetten.length % 2], { soort: "zet", p: [v(van), v(naar)], ...(x ? { x } : {}), ...extra }, 0, rng); };

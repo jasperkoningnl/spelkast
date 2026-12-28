@@ -7,7 +7,7 @@ import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, 
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
-import { dagpunten, kast, leesDagen, maakStand, Periode, ranglijst, reeksen } from "@/lib/stand";
+import { bekers, klassement, leesDagen, leesPartijen, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
 
@@ -33,14 +33,14 @@ const opVolgorde = <T extends { id: string }>(l: T[], eerst: string[]) => [...ee
 
 async function thuis(lid: Lid) {
   const dag = datumSleutel();
-  const [leden, alle, open, partijen] = await Promise.all([
+  const [leden, alle, open, partijen, afgelopen] = await Promise.all([
     ledenLijst(),
     leesDagen(),
     sql("select spel from dagspellen where lid_id = $1 and dag = $2 and not klaar", [lid.id, dag]),
     mijnPartijen(lid.id),
+    leesPartijen(),
   ]);
   const vandaag = alle.filter((r) => r.dag === dag);
-  const punten = dagpunten(vandaag);
   const favorieten = { dag: orde(DAGSPELLEN, lid.favorieten?.dag), samen: orde(DUELS, lid.favorieten?.samen) };
   const r = reeksen(alle, lid.id, dag);
   return {
@@ -50,6 +50,8 @@ async function thuis(lid: Lid) {
     reeks: r.samen.nu,
     besteReeks: r.samen.beste,
     favorieten,
+    // Bekers die nog niet in de kast zijn gezet; de app laat ze een voor een zien.
+    nieuweBekers: bekers(alle, afgelopen, dag).filter((b) => b.lid === lid.id && !(lid.gezien ?? []).includes(b.id)),
     dagspellen: opVolgorde(DAGSPELLEN, favorieten.dag).map((s) => {
       const mijn = vandaag.find((x) => x.spel === s.id && x.lid_id === lid.id);
       return {
@@ -62,7 +64,7 @@ async function thuis(lid: Lid) {
         uitslagen: mijn
           ? vandaag
               .filter((x) => x.spel === s.id)
-              .map((x) => ({ lid: x.lid_id, punten: punten.get(x)!, bonus: 0, score: x.punten, ms: x.ms, gewonnen: x.gewonnen }))
+              .map((x) => ({ lid: x.lid_id, punten: x.punten, bonus: 0, score: x.punten, ms: x.ms, gewonnen: x.gewonnen }))
               .sort((a, b) => b.punten - a.punten || a.ms - b.ms)
           : [],
       };
@@ -134,17 +136,28 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       return thuis(lid);
     case "GET meldingen":
       return { meldingen: await meldingenVoor(lid), app: APP };
-    case "GET stand": {
-      const p = url.searchParams.get("periode");
-      return maakStand((["dag", "week", "maand", "alles"].includes(p ?? "") ? p : "week") as Periode, (await ledenLijst()).filter((x) => x.actief));
+    case "GET medailles":
+      return medailles((await ledenLijst()).filter((x) => x.actief));
+    case "GET klassement": {
+      const spel = url.searchParams.get("spel") ?? "";
+      const p = url.searchParams.get("periode") as Periode;
+      if (![...DAGSPELLEN, ...DUELS].some((s) => s.id === spel)) throw new Spelfout("Dit spel bestaat niet.", 404);
+      return klassement(spel, PERIODES.includes(p) ? p : "week", (await ledenLijst()).filter((x) => x.actief));
     }
-    case "GET ranglijst": {
-      const spel = url.searchParams.get("spel") ?? "partijen";
-      if (spel !== "partijen" && ![...DAGSPELLEN, ...DUELS].some((s) => s.id === spel)) throw new Spelfout("Dit spel bestaat niet.", 404);
-      return ranglijst(spel, (await ledenLijst()).filter((x) => x.actief));
+    case "GET prijzenkast/#":
+      return prijzenkast(nr);
+    case "POST bekers/gezien": {
+      const ids = (Array.isArray(l.ids) ? l.ids : []).map(String).slice(0, 200);
+      await sql("update leden set gezien = (select coalesce(jsonb_agg(distinct x), '[]') from jsonb_array_elements_text(gezien || $2::jsonb) x) where id = $1", [lid.id, JSON.stringify(ids)]);
+      return { ok: true };
     }
+    // Voor oudere apps
+    case "GET stand":
+      return oudeStand(url.searchParams.get("periode") ?? "week", (await ledenLijst()).filter((x) => x.actief));
+    case "GET ranglijst":
+      return { spel: url.searchParams.get("spel") ?? "partijen", soort: DAGSPELLEN.some((s) => s.id === url.searchParams.get("spel")) ? "puzzel" : "rating", vanaf: 1, rang: [] };
     case "GET kast/#":
-      return kast(nr);
+      return oudeKast(nr);
     case "POST favorieten": {
       const lijst = (x: unknown, alle: { id: string }[]) => orde(alle, Array.isArray(x) ? [...new Set(x.map(String))] : []);
       const favorieten = { dag: lijst(l.dag, DAGSPELLEN), samen: lijst(l.samen, DUELS) };

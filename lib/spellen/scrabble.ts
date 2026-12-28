@@ -56,7 +56,7 @@ export const scrabble: Duel<ScrabbleStand> = {
   id: "scrabble",
   naam: "Scrabble",
   min: 2,
-  max: 4,
+  max: 2, // alleen nog een tegen een; oudere partijen met meer spelers lopen gewoon door
   gewicht: 150,
   begin: (spelers, rng: Rng) => {
     const zak = schud(Object.entries(STENEN).flatMap(([l, [n]]) => Array<string>(n).fill(l)), rng);
