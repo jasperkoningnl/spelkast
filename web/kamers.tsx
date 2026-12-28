@@ -144,7 +144,7 @@ export function KamerScherm({ t, id }: { t: Thuis; id: number }) {
           <Gezicht lid={st.lid(m.id)} maat={32} />
           <div style={{ flex: 1, minWidth: 0 }}><b>{st.lid(m.id).naam}{m.id === t.ik.id ? " (jij)" : ""}</b>{m.beheerder && <Klein>Beheerder</Klein>}</div>
           {k.ikBeheer && m.id !== t.ik.id && <>
-            {!m.beheerder && <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} beheerder maken?`, tekst: "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", knop: "Maak beheerder", pad: `kamers/${k.id}/leden/${m.id}/beheerder` })}>Maak beheerder</button>}
+            {!m.beheerder && <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} beheerder maken?`, tekst: "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", knop: "Maak beheerder", pad: `kamers/${k.id}/leden/${m.id}/beheerder` })}>Beheerder</button>}
             <button type="button" className="pil" onClick={() => zetVraag({ titel: `${st.lid(m.id).naam} verwijderen?`, tekst: "Wat al gespeeld is, blijft in de stand van eerdere weken staan. Maak ook een nieuwe link, anders kan iemand er zo weer in.", knop: "Verwijder uit de kamer", pad: `kamers/${k.id}/leden/${m.id}/weg`, weg: true })}>Verwijder</button>
           </>}
         </div>

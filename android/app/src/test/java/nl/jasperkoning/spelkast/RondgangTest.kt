@@ -366,6 +366,7 @@ class RondgangTest {
         tik("Prijzenkast"); wacht("Jouw prijzenkast"); r.waitUntil(15000) { r.onAllNodesWithContentDescription("Bronzen beker", true).fetchSemanticsNodes().isNotEmpty() }; foto("89-kast"); r.onAllNodesWithContentDescription("Bronzen beker", true).onFirst().performClick(); wacht(" punten", true); foto("90-beker"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick()
         // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
+        runBlocking { staat.api.stuur("kamers/1/leden/3/beheerder") }; staat.doe { staat.ververs() }; r.waitForIdle()
         tik("Kamer"); wacht("LOGE23"); wacht("Nodig iemand uit"); foto("94-kamer"); r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Vandaag").onLast().performClick(); r.onAllNodesWithContentDescription("Sam").onFirst().performClick(); wacht("Voorraad puzzels")
         tik("Kamers"); wacht("Open een spelkamer"); r.onNodeWithText("Naam van de kamer").performScrollTo().performTextInput("Vrienden"); foto("95-kamers"); tik("Open spelkamer")

@@ -198,7 +198,7 @@ fun KamerScherm(staat: Staat, t: Thuis, id: Int) {
                             if (m.beheerder) Klein("Beheerder")
                         }
                         if (k.ikBeheer && m.id != t.ik.id) {
-                            if (!m.beheerder) Pil("Maak beheerder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {
+                            if (!m.beheerder) Pil("Beheerder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {
                                 vraag = Vraag("${l.naam} beheerder maken?", "Een beheerder kan uitnodigen, spelers verwijderen en anderen beheerder maken.", "Maak beheerder", "kamers/${k.id}/leden/${m.id}/beheerder")
                             })
                             Pil("Verwijder", K.vak, K.inkt, Modifier.padding(start = 6.dp).clip(CircleShape).clickable(role = Role.Button) {
