@@ -16,6 +16,9 @@ const MAX_NIEUW_PER_UUR = 20;
 // een ander niet snel buitensluit; per internetadres krapper. Inloggen met de link uit de mail werkt altijd.
 const FOUT_PER_ADRES = 50;
 const FOUT_PER_IP = 20;
+// Nieuwe aanmeldingen vanaf één internetadres: een kwartier ertussen en hooguit vier per uur.
+const AANMELD_PAUZE_MIN = 15;
+const AANMELD_PER_UUR = 4;
 
 /** Het internetadres van de vrager, zoals Vercel dat doorgeeft. */
 export const ipVan = (req: Request) => (req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "").split(",")[0].trim().slice(0, 64) || "onbekend";
@@ -69,7 +72,7 @@ async function stuurMail(lid: Lid, code: string, link: string) {
   await postbode(van!, wachtwoord!).sendMail({ from: `"Spelkamer" <${van}>`, ...bericht });
 }
 
-export async function vraagCode(emailRuw: unknown, basisUrl: string) {
+export async function vraagCode(emailRuw: unknown, basisUrl: string, ip = "onbekend") {
   const email = schoonEmail(emailRuw);
   if (!geldigEmail(email)) throw new Spelfout("Dat is geen geldig e-mailadres.");
   const beheerder = schoonEmail(process.env.SPELKAST_BEHEERDER_EMAIL);
@@ -86,6 +89,19 @@ export async function vraagCode(emailRuw: unknown, basisUrl: string) {
     // Rem op misbruik: zonder grens kan een vreemde via deze server mail blijven sturen.
     const [{ n }] = await sql("select count(*)::int as n from inlogcodes i join leden l on l.id = i.lid_id where not l.bevestigd and i.gemaakt > now() - interval '1 hour'");
     if (n >= MAX_NIEUW_PER_UUR) throw new Spelfout("Er zijn net veel nieuwe aanmeldingen geweest. Probeer het over een uur opnieuw.", 429);
+    // Een nieuwe code voor hetzelfde adres telt niet als nieuwe aanmelding. Vanaf de eigen computer (alleen bij lokaal testen) geen grens.
+    if (!["onbekend", "127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip)) {
+      const [a] = await sql(
+        `select count(*)::int as uur, bool_or(gemaakt > now() - interval '${AANMELD_PAUZE_MIN} minutes') as net, bool_or(email = $2) as zelfde
+         from aanmeldingen where ip = $1 and gemaakt > now() - interval '1 hour'`,
+        [ip, email],
+      );
+      if (!a.zelfde) {
+        if (a.net) throw new Spelfout(`Vanaf dit internetadres is net iemand aangemeld. Probeer het over ${AANMELD_PAUZE_MIN} minuten opnieuw.`, 429);
+        if (a.uur >= AANMELD_PER_UUR) throw new Spelfout("Vanaf dit internetadres zijn al genoeg nieuwe spelers aangemeld. Probeer het over een uur opnieuw.", 429);
+        await sql("insert into aanmeldingen (ip, email) values ($1, $2)", [ip, email]);
+      }
+    }
   }
   if (!lid) {
     [lid] = await sql(

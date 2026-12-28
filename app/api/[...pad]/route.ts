@@ -118,7 +118,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   const nr = Number(pad.find((p) => /^\d+$/.test(p)));
 
   if (route === "POST inlog/vraag") {
-    await vraagCode(l.email, process.env.SPELKAST_ADRES || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : url.origin));
+    await vraagCode(l.email, process.env.SPELKAST_ADRES || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : url.origin), ipVan(req));
     return { ok: true };
   }
   if (route === "POST inlog/code") return { token: await metCode(l.email, l.code, ipVan(req)) };
@@ -137,6 +137,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await ruimIdeeenOp().catch((e) => console.error("Ideeën opruimen", e));
     await sql("delete from codepogingen where gemaakt < now() - interval '2 days'");
     await sql("delete from kamerpogingen where gemaakt < now() - interval '2 days'");
+    await sql("delete from aanmeldingen where gemaakt < now() - interval '2 days'");
     await stuurMeldingen();
     return { ok: true };
   }

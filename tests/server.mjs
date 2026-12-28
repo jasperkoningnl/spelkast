@@ -277,4 +277,18 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   for (let i = 0; i < 20 && s !== 429; i++) s = (await roep("POST", "inlog/code", null, { email: "lotte@test.nl", code: r.code === "000000" ? "111111" : "000000" })).s;
   assert.equal(s, 429); assert.equal((await roep("POST", "inlog/code", null, { email: "lotte@test.nl", code: r.code })).s, 429, "grens per internetadres");
   assert.equal((await roep("POST", "inlog/link", null, { t: r.link })).s, 200, "de link werkt nog"); }
+// Aanmelden vanaf een internetadres: een kwartier ertussen, en een nieuwe code voor hetzelfde adres mag gewoon.
+{ const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  await c.query("delete from inlogcodes where lid_id in (select id from leden where not bevestigd)");
+  const vraag = async (email, ip) => (await fetch(`${B}/api/inlog/vraag`, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify({ email }) })).status;
+  assert.equal(await vraag("een@test.nl", "10.0.0.1"), 200);
+  assert.equal(await vraag("een@test.nl", "10.0.0.1"), 200, "nog een code voor hetzelfde adres");
+  assert.equal(await vraag("twee@test.nl", "10.0.0.1"), 429, "een kwartier wachten");
+  assert.equal(await vraag("twee@test.nl", "10.0.0.2"), 200, "ander internetadres");
+  await c.query("update aanmeldingen set gemaakt = gemaakt - interval '16 minutes' where ip = '10.0.0.1'");
+  assert.equal(await vraag("drie@test.nl", "10.0.0.1"), 200, "na een kwartier wel");
+  await c.query("insert into aanmeldingen (ip, email, gemaakt) values ('10.0.0.3', 'a', now() - interval '50 minutes'), ('10.0.0.3', 'b', now() - interval '40 minutes'), ('10.0.0.3', 'c', now() - interval '30 minutes'), ('10.0.0.3', 'd', now() - interval '20 minutes')");
+  assert.equal(await vraag("vijf@test.nl", "10.0.0.3"), 429, "hooguit vier per uur");
+  assert.equal(await vraag("sam@test.nl", "10.0.0.1"), 200, "bestaande spelers hebben er geen last van");
+  await c.end(); }
 console.log("server: alles goed");
