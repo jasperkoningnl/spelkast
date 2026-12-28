@@ -1,6 +1,6 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 14, naam: "1.4.1", pad: "/spelkamer.apk", nieuw: "Nieuwe naam: Spelkamer. Kom je van De Spelkast? Log in de nieuwe app in en verwijder daarna De Spelkast" };
+export const APP = { code: 15, naam: "1.5.0", pad: "/spelkamer.apk", nieuw: "Spelkamers met een eigen stand voor familie en vrienden. Kom je van De Spelkast? Log in de nieuwe app in en verwijder daarna De Spelkast" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
   { versie: "1.5.0", datum: "28 december 2026", punten: ["Kamers: open een spelkamer voor je familie of vrienden en nodig ze uit met een link of code. Elke kamer heeft een eigen stand en eigen bekers.", "Je kunt in meer kamers zitten. Je puzzels tellen in elke kamer, een partij in elke kamer waar jullie allebei in zitten.", "De familie zit in de Koninklijke Loge, met alle bekers die al gewonnen zijn."] },
