@@ -46,7 +46,11 @@ fun beoordeel(gok: String, antwoord: String): List<Kleur> {
 }
 
 @Composable
-fun vakKleur(k: Kleur) = when (k) { Kleur.GOED -> K.goed; Kleur.PLEK -> K.plek; Kleur.FOUT -> K.fout }
+fun vakKleur(k: Kleur) = when (k) { Kleur.GOED -> WOORDJE_GOED; Kleur.PLEK -> WOORDJE_PLEK; Kleur.FOUT -> K.fout }
+
+// Eigen kleuren voor Woordje: blauw staat goed, oranje zit op een andere plek.
+val WOORDJE_GOED = androidx.compose.ui.graphics.Color(0xFF2A6F97)
+val WOORDJE_PLEK = androidx.compose.ui.graphics.Color(0xFFC9741A)
 
 /**
  * Het woord dat je aan het invullen bent. Een spatie is een leeg vakje. Gewoon typen vult van links naar rechts;

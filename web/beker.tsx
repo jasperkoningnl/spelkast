@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import TEKENING from "@/data/tekeningen.json";
 import { Beker as BekerInfo, Thuis, useStaat } from "./staat";
 import { Klein, Knop, Kop, spelKleur } from "./ui";
@@ -23,27 +22,25 @@ export function Beker({ metaal, spel, maat = 62 }: { metaal: keyof typeof METAAL
 
 export const bekerRegel = (b: BekerInfo, spelNaam: string) => `${b.naam} · ${b.waarde} ${b.eenheid === "punten" ? "punten" : b.waarde === 1 ? "overwinning" : "overwinningen"}`.replace(/\.5 /, "½ ");
 
-/** Laat nieuwe bekers een voor een zien. Na de tik zakt de beker op de plank in dezelfde kaart. */
+/** Laat nieuwe bekers een voor een zien. */
 export function BekerMelding({ t }: { t: Thuis }) {
   const st = useStaat();
-  const [weg, zetWeg] = useState(false);
   const b = t.nieuweBekers[0];
   if (!b) return null;
   const spel = [...t.dagspellen, ...t.duels].find((s) => s.id === b.spel)?.naam ?? b.spel;
   const plaats = () => {
-    zetWeg(true);
-    const klaar = () => { if (st.thuis) st.thuis = { ...st.thuis, nieuweBekers: st.thuis.nieuweBekers.filter((x) => x.id !== b.id) }; zetWeg(false); st.meld(); };
     st.stuur("bekers/gezien", { ids: [b.id] }).catch(() => {});
-    setTimeout(klaar, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100);
+    if (st.thuis) st.thuis = { ...st.thuis, nieuweBekers: st.thuis.nieuweBekers.filter((x) => x.id !== b.id) };
+    st.meld();
   };
   return (
     <div className="bekermelding" role="dialog" aria-modal="true" aria-label={`${NAAM[b.metaal]} voor ${spel}`}>
       <div key={b.id}>
-        <div className={`bekerplek ${weg ? "weg" : ""}`}><div><Beker metaal={b.metaal} maat={104} /></div><i /></div>
+        <div className="bekerplek"><Beker metaal={b.metaal} maat={104} /></div>
         <Kop maat={24}>{NAAM[b.metaal]}</Kop>
         <p>Je won {PERIODE[b.periode]} bij {spel}</p>
         <Klein>{bekerRegel(b, spel)}{b.met.length > 0 && `, samen met ${b.met.map((x) => st.lid(x).naam).join(" en ")}`}</Klein>
-        <Knop aan={!weg} op={plaats}>Zet in de kast</Knop>
+        <Knop op={plaats}>Zet in de kast</Knop>
       </div>
     </div>
   );

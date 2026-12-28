@@ -203,7 +203,7 @@ export async function oudeStand(periode: string, leden: { id: number; naam: stri
     const punten = mijn.reduce((t, x) => t + x.punten, 0);
     return { id: l.id, naam: l.naam, punten, dagpunten: punten, duelpunten: 0, puzzels: mijn.length, dagen: new Set(mijn.map((x) => x.dag)).size, gewonnen: 0, partijen: 0, reeks: r.samen.nu, besteReeks: r.samen.beste, reekspunten: 0, perSpel };
   }).sort((a, b) => b.punten - a.punten);
-  return { periode: p, titel: "", rang, snelste: [], tekst: "Werk De Spelkast bij om de nieuwe stand te zien." };
+  return { periode: p, titel: "", rang, snelste: [], tekst: "Werk de app bij om de nieuwe stand te zien." };
 }
 export const oudeKast = async (lid: number) => ({
   lid,

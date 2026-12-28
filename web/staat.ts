@@ -17,7 +17,7 @@ export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean
 export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; rating: Record<string, number> | null; verlopen: number[]; beeld: Los };
 
 export type Scherm =
-  | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" | "favorieten" }
+  | { s: "vandaag" | "samen" | "stand" | "ideeen" | "profiel" | "favorieten" | "over" }
   | { s: "kast"; id: number }
   | { s: "dag"; spel: string }
   | { s: "partij"; id: number; spel: string }

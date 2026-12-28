@@ -1,7 +1,8 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
-export const APP = { code: 12, naam: "1.3.0", pad: "/spelkast.apk", nieuw: "Nieuwe stand met bekers en een prijzenkast" };
+export const APP = { code: 13, naam: "1.4.0", pad: "/spelkamer.apk", nieuw: "De Spelkast heet nu Spelkamer" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.4.0", datum: "28 december 2026", punten: ["De Spelkast heet nu Spelkamer. Op Android is het een nieuwe app: installeer hem, log opnieuw in en verwijder daarna de oude.", "Woordle heet nu Woordje, met blauw voor goed en oranje voor een andere plek. Scrabble heet nu Woordbouwer, met een eigen bord voor nieuwe partijen.", "Nieuwe plaatjes, allemaal in één lijst.", "De ideeënbus vraagt waar je idee over gaat, en je ziet alleen je eigen ideeën.", "Een pagina Over Spelkamer, en je kunt je account verwijderen.", "Bij een nieuwe beker hoef je niet meer op de animatie te wachten."] },
   { versie: "1.3.0", datum: "28 december 2026", punten: ["Je score bij een puzzel hangt alleen af van hoe jij het doet.", "Elke week krijgt de winnaar van elk spel een bronzen beker, de winnaar van de maand zilver en van het jaar goud. Bij de puzzels telt je puntentotaal, bij gelijkspel je reeks. Bij de partijen telt het aantal overwinningen.", "Je prijzenkast toont je bekers per spel. De stand telt de bekers van dit jaar.", "Partijen speel je voortaan een tegen een."] },
   { versie: "1.2.4", datum: "27 december 2026", punten: ["Overbodige tekst na het oplossen van een puzzel weggehaald."] },
   { versie: "1.2.3", datum: "26 december 2026", punten: ["Een uitdaging kun je weigeren zolang je zelf nog niets deed. Dat kost geen punten. Je eerste zet telt als ja.", "Begint iemand binnen 72 uur niet, dan vervalt de uitdaging zonder winst of verlies."] },

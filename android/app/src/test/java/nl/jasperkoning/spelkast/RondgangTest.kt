@@ -55,32 +55,32 @@ class RondgangTest {
         }
         runBlocking { Woorden.laad(r.activity) }
         foto("01-inloggen")
-        r.onNodeWithText("Je e-mailadres").performTextInput("jasper@test.nl")
+        r.onNodeWithText("Je e-mailadres").performTextInput("sam@test.nl")
         tik("Stuur mij een inloglink")
         wacht("Kijk in je mail")
         foto("02-code")
-        r.onNodeWithText("Code van zes cijfers").performTextInput(code("jasper@test.nl"))
-        wacht("Hoi Jasper")
+        r.onNodeWithText("Code van zes cijfers").performTextInput(code("sam@test.nl"))
+        wacht("Hoi Sam")
         // Bekers uit de afgelopen weken: een voor een in de kast
         wacht("Zet in de kast"); foto("03-beker")
         var n = 0
         while (r.onAllNodesWithText("Zet in de kast").fetchSemanticsNodes().isNotEmpty()) {
             check(n++ < 30) { "bekers blijven komen" }
             tik("Zet in de kast")
-            if (n == 1) { r.mainClock.advanceTimeBy(500); foto("03-beker-zakt"); r.mainClock.advanceTimeBy(500); foto("03-beker-plank") }
+            
             r.mainClock.advanceTimeBy(1300); r.waitForIdle()
         }
         foto("03-vandaag")
 
         // Woordle
-        tik("Woordle"); wacht("Begin"); foto("04-voorkant"); tik("Begin"); wacht("Raad")
+        tik("Woordje"); wacht("Begin"); foto("04-voorkant"); tik("Begin"); wacht("Raad")
         val antwoord = runBlocking { staat.api.stuur("dag/woordle/begin").jsonObject["puzzel"]!!.jsonObject["antwoord"]!!.jsonPrimitive.content }
         fun typ(w: String) { w.forEach { r.onNodeWithContentDescription(it.uppercase()).performClick() }; r.onNodeWithContentDescription("Raad").performClick(); r.waitForIdle() }
         typ("xxxxx"); wacht("staat niet in de woordenlijst")
         repeat(5) { r.onNodeWithContentDescription("Wis letter").performClick() }
         typ("regel"); typ("motor"); r.onNodeWithContentDescription("Vakje 4").performClick(); r.onNodeWithContentDescription(antwoord[3].uppercase()).performClick(); foto("05-woordle")
         typ(antwoord.removeRange(3, 4))
-        wacht("Opgelost"); wacht("Hilda"); foto("06-woordle-klaar")
+        wacht("Opgelost"); wacht("Noor"); foto("06-woordle-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
 
         // Verbanden: een fout en dan goed
@@ -153,7 +153,7 @@ class RondgangTest {
         for (q in 2 until kn) kroon(q, ko[q])
         wacht("Opgelost"); foto("47-kroon-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
-        wacht("Hoi Jasper"); r.onNodeWithText("Meer puzzels").performScrollTo(); foto("70-meer")
+        wacht("Hoi Sam"); r.onNodeWithText("Meer puzzels").performScrollTo(); foto("70-meer")
 
         // Sudoku: notities, een dubbel cijfer, een hint en weglopen
         tik("Sudoku"); wacht("Begin"); foto("71-sudoku-voor"); tik("Begin"); wacht("Notities")
@@ -183,11 +183,11 @@ class RondgangTest {
         }
         zetNeer(0); foto("76-dader-een"); tik("Hint"); r.waitForIdle(); (2 until dn).forEach(::zetNeer); foto("77-dader-vol")
         tik("Los op"); wacht("Zaak opgelost"); foto("78-dader-klaar"); r.onNodeWithContentDescription("Terug").performClick()
-        wacht("Hoi Jasper"); foto("15-vandaag-klaar")
+        wacht("Hoi Sam"); foto("15-vandaag-klaar")
 
         // Quiz
         r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Speel om de beurt"); foto("16-samen")
-        tik("Quiz"); wacht("Tegen wie?"); tik("Hilda"); foto("17-nieuw"); tik("Start Quiz"); wacht("Tien vragen, twintig")
+        tik("Quiz"); wacht("Tegen wie?"); tik("Noor"); foto("17-nieuw"); tik("Start Quiz"); wacht("Tien vragen, twintig")
         tik("Begin"); wacht("Vraag 1 van 10"); foto("18-quiz")
         for (i in 1..10) {
             wacht("Vraag $i van 10")
@@ -202,8 +202,8 @@ class RondgangTest {
 
         // Scrabble
         wacht("Speel om de beurt")
-        tik("Daag uit"); wacht("Tegen wie?"); tik("Scrabble"); tik("Hilda"); tik("Start Scrabble"); wacht("Blanco of niet".take(0).ifEmpty { "in de zak" })
-        val h = als("hilda@test.nl")
+        tik("Daag uit"); wacht("Tegen wie?"); tik("Woordbouwer"); tik("Noor"); tik("Start Woordbouwer"); wacht("Blanco of niet".take(0).ifEmpty { "in de zak" })
+        val h = als("noor@test.nl")
         val spelers = mapOf(1 to staat.api, 2 to h)
         fun stand(a: Api) = runBlocking { a.haal("partijen/2").als<Partij>() }
         repeat(9) {
@@ -225,7 +225,7 @@ class RondgangTest {
         }
         if (stand(staat.api).aanZet.firstOrNull() == 2) runBlocking { h.stuur("partijen/2/zet") { putJsonObject("zet") { put("soort", "pas") } } }
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Jij bent aan de beurt"); foto("21-samen")
-        tik("Scrabble met Hilda"); wacht("in de zak"); r.waitForIdle(); foto("22-scrabble")
+        tik("Woordbouwer met Noor"); wacht("in de zak"); r.waitForIdle(); foto("22-scrabble")
         // Een echt woord leggen door te tikken
         val beeld = stand(staat.api).beeld
         val z = Zoeker.beste(beeld["bord"]!!.jsonArray.map { it.jsonPrimitive.content }, beeld["rek"]!!.jsonArray.map { it.jsonPrimitive.content }.filter { it != "_" })
@@ -266,7 +266,7 @@ class RondgangTest {
             versleep(ander, van)
             foto("24-scrabble-gelegd")
             r.onAllNodesWithText("${z.second} punt", true).onLast().performClick()
-            wacht("Wacht op Hilda")
+            wacht("Wacht op Noor")
         }
         r.onNodeWithContentDescription("Vergroot").performClick(); foto("25-scrabble-groot")
         r.onNodeWithContentDescription("Hele bord").performClick(); tik("in de zak", true); wacht("Alle zetten"); foto("26-zetten"); tik("Sluiten")
@@ -275,12 +275,12 @@ class RondgangTest {
         // Zeeslag: opstellen, draaien, slepen en winnen
         fun zet(a: Api, id: Int, z: JsonObjectBuilder.() -> Unit) = runBlocking { a.stuur("partijen/$id/zet") { put("zet", buildJsonObject(z)) }.als<Partij>() }
         fun getallen(l: List<Int>) = JsonArray(l.map { JsonPrimitive(it) })
-        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Tegen wie?"); r.onAllNodesWithText("Zeeslag").onFirst().performClick(); tik("Hilda"); tik("Start Zeeslag"); wacht("Sleep een schip"); foto("50-opstel")
+        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Tegen wie?"); r.onAllNodesWithText("Zeeslag").onFirst().performClick(); tik("Noor"); tik("Start Zeeslag"); wacht("Sleep een schip"); foto("50-opstel")
         tik("Schud")
         fun TouchInjectionScope.zee(i: Int) = androidx.compose.ui.geometry.Offset((i % 10 + 0.5f) * width / 10f, (i / 10 + 0.5f) * height / 10f)
         for (i in 0..99 step 7) { r.onNodeWithTag("opstel").performTouchInput { click(zee(i)) }; r.waitForIdle() }
         for (i in 0..99 step 11) { r.onNodeWithTag("opstel").performTouchInput { down(zee(i)); moveTo(zee(99 - i)); moveTo(zee(44)); up() }; r.waitForIdle() }
-        foto("51-opstel"); tik("Klaar"); wacht("Wacht tot Hilda")
+        foto("51-opstel"); tik("Klaar"); wacht("Wacht tot Noor")
         val vloot = listOf((0..4).toList(), (10..13).toList(), (20..22).toList(), (30..32).toList(), listOf(98, 99))
         var zs = zet(h, 3) { put("soort", "vloot"); put("schepen", JsonArray(vloot.map(::getallen))) }
         val doelen = listOf(98, 99) + vloot.dropLast(1).flatten() + listOf(60, 61, 62)
@@ -304,7 +304,7 @@ class RondgangTest {
         r.onNodeWithContentDescription("Terug").performClick()
 
         // Krabbel: tekenen, weglopen, raden
-        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Tegen wie?"); r.onAllNodesWithText("Krabbel").onFirst().performClick(); tik("Hilda"); tik("Start Krabbel")
+        wacht("Speel om de beurt"); tik("Daag uit"); wacht("Tegen wie?"); r.onAllNodesWithText("Krabbel").onFirst().performClick(); tik("Noor"); tik("Start Krabbel")
         wacht("Maak tekening 1 van 3"); foto("55-krabbel"); tik("Maak tekening 1 van 3"); wacht("Wat ga je tekenen?"); foto("56-woorden")
         val keus = runBlocking { staat.api.haal("partijen/4").jsonObject["beeld"]!!.jsonObject["teken"]!!.jsonObject["keuzes"]!!.jsonArray[0].jsonPrimitive.content }
         tik(keus)
@@ -325,8 +325,8 @@ class RondgangTest {
         check(lijnen.size == 4) { "vier lijnen, niet ${lijnen.size}" }
         val hw = hb["teken"]!!.jsonObject
         zet(h, 4) { put("soort", "teken"); put("nr", hw["nr"]!!); put("keuze", 0); put("lijnen", lijnen) }
-        r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Raad de tekening van Hilda").fetchSemanticsNodes().isNotEmpty() }
-        tik("Raad de tekening van Hilda"); wacht("nog 3 gokken")
+        r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Raad de tekening van Noor").fetchSemanticsNodes().isNotEmpty() }
+        tik("Raad de tekening van Noor"); wacht("nog 3 gokken")
         r.onNodeWithText("Wat is het?", true).performTextInput("zeppelin"); foto("60-raden"); tik("Raad"); wacht("nog 2 gokken")
         r.onNodeWithText("Wat is het?", true).performTextInput(hw["keuzes"]!!.jsonArray[0].jsonPrimitive.content); tik("Raad"); wacht("70 punten voor jou"); foto("61-goed")
         tik("Verder"); wacht("Tekeningen"); tik(keus); wacht("nog niet"); foto("62-groot"); tik("Sluiten")
@@ -334,7 +334,7 @@ class RondgangTest {
 
         // Schaken en dammen
         for ((spel, naam, id) in listOf(Triple("schaken", "Schaken", 5), Triple("dammen", "Dammen", 6))) {
-            tik("Daag uit"); wacht("Tegen wie?"); tik(naam); tik("Hilda"); tik("Start $naam")
+            tik("Daag uit"); wacht("Tegen wie?"); tik(naam); tik("Noor"); tik("Start $naam")
             r.waitUntil(15000) { r.onAllNodesWithTag("speelbord").fetchSemanticsNodes().isNotEmpty() }; foto("80-$spel")
             fun beeld(a: Api) = runBlocking { a.haal("partijen/$id").als<Partij>() }.beeld
             fun hilda(voorstel: Boolean) { val z = beeld(h)["zetten"]!!.jsonArray[0].jsonObject; zet(h, id) { put("soort", "zet"); put("p", z["p"]!!); put("voorstel", voorstel) } }
@@ -348,9 +348,9 @@ class RondgangTest {
                 fun veld(i: Int) { val d = if (zwart) n * n - 1 - i else i; r.onNodeWithTag("speelbord").performTouchInput { click(androidx.compose.ui.geometry.Offset((d % n + 0.5f) * width / n, (d / n + 0.5f) * height / n)) }; r.waitForIdle() }
                 veld(z[0]); if (q == 1) foto("81-$spel-doel")
                 z.drop(1).forEach(::veld); if (q == 1) foto("82-$spel-klaar")
-                tik("Speel deze zet"); wacht("Hilda is aan de beurt")
+                tik("Speel deze zet"); wacht("Noor is aan de beurt")
             }
-            hilda(true); r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Hilda stelt remise voor").fetchSemanticsNodes().isNotEmpty() }; foto("83-$spel-remise")
+            hilda(true); r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Noor stelt remise voor").fetchSemanticsNodes().isNotEmpty() }; foto("83-$spel-remise")
             if (spel == "schaken") { tik("Remise aannemen"); wacht("afgesproken") } else { r.onNodeWithContentDescription("Meer").performClick(); foto("84-opgeven"); tik("Opgeven"); wacht("opgegeven") }
             foto("85-$spel-klaar"); r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
@@ -358,24 +358,27 @@ class RondgangTest {
         // Uitgedaagd worden en weigeren
         runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }
         staat.doe { staat.ververs() }; r.waitForIdle()
-        wacht("Hilda daagt je uit voor Quiz"); foto("86-uitdaging"); tik("Weiger"); wacht("Geweigerd")
-        r.waitUntil(15000) { r.onAllNodesWithText("Hilda daagt je uit voor Quiz").fetchSemanticsNodes().isEmpty() }
+        wacht("Noor daagt je uit voor Quiz"); foto("86-uitdaging"); tik("Weiger"); wacht("Geweigerd")
+        r.waitUntil(15000) { r.onAllNodesWithText("Noor daagt je uit voor Quiz").fetchSemanticsNodes().isEmpty() }
 
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Bekers 20", true); wacht("Per spel"); foto("27-stand")
         tik("Maand"); r.onAllNodesWithText("Schaken").onFirst().performScrollTo().performClick(); r.waitUntil(15000) { listOf("gewonnen", "Nog niet gespeeld").any { r.onAllNodesWithText(it, true).fetchSemanticsNodes().isNotEmpty() } }; foto("87-stand-schaken")
         tik("Mijn prijzenkast"); wacht("Jouw prijzenkast"); r.waitUntil(15000) { r.onAllNodesWithContentDescription("Bronzen beker", true).fetchSemanticsNodes().isNotEmpty() }; foto("89-kast"); r.onAllNodesWithContentDescription("Bronzen beker", true).onFirst().performClick(); wacht(" punten", true); foto("90-beker"); tik("Sluiten")
         r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Niet bij je favorieten"); foto("91-favorieten")
-        r.onNodeWithContentDescription("Woordle weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
-        repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Hoi Jasper"); foto("93-vandaag")
+        r.onNodeWithContentDescription("Woordje weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
+        repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Hoi Sam"); foto("93-vandaag")
         check(runBlocking { staat.api.haal("thuis").als<Thuis>() }.favorieten.dag.take(2) == listOf("sudoku", "verbanden"))
-        r.onAllNodesWithText("Ideeën").onLast().performClick(); wacht("Schaken")
-        r.onNodeWithText("Jouw idee").performTextInput("Boggle"); tik("Voeg toe"); wacht("van Jasper"); foto("29-ideeen")
+        r.onAllNodesWithText("Ideeën").onLast().performClick(); wacht("Stuur in")
+        tik("Nieuw spel"); r.onNodeWithText("Jouw idee").performTextInput("Boggle"); tik("Stuur in"); wacht("Boggle"); wacht("Alle ideeën"); foto("29-ideeen")
         r.onAllNodesWithText("Vandaag").onLast().performClick()
-        r.onAllNodesWithContentDescription("Jasper").onFirst().performClick(); wacht("Voorraad puzzels"); foto("30-profiel")
+        r.onAllNodesWithContentDescription("Sam").onFirst().performClick(); wacht("Voorraad puzzels"); foto("30-profiel")
         r.onNodeWithContentDescription("Kokosnootje").performScrollTo().performClick(); foto("31-avatar"); r.onNodeWithText("Bewaar").performScrollTo().performClick()
-        r.waitUntil(15000) { r.waitForIdle(); runBlocking { h.haal("thuis").als<Thuis>() }.leden.first { it.naam == "Jasper" }.avatar == "kokosnootje" }
+        r.waitUntil(15000) { r.waitForIdle(); runBlocking { h.haal("thuis").als<Thuis>() }.leden.first { it.naam == "Sam" }.avatar == "kokosnootje" }
         r.onNodeWithText("Voorraad puzzels").performScrollTo(); foto("31-beheer")
+        r.onNodeWithText("Over Spelkamer").performScrollTo().performClick(); wacht("Bronnen"); foto("32-over")
+        r.onNodeWithContentDescription("Terug").performClick(); wacht("Account verwijderen")
+        r.onNodeWithText("Account verwijderen").performScrollTo().performClick(); wacht("Ja, verwijder mijn account"); foto("33-weg"); tik("Sluiten")
     }
 }
 

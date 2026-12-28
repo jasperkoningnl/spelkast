@@ -5,7 +5,7 @@ await c.connect();
 const B = "http://localhost:3900";
 await fetch(`${B}/api/inlog/vraag`, { method: "POST", body: JSON.stringify({ email: "niemand@test.nl" }) });
 await c.query("truncate leden, puzzels, partijen, suggesties restart identity cascade");
-const n = [["Jasper", "jasper@test.nl", 0, true], ["Hilda", "hilda@test.nl", 1, false], ["Martijn", "martijn@test.nl", 4, false], ["Lena", "lena@test.nl", 3, false], ["Els", "els@test.nl", 6, false], ["Ria", "ria@test.nl", 5, false]];
+const n = [["Sam", "sam@test.nl", 0, true], ["Noor", "noor@test.nl", 1, false], ["Daan", "daan@test.nl", 4, false], ["Lotte", "lotte@test.nl", 3, false], ["Eva", "eva@test.nl", 6, false], ["Fien", "fien@test.nl", 5, false]];
 for (const r of n) await c.query("insert into leden (naam,email,kleur,beheerder) values ($1,$2,$3,$4)", r);
 const dag = (k) => new Date(Date.now() - k * 86400000).toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
 let z = 7;

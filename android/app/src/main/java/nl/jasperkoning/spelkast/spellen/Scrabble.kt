@@ -91,15 +91,19 @@ private val WAARDE = mapOf(
     '_' to 0, 'E' to 1, 'N' to 1, 'A' to 1, 'O' to 1, 'I' to 1, 'D' to 2, 'R' to 2, 'S' to 2, 'T' to 2, 'G' to 3, 'K' to 3, 'L' to 3, 'M' to 3, 'B' to 3, 'P' to 3,
     'U' to 4, 'F' to 4, 'H' to 4, 'J' to 4, 'V' to 4, 'Z' to 4, 'C' to 5, 'W' to 5, 'X' to 8, 'Y' to 8, 'Q' to 10,
 )
-private val KWART = listOf("W..l...W", ".w...L..", "..w...l.", "l..w...l", "....w...", ".L...L..", "..l...l.", "W..l...w")
-fun vakSoort(i: Int): Char { val r = i / N; val c = i % N; return KWART[if (r > 7) 14 - r else r][if (c > 7) 14 - c else c] }
+// Indeling 2 is het eigen bord van Woordbouwer; 1 hoort bij partijen van voor versie 1.4.0. Gelijk aan lib/spellen/scrabble-regels.ts.
+private val KWART = mapOf(
+    1 to listOf("W..l...W", ".w...L..", "..w...l.", "l..w...l", "....w...", ".L...L..", "..l...l.", "W..l...w"),
+    2 to listOf("L...W..l", ".w...L..", "..l...l.", "...w...w", "W...L...", ".L...w..", "..l...l.", "l..w...w"),
+)
+fun vakSoort(i: Int, indeling: Int = 2): Char { val r = i / N; val c = i % N; return (KWART[indeling] ?: KWART.getValue(2))[if (r > 7) 14 - r else r][if (c > 7) 14 - c else c] }
 
 data class Tegel(val i: Int, val letter: Char, val blanco: Boolean)
 class Telling(val woorden: List<Pair<String, Int>>, val punten: Int)
 class LegFout(tekst: String) : Exception(tekst)
 
 /** Zelfde regels als lib/spellen/scrabble.ts; de server beslist, dit is om vooraf de punten te tonen. */
-fun berekenLeg(bord: List<String>, tegels: List<Tegel>): Telling {
+fun berekenLeg(bord: List<String>, tegels: List<Tegel>, indeling: Int = 2): Telling {
     if (tegels.isEmpty()) throw LegFout("Leg eerst letters op het bord")
     val nieuw = tegels.associateBy { it.i }
     fun vol(i: Int) = bord[i].isNotEmpty() || i in nieuw
@@ -132,7 +136,7 @@ fun berekenLeg(bord: List<String>, tegels: List<Tegel>): Telling {
             val teken = t?.letter ?: bord[i][0]
             w.append(teken.uppercaseChar())
             var p = if (t != null) (if (t.blanco) 0 else WAARDE[t.letter] ?: 0) else WAARDE[teken] ?: 0
-            if (t != null) when (vakSoort(i)) { 'l' -> p *= 2; 'L' -> p *= 3; 'w' -> keer *= 2; 'W' -> keer *= 3 }
+            if (t != null) when (vakSoort(i, indeling)) { 'l' -> p *= 2; 'L' -> p *= 3; 'w' -> keer *= 2; 'W' -> keer *= 3 }
             som += p
         }
         return w.toString() to som * keer
@@ -143,7 +147,7 @@ fun berekenLeg(bord: List<String>, tegels: List<Tegel>): Telling {
 
 @Serializable private data class Beurt(val speler: Int, val soort: String, val woorden: List<String>, val punten: Int, val cellen: List<Int>)
 @Serializable private data class ScrabbleBeeld(
-    val spelers: List<Int>, val bord: List<String>, val rek: List<String>, val zak: Int, val scores: List<Int>, val gestopt: List<Int>, val beurt: Int? = null, val historie: List<Beurt>, val klaar: Boolean,
+    val indeling: Int = 1, val spelers: List<Int>, val bord: List<String>, val rek: List<String>, val zak: Int, val scores: List<Int>, val gestopt: List<Int>, val beurt: Int? = null, val historie: List<Beurt>, val klaar: Boolean,
 )
 
 private val Steen = Color(0xFFFBEFD5)
@@ -239,7 +243,7 @@ fun Scrabble(s: DuelSpel) {
             else -> if (h.punten > 0) "$wie: ${h.punten} punten erbij voor de letters van anderen" else "$wie: ${h.punten} voor overgebleven letters"
         }
     }
-    val telling = remember(gelegd, b.bord) { runCatching { berekenLeg(b.bord, gelegd.values.toList()) } }
+    val telling = remember(gelegd, b.bord) { runCatching { berekenLeg(b.bord, gelegd.values.toList(), b.indeling) } }
     val mis = telling.getOrNull()?.woorden?.map { it.first }?.filter { !Woorden.bevat(it) } ?: emptyList()
 
     val doel = sleep?.let { (nr, p) -> doelVak(nr, p) }
@@ -272,7 +276,7 @@ fun Scrabble(s: DuelSpel) {
     val steenOp by rememberUpdatedState { i: Int? -> gelegd.entries.find { it.value.i == i }?.key }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { wortel = it.positionInWindow() }) {
-        Blad(s.staat, "Scrabble", rechts = {
+        Blad(s.staat, "Woordbouwer", rechts = {
             IcoonKnop(Iconen.Loep, if (zoom > 1f) "Hele bord" else "Vergroot", { raam?.size?.let { wissel(Offset(it.width / 2f, it.height / 2f)) } })
             if (!s.partij.klaar && s.ik !in b.gestopt) IcoonKnop(Iconen.Meer, "Stoppen met deze partij", { vraag = "stop" })
         }) {
@@ -329,7 +333,7 @@ fun Scrabble(s: DuelSpel) {
                     val laatste = b.historie.lastOrNull { it.soort == "leg" }?.cellen ?: emptyList()
                     Box(Modifier.fillMaxSize().graphicsLayer { transformOrigin = TransformOrigin(0f, 0f); scaleX = zoom; scaleY = zoom; translationX = schuif.x; translationY = schuif.y }.testTag("bord")) {
                         val los = sleep?.first
-                        Bord(b.bord, gelegd.filterKeys { it != los }.values, laatste, doel?.let { it to (gelegd[los]?.letter ?: letterVan(los!!)[0]) })
+                        Bord(b.bord, b.indeling, gelegd.filterKeys { it != los }.values, laatste, doel?.let { it to (gelegd[los]?.letter ?: letterVan(los!!)[0]) })
                     }
                 }
             }
@@ -458,7 +462,7 @@ private fun Actie(tekst: String, icoon: ImageVector, modifier: Modifier, aan: Bo
 
 /** boven: het vakje waar de zwevende steen terechtkomt, met de letter. */
 @Composable
-private fun Bord(bord: List<String>, gelegd: Collection<Tegel>, laatste: List<Int>, boven: Pair<Int, Char>?) {
+private fun Bord(bord: List<String>, indeling: Int, gelegd: Collection<Tegel>, laatste: List<Int>, boven: Pair<Int, Char>?) {
     val meter = rememberTextMeasurer(400)
     val donker = K.donker
     val leegVak = K.vak
@@ -485,7 +489,7 @@ private fun Bord(bord: List<String>, gelegd: Collection<Tegel>, laatste: List<In
                 midden(teken.uppercase(), o.x + m.width * 0.46f, o.y + m.height * 0.46f, c * 0.66f, if (blanco) Color(0xFF9A6A2A) else SteenInkt, 800, KopLetter)
                 if (!blanco) midden("${WAARDE[teken]}", o.x + m.width * 0.85f, o.y + m.height * 0.82f, c * 0.24f, SteenInkt, 700)
             } else {
-                val soort = vakSoort(i)
+                val soort = vakSoort(i, indeling)
                 drawRoundRect(vakVerf(soort, donker) ?: leegVak, o, m, rond)
                 if (i == 112) midden("★", o.x + m.width / 2, o.y + m.height / 2, c * 0.6f, if (donker) Color.White else Color(0xFF8E2A25), 700)
                 else if (soort != '.') midden(when (soort) { 'W' -> "3W"; 'w' -> "2W"; 'L' -> "3L"; else -> "2L" }, o.x + m.width / 2, o.y + m.height / 2, c * 0.36f, if (soort.isUpperCase() || donker) Color.White else inkt, 700)

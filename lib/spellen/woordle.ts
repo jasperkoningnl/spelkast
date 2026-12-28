@@ -8,11 +8,11 @@ export * from "./woordle-regels";
 
 export const MAX = 6;
 const PUNTEN = [100, 100, 90, 80, 70, 60];
-const VAKJE: Record<Kleur, string> = { goed: "🟩", plek: "🟨", fout: "⬜" };
+const VAKJE: Record<Kleur, string> = { goed: "🟦", plek: "🟧", fout: "⬜" };
 
 export const woordle: Dagspel<{ antwoord: string }, string> = {
   id: "woordle",
-  naam: "Woordle",
+  naam: "Woordje",
   voorraad: () => WOORDLE.map((id) => ({ id })),
   maak: (bron) => ({ antwoord: bron }),
   oordeel: ({ antwoord }, zetten) => {

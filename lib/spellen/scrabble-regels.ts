@@ -14,15 +14,20 @@ export const N = 15;
 export const REK = 7;
 
 // Een kwart van het bord; de rest is gespiegeld. W/w = 3x/2x woord, L/l = 3x/2x letter.
-const KWART = ["W..l...W", ".w...L..", "..w...l.", "l..w...l", "....w...", ".L...L..", "..l...l.", "W..l...w"];
-export function vakSoort(i: number): string {
+// Indeling 2 is het eigen bord van Woordbouwer. Indeling 1 hoort bij partijen van voor versie 1.4.0.
+const KWART: Record<number, string[]> = {
+  1: ["W..l...W", ".w...L..", "..w...l.", "l..w...l", "....w...", ".L...L..", "..l...l.", "W..l...w"],
+  2: ["L...W..l", ".w...L..", "..l...l.", "...w...w", "W...L...", ".L...w..", "..l...l.", "l..w...w"],
+};
+export const INDELING = 2;
+export function vakSoort(i: number, indeling = INDELING): string {
   const r = Math.floor(i / N), c = i % N;
-  return KWART[r > 7 ? 14 - r : r][c > 7 ? 14 - c : c];
+  return (KWART[indeling] ?? KWART[INDELING])[r > 7 ? 14 - r : r][c > 7 ? 14 - c : c];
 }
 
 export type Tegel = { i: number; letter: string; blanco: boolean };
 
-export function berekenLeg(bord: string[], tegels: Tegel[]): { woorden: { woord: string; punten: number }[]; punten: number } {
+export function berekenLeg(bord: string[], tegels: Tegel[], indeling = INDELING): { woorden: { woord: string; punten: number }[]; punten: number } {
   if (!tegels.length) throw new Spelfout("Leg eerst letters op het bord.");
   const nieuw = new Map<number, Tegel>();
   for (const t of tegels) {
@@ -65,7 +70,7 @@ export function berekenLeg(bord: string[], tegels: Tegel[]): { woorden: { woord:
       woord += teken.toUpperCase();
       let w = t ? (t.blanco ? 0 : WAARDE[t.letter]) : (WAARDE[teken] ?? 0); // kleine letter = blanco = 0
       if (t) {
-        const v = vakSoort(i);
+        const v = vakSoort(i, indeling);
         if (v === "l") w *= 2;
         else if (v === "L") w *= 3;
         else if (v === "w") keer *= 2;

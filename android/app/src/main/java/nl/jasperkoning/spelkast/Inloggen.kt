@@ -95,7 +95,7 @@ fun Inloggen(staat: Staat) {
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0E4A52))) {
         Column(Modifier.fillMaxWidth().weight(1f).statusBarsPadding().padding(horizontal = 28.dp), Arrangement.Bottom) {
-            Kop("De Spelkast", maat = 44, kleur = Color.White)
+            Kop("Spelkamer", maat = 44, kleur = Color.White)
             Text("Elke dag nieuwe puzzels, en de rest van de familie om van te winnen.", Modifier.padding(top = 6.dp, bottom = 28.dp), color = Color(0xFFC7DEE0), fontSize = 18.sp, lineHeight = 25.sp)
             Plank()
         }

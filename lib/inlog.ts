@@ -1,3 +1,4 @@
+import { naamProbleem } from "./namen";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import nodemailer from "nodemailer";
 import { sql, transactie } from "./db";
@@ -15,7 +16,8 @@ const MAX_NIEUW_PER_UUR = 20;
 // Een eerste naam uit het adres: jan.de.vries@... wordt Jan. In het profiel is die aan te passen.
 export function naamUitEmail(email: string): string {
   const deel = email.split("@")[0].split(/[^\p{L}]+/u).find((d) => d.length > 1) ?? "Speler";
-  return (deel[0].toUpperCase() + deel.slice(1)).slice(0, 20);
+  const naam = (deel[0].toUpperCase() + deel.slice(1)).slice(0, 20);
+  return naamProbleem(naam) ? "Speler" : naam;
 }
 
 async function stuurMail(lid: Lid, code: string, link: string) {
@@ -31,13 +33,13 @@ async function stuurMail(lid: Lid, code: string, link: string) {
   const post = postbode(van, wachtwoord);
   const naam = lid.naam.replace(/[<>&]/g, "");
   await post.sendMail({
-    from: `"De Spelkast" <${van}>`,
+    from: `"Spelkamer" <${van}>`,
     to: lid.email,
-    subject: `${code} is je inlogcode voor De Spelkast`,
+    subject: `${code} is je inlogcode voor Spelkamer`,
     text: `Hoi ${naam},\n\nOpen deze link op je telefoon om in te loggen:\n${link}\n\nOf vul deze code in de app in (op een iPhone altijd zo): ${code}\n\nDe link en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.`,
     html: `<div style="font-family:sans-serif;max-width:440px;margin:auto;padding:24px;color:#14282d">
 <h1 style="font-size:22px;margin:0 0 16px">Hoi ${naam}</h1>
-<p>Open De Spelkast met deze knop, op de telefoon waar de app op staat.</p>
+<p>Open Spelkamer met deze knop, op de telefoon waar de app op staat.</p>
 <p><a href="${link}" style="display:inline-block;background:#0e4a52;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold">Inloggen</a></p>
 <p>Of vul deze code in de app in. Op een iPhone doe je dat altijd zo:</p>
 <p style="font-size:32px;letter-spacing:6px;font-weight:bold;margin:8px 0">${code}</p>

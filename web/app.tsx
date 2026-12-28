@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { DagScherm } from "./dag";
 import { PartijScherm } from "./partij";
 import { magMelden, meldAan } from "./push";
-import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, Vandaag } from "./schermen";
+import { Ideeen, Inloggen, NieuwePartij, Profiel, Samen, Vandaag, Over } from "./schermen";
 import { StandScherm } from "./stand";
 import { Favorieten, KastScherm } from "./kast";
 import { BekerMelding } from "./beker";
@@ -68,6 +68,7 @@ function Inhoud({ s, t }: { s: Scherm; t: Thuis }) {
   if (s.s === "kast") return <KastScherm t={t} id={s.id} />;
   if (s.s === "favorieten") return <Favorieten t={t} />;
   if (s.s === "profiel") return <Profiel t={t} />;
+  if (s.s === "over") return <Over />;
   if (s.s === "dag" && t.dagspellen.some((d) => d.id === s.spel)) return <DagScherm t={t} id={s.spel} />;
   if (s.s === "partij") return <PartijScherm t={t} id={s.id} spel={s.spel} />;
   if (s.s === "nieuw") return <NieuwePartij t={t} keuze={s.spel} />;

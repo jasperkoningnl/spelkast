@@ -23,24 +23,24 @@ await p.goto(B); await kiek("00-voor");
 await p.goto(`${B}/inloggen?t=abc`); await kiek("01-maillink");
 await p.goto(`${B}/spelen`); await kiek("02-beginscherm");
 await knop("Liever in de browser spelen").click();
-await p.getByLabel("Je e-mailadres").fill("jasper@test.nl");
+await p.getByLabel("Je e-mailadres").fill("sam@test.nl");
 await knop("Stuur mij een inlogcode").click();
 await p.getByLabel("Code van zes cijfers").waitFor(); await kiek("03-code");
 await p.reload(); // iOS sluit de app soms als je naar de mail gaat
 await knop("Liever in de browser spelen").click();
-await p.getByLabel("Code van zes cijfers").pressSequentially(code("jasper@test.nl"));
-await p.getByText("Hoi Jasper").waitFor();
+await p.getByLabel("Code van zes cijfers").pressSequentially(code("sam@test.nl"));
+await p.getByText("Hoi Sam").waitFor();
 // Bekers uit de afgelopen weken: een voor een in de kast
 await p.locator(".bekermelding").waitFor(); await kiek("05-beker");
-for (let n = 0; await p.locator(".bekermelding").count(); n++) { if (n > 30) throw new Error("bekers blijven komen"); console.log("beker", n, await p.locator(".bekermelding h2, .bekermelding p").allTextContents()); await knop("Zet in de kast").click(); if (!n) { await p.waitForTimeout(450); await kiek("05-beker-zakt"); await p.waitForTimeout(500); await kiek("05-beker-plank"); } await p.waitForTimeout(1300); }
+for (let n = 0; await p.locator(".bekermelding").count(); n++) { if (n > 30) throw new Error("bekers blijven komen"); await knop("Zet in de kast").click(); await p.waitForTimeout(250); }
 await kiek("04-vandaag");
 const A = await p.evaluate(() => localStorage.getItem("token"));
 const terug = () => knop("Terug").click();
 
 // Woordle
-await knop("Woordle", false).click(); await kiek("10-voorkant");
+await knop("Woordje", false).click(); await kiek("10-voorkant");
 await knop("Begin").click(); await knop("Raad").waitFor();
-const pz = {}, M = await inlog("martijn@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Jasper onaangeroerd
+const pz = {}, M = await inlog("daan@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Sam onaangeroerd
 for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
 const typ = async (w) => { for (const l of w) await knop(l).click(); await knop("Raad").click(); };
 await typ("qqqqq"); await p.getByText("QQQQQ staat niet").waitFor();
@@ -140,9 +140,9 @@ await kiek("49-dader-vol"); await knop("Los op").click(); await p.getByText(/Opg
 
 // Scrabble met slepen
 await knop("Samen", false).last().click(); await kiek("50-samen");
-await knop("Scrabble", false).first().click(); await p.getByRole("radio", { name: "Hilda" }).click(); await kiek("51-nieuw"); await knop("Start Scrabble").click();
+await knop("Woordbouwer", false).first().click(); await p.getByRole("radio", { name: "Noor" }).click(); await kiek("51-nieuw"); await knop("Start Woordbouwer").click();
 await p.locator(".bord").waitFor();
-const H = await inlog("hilda@test.nl");
+const H = await inlog("noor@test.nl");
 let id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "scrabble").id;
 const woorden = new Set(readFileSync("data/woorden.txt", "utf8").split("\n"));
 const zoek = (rek) => { let best = ""; const probeer = (w, over) => { if (w.length > best.length && w.length > 1 && woorden.has(w.toLowerCase())) best = w; if (w.length < 5) over.forEach((l, i) => l !== "_" && probeer(w + l, over.filter((_, j) => j !== i))); }; probeer("", rek); return best; };
@@ -151,7 +151,7 @@ const wie = { [(await api(A, "GET", "thuis")).ik.id]: A, [(await api(H, "GET", "
 if (wie[st.aanZet[0]] === H) {
   const w = zoek((await api(H, "GET", `partijen/${id}`)).beeld.rek);
   await api(H, "POST", `partijen/${id}/zet`, { zet: w ? { soort: "leg", tegels: [...w].map((letter, k) => ({ i: 112 + k, letter, blanco: false })) } : { soort: "pas" } });
-  await p.getByText(/Hilda: /).first().waitFor({ timeout: 12000 });
+  await p.getByText(/Noor: /).first().waitFor({ timeout: 12000 });
   st = await api(A, "GET", `partijen/${id}`);
 }
 // sleep de eerste letter, tik de tweede
@@ -164,9 +164,9 @@ await p.locator(".rek button").nth(1).click(); await p.locator('[data-i="95"]').
 if (st.beeld.rek[1] === "_") await knop("E").click();
 await p.locator('[data-i="95"].nieuw').waitFor();
 // versleep een gelegde letter op het bord, en eentje terug naar het rek
-await p.mouse.move(...(await vak(95))); await p.mouse.down(); await p.mouse.move(...(await vak(80)), { steps: 6 }); await p.mouse.up();
+await p.mouse.move(...(await vak(95))); await p.mouse.down(); await p.mouse.move(...(await vak(80)), { steps: 6 }); await p.waitForTimeout(250); await p.mouse.up(); await p.waitForTimeout(250);
 await p.locator('[data-i="80"].nieuw').waitFor(); assert.equal(await p.locator('.bord .nieuw').count(), 2, "de letter is verplaatst");
-await p.mouse.move(...(await vak(80))); await p.mouse.down(); await p.mouse.move(...(await steen(3)), { steps: 6 }); await p.mouse.up();
+await p.mouse.move(...(await vak(80))); await p.mouse.down(); await p.mouse.move(...(await steen(3)), { steps: 10 }); await p.waitForTimeout(250); await p.mouse.up(); await p.waitForTimeout(400);
 assert.equal(await p.locator('.bord .nieuw').count(), 1, "de letter ligt weer op het rek"); assert.equal(await p.locator('.rek button').nth(3).getAttribute("aria-label"), st.beeld.rek[1] === "_" ? "Blanco" : `Letter ${st.beeld.rek[1]}`);
 await knop("Vergroot").click(); await kiek("53-vergroot"); await knop("Hele bord").click();
 await knop("Letters terug").click(); assert.equal(await p.locator(".bord .nieuw").count(), 0);
@@ -175,12 +175,12 @@ if (!st.beeld.bord.some(Boolean) && zoek(st.beeld.rek)) {
   for (const [k, l] of [...w].entries()) { await p.locator(".rek").getByRole("button", { name: `Letter ${l}`, exact: true }).first().click(); await p.locator(`[data-i="${112 + k}"]`).click(); }
   await kiek("54-woord"); await knop(`Leg ${w}`, false).click();
 } else { await kiek("55-acties"); await knop("Pas").click(); await knop("Overslaan").click(); }
-await knop("Wacht op Hilda").waitFor(); await kiek("56-wacht"); await knop("Alle zetten").click(); await p.locator(".verloop").waitFor(); await kiek("57-zetten"); await knop("Sluiten").click();
+await knop("Wacht op Noor").waitFor(); await kiek("56-wacht"); await knop("Alle zetten").click(); await p.locator(".verloop").waitFor(); await kiek("57-zetten"); await knop("Sluiten").click();
 if (!(await p.locator(".bord .steen").count())) console.log("let op: leeg bord");
 await terug();
 
 // Quiz
-await knop("Daag uit").click(); await p.getByRole("radio", { name: "Quiz" }).click(); await p.getByRole("radio", { name: "Hilda" }).click(); await knop("Start Quiz").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Quiz" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Quiz").click();
 await p.getByText("Tien vragen, twintig").waitFor(); await kiek("60-quiz");
 await knop("Begin").click();
 for (let i = 0; i < 10; i++) {
@@ -189,26 +189,26 @@ for (let i = 0; i < 10; i++) {
   await p.getByRole("button", { name: /Volgende vraag|Bekijk je resultaat/ }).waitFor(); if (i < 2) await kiek(`62-antwoord${i}`);
   await p.getByRole("button", { name: /Volgende vraag|Bekijk je resultaat/ }).click();
 }
-await p.getByText("Nog niet klaar: Hilda").waitFor(); await kiek("63-overzicht");
+await p.getByText("Nog niet klaar: Noor").waitFor(); await kiek("63-overzicht");
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "quiz").id;
 for (let nr = 0; nr < 10; nr++) { await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "volgende" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "antwoord", nr, keuze: 0 } }); }
-await terug(); await knop("Quiz met Hilda", false).first().click(); await p.getByText(/gewonnen|Gelijkspel/).first().waitFor(); await kiek("64-quiz-af");
+await terug(); await knop("Quiz met Noor", false).first().click(); await p.getByText(/gewonnen|Gelijkspel/).first().waitFor(); await kiek("64-quiz-af");
 await p.goBack(); await p.getByText("Speel om de beurt").waitFor();
 
 // Zeeslag: opstellen, draaien, schieten
-await knop("Daag uit").click(); await p.getByRole("radio", { name: "Zeeslag" }).click(); await kiek("80-nieuw"); await p.getByRole("radio", { name: "Hilda" }).click(); await knop("Start Zeeslag").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Zeeslag" }).click(); await kiek("80-nieuw"); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Zeeslag").click();
 const zo = p.locator("[data-zee=opstel]"); await zo.waitFor(); await kiek("81-opstel"); await knop("Schud").click();
 { const q = await zo.boundingBox(); for (let i = 0; i < 100; i += 7) await p.mouse.click(q.x + ((i % 10) + 0.5) * q.width / 10, q.y + (Math.floor(i / 10) + 0.5) * q.height / 10); await p.mouse.move(q.x + 20, q.y + 20); await p.mouse.down(); await p.mouse.move(q.x + 200, q.y + 200, { steps: 6 }); await p.mouse.up(); }
-await kiek("82-opstel"); await knop("Klaar").click(); await p.getByText("Wacht tot Hilda").waitFor();
+await kiek("82-opstel"); await knop("Klaar").click(); await p.getByText("Wacht tot Noor").waitFor();
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "zeeslag").id;
 const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [98, 99]], vl = [98, 99, ...vloot.flat().slice(0, 15), 60, 61, 62];
 let zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vloot", schepen: vloot } }), hs = 0, js = 0;
-await terug(); await knop("Zeeslag met Hilda", false).first().click(); await p.locator("[data-zee=ander]").waitFor();
+await terug(); await knop("Zeeslag met Noor", false).first().click(); await p.locator("[data-zee=ander]").waitFor();
 for (let q = 0; !zs.klaar; q++) {
   zs = await api(H, "GET", `partijen/${id}`);
   if (zs.klaar) break;
   const n = zs.beeld.schoten;
-  if (zs.aanZet[0] !== zs.beeld.ander) { zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vuur", cellen: Array.from({ length: n }, () => hs++) } }); await terug(); await knop("Zeeslag met Hilda", false).first().click(); }
+  if (zs.aanZet[0] !== zs.beeld.ander) { zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vuur", cellen: Array.from({ length: n }, () => hs++) } }); await terug(); await knop("Zeeslag met Noor", false).first().click(); }
   else {
     for (const i of vl.slice(js, js + n)) await p.locator(".zeevakken button").nth(i).click();
     js += n; if (js === 5 || js === 6) await kiek("83-richten");
@@ -218,7 +218,7 @@ for (let q = 0; !zs.klaar; q++) {
 await p.getByText("Jij hebt gewonnen").waitFor(); await kiek("85-zee-af"); await terug();
 
 // Krabbel: tekenen, herladen, raden
-await knop("Daag uit").click(); await p.getByRole("radio", { name: "Krabbel" }).click(); await p.getByRole("radio", { name: "Hilda" }).click(); await knop("Start Krabbel").click();
+await knop("Daag uit").click(); await p.getByRole("radio", { name: "Krabbel" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Krabbel").click();
 await knop("Maak tekening 1 van 3").waitFor(); await kiek("90-krabbel");
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "krabbel").id;
 await knop("Maak tekening 1 van 3").click(); await p.getByText("Wat ga je tekenen?").waitFor(); await kiek("91-woorden");
@@ -232,32 +232,32 @@ await p.reload(); await knop("Maak tekening 1 van 3").click(); assert.equal(awai
 await knop("Klaar").click(); await p.locator(".galerij button").waitFor(); await kiek("93-galerij");
 const hb = await api(H, "GET", `partijen/${id}`), hw = hb.beeld.teken;
 await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "teken", nr: hw.nr, keuze: 0, lijnen: hb.beeld.raad.lijnen } });
-await knop("Raad de tekening van Hilda").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
+await knop("Raad de tekening van Noor").click({ timeout: 15000 }); await p.getByLabel("Wat is het?", { exact: false }).fill("zeppelin"); await kiek("94-raden"); await knop("Raad").click(); await p.getByText("nog 2 gokken").waitFor();
 await p.getByLabel("Wat is het?", { exact: false }).fill(hw.keuzes[0]); await knop("Raad").click(); await p.getByText("70 punten voor jou").waitFor(); await kiek("95-goed"); await knop("Verder").click(); await p.locator(".galerij button").first().click(); await kiek("96-groot"); await knop("Sluiten").click(); await terug();
 
 // Uitgedaagd worden en weigeren
 { const ik = (await api(A, "GET", "thuis")).ik.id; await api(H, "POST", "partijen", { spel: "quiz", spelers: [ik] }); await api(H, "POST", "partijen", { spel: "krabbel", spelers: [ik] });
-  await p.reload(); await p.getByRole("button", { name: "Samen" }).last().click().catch(() => {}); await p.getByText("Hilda daagt je uit voor Krabbel").first().waitFor(); await kiek("96-uitdaging");
+  await p.reload(); await p.getByRole("button", { name: "Samen" }).last().click().catch(() => {}); await p.getByText("Noor daagt je uit voor Krabbel").first().waitFor(); await kiek("96-uitdaging");
   for (let n = 1; n >= 0; n--) { await knop("Weiger").first().click(); await p.getByText("Geweigerd").waitFor(); await p.waitForFunction((n) => [...document.querySelectorAll("button")].filter((b) => b.textContent === "Weiger").length === n, n); }
   assert(!(await api(H, "GET", "thuis")).partijen.some((x) => !x.klaar && x.door !== ik && x.spelers.some((s) => s.id === ik) && ["quiz", "krabbel"].includes(x.spel) && x.uitdaging)); }
 
 // Schaken en dammen
 const bordTik = (b, i) => p.locator("[data-bord] button").nth(b.ik === 1 ? b.n * b.n - 1 - i : i).click();
 for (const [spel, naam] of [["schaken", "Schaken"], ["dammen", "Dammen"]]) {
-  await knop("Daag uit").click(); await p.getByRole("radio", { name: naam }).click(); await p.getByRole("radio", { name: "Hilda" }).click(); await knop(`Start ${naam}`).click();
+  await knop("Daag uit").click(); await p.getByRole("radio", { name: naam }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop(`Start ${naam}`).click();
   await p.locator("[data-bord]").waitFor(); await kiek(`97-${spel}`);
   id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === spel).id;
   for (let n = 0; n < 6; n++) {
     let v = await api(A, "GET", `partijen/${id}`);
-    if (!v.beeld.zetten.length) { const h = await api(H, "GET", `partijen/${id}`); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "zet", p: h.beeld.zetten[n % h.beeld.zetten.length].p, voorstel: n > 3 } }); v = await api(A, "GET", `partijen/${id}`); await terug(); await knop(`${naam} met Hilda`, false).first().click(); await p.getByText(/Jij bent aan zet|Je staat schaak/).waitFor(); }
+    if (!v.beeld.zetten.length) { const h = await api(H, "GET", `partijen/${id}`); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "zet", p: h.beeld.zetten[n % h.beeld.zetten.length].p, voorstel: n > 3 } }); v = await api(A, "GET", `partijen/${id}`); await terug(); await knop(`${naam} met Noor`, false).first().click(); await p.getByText(/Jij bent aan zet|Je staat schaak/).waitFor(); }
     const z = v.beeld.zetten[(n * 5) % v.beeld.zetten.length];
     await bordTik(v.beeld, z.p[0]); if (n < 2) await kiek(`97-${spel}-doel`);
     for (const i of z.p.slice(1)) await bordTik(v.beeld, i);
     if (n < 2) await kiek(`97-${spel}-klaar`);
-    await knop("Speel deze zet").click(); await p.getByText("Hilda is aan de beurt").waitFor();
+    await knop("Speel deze zet").click(); await p.getByText("Noor is aan de beurt").waitFor();
   }
   const h = await api(H, "GET", `partijen/${id}`); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "zet", p: h.beeld.zetten[0].p, voorstel: true } });
-  await p.getByText("Hilda stelt remise voor").waitFor({ timeout: 15000 }); await kiek(`98-${spel}-remise`);
+  await p.getByText("Noor stelt remise voor").waitFor({ timeout: 15000 }); await kiek(`98-${spel}-remise`);
   if (spel === "schaken") { await knop("Remise aannemen").click(); await p.getByText("Remise", { exact: false }).first().waitFor(); }
   else { await knop("Meer").click(); await knop("Opgeven").click(); await p.getByText("opgegeven").waitFor(); }
   await kiek(`98-${spel}-af`); await terug();
@@ -268,8 +268,10 @@ await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor(); await p.
 await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");
 await knop("Mijn prijzenkast").click(); await p.locator(".bekerplank").first().waitFor(); await kiek("77-kast"); await p.locator(".bekerplank button").first().click(); await kiek("77-beker"); await knop("Sluiten").click(); await terug();
 await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug();
-await knop("Ideeën").click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await knop("Voeg toe").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
-await knop("Vandaag").click(); await knop("Kies je favorieten").click(); await kiek("78-favorieten"); await knop("Woordle weghalen").click(); await knop("Sudoku toevoegen").click(); for (let i = 0; i < 5; i++) await knop("Sudoku omhoog").click(); await kiek("78-favorieten-na"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.deepEqual((await api(A, "GET", "thuis")).favorieten.dag.slice(0, 2), ["sudoku", "verbanden"]); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel"); await p.getByRole("radio", { name: "Kroon", exact: true }).click(); await kiek("74-avatars"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.equal((await api(H, "GET", "thuis")).leden.find((x) => x.naam === "Jasper").avatar, "kroon"); await terug(); await kiek("75-vandaag-kroon"); await knop("Profiel").click();
+await knop("Ideeën").click(); await p.getByRole("radio", { name: "Nieuw spel" }).click(); await p.getByLabel("Jouw idee").fill("Mastermind"); await kiek("71-ideeen-voor"); await knop("Stuur in").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
+await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Over Spelkamer").click(); await p.getByText("Bronnen").waitFor(); await kiek("72-over"); await terug();
+await p.getByText("Account verwijderen").click(); await p.getByText("Ja, verwijder mijn account").waitFor(); await kiek("73-weg"); await knop("Toch niet").click(); await terug();
+await knop("Vandaag").click(); await knop("Kies je favorieten").click(); await kiek("78-favorieten"); await knop("Woordje weghalen").click(); await knop("Sudoku toevoegen").click(); for (let i = 0; i < 5; i++) await knop("Sudoku omhoog").click(); await kiek("78-favorieten-na"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.deepEqual((await api(A, "GET", "thuis")).favorieten.dag.slice(0, 2), ["sudoku", "verbanden"]); await kiek("72-vandaag-af"); await knop("Profiel").click(); await p.getByText("Spelers", { exact: true }).waitFor(); await kiek("73-profiel"); await p.getByRole("radio", { name: "Kroon", exact: true }).click(); await kiek("74-avatars"); await knop("Bewaar").click(); await p.getByText("Bewaard").waitFor(); assert.equal((await api(H, "GET", "thuis")).leden.find((x) => x.naam === "Sam").avatar, "kroon"); await terug(); await kiek("75-vandaag-kroon"); await knop("Profiel").click();
 const breed = await p.evaluate(() => document.querySelector(".schuif").scrollWidth - innerWidth); assert(breed <= 0, "niets steekt uit");
 await knop("Uitloggen").click(); await p.getByText("beginscherm").first().or(p.getByLabel("Je e-mailadres")).first().waitFor();
 await b.close();

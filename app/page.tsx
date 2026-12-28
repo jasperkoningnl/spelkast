@@ -10,11 +10,11 @@ export default function Voorpagina() {
           <i key={k} style={{ background: k, height: h }} />
         ))}
       </div>
-      <h1>De Spelkast</h1>
-      <p>Elke dag nieuwe puzzels, en spellen als Scrabble en schaken tegen elkaar. Voor de familie, op Android en iPhone.</p>
+      <h1>Spelkamer</h1>
+      <p>Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar. Voor familie en vrienden, op Android en iPhone.</p>
       <h2>iPhone of iPad</h2>
       <a className="knop" href="/spelen">
-        Open De Spelkast
+        Open Spelkamer
       </a>
       <p>Je ziet daar hoe je hem op je beginscherm zet. Daarna werkt hij als een gewone app. Op een computer speel je via dezelfde knop.</p>
       <h2>Android</h2>

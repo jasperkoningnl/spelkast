@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
 import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat, nogTijd } from "./staat";
-import { Avatar, AVATARS, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
+import { Avatar, AVATARS, Venster, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
-  woordle: "Raad het woord van vijf letters in zes beurten. Groen staat goed, geel zit in het woord maar op een andere plek.",
+  woordle: "Raad het woord van vijf letters in zes beurten. Blauw staat goed, oranje zit in het woord maar op een andere plek.",
   verbanden: "Zestien woorden, vier groepen van vier. Pas op: sommige woorden lijken in meer groepen te passen. Je mag vier fouten maken.",
   strengen: "Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.",
   top5: "Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.",
@@ -26,7 +26,7 @@ export const ZetOpBeginscherm = () => (
   <ol className="stappen">
     <li>Tik op de deelknop <Icoon n="deel" maat={20} titel="vierkant met een pijl omhoog" />. Zie je die niet, tik dan eerst op de drie puntjes.</li>
     <li>Kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.</li>
-    <li>Open De Spelkast vanaf je beginscherm en log daar in.</li>
+    <li>Open Spelkamer vanaf je beginscherm en log daar in.</li>
   </ol>
 );
 
@@ -62,7 +62,7 @@ export function Inloggen() {
   });
   return (
     <div className="inlog">
-      <div className="inlog-boven"><Kop maat={44} kleur="#fff">De Spelkast</Kop><p>Elke dag nieuwe puzzels, en de rest van de familie om van te winnen.</p><Plank /></div>
+      <div className="inlog-boven"><Kop maat={44} kleur="#fff">Spelkamer</Kop><p>Elke dag nieuwe puzzels, en familie en vrienden om van te winnen.</p><Plank /></div>
       <div className="inlog-onder"><div>
         {uitleg ? (
           <>
@@ -261,27 +261,31 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   );
 }
 
-type Suggestie = { id: number; lid: number; tekst: string; status: string; stemmen: number; ikStem: boolean };
+type Suggestie = { id: number; lid: number; tekst: string; soort?: string; status: string; stemmen: number; ikStem: boolean };
+const SOORTEN: [string, string][] = [["spel", "Nieuw spel"], ["verbetering", "Bestaand spel"], ["app", "De app"], ["overig", "Overig"]];
 export function Ideeen({ t }: { t: Thuis }) {
   const st = useStaat();
   const [lijst, zet] = useState<Suggestie[]>([]);
   const [tekst, zetTekst] = useState("");
+  const [soort, zetSoort] = useState("");
   const haal = (w: Promise<{ suggesties: Suggestie[] }>) => st.doe(async () => zet((await w).suggesties));
   useEffect(() => void haal(st.haal("suggesties")), []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Schuif>
       <Kop maat={30}>Ideeën</Kop>
-      <Klein stijl={{ marginBottom: 14 }}>Welk spel mist er in de kast? Stem op wat je graag wilt spelen.</Klein>
+      <Klein stijl={{ marginBottom: 14 }}>Een idee voor een nieuw spel, of voor iets wat beter kan? Stuur het in. Het komt rechtstreeks bij de maker binnen.</Klein>
+      <div className="rij" role="radiogroup" aria-label="Waar gaat je idee over?" style={{ flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        {SOORTEN.map(([id, n]) => <button type="button" key={id} role="radio" aria-checked={soort === id} className={`pil ${soort === id ? "aan" : ""}`} onClick={() => zetSoort(id)}>{n}</button>)}
+      </div>
       <Veld waarde={tekst} op={zetTekst} naam="Jouw idee" regels={3} maxLength={300} />
-      <Knop aan={tekst.trim().length >= 3} op={() => st.doe(async () => { zet((await st.stuur<{ suggesties: Suggestie[] }>("suggesties", { tekst })).suggesties); zetTekst(""); })}>Voeg toe</Knop>
-      <div className="lijst" style={{ marginTop: 18 }}>
+      <Knop aan={!!soort && tekst.trim().length >= 3} op={() => st.doe(async () => { zet((await st.stuur<{ suggesties: Suggestie[] }>("suggesties", { tekst, soort })).suggesties); zetTekst(""); zetSoort(""); st.zeg("Verstuurd, dank je wel"); })}>Stuur in</Knop>
+      {lijst.length > 0 && <Kop maat={20} stijl={{ margin: "24px 0 8px" }}>{t.ik.beheerder ? "Alle ideeën" : "Jouw ideeën"}</Kop>}
+      <div className="lijst">
         {lijst.map((s) => (
           <Kaart key={s.id} stijl={{ padding: 12 }}>
-            <div className="rij midden" style={{ gap: 13 }}>
-              <button type="button" className={`stem ${s.ikStem ? "aan" : ""}`} aria-pressed={s.ikStem} aria-label={`Stem, nu ${s.stemmen}`} onClick={() => haal(st.stuur(`suggesties/${s.id}/stem`))}><Icoon n="op" maat={20} />{s.stemmen}</button>
-              <div><b>{s.tekst}</b><Klein>van {st.lid(s.lid).naam}{s.status === "gemaakt" ? ", staat in de kast" : s.status === "nee" ? ", gaat niet door" : ""}</Klein></div>
-            </div>
-            {t.ik.beheerder && <div className="rij" style={{ marginTop: 8 }}>{[["open", "Open"], ["gemaakt", "Gemaakt"], ["nee", "Niet"]].map(([id, n]) => <button type="button" key={id} className={`pil ${s.status === id ? "aan" : ""}`} aria-pressed={s.status === id} onClick={() => haal(st.stuur(`beheer/suggesties/${s.id}`, { status: id }))}>{n}</button>)}</div>}
+            <b>{s.tekst}</b>
+            <Klein>{SOORTEN.find(([id]) => id === s.soort)?.[1] ?? "Overig"}{t.ik.beheerder ? `, van ${st.lid(s.lid).naam}` : ""}{s.status === "gemaakt" ? ", gemaakt" : s.status === "nee" ? ", gaat niet door" : ""}</Klein>
+            {t.ik.beheerder && <div className="rij" style={{ marginTop: 8 }}>{[["open", "Open"], ["gemaakt", "Gemaakt"], ["nee", "Niet"]].map(([id, n]) => <button type="button" key={id} className={`pil ${s.status === id ? "aan" : ""}`} onClick={() => haal(st.stuur(`beheer/suggesties/${s.id}`, { status: id }))}>{n}</button>)}</div>}
           </Kaart>
         ))}
       </div>
@@ -295,6 +299,7 @@ export function Profiel({ t }: { t: Thuis }) {
   const [naam, zetNaam] = useState(t.ik.naam);
   const [kleur, zetKleur] = useState(t.ik.kleur);
   const [avatar, zetAvatar] = useState(t.ik.avatar ?? "");
+  const [weg, zetWeg] = useState(false);
   const [meld, zetMeld] = useState<boolean | null>(null);
   const [b, zetB] = useState<BeheerInfo | null>(null);
   const [nieuw, zetNieuw] = useState({ naam: "", email: "" });
@@ -307,17 +312,18 @@ export function Profiel({ t }: { t: Thuis }) {
   return (
     <Blad titel="Profiel"><Schuif>
       <div className="rij midden"><Gezicht lid={{ naam: naam.trim() || "?", kleur, avatar }} maat={64} /><div style={{ flex: 1 }}><Veld waarde={naam} op={zetNaam} naam="Je naam" maxLength={20} /></div></div>
+      <Klein stijl={{ marginTop: 6 }}>Gebruik liever geen achternaam. Andere spelers zien je naam.</Klein>
       <div className="kleuren" role="radiogroup" aria-label="Kleur">{LID.map((k, i) => <button type="button" key={k} role="radio" aria-checked={i === kleur} aria-label={`Kleur ${i + 1}`} onClick={() => zetKleur(i)}><i style={{ background: k }} /></button>)}</div>
       <div role="radiogroup" aria-label="Plaatje">
-        {[...new Set(AVATARS.map((a) => a.groep))].map((g) => <div key={g}><Klein stijl={{ marginTop: 10 }}>{g}</Klein><div className="avatars">
-          {g === "Spellen" && <button type="button" role="radio" aria-checked={!avatar} aria-label="Je eerste letter" onClick={() => zetAvatar("")}><i style={{ background: LID[kleur] }}>{[...(naam.trim() || "?")][0].toUpperCase()}</i></button>}
-          {AVATARS.filter((a) => a.groep === g).map((a) => <button type="button" key={a.id} role="radio" aria-checked={avatar === a.id} aria-label={a.naam} onClick={() => zetAvatar(a.id)}><i style={{ background: LID[kleur] }}><Avatar id={a.id} /></i></button>)}
-        </div></div>)}
+        <div className="avatars" style={{ marginTop: 10 }}>
+          {<button type="button" role="radio" aria-checked={!avatar} aria-label="Je eerste letter" onClick={() => zetAvatar("")}><i style={{ background: LID[kleur] }}>{[...(naam.trim() || "?")][0].toUpperCase()}</i></button>}
+          {AVATARS.map((a) => <button type="button" key={a.id} role="radio" aria-checked={avatar === a.id} aria-label={a.naam} onClick={() => zetAvatar(a.id)}><i style={{ background: LID[kleur] }}><Avatar id={a.id} /></i></button>)}
+        </div>
       </div>
       <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
       <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "favorieten" })}><b>Favorieten</b><Klein>Kies welke spellen bovenaan staan, en in welke volgorde.</Klein></Kaart>
-      {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet De Spelkast op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
+      {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet Spelkamer op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
       {meld === false && app && <Kaart stijl={{ marginTop: 18 }} op={() => st.doe(async () => {
         if (await meldAan(st).catch((e: Los) => { if (e?.status) throw e; return false; })) { zetMeld(true); st.zeg("Meldingen staan aan"); } else st.zeg("Zet meldingen eerst aan bij de instellingen van je telefoon");
       })}><b>Meldingen staan uit</b><Klein>Tik om ze aan te zetten. Dan hoor je het als je aan de beurt bent.</Klein></Kaart>}
@@ -331,7 +337,7 @@ export function Profiel({ t }: { t: Thuis }) {
         <Veld waarde={nieuw.naam} op={(n) => zetNieuw({ ...nieuw, naam: n })} naam="Naam" maxLength={20} />
         <Veld waarde={nieuw.email} op={(e) => zetNieuw({ ...nieuw, email: e })} naam="E-mailadres" soort="email" autoComplete="off" />
         <Knop aan={!!nieuw.naam.trim() && nieuw.email.includes("@")} op={() => st.doe(async () => {
-          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met De Spelkast? Elke dag nieuwe puzzels, en spellen als Scrabble en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
+          const tekst = `Hoi ${nieuw.naam.trim()}! Doe je mee met Spelkamer? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${location.origin}\nLog in met ${nieuw.email.trim()}`;
           zetB(await st.stuur("beheer/leden", nieuw));
           zetNieuw({ naam: "", email: "" });
           await deel(st, tekst);
@@ -340,8 +346,29 @@ export function Profiel({ t }: { t: Thuis }) {
         <Kop maat={20} stijl={{ margin: "24px 0 8px" }}>Voorraad puzzels</Kop>
         <Kaart stijl={{ padding: 14 }}>{b.voorraad.map((v) => <div key={v.spel} className="rij regel"><span style={{ flex: 1 }}>{v.naam}</span><b>nog {v.over} van {v.totaal}</b></div>)}<Klein stijl={{ marginTop: 6 }}>Is een voorraad op, dan komen de oudste puzzels terug.</Klein></Kaart>
       </>}
+      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "over" })}><b>Over Spelkamer</b><Klein>Wie de app maakt, waar de puzzels vandaan komen en wat er met je gegevens gebeurt.</Klein></Kaart>
       <Knop vol={false} stijl={{ marginTop: 26 }} op={async () => { await meldAf(st).catch(() => {}); await st.stuur("uitloggen").catch(() => {}); st.uit(); }}>Uitloggen</Knop>
-      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie. Schaakregels van chess.js. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.</Klein>
+      <button type="button" className="weglink" onClick={() => zetWeg(true)}>Account verwijderen</button>
+      {weg && <Venster titel="Account verwijderen" dicht={() => zetWeg(false)}>
+        <p>Je naam, mailadres, plaatje en ideeën worden gewist. Je gespeelde potjes blijven anoniem staan als Oud-speler. Dit kan niet ongedaan worden gemaakt.</p>
+        <Knop kleur="var(--scrabble)" op={() => st.doe(async () => { await meldAf(st).catch(() => {}); await st.stuur("account/verwijder", { zeker: true }); st.uit(); })}>Ja, verwijder mijn account</Knop>
+        <Knop vol={false} op={() => zetWeg(false)}>Toch niet</Knop>
+      </Venster>}
+      <Klein stijl={{ margin: "14px 0 20px" }}>Webversie</Klein>
+    </Schuif></Blad>
+  );
+}
+
+export function Over() {
+  return (
+    <Blad titel="Over Spelkamer"><Schuif>
+      <p>Spelkamer is gemaakt door Jasper Koning, voor familie en vrienden die elke dag een paar puzzels doen en elkaar uitdagen. Er is geen reclame en er wordt niets gevolgd.</p>
+      <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
+      <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
+      <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
+      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
+      <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>
+      <Klein stijl={{ marginBottom: 24 }}>Spelkamer is vrije software onder de GNU GPL, versie 3.</Klein>
     </Schuif></Blad>
   );
 }

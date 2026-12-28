@@ -1,3 +1,5 @@
+import { naamProbleem } from "@/lib/namen";
+import { naarGitHub, SOORTEN } from "@/lib/ideeen";
 import { after } from "next/server";
 import { datumSleutel } from "@/lib/datum";
 import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
@@ -19,7 +21,8 @@ const publiek = (l: Lid) => ({ id: l.id, naam: l.naam, kleur: l.kleur, avatar: l
 
 function schoonNaam(n: unknown): string {
   const naam = String(n ?? "").replace(/[*_~`\n]/g, "").trim().slice(0, 20);
-  if (!naam) throw new Spelfout("Vul een naam in.");
+  const probleem = naamProbleem(naam);
+  if (probleem) throw new Spelfout(probleem);
   return naam;
 }
 
@@ -78,10 +81,11 @@ async function thuis(lid: Lid) {
 async function suggesties(lid: Lid) {
   return {
     suggesties: await sql(
-      `select s.id, s.lid_id as lid, s.tekst, s.status, (select count(*)::int from stemmen t where t.suggestie_id = s.id) as stemmen,
+      // Je ziet alleen je eigen ideeën; de beheerder ziet ze allemaal.
+      `select s.id, s.lid_id as lid, s.tekst, s.soort, s.status, (select count(*)::int from stemmen t where t.suggestie_id = s.id) as stemmen,
          exists (select 1 from stemmen t where t.suggestie_id = s.id and t.lid_id = $1) as "ikStem"
-       from suggesties s order by (s.status = 'open') desc, stemmen desc, s.id desc limit 100`,
-      [lid.id],
+       from suggesties s where s.lid_id = $1 or $2 order by (s.status = 'open') desc, s.id desc limit 100`,
+      [lid.id, lid.beheerder],
     ),
   };
 }
@@ -191,8 +195,10 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "POST suggesties": {
       const tekst = String(l.tekst ?? "").trim().slice(0, 300);
       if (tekst.length < 3) throw new Spelfout("Schrijf eerst je idee op.");
-      const [{ id }] = await sql("insert into suggesties (lid_id, tekst) values ($1, $2) returning id", [lid.id, tekst]);
+      const soort = Object.hasOwn(SOORTEN, String(l.soort)) ? String(l.soort) : "overig";
+      const [{ id }] = await sql("insert into suggesties (lid_id, tekst, soort) values ($1, $2, $3) returning id", [lid.id, tekst, soort]);
       await sql("insert into stemmen (suggestie_id, lid_id) values ($1, $2)", [id, lid.id]);
+      after(() => naarGitHub(id, soort, tekst, `${lid.naam} (speler ${lid.id})`).then((u) => u !== "ok" && console.error("Idee naar GitHub", u)).catch((e) => console.error("Idee naar GitHub", e)));
       return suggesties(lid);
     }
     case "POST suggesties/#/stem": {
@@ -206,6 +212,18 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       const avatar = l.avatar === undefined ? lid.avatar : AVATARS.some((a) => a.id === l.avatar) ? String(l.avatar) : "";
       await sql("update leden set naam = $2, kleur = $3, avatar = $4 where id = $1", [lid.id, naam, kleur, avatar]);
       return thuis({ ...lid, naam, kleur, avatar });
+    }
+    case "POST account/verwijder": {
+      // Je account gaat weg: naam, mailadres, plaatje, sessies, meldingen en ideeën. Gespeelde partijen en
+      // puzzels blijven anoniem staan, zodat de standen van anderen kloppen.
+      if (l.zeker !== true) throw new Spelfout("Bevestig dat je je account wilt verwijderen.");
+      await sql(
+        `update leden set naam = 'Oud-speler', email = 'weg-' || id || '@verwijderd.invalid', avatar = '', actief = false, bevestigd = false, beheerder = false,
+         favorieten = '{}'::jsonb, gezien = '[]'::jsonb where id = $1`,
+        [lid.id],
+      );
+      for (const t of ["sessies", "inlogcodes", "webpush", "verstuurd", "stemmen", "suggesties"]) await sql(`delete from ${t} where lid_id = $1`, [lid.id]);
+      return { ok: true };
     }
     case "POST uitloggen":
       await uitloggen(req);

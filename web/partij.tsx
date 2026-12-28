@@ -149,7 +149,7 @@ function Overzicht({ t, p, b }: { t: Thuis; p: Partij; b: QuizBeeld }) {
 // ---------- Scrabble
 
 type Beurt = { speler: number; soort: string; woorden: string[]; punten: number; cellen: number[] };
-type Bord = { spelers: number[]; bord: string[]; rek: string[]; zak: number; scores: number[]; gestopt: number[]; beurt: number | null; historie: Beurt[] };
+type Bord = { indeling?: number; spelers: number[]; bord: string[]; rek: string[]; zak: number; scores: number[]; gestopt: number[]; beurt: number | null; historie: Beurt[] };
 const VAKTEKST: Record<string, string> = { W: "3W", w: "2W", L: "3L", l: "2L" };
 
 const Steen = ({ l, aan }: { l: string; aan?: boolean }) => <span className={`steen ${aan ? "nieuw" : ""}`}>{l !== "_" && <>{l}<small>{WAARDE[l]}</small></>}</span>;
@@ -197,7 +197,7 @@ function Scrabble({ t, p, zet }: Duel) {
   const telling = useMemo(() => {
     if (!gelegd.size) return null;
     try {
-      return { ...berekenLeg(b.bord, [...gelegd.values()]), fout: null };
+      return { ...berekenLeg(b.bord, [...gelegd.values()], b.indeling ?? 1), fout: null };
     } catch (e) {
       return { woorden: [], punten: 0, fout: (e as Error).message.replace(/\.$/, "") };
     }
@@ -302,13 +302,13 @@ function Scrabble({ t, p, zet }: Duel) {
     return h.punten > 0 ? `${wie}: ${h.punten} punten erbij voor de letters van anderen` : `${wie}: ${h.punten} voor overgebleven letters`;
   };
   return (
-    <Blad titel="Scrabble" rechts={<><IcoonKnop n="loep" naam={groot ? "Hele bord" : "Vergroot"} op={() => wissel(112)} />{!p.klaar && !b.gestopt.includes(ik) && <IcoonKnop n="meer" naam="Stoppen met deze partij" op={() => zetVraag("stop")} />}</>}>
+    <Blad titel="Woordbouwer" rechts={<><IcoonKnop n="loep" naam={groot ? "Hele bord" : "Vergroot"} op={() => wissel(112)} />{!p.klaar && !b.gestopt.includes(ik) && <IcoonKnop n="meer" naam="Stoppen met deze partij" op={() => zetVraag("stop")} />}</>}>
       <div className="scores">{b.spelers.map((id, i) => <div key={id} className={b.beurt === id ? "aan" : ""}>{b.spelers.length < 4 && <Gezicht lid={st.lid(id)} maat={26} rand={b.beurt === id} />}<span>{id === ik ? "Jij" : st.lid(id).naam}</span><b>{b.scores[i]}</b></div>)}</div>
       <div className="speelveld">
         <div ref={raam} className={`bordraam ${groot ? "groot" : ""}`}>
           <div className="bord">{b.bord.map((vast, i) => {
             const boven = sleep?.boven === i, w = nieuw.get(i), n = w && w.nr !== sleep?.nr ? w : undefined, l = n?.letter ?? vast.toUpperCase(), bl = n?.blanco ?? (!!vast && vast !== vast.toUpperCase());
-            const s = vakSoort(i);
+            const s = vakSoort(i, b.indeling ?? 1);
             return (
               <button type="button" key={i} data-i={i} tabIndex={vast && !n ? -1 : 0} aria-label={`rij ${Math.floor(i / N) + 1}, kolom ${(i % N) + 1}${l ? `, ${l}` : ""}`}
                 className={`${l ? "steen" : s === "." ? "" : `v${s}`} ${n ? "nieuw" : ""} ${bl ? "blanco" : ""} ${!n && laatste.includes(i) ? "laatste" : ""} ${boven ? "steen nieuw boven" : ""}`} onPointerDown={(e) => n && neer(e, n.nr)} onPointerMove={beweeg} onPointerUp={op} onPointerCancel={breekAf}

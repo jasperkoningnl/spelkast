@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_naam">Spelkast</string>
+    <string name="app_naam">Spelkamer</string>
     <color name="petrol">#0E4A52</color>
     <style name="Thema" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/petrol</item>

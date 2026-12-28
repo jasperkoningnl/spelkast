@@ -1,16 +1,10 @@
 package nl.jasperkoning.spelkast
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.key
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -213,18 +207,10 @@ private fun Deel(staat: Staat, kop: String, uitleg: String, alle: List<Pair<Stri
 
 private val PERIODE = mapOf("week" to "de week", "maand" to "de maand", "jaar" to "het jaar")
 
-/** Nieuwe bekers een voor een. Na de tik zakt de beker op de plank, dan komt de volgende. */
+/** Nieuwe bekers een voor een. */
 @Composable
 fun BekerMelding(staat: Staat, t: Thuis) {
     val b = t.nieuweBekers.firstOrNull() ?: return
-    var weg by remember(b.id) { mutableStateOf(false) }
-    val zak by animateFloatAsState(if (weg) 1f else 0f, tween(900, easing = CubicBezierEasing(0.5f, 0f, 0.3f, 1.2f)), label = "zak")
-    val plank by animateFloatAsState(if (weg) 1f else 0f, tween(300), label = "plank")
-    LaunchedEffect(weg) {
-        if (!weg) return@LaunchedEffect
-        delay(1100)
-        staat.thuis = staat.thuis?.let { it.copy(nieuweBekers = it.nieuweBekers.filter { x -> x.id != b.id }) }
-    }
     val spel = (t.dagspellen.map { it.id to it.naam } + t.duels.map { it.id to it.naam }).firstOrNull { it.first == b.spel }?.second ?: b.spel
     Box(
         Modifier.fillMaxSize().background(Color(0x99061215)).clickable(remember { MutableInteractionSource() }, null) {}.padding(20.dp),
@@ -235,13 +221,7 @@ fun BekerMelding(staat: Staat, t: Thuis) {
                 Modifier.widthIn(max = 360.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(K.kaart).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.fillMaxWidth().height(150.dp)) {
-                    Beker(b.metaal, 104.dp, Modifier.align(Alignment.TopCenter).padding(top = 8.dp).graphicsLayer {
-                        transformOrigin = TransformOrigin(0.5f, 1f)
-                        scaleX = 1f - 0.45f * zak; scaleY = 1f - 0.45f * zak; translationY = 28.dp.toPx() * zak
-                    })
-                    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).fillMaxWidth(0.56f).height(8.dp).alpha(plank).clip(RoundedCornerShape(4.dp)).background(if (K.donker) Color(0xFF2B4247) else K.petrol))
-                }
+                Beker(b.metaal, 104.dp, Modifier.padding(vertical = 10.dp))
                 Kop(BEKERNAAM[b.metaal] ?: "", maat = 24, uitlijnen = TextAlign.Center)
                 Tussen(4)
                 Text("Je won ${PERIODE[b.periode]} bij $spel", fontSize = 17.sp, textAlign = TextAlign.Center)
@@ -249,9 +229,9 @@ fun BekerMelding(staat: Staat, t: Thuis) {
                 Klein(bekerRegel(b) + if (b.met.isNotEmpty()) ", samen met ${b.met.joinToString(" en ") { staat.lid(it).naam }}" else "", uitlijnen = TextAlign.Center)
                 Tussen(12)
                 Knop("Zet in de kast", {
-                    weg = true
+                    staat.thuis = staat.thuis?.let { it.copy(nieuweBekers = it.nieuweBekers.filter { x -> x.id != b.id }) }
                     staat.doe { runCatching { staat.api.stuur("bekers/gezien") { put("ids", JsonArray(listOf(JsonPrimitive(b.id)))) } } }
-                }, Modifier.fillMaxWidth(), aan = !weg)
+                }, Modifier.fillMaxWidth())
             }
         }
     }

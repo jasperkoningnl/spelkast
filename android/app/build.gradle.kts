@@ -17,16 +17,24 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "nl.jasperkoning.spelkast"
+        applicationId = "nl.jasperkoning.spelkamer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.3.0"
+        versionCode = 13
+        versionName = "1.4.0"
         val server = providers.gradleProperty("spelkastServer").getOrElse("https://spelkast.vercel.app")
         buildConfigField("String", "SERVER", "\"$server\"")
         // Alleen een testserver op je eigen computer mag zonder https.
         manifestPlaceholders["zonderSlot"] = server.startsWith("http://localhost").toString()
         manifestPlaceholders["serverHost"] = server.removePrefix("https://").removePrefix("http://").substringBefore(":")
+    }
+
+    // "los" is de apk van de eigen site en wijst zelf op updates. "winkel" is voor F-Droid en de Play Store,
+    // die de updates zelf regelen.
+    flavorDimensions += "kanaal"
+    productFlavors {
+        create("los") { dimension = "kanaal"; buildConfigField("Boolean", "UPDATES", "true") }
+        create("winkel") { dimension = "kanaal"; buildConfigField("Boolean", "UPDATES", "false") }
     }
 
     signingConfigs {

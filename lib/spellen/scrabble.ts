@@ -1,7 +1,7 @@
 import { Spelfout } from "../fout";
 import { schud } from "../rng";
 import { isWoord } from "../woordenboek";
-import { berekenLeg, N, REK, STENEN, WAARDE } from "./scrabble-regels";
+import { berekenLeg, INDELING, N, REK, STENEN, WAARDE } from "./scrabble-regels";
 import type { Duel, Rng, Uitslag } from "./soorten";
 
 export * from "./scrabble-regels";
@@ -18,6 +18,7 @@ export type ScrabbleStand = {
   zonderPunten: number; // beurten achter elkaar zonder gelegd woord
   historie: Beurt[];
   klaar: boolean;
+  indeling?: number; // ontbreekt bij partijen van voor 1.4.0: die houden het oude bord
 };
 function neemVanRek(rek: string[], stenen: string[]): string[] {
   const rest = rek.slice();
@@ -54,7 +55,7 @@ function sluitAf(s: ScrabbleStand, uit: number | null) {
 
 export const scrabble: Duel<ScrabbleStand> = {
   id: "scrabble",
-  naam: "Scrabble",
+  naam: "Woordbouwer",
   min: 2,
   max: 2, // alleen nog een tegen een; oudere partijen met meer spelers lopen gewoon door
   gewicht: 150,
@@ -72,6 +73,7 @@ export const scrabble: Duel<ScrabbleStand> = {
       zonderPunten: 0,
       historie: [],
       klaar: false,
+      indeling: INDELING,
     };
   },
   zet: (oud, speler, z, _nu, rng) => {
@@ -90,7 +92,7 @@ export const scrabble: Duel<ScrabbleStand> = {
     if (z.soort === "leg") {
       const tegels = (Array.isArray(z.tegels) ? z.tegels : []).map((t) => ({ i: Number(t?.i), letter: String(t?.letter ?? "").toUpperCase(), blanco: !!t?.blanco }));
       const rest = neemVanRek(s.rekken[speler], tegels.map((t) => (t.blanco ? "_" : t.letter)));
-      const { woorden, punten } = berekenLeg(s.bord, tegels);
+      const { woorden, punten } = berekenLeg(s.bord, tegels, s.indeling ?? 1);
       const mis = woorden.filter((w) => !isWoord(w.woord)).map((w) => w.woord);
       if (mis.length) throw new Spelfout(`${mis.join(" en ")} ${mis.length === 1 ? "staat" : "staan"} niet in de woordenlijst.`);
       for (const t of tegels) s.bord[t.i] = t.blanco ? t.letter.toLowerCase() : t.letter;
@@ -118,6 +120,7 @@ export const scrabble: Duel<ScrabbleStand> = {
     return s;
   },
   beeld: (s, speler) => ({
+    indeling: s.indeling ?? 1,
     spelers: s.spelers,
     bord: s.bord,
     rek: s.rekken[speler] ?? [],

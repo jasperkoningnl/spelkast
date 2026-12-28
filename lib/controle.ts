@@ -39,7 +39,7 @@ export function controleer(): Controle[] {
   const uit: Controle[] = [];
   const dubbel = (ids: string[]) => ids.filter((x, i) => ids.indexOf(x) !== i).map((x) => `${x} dubbel`);
 
-  uit.push({ naam: "Woordle", aantal: `${WOORDLE.length} woorden`, fouten: [...dubbel(WOORDLE), ...WOORDLE.filter((w) => w.length !== 5 || !isWoord(w)).map((w) => `${w} staat niet in de lijst`)] });
+  uit.push({ naam: "Woordje", aantal: `${WOORDLE.length} woorden`, fouten: [...dubbel(WOORDLE), ...WOORDLE.filter((w) => w.length !== 5 || !isWoord(w)).map((w) => `${w} staat niet in de lijst`)] });
 
   uit.push({
     naam: "Verbanden",

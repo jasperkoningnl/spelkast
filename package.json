@@ -1,5 +1,5 @@
 {
-  "name": "spelkast",
+  "name": "spelkamer",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -26,5 +26,6 @@
     "@types/web-push": "^3.6.4",
     "tsx": "^4",
     "typescript": "^5.9"
-  }
+  },
+  "license": "GPL-3.0-or-later"
 }

@@ -1,6 +1,6 @@
-# De Spelkast
+# Spelkamer
 
-Spellenapp voor de familie: elke dag acht puzzels (Woordle, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader) en zes spellen tegen elkaar (Scrabble, Quiz, Krabbel, Zeeslag, Schaken, Dammen). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag acht puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader) en zes spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
@@ -53,20 +53,34 @@ De plaatjes staan in `data/avatars.json` als paden op een veld van 24 bij 24. Ko
 
 1. Zet `spelkast.jks` en `sleutel.properties` in `android/` (`bestand=../spelkast.jks`). Ze staan bewust niet in de repo. Ze staan in de Google Drive van de beheerder, map "Spelkast sleutel (privé)". Zonder deze sleutel kan niemand een bestaande installatie bijwerken.
 2. Verhoog `versionCode` en `versionName` in `android/app/build.gradle.kts` en hetzelfde in `lib/versie.ts`.
-3. `cd android && ./gradlew assembleRelease`
-4. Kopieer `app/build/outputs/apk/release/app-release.apk` naar `public/spelkast.apk` en push.
+3. `cd android && ./gradlew assembleLosRelease`
+4. Kopieer `app/build/outputs/apk/los/release/app-los-release.apk` naar `public/spelkamer.apk` (en voor oude installaties ook naar `public/spelkast.apk`) en push.
+
+Er zijn twee varianten. `los` is de apk van de eigen site en wijst zelf op nieuwe versies. `winkel` is voor F-Droid en de Play Store, die zelf voor updates zorgen; die variant heeft geen updateknop. De app-ID is `nl.jasperkoning.spelkamer`. Tot versie 1.3.0 was dat `nl.jasperkoning.spelkast`, een andere app.
 
 ## Testen
 
 ```
-export SPELKAST_DATABASE_URL=postgres://... SPELKAST_BEHEERDER_EMAIL=jasper@test.nl SPELKAST_TEST=1
+export SPELKAST_DATABASE_URL=postgres://... SPELKAST_BEHEERDER_EMAIL=sam@test.nl SPELKAST_TEST=1
 npx next build && npx next start -p 3900 > /tmp/server.log
 node tests/server.mjs                                                          # lege database
 PW=.../playwright/index.mjs node tests/web.mjs                                      # webversie in WebKit, na tests/seed.mjs
 npx tsx tests/meldingen.ts                                                     # webmeldingen, na tests/seed.mjs
-node tests/seed.mjs && cd android && SPELKAST_TESTSERVER=http://localhost:3900 ./gradlew testDebugUnitTest
+node tests/seed.mjs && cd android && SPELKAST_TESTSERVER=http://localhost:3900 ./gradlew testLosDebugUnitTest
 ```
 
 Met `SPELKAST_TEST=1` komen inlogcodes in het logboek in plaats van in de mail. Zet dat nooit aan op Vercel. De laatste regel loopt door de hele app en zet schermafdrukken in `/tmp/shots`.
 
-Woordenlijst: OpenTaal (BSD / CC BY 3.0). Lettertypen: Bricolage Grotesque en Figtree (OFL).
+Woordenlijst: OpenTaal (BSD / CC BY 3.0). Lettertypen: Bricolage Grotesque en Figtree (OFL). Waar de kaarten en plaatsen van Prikker vandaan komen, staat in `tools/kaarten/LEESMIJ.md`.
+
+## Ideeënbus
+
+Een idee komt in de database en als issue in een privé GitHub-repo, met het soort als label (Nieuw spel, Bestaand spel, De app, Overig). Daarvoor staan op Vercel `SPELKAMER_GITHUB_TOKEN` (een fijnmazige sleutel die alleen issues mag schrijven in die ene repo) en `SPELKAMER_IDEEEN_REPO` (`eigenaar/naam`). Zonder die twee blijft een idee alleen in de database. Spelers zien alleen hun eigen ideeën, de beheerder ziet ze allemaal.
+
+## Namen
+
+`lib/namen.ts` weigert spelersnamen met scheldwoorden, webadressen, mailadressen en telefoonnummers. De lijst is bewust kort; vul hem aan als er iets doorheen glipt.
+
+## Licentie
+
+Spelkamer is vrije software onder de GNU GPL, versie 3 of later. Zie `LICENSE`.

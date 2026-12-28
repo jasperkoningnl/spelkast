@@ -3,9 +3,9 @@ import { Spelkast } from "@/web/app";
 import "./web.css";
 
 export const metadata: Metadata = {
-  title: "De Spelkast",
+  title: "Spelkamer",
   manifest: "/spelkast.webmanifest",
-  appleWebApp: { capable: true, title: "De Spelkast", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Spelkamer", statusBarStyle: "default" },
   icons: { icon: "/icoon-192.png", apple: "/icoon-180.png" },
   formatDetection: { telephone: false },
 };

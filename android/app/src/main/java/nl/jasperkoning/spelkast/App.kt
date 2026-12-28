@@ -79,6 +79,7 @@ fun App(staat: Staat) {
                         Scherm.Ideeen -> IdeeenScherm(staat, thuis)
                         Scherm.Profiel -> ProfielScherm(staat, thuis)
                         Scherm.Favorieten -> FavorietenScherm(staat, thuis)
+                        Scherm.Over -> OverScherm(staat)
                         is Scherm.Kast -> key(s) { KastScherm(staat, thuis, s.id) }
                         is Scherm.Dag -> key(s) { DagScherm(staat, thuis, s.spel) }
                         is Scherm.Partij -> key(s) { PartijScherm(staat, thuis, s.id, s.spel) }

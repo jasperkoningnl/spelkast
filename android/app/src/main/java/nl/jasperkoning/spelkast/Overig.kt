@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -42,35 +44,35 @@ import kotlinx.serialization.json.put
 fun IdeeenScherm(staat: Staat, t: Thuis) {
     var lijst by remember { mutableStateOf<List<Suggestie>?>(null) }
     var tekst by remember { mutableStateOf("") }
+    var soort by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { try { lijst = staat.api.haal("suggesties").als<Suggesties>().suggesties } catch (e: ApiFout) { staat.fout(e) } }
     Schuif(boven = true) {
         Kop("Ideeën", maat = 30)
-        Klein("Welk spel mist er in de kast? Stem op wat je graag wilt spelen.")
+        Klein("Een idee voor een nieuw spel, of voor iets wat beter kan? Stuur het in. Het komt rechtstreeks bij de maker binnen.")
         Tussen(14)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            IDEESOORTEN.forEach { (id, naam) ->
+                val aan = soort == id
+                Text(naam, Modifier.clip(CircleShape).background(if (aan) K.inkt else K.vak).clickable(role = Role.RadioButton) { soort = id }.semantics { selected = aan }.padding(horizontal = 14.dp, vertical = 9.dp),
+                    color = if (aan) K.papier else K.zacht, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+        }
+        Tussen(12)
         Veld(tekst, { tekst = it.take(300) }, "Jouw idee", regels = 4)
         Tussen(10)
-        Knop("Voeg toe", {
-            staat.doe { lijst = staat.api.stuur("suggesties") { put("tekst", tekst) }.als<Suggesties>().suggesties; tekst = "" }
-        }, Modifier.fillMaxWidth(), aan = tekst.trim().length >= 3)
-        Tussen(18)
-        lijst?.forEach { s ->
+        Knop("Stuur in", {
+            staat.doe {
+                lijst = staat.api.stuur("suggesties") { put("tekst", tekst); put("soort", soort) }.als<Suggesties>().suggesties
+                tekst = ""; soort = ""; staat.melding = "Verstuurd, dank je wel"
+            }
+        }, Modifier.fillMaxWidth(), aan = soort.isNotEmpty() && tekst.trim().length >= 3)
+        val l = lijst.orEmpty()
+        if (l.isNotEmpty()) { Tussen(24); Kop(if (t.ik.beheerder) "Alle ideeën" else "Jouw ideeën", maat = 20); Tussen(8) }
+        l.forEach { s ->
             Kaart(Modifier.padding(bottom = 8.dp), vulling = 12.dp) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier.clip(RoundedCornerShape(12.dp)).background(if (s.ikStem) K.petrol else K.vak)
-                            .clickable(role = Role.Checkbox) { staat.doe { lijst = staat.api.stuur("suggesties/${s.id}/stem").als<Suggesties>().suggesties } }
-                            .semantics { selected = s.ikStem; contentDescription = "Stem, nu ${s.stemmen}" }.padding(horizontal = 13.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        val voor = if (s.ikStem) Color.White else K.inkt
-                        Icon(Iconen.Op, null, Modifier.size(20.dp), voor)
-                        Text("${s.stemmen}", color = voor, fontWeight = FontWeight.Bold)
-                    }
-                    Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                        Text(s.tekst, fontWeight = FontWeight.SemiBold)
-                        Klein("van ${staat.lid(s.lid).naam}" + when (s.status) { "gemaakt" -> ", staat in de kast"; "nee" -> ", gaat niet door"; else -> "" })
-                    }
-                }
+                Text(s.tekst, fontWeight = FontWeight.SemiBold)
+                Klein((IDEESOORTEN.firstOrNull { it.first == s.soort }?.second ?: "Overig") + (if (t.ik.beheerder) ", van ${staat.lid(s.lid).naam}" else "") +
+                    when (s.status) { "gemaakt" -> ", gemaakt"; "nee" -> ", gaat niet door"; else -> "" })
                 if (t.ik.beheerder) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                     listOf("open" to "Open", "gemaakt" to "Gemaakt", "nee" to "Niet").forEach { (id, naam) ->
                         Pil(naam, if (s.status == id) K.inkt else K.vak, if (s.status == id) K.papier else K.zacht, Modifier.clip(CircleShape).clickable { staat.doe { lijst = staat.api.stuur("beheer/suggesties/${s.id}") { put("status", id) }.als<Suggesties>().suggesties } })
@@ -80,6 +82,8 @@ fun IdeeenScherm(staat: Staat, t: Thuis) {
         }
     }
 }
+
+private val IDEESOORTEN = listOf("spel" to "Nieuw spel", "verbetering" to "Bestaand spel", "app" to "De app", "overig" to "Overig")
 
 @Composable
 fun ProfielScherm(staat: Staat, t: Thuis) {
@@ -95,6 +99,7 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
                 Gezicht(Lid(t.ik.id, naam.trim(), kleur, avatar = avatar), 64.dp)
                 Box(Modifier.weight(1f)) { Veld(naam, { naam = it.take(20) }, "Je naam") }
             }
+            Klein("Gebruik liever geen achternaam. Andere spelers zien je naam.", Modifier.padding(top = 6.dp))
             Tussen(14)
             LidKleuren.indices.chunked(6).forEach { rij ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceBetween) {
@@ -106,9 +111,9 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
                 }
             }
             val alle = Avatars.lijst(context)
-            alle.map { it.groep }.distinct().forEach { groep ->
-                Klein(groep, Modifier.padding(top = 10.dp))
-                val keus = (if (groep == "Spellen") listOf("" to "Je eerste letter") else emptyList()) + alle.filter { it.groep == groep }.map { it.id to it.naam }
+            run {
+                Tussen(10)
+                val keus = listOf("" to "Je eerste letter") + alle.map { it.id to it.naam }
                 keus.chunked(6).forEach { rij ->
                     Row(Modifier.fillMaxWidth()) {
                         rij.forEach { (id, uitleg) ->
@@ -135,8 +140,17 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
             }
             beheer?.let { b -> BeheerDeel(staat, t, b) { beheer = it } }
             Tussen(26)
+            Kaart(Modifier.padding(top = 8.dp), op = { staat.naar(Scherm.Over) }) { Text("Over Spelkamer", fontWeight = FontWeight.Bold); Klein("Wie de app maakt, waar de puzzels vandaan komen en wat er met je gegevens gebeurt.") }
+            Tussen(26)
             Knop("Uitloggen", { staat.doe { runCatching { staat.api.stuur("uitloggen") }; staat.uit() } }, Modifier.fillMaxWidth(), vol = false)
-            Klein("Versie ${BuildConfig.VERSION_NAME}. Schaakregels van chess.js. Woordenlijst van OpenTaal (CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia. Kaarten van CBS en Kadaster (CC BY) en Natural Earth, plaatsen van Wikipedia en GeoNames.", Modifier.padding(top = 14.dp, bottom = 20.dp))
+            var weg by remember { mutableStateOf(false) }
+            Text("Account verwijderen", Modifier.fillMaxWidth().padding(top = 18.dp).clickable(role = Role.Button) { weg = true }.padding(8.dp), color = spelKleur("scrabble"), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            if (weg) Uitleg("Account verwijderen", { weg = false }) {
+                Text("Je naam, mailadres, plaatje en ideeën worden gewist. Je gespeelde potjes blijven anoniem staan als Oud-speler. Dit kan niet ongedaan worden gemaakt.")
+                Tussen(14)
+                Knop("Ja, verwijder mijn account", { staat.doe { staat.api.stuur("account/verwijder") { put("zeker", true) }; staat.uit() } }, Modifier.fillMaxWidth(), kleur = spelKleur("scrabble"))
+            }
+            Klein("Versie ${BuildConfig.VERSION_NAME}", Modifier.padding(top = 14.dp, bottom = 20.dp))
         }
     }
 }
@@ -171,7 +185,7 @@ private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Uni
     Knop("Voeg toe en stuur uitnodiging", {
         staat.doe {
             nieuw(staat.api.stuur("beheer/leden") { put("naam", naam); put("email", email) }.als<Beheer>())
-            deel(context, "Hoi ${naam.trim()}! Doe je mee met De Spelkast? Elke dag nieuwe puzzels, en spellen als Scrabble en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
+            deel(context, "Hoi ${naam.trim()}! Doe je mee met Spelkamer? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nZo doe je mee, op Android en iPhone: ${BuildConfig.SERVER}\nLog in met ${email.trim()}")
             naam = ""; email = ""
             staat.ververs()
         }
@@ -184,5 +198,18 @@ private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Uni
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), Arrangement.SpaceBetween) { Text(it.naam); Text("nog ${it.over} van ${it.totaal}", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         }
         Klein("Is een voorraad op, dan komen de oudste puzzels terug.", Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+fun OverScherm(staat: Staat) = Blad(staat, "Over Spelkamer") {
+    Schuif {
+        Text("Spelkamer is gemaakt door Jasper Koning, voor familie en vrienden die elke dag een paar puzzels doen en elkaar uitdagen. Er is geen reclame en er wordt niets gevolgd.")
+        Tussen(20); Kop("Je gegevens", maat = 20); Tussen(6)
+        Text("Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.")
+        Tussen(20); Kop("Bronnen", maat = 20); Tussen(6)
+        Klein("Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).")
+        Tussen(20); Kop("Broncode", maat = 20); Tussen(6)
+        Klein("Spelkamer is vrije software onder de GNU GPL, versie 3.", Modifier.padding(bottom = 24.dp))
     }
 }

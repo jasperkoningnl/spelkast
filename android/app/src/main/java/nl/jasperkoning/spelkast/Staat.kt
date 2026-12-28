@@ -50,6 +50,7 @@ sealed interface Scherm {
     data object Ideeen : Scherm
     data object Profiel : Scherm
     data object Favorieten : Scherm
+    data object Over : Scherm
     data class Kast(val id: Int) : Scherm
     data class Dag(val spel: String) : Scherm
     data class Partij(val id: Int, val spel: String) : Scherm

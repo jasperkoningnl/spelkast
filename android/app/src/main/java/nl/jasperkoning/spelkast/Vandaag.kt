@@ -66,7 +66,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
                 Gezicht(Lid(t.ik.id, t.ik.naam, t.ik.kleur, avatar = t.ik.avatar), 42.dp)
             }
         }
-        if (t.app.code > BuildConfig.VERSION_CODE) {
+        if (BuildConfig.UPDATES && t.app.code > BuildConfig.VERSION_CODE) {
             Tussen(14)
             Kaart(op = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.SERVER + t.app.pad))) }) {
                 Text("Nieuwe versie ${t.app.naam}", fontWeight = FontWeight.Bold)
