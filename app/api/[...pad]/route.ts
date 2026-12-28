@@ -5,7 +5,7 @@ import { datumSleutel } from "@/lib/datum";
 import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
-import { geldigEmail, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
+import { geldigEmail, ipVan, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
@@ -121,7 +121,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await vraagCode(l.email, process.env.SPELKAST_ADRES || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : url.origin));
     return { ok: true };
   }
-  if (route === "POST inlog/code") return { token: await metCode(l.email, l.code) };
+  if (route === "POST inlog/code") return { token: await metCode(l.email, l.code, ipVan(req)) };
   if (route === "POST inlog/link") return { token: await metLink(l.t) };
 
   if (route === "GET ideeen/opruimen") {
@@ -135,6 +135,8 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await maakKlaar();
     await ruimOp();
     await ruimIdeeenOp().catch((e) => console.error("Ideeën opruimen", e));
+    await sql("delete from codepogingen where gemaakt < now() - interval '2 days'");
+    await sql("delete from kamerpogingen where gemaakt < now() - interval '2 days'");
     await stuurMeldingen();
     return { ok: true };
   }

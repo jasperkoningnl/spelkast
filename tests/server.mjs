@@ -272,4 +272,9 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   await ok("POST", "account/verwijder", weg, { zeker: true });
   assert.equal((await roep("GET", "thuis", weg)).s, 401, "sessie is weg");
   assert(!(await ok("GET", "thuis", A)).leden.some((x) => x.naam === "Wegwezen")); }
+// Te vaak een verkeerde code: daarna even niet meer, ook niet met de goede code. Met de link lukt het wel.
+{ const r = await login("lotte@test.nl"); let s = 0;
+  for (let i = 0; i < 20 && s !== 429; i++) s = (await roep("POST", "inlog/code", null, { email: "lotte@test.nl", code: r.code === "000000" ? "111111" : "000000" })).s;
+  assert.equal(s, 429); assert.equal((await roep("POST", "inlog/code", null, { email: "lotte@test.nl", code: r.code })).s, 429, "grens per internetadres");
+  assert.equal((await roep("POST", "inlog/link", null, { t: r.link })).s, 200, "de link werkt nog"); }
 console.log("server: alles goed");

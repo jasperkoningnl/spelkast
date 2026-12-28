@@ -12,6 +12,13 @@ export const geldigEmail = (e: string) => /^[^\s@<>"',;:()[\]\\]+@[^\s@<>"',;:()
 
 const GELDIG_MINUTEN = 20;
 const MAX_NIEUW_PER_UUR = 20;
+// Grens op verkeerde codes per dag, zodat niemand een code kan blijven raden. Per adres ruim, zodat een kwaadwillende
+// een ander niet snel buitensluit; per internetadres krapper. Inloggen met de link uit de mail werkt altijd.
+const FOUT_PER_ADRES = 50;
+const FOUT_PER_IP = 20;
+
+/** Het internetadres van de vrager, zoals Vercel dat doorgeeft. */
+export const ipVan = (req: Request) => (req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "").split(",")[0].trim().slice(0, 64) || "onbekend";
 
 // Een eerste naam uit het adres: jan.de.vries@... wordt Jan. In het profiel is die aan te passen.
 export function naamUitEmail(email: string): string {
@@ -106,10 +113,17 @@ async function maakSessie(lidId: number): Promise<string> {
   return token;
 }
 
-export async function metCode(emailRuw: unknown, codeRuw: unknown): Promise<string> {
+export async function metCode(emailRuw: unknown, codeRuw: unknown, ip = "onbekend"): Promise<string> {
   const email = schoonEmail(emailRuw);
   const code = String(codeRuw ?? "").replace(/\D/g, "");
   const fout = new Spelfout("Die code klopt niet of is verlopen.", 401);
+  const [{ adres, vanHier }] = await sql(
+    `select count(*) filter (where email = $1)::int as adres, count(*) filter (where ip = $2)::int as "vanHier"
+     from codepogingen where gemaakt > now() - interval '1 day' and (email = $1 or ip = $2)`,
+    [email, ip],
+  );
+  if (adres >= FOUT_PER_ADRES || vanHier >= FOUT_PER_IP)
+    throw new Spelfout("Er is te vaak een verkeerde code geprobeerd. Gebruik de knop in de mail, of probeer het morgen opnieuw.", 429);
   const lidId = await transactie(async (c) => {
     const { rows } = await c.query(
       `select i.*, l.id as lid from inlogcodes i join leden l on l.id = i.lid_id
@@ -124,7 +138,10 @@ export async function metCode(emailRuw: unknown, codeRuw: unknown): Promise<stri
     if (rows.length) await c.query("update inlogcodes set pogingen = pogingen + 1 where id = any($1)", [rows.map((r) => r.id)]);
     return null;
   });
-  if (!lidId) throw fout;
+  if (!lidId) {
+    await sql("insert into codepogingen (email, ip) values ($1, $2)", [email, ip]);
+    throw fout;
+  }
   return maakSessie(lidId);
 }
 
