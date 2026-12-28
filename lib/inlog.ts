@@ -20,20 +20,22 @@ export function naamUitEmail(email: string): string {
   return naamProbleem(naam) ? "Speler" : naam;
 }
 
+// Met SPELKAMER_RESEND_KEY gaat de mail via Resend vanaf spelkamer.eu; zonder valt hij terug op Gmail.
+const RESEND_VAN = "Spelkamer <inloggen@spelkamer.eu>";
+
 async function stuurMail(lid: Lid, code: string, link: string) {
+  const resend = process.env.SPELKAMER_RESEND_KEY;
   const van = process.env.SPELKAST_GMAIL_ADRES;
   const wachtwoord = process.env.SPELKAST_GMAIL_APPWACHTWOORD;
-  if (!van || !wachtwoord) {
+  if (!resend && (!van || !wachtwoord)) {
     if (process.env.NODE_ENV !== "production" || process.env.SPELKAST_TEST === "1") {
       console.log(`TESTMAIL ${lid.email} ${code} ${link}`);
       return;
     }
     throw new Spelfout("De e-mail is nog niet ingesteld. Vraag het de beheerder.", 503);
   }
-  const post = postbode(van, wachtwoord);
   const naam = lid.naam.replace(/[<>&]/g, "");
-  await post.sendMail({
-    from: `"Spelkamer" <${van}>`,
+  const bericht = {
     to: lid.email,
     subject: `${code} is je inlogcode voor Spelkamer`,
     text: `Hoi ${naam},\n\nOpen deze link op je telefoon om in te loggen:\n${link}\n\nOf vul deze code in de app in (op een iPhone altijd zo): ${code}\n\nDe link en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.`,
@@ -44,7 +46,20 @@ async function stuurMail(lid: Lid, code: string, link: string) {
 <p>Of vul deze code in de app in. Op een iPhone doe je dat altijd zo:</p>
 <p style="font-size:32px;letter-spacing:6px;font-weight:bold;margin:8px 0">${code}</p>
 <p style="color:#5b6e72;font-size:14px">De knop en de code werken ${GELDIG_MINUTEN} minuten. Heb je dit niet gevraagd? Dan hoef je niets te doen.</p></div>`,
-  });
+  };
+  if (resend) {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: RESEND_VAN, ...bericht }),
+    });
+    if (!r.ok) {
+      console.error("Resend", r.status, (await r.text()).slice(0, 300));
+      throw new Spelfout("De mail kon niet worden verstuurd. Probeer het zo nog eens.", 502);
+    }
+    return;
+  }
+  await postbode(van!, wachtwoord!).sendMail({ from: `"Spelkamer" <${van}>`, ...bericht });
 }
 
 export async function vraagCode(emailRuw: unknown, basisUrl: string) {
@@ -142,6 +157,7 @@ function postbode(van: string, wachtwoord: string) {
 // Meldt zich aan bij Gmail zonder iets te versturen. Hooguit eens per 10 minuten, want de testpagina is openbaar.
 let mailtest: { tot: number; uitkomst: Promise<string> } | null = null;
 export function testMail(): Promise<string> {
+  if (process.env.SPELKAMER_RESEND_KEY) return Promise.resolve(""); // een sleutel die alleen mag versturen, kan niets anders controleren
   const van = process.env.SPELKAST_GMAIL_ADRES;
   const wachtwoord = process.env.SPELKAST_GMAIL_APPWACHTWOORD;
   if (!van || !wachtwoord) return Promise.resolve("SPELKAST_GMAIL_ADRES of SPELKAST_GMAIL_APPWACHTWOORD ontbreekt");
