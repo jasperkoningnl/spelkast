@@ -41,7 +41,7 @@ const terug = () => knop("Terug").click();
 await knop("Woordje", false).click(); await kiek("10-voorkant");
 await knop("Begin").click(); await knop("Raad").waitFor();
 const pz = {}, M = await inlog("daan@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Sam onaangeroerd
-for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
+for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader", "lijntje"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
 const typ = async (w) => { for (const l of w) await knop(l).click(); await knop("Raad").click(); };
 await typ("qqqqq"); await p.getByText("QQQQQ staat niet").waitFor();
 for (let i = 0; i < 5; i++) await knop("Wis letter").click();
@@ -263,6 +263,45 @@ for (const [spel, naam] of [["schaken", "Schaken"], ["dammen", "Dammen"]]) {
   await kiek(`98-${spel}-af`); await terug();
 }
 
+// Negenbord, Kamertje verhuren en Letterbak
+const veeg = async (sel, n, pad) => { const r = await p.locator(sel).boundingBox(), m = (i) => [r.x + ((i % n) + 0.5) * r.width / n, r.y + (Math.floor(i / n) + 0.5) * r.height / n]; await p.mouse.move(...m(pad[0])); await p.mouse.down(); for (const i of pad.slice(1)) await p.mouse.move(...m(i), { steps: 4 }); await p.mouse.up(); };
+const geefOp = async () => { await knop("Meer").click(); await knop("Opgeven").click(); await p.getByText(/opgegeven/i).first().waitFor(); };
+for (const [spel, naam, zet, zetKnop] of [["negenbord", "Negenbord", ".negenbord button:not([disabled])", "Zet hier"], ["kamertje", "Kamertje verhuren", ".kamerraak", "Zet lijn"]]) {
+  await knop("Daag uit").click(); await p.getByRole("radio", { name: naam }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop(`Start ${naam}`).click();
+  await p.locator("[data-bord]").waitFor(); await kiek(`99-${spel}`);
+  id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === spel && !x.klaar).id;
+  for (let n = 0; n < 3; n++) {
+    const v = await api(A, "GET", `partijen/${id}`);
+    if (v.aanZet[0] !== v.beeld.spelers[v.beeld.ik]) {
+      const h = (await api(H, "GET", `partijen/${id}`)).beeld;
+      await api(H, "POST", `partijen/${id}/zet`, { zet: spel === "negenbord" ? { soort: "zet", v: h.vrij[n % h.vrij.length] } : { soort: "zet", l: h.strepen.indexOf(null) + n * 3 } });
+      await terug(); await knop(`${naam} met Noor`, false).first().click(); await p.locator("[data-bord]").waitFor();
+    }
+    await p.locator(zet).nth(spel === "negenbord" ? 0 : n * 4).click({ force: true }); if (!n) await kiek(`99-${spel}-keus`);
+    const voor = JSON.stringify((await api(A, "GET", `partijen/${id}`)).beeld);
+    await knop(zetKnop).click(); for (let w = 0; JSON.stringify((await api(A, "GET", `partijen/${id}`)).beeld) === voor; w++) { assert(w < 40, "zet komt niet aan"); await p.waitForTimeout(150); }
+  }
+  await kiek(`99-${spel}-bezig`); await geefOp(); await kiek(`99-${spel}-af`); await terug();
+}
+{ const woorden = readFileSync("data/woorden.txt", "utf8").split("\n").filter((w) => /^[a-z]{3,7}$/.test(w));
+  await knop("Daag uit").click(); await p.getByRole("radio", { name: "Letterbak" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Letterbak").click();
+  await knop("Start de klok").waitFor(); await kiek("99-letterbak-voor"); await knop("Start de klok").click(); await p.locator(".bakraster").waitFor();
+  id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "letterbak" && !x.klaar).id;
+  const letters = (await api(A, "GET", `partijen/${id}`)).beeld.letters, buren = (i, j) => i !== j && Math.abs(Math.floor(i / 4) - Math.floor(j / 4)) <= 1 && Math.abs((i % 4) - (j % 4)) <= 1;
+  const pad = (w) => { const zoek = (q) => q.length === w.length ? q : letters.flatMap((x, i) => (x === w[q.length] && !q.includes(i) && (!q.length || buren(q.at(-1), i)) ? [i] : [])).reduce((r, i) => r || zoek([...q, i]), null); return zoek([]); };
+  const te = woorden.map((w) => [w, pad(w)]).filter((x) => x[1]).sort((a, c) => c[0].length - a[0].length).slice(0, 3);
+  assert(te.length >= 2, "woorden in de letterbak");
+  await veeg(".bakraster", 4, te[0][1]); await p.locator(".bakwoorden span", { hasText: new RegExp(`^${te[0][0]}$`) }).waitFor(); await kiek("99-letterbak");
+  for (const i of te[1][1]) await p.locator(".bakraster span").nth(i).click({ force: true });
+  await knop("Voeg toe").click(); await p.locator(".bakwoorden span", { hasText: new RegExp(`^${te[1][0]}$`) }).waitFor();
+  await knop("Ik ben klaar").click(); await p.getByText("Jouw ronde is klaar").waitFor(); await kiek("99-letterbak-wacht");
+  await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "start" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "woord", w: te[1][0] } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "klaar" } });
+  await terug(); await knop("Letterbak met Noor", false).first().click(); await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
+// Lijntje: een stuk slepen, een hint, en dan in een keer af
+{ await knop("Vandaag").click(); await knop("Lijntje", false).first().click(); if (await knop("Begin").count()) await knop("Begin").click();
+  await p.locator(".lijnbord").waitFor(); await kiek("99-lijntje-voor"); const o = pz.lijntje.oplossing, n = pz.lijntje.n;
+  await veeg(".lijnbord", n, o.slice(0, 9)); await p.getByText(`Nog ${n * n - 9} vakken`).waitFor(); await knop("Hint").click(); await kiek("99-lijntje-hint");
+  await veeg(".lijnbord", n, o.slice(8)); await p.getByText("Gelukt!").waitFor(); await kiek("99-lijntje-af"); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
 await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 0)); await kiek("69-samen");
 await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor(); await p.locator(".lijst .kaart").first().waitFor(); await kiek("70-stand");
 await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");

@@ -66,7 +66,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 }
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
-assert.equal(th.dagspellen.length, 8);
+assert.equal(th.dagspellen.length, 9);
 assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
@@ -287,6 +287,52 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(u.naam, "Tweede kamer"); assert.equal(u.van.naam, "Noor"); assert.equal(u.aantal, 3); assert(!JSON.stringify(u).includes("@"), "geen mailadressen");
   assert.equal((await roep("GET", "uitnodiging?code=QQQQQQ", null)).s, 404);
   assert.equal((await ok("GET", `uitnodiging?code=${k2.code}&van=999`, null)).van, null, "alleen een lid kan uitnodigen"); }
+// De nieuwe spellen: Negenbord, Kamertje verhuren, Letterbak en Lijntje
+{ const wie = (p) => (p.aanZet[0] === ids.Noor ? H : A);
+  const haal = (id, tok) => ok("GET", `partijen/${id}`, tok);
+  // Negenbord: waar je zet, bepaalt het volgende bord
+  let n = await ok("POST", "partijen", A, { spel: "negenbord", spelers: [ids.Noor] });
+  let b = (await haal(n.id, wie(n))).beeld; assert.equal(b.vrij.length, 81);
+  n = await ok("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: 4 * 9 + 2 } });
+  b = (await haal(n.id, wie(n))).beeld; assert(b.vrij.every((v) => Math.floor(v / 9) === 2), "naar bord 3");
+  assert.equal((await roep("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: 0 } })).s, 400, "niet op een ander bord");
+  for (let k = 0; k < 200 && !n.klaar; k++) { b = (await haal(n.id, wie(n))).beeld; n = await ok("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: b.vrij[(k * 5) % b.vrij.length] } }); }
+  assert(n.klaar, "Negenbord loopt af"); assert.equal(n.uitslag.length, 2);
+  // Kamertje verhuren: wie een kamertje dichtmaakt, mag door
+  let k = await ok("POST", "partijen", A, { spel: "kamertje", spelers: [ids.Noor] });
+  for (const l of [0, 30, 31]) { const voor = wie(k); k = await ok("POST", `partijen/${k.id}/zet`, voor, { zet: { soort: "zet", l } }); assert.notEqual(wie(k), voor); }
+  { const voor = wie(k); k = await ok("POST", `partijen/${k.id}/zet`, voor, { zet: { soort: "zet", l: 5 } }); assert.equal(wie(k), voor, "kamertje dicht, nog een keer"); assert.equal((await haal(k.id, A)).beeld.kamers[0] !== null, true); }
+  assert.equal((await roep("POST", `partijen/${k.id}/zet`, wie(k), { zet: { soort: "zet", l: 5 } })).s, 400, "die lijn staat er al");
+  for (let i = 0; i < 100 && !k.klaar; i++) { const st = (await haal(k.id, wie(k))).beeld, vrij = st.strepen.flatMap((x, j) => (x === null ? [j] : [])); k = await ok("POST", `partijen/${k.id}/zet`, wie(k), { zet: { soort: "zet", l: vrij[(i * 7) % vrij.length] } }); }
+  assert(k.klaar); assert.equal(k.uitslag.reduce((t, x) => t + x.score, 0), 25, "alle 25 kamertjes verdeeld");
+  // Letterbak: allebei woorden zoeken, gedeelde woorden tellen niet
+  const { readFileSync } = await import("node:fs");
+  const lijst = readFileSync("data/woorden.txt", "utf8").split("\n").filter((w) => /^[a-z]{3,6}$/.test(w));
+  let l = await ok("POST", "partijen", A, { spel: "letterbak", spelers: [ids.Noor] });
+  const letters = (await haal(l.id, A)).beeld.letters;
+  const buren = (i, j) => i !== j && Math.abs(Math.floor(i / 4) - Math.floor(j / 4)) <= 1 && Math.abs((i % 4) - (j % 4)) <= 1;
+  const ligt = (w) => { const zoek = (pad, q) => q === w.length || letters.some((x, i) => x === w[q] && !pad.includes(i) && (!pad.length || buren(pad.at(-1), i)) && zoek([...pad, i], q + 1)); return zoek([], 0); };
+  const gevonden = lijst.filter(ligt).slice(0, 3);
+  assert(gevonden.length >= 2, "er liggen woorden in de letterbak");
+  assert.match((await roep("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "woord", w: gevonden[0] } })).j.fout, /niet begonnen/);
+  await ok("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "start" } });
+  for (const w of gevonden.slice(0, 2)) await ok("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "woord", w } });
+  assert.match((await roep("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "woord", w: gevonden[0] } })).j.fout, /al/);
+  assert.equal((await roep("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "woord", w: "qqqq" } })).s, 400);
+  assert.equal((await haal(l.id, H)).beeld.zijn, null, "nog niets van de ander te zien");
+  await ok("POST", `partijen/${l.id}/zet`, A, { zet: { soort: "klaar" } });
+  await ok("POST", `partijen/${l.id}/zet`, H, { zet: { soort: "start" } });
+  await ok("POST", `partijen/${l.id}/zet`, H, { zet: { soort: "woord", w: gevonden[0] } });
+  l = await ok("POST", `partijen/${l.id}/zet`, H, { zet: { soort: "klaar" } });
+  assert(l.klaar); const waarde = (w) => (w.length <= 4 ? 1 : w.length === 5 ? 2 : w.length === 6 ? 3 : 5);
+  assert.deepEqual(Object.fromEntries(l.uitslag.map((x) => [x.speler, x.score])), { [wieA]: waarde(gevonden[1]), [ids.Noor]: 0 });
+  // Lijntje: een lijn door alle vakken
+  const d = await ok("POST", "dag/lijntje/begin", A);
+  const p = d.puzzel; assert.equal(p.oplossing.length, p.n * p.n);
+  assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: p.oplossing.slice(0, -1) }] })).j.fout, /alle vakken/);
+  assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: [...p.oplossing].reverse() }] })).j.fout, /begint bij 1/);
+  const af = await ok("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "h" }, { t: "p", pad: p.oplossing }] });
+  assert.deepEqual([af.klaar, af.punten, af.samenvatting], [true, 85, "1 hint"]); }
 // Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
   const n = await login("nieuw@test.nl"), N = (await ok("POST", "inlog/code", null, { email: "nieuw@test.nl", code: n.code })).token;

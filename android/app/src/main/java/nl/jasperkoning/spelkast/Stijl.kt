@@ -104,6 +104,10 @@ fun spelKleur(id: String) = when (id) {
     "dader" -> Color(0xFF64294F)
     "schaken" -> Color(0xFF4D3D34)
     "dammen" -> Color(0xFF9A4A30)
+    "lijntje" -> Color(0xFF0B8A6F)
+    "negenbord" -> Color(0xFFB83B5E)
+    "kamertje" -> Color(0xFF3F6F3A)
+    "letterbak" -> Color(0xFF2F7F9F)
     else -> Color(0xFF56696D)
 }
 
@@ -259,7 +263,7 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
         // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
-        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
             val y = h / w * 100
             fun pad(d: String) = PathParser().parsePathString(d).toPath()
             fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -302,6 +306,38 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
                     drawPath(pad("M24 ${q + 22}C24 ${q + 13} 31 ${q + 13} 31 ${q + 13}S38 ${q + 13} 38 ${q + 22}Z"), a(0.55f)); drawCircle(a(0.55f), 5f, Offset(31f, q + 7))
                     drawCircle(a(0.18f), 15f, Offset(67f, q - 6)); drawCircle(licht, 15f, Offset(67f, q - 6), style = Stroke(4.5f)); trek("M78 ${q + 5}L90 ${q + 18}", lijn(1f, 7f))
                     trek("M62 ${q - 10}C62 ${q - 17} 73 ${q - 17} 73 ${q - 10}C73 ${q - 6} 67.5 ${q - 6} 67.5 ${q - 2}M67.5 ${q + 3}V${q + 3.1f}", lijn(1f, 3f))
+                }
+                "negenbord" -> {
+                    val s = 100f / 3.2f; val g = (100f - 3 * s) / 2
+                    fun o(b: Int) = Offset((b % 3) * (s + g), (b / 3) * (s + g) - s * 0.25f)
+                    for (b in 0 until 9) drawRoundRect(a(if (b == 4) 0.3f else 0.14f), o(b), Size(s, s), CornerRadius(3f))
+                    fun m(b: Int, i: Int) = o(b) + Offset(((i % 3) + 0.5f) * s / 3, ((i / 3) + 0.5f) * s / 3)
+                    fun kruis(p: Offset, d: Float, dik: Float) { drawLine(licht, p + Offset(-d, -d), p + Offset(d, d), dik, StrokeCap.Round); drawLine(licht, p + Offset(d, -d), p + Offset(-d, d), dik, StrokeCap.Round) }
+                    kruis(m(4, 0), 5f, 3f); drawCircle(licht, 5.5f, m(4, 4), style = Stroke(3f)); kruis(m(4, 8), 5f, 3f); drawCircle(licht, 5.5f, m(1, 3), style = Stroke(3f)); kruis(m(3, 5), 5f, 3f)
+                    kruis(o(2) + Offset(s / 2, s / 2), s * 0.3f, 5f)
+                }
+                "kamertje" -> {
+                    val s = 100f / 5.4f * 0.92f; val o = 100f / 5.4f * 0.7f
+                    fun q(x: Int, r: Int) = Offset(o + x * s, r * s + 6)
+                    drawRect(a(0.45f), q(1, 1), Size(s, s)); drawRect(a(0.25f), q(2, 1), Size(s, s))
+                    listOf(listOf(1, 1, 3, 1), listOf(1, 2, 3, 2), listOf(1, 1, 1, 2), listOf(2, 1, 2, 2), listOf(3, 1, 3, 2), listOf(0, 3, 2, 3), listOf(4, 0, 4, 2)).forEach { (x1, r1, x2, r2) -> drawLine(a(0.95f), q(x1, r1), q(x2, r2), 3f, StrokeCap.Round) }
+                    for (r in 0..4) for (x in 0..5) drawCircle(licht, 2.2f, q(x, r))
+                }
+                "letterbak" -> {
+                    val s = 100f / 4.4f
+                    fun o(i: Int) = Offset((i % 4) * s * 1.1f + s * 0.05f, (i / 4) * s * 1.1f + 1)
+                    val aan = listOf(1, 2, 6, 7)
+                    for (i in 0 until 12) drawRoundRect(if (i in aan) licht else a(0.22f), o(i), Size(s, s), CornerRadius(4f))
+                    val pad = Path().apply { aan.forEachIndexed { k, i -> val m = o(i) + Offset(s / 2, s / 2); if (k == 0) moveTo(m.x, m.y) else lineTo(m.x, m.y) } }
+                    drawPath(pad, spelKleur("letterbak"), style = Stroke(s * 0.18f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                "lijntje" -> {
+                    val s = 20f
+                    for (r in 0..4) for (x in 0..4) drawRoundRect(a(0.14f), Offset(x * s + 1, r * s + 1), Size(s - 2, s - 2), CornerRadius(3f))
+                    val weg = listOf(0, 1, 2, 7, 6, 5, 10, 11, 12, 13, 8, 3, 4, 9, 14, 19)
+                    fun m(i: Int) = Offset((i % 5 + 0.5f) * s, (i / 5 + 0.5f) * s)
+                    drawPath(Path().apply { weg.forEachIndexed { k, i -> if (k == 0) moveTo(m(i).x, m(i).y) else lineTo(m(i).x, m(i).y) } }, a(0.95f), style = Stroke(s * 0.32f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    listOf(0, 12, 19).forEach { drawCircle(Color(0xFF12282D), s * 0.3f, m(it)) }
                 }
                 "schaken", "dammen" -> {
                     val s = 20f

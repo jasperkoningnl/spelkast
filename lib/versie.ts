@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 18, naam: "1.6.0", pad: "/spelkamer.apk", nieuw: "Je Spelkamer staat nu bovenaan elk scherm. Tik op de naam om te wisselen, en houd een kamer ingedrukt om hem je thuiskamer te maken" };
+export const APP = { code: 19, naam: "1.7.0", pad: "/spelkamer.apk", nieuw: "Vier nieuwe spellen: Lijntje elke dag, en Negenbord, Kamertje verhuren en Letterbak om samen te spelen" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.7.0", datum: "29 december 2026", punten: ["Nieuw elke dag: Lijntje. Trek één lijn door alle vakken, langs de cijfers op volgorde.", "Nieuw samen: Negenbord, boter, kaas en eieren op negen borden. Waar jij zet, bepaalt waar de ander verder moet.", "Nieuw samen: Kamertje verhuren. Wie een kamertje dichtmaakt, mag nog een keer.", "Nieuw samen: Letterbak. Drie minuten woorden zoeken in zestien letters; woorden die jullie allebei vinden, tellen niet."] },
   { versie: "1.6.0", datum: "29 december 2026", punten: ["Je Spelkamer staat bovenaan Vandaag, Samen en Stand. Tik op de naam om te wisselen.", "Kies je thuiskamer: die opent als eerste.", "Nieuwe spelers openen eerst hun eigen Spelkamer en nodigen mensen uit.", "Wie met een uitnodigingslink komt, zit na het inloggen meteen in de kamer.", "Samen-spellen gaan open zodra er drie spelers in de kamer zitten."] },
   { versie: "1.5.2", datum: "29 december 2026", punten: ["Je profiel toont eerst je naam en plaatje; aanpassen doe je met Bewerk.", "Bij je profiel zie je in welke spelkamers je zit, en open je een nieuwe spelkamer."] },
   { versie: "1.5.1", datum: "29 december 2026", punten: ["Groen betekent overal goed: in Woordje en Top 5 voor een goede letter of plek, en in Strengen voor een gevonden woord.", "Raad staat nu rechts onder op het toetsenbord en Wissen links, met een eigen uiterlijk.", "Bij een idee kies je uit een lijst waar het over gaat, en bij een bestaand spel ook welk spel."] },

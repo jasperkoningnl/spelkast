@@ -4,7 +4,7 @@
   color-scheme: light dark;
   --papier: #f1f5f4; --kaart: #fff; --inkt: #12282d; --zacht: #56696d; --lijn: #d9e2e0; --vak: #e5ecea; --petrol: #0e4a52;
   --goed: #23875a; --plek: #a87800; --fout: #66777c; --sleep: #56696d; --actief: #0e4a52; --plankkleur: #0e4a52; --juist: #23875a;
-  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30;
+  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --negenbord: #b83b5e; --kamertje: #3f6f3a; --letterbak: #2f7f9f;
   --zee: #bcdbe6; --land: #f7f4ea; --kust: #7c969b; --grens: #c3c6bb; --water: #cfe3ee; --waterlijn: #a9c8d9; --boot: #56707f;
   --bord: #c9d5d2; --vW: #c93a33; --vw: #eda6a0; --vL: #2472be; --vl: #a9cfec; --ster: #8e2a25; --vtekst: #45575b;
 }
@@ -178,3 +178,26 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .paneel .kamerregel { gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--lijn); } .paneel .kamerregel .gezichten { margin-left: 4px; }
 .sk .uitdagen button.dicht { filter: grayscale(1); opacity: .45; cursor: default; } .uitdagen .slotje { position: absolute; top: 7px; right: 7px; background: rgba(0,0,0,.55); border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
 .codeklein { letter-spacing: 2px; color: var(--inkt); }
+/* Negenbord */
+.teken { width: 100%; height: 100%; fill: none; stroke-width: 3; stroke-linecap: round; } .teken.kruisje { stroke: var(--scrabble); } .teken.rondje { stroke: var(--strengen); }
+.rij .teken { width: 22px; height: 22px; } .teken.groot { stroke-width: 2.4; }
+.negenbord { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; background: var(--inkt); padding: 7px; border-radius: 14px; max-width: 460px; margin: 0 auto; }
+.bordje { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--lijn); border-radius: 8px; overflow: hidden; }
+.sk .bordje button { aspect-ratio: 1; background: var(--kaart); display: grid; place-items: center; padding: 3px; }
+.sk .bordje button:disabled { cursor: default; } .bordje.hier { box-shadow: 0 0 0 3px var(--top5); } .sk .bordje.hier button:enabled { background: color-mix(in srgb, var(--top5) 12%, var(--kaart)); }
+.sk .bordje button.laatste { background: color-mix(in srgb, var(--inkt) 10%, var(--kaart)); } .sk .bordje button.keus { background: color-mix(in srgb, var(--top5) 35%, var(--kaart)); }
+.bordje.af button { opacity: .35; } .bordje .winst { position: absolute; inset: 8%; pointer-events: none; } .bordje.rij { box-shadow: 0 0 0 3px var(--goed); }
+/* Kamertje verhuren */
+.kamerbord { max-width: 460px; margin: 0 auto; background: var(--kaart); border-radius: 16px; padding: 4px; } .kamerbord svg { display: block; width: 100%; }
+.kamerlijn { stroke-linecap: round; stroke-width: .12; stroke: var(--inkt); } .kamerlijn.leeg { stroke: var(--lijn); stroke-width: .05; stroke-dasharray: .08 .1; } .kamerlijn.keus { stroke-width: .14; opacity: .7; } .kamerlijn.nieuw { stroke-width: .15; }
+.kamerraak { stroke: transparent; stroke-width: .42; stroke-linecap: round; cursor: pointer; } .stip { fill: var(--inkt); }
+.kamerteller { flex: 1; gap: 8px; padding: 6px 10px; border: 2px solid; border-radius: 12px; background: var(--kaart); } .kamerteller .tal { margin-left: auto; font-size: 20px; }
+/* Letterbak */
+.bakraster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; margin: 0 auto; }
+.bakraster span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--kaart); box-shadow: 0 2px 0 var(--lijn); font: 800 30px Kop, sans-serif; color: var(--inkt); }
+.bakraster span.aan { background: var(--letterbak); color: #fff; box-shadow: none; }
+.bakwoord { text-align: center; font: 800 24px Kop, sans-serif; letter-spacing: 2px; min-height: 34px; margin-bottom: 8px; }
+.bakwoorden { display: flex; flex-wrap: wrap; gap: 6px; } .bakwoorden span { padding: 4px 10px; border-radius: 99px; background: var(--vak); font-weight: 700; font-size: 14px; } .bakwoorden span.dubbel { text-decoration: line-through; opacity: .55; } .bakwoorden i { font-style: normal; margin-left: 5px; color: var(--zacht); font-size: 12px; }
+/* Lijntje */
+.lijnbord { max-width: 460px; margin: 0 auto; } .lijnbord svg { display: block; width: 100%; } .lijnvak { fill: var(--kaart); }
+.lijnspoor { fill: none; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; opacity: .85; } .lijnhint { fill: none; stroke: var(--zacht); stroke-width: .16; stroke-dasharray: .1 .14; stroke-linecap: round; stroke-linejoin: round; }

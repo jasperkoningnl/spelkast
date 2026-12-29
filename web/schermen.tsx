@@ -19,6 +19,10 @@ export const UITLEG: Record<string, string> = {
   dader: "Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.",
   schaken: "Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.",
   dammen: "Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.",
+  lijntje: "Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.",
+  negenbord: "Boter, kaas en eieren op negen borden. Waar jij zet, bepaalt op welk bord de ander verder moet. Drie gewonnen borden op een rij wint.",
+  kamertje: "Zet om de beurt een lijn tussen twee stippen. Wie een kamertje dichtmaakt, krijgt het en mag nog een keer. De meeste kamertjes wint.",
+  letterbak: "Drie minuten om woorden te vinden in zestien letters. Woorden die jullie allebei vinden, tellen niet. Lange woorden leveren meer op.",
   quiz: "Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.",
 };
 const kent = (id: string) => id in UITLEG;
@@ -183,7 +187,7 @@ export function Vandaag({ t }: { t: Thuis }) {
 const kort = (n: string[]) => (n.length > 3 ? `${n.slice(0, 2).join(", ")} en ${n.length - 2} anderen` : opsomming(n));
 
 // Bij schaken en dammen zegt een score niets.
-const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
+const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen", "negenbord"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
 
 function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
   const st = useStaat();

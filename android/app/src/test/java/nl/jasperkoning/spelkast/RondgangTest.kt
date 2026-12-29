@@ -171,6 +171,15 @@ class RondgangTest {
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Ga verder"); tik("Sudoku"); wacht("Notities")
         open.drop(2).forEach { vak(it); cijfer(so[it]) }
         wacht("Opgelost"); foto("73-sudoku-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        // Lijntje: een stuk slepen, een hint, en dan af
+        tik("Lijntje"); wacht("Begin"); foto("74-lijntje-voor"); tik("Begin"); r.waitUntil(15000) { r.onAllNodesWithTag("lijnbord").fetchSemanticsNodes().isNotEmpty() }
+        run {
+            val lp = runBlocking { staat.api.stuur("dag/lijntje/begin").jsonObject["puzzel"]!!.jsonObject }
+            val n = lp["n"]!!.jsonPrimitive.int; val o = lp["oplossing"]!!.jsonArray.map { it.jsonPrimitive.int }
+            fun veeg(l: List<Int>) = r.onNodeWithTag("lijnbord").performTouchInput { val m = { i: Int -> androidx.compose.ui.geometry.Offset((i % n + 0.5f) * width / n, (i / n + 0.5f) * width / n) }; down(m(l[0])); l.drop(1).forEach { moveTo(m(it)) }; up() }
+            veeg(o.take(9)); wacht("Nog ${n * n - 9} vakken"); tik("Hint"); r.waitForIdle(); foto("74-lijntje")
+            veeg(o.drop(8)); wacht("Opgelost"); foto("74-lijntje-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        }
 
         // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
         tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")
@@ -353,6 +362,63 @@ class RondgangTest {
             hilda(true); r.mainClock.advanceTimeBy(7100); r.waitUntil(20000) { r.onAllNodesWithText("Noor stelt remise voor").fetchSemanticsNodes().isNotEmpty() }; foto("83-$spel-remise")
             if (spel == "schaken") { tik("Remise aannemen"); wacht("afgesproken") } else { r.onNodeWithContentDescription("Meer").performClick(); foto("84-opgeven"); tik("Opgeven"); wacht("opgegeven") }
             foto("85-$spel-klaar"); r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
+        }
+        // Negenbord, Kamertje verhuren en Letterbak
+        fun partijId(spel: String) = runBlocking { staat.api.haal("thuis") }.jsonObject["partijen"]!!.jsonArray.map { it.jsonObject }.first { it["spel"]!!.jsonPrimitive.content == spel && !it["klaar"]!!.jsonPrimitive.boolean }["id"]!!.jsonPrimitive.int
+        fun stand(id: Int, a: Api = staat.api) = runBlocking { a.haal("partijen/$id").als<Partij>() }
+        fun wachtOp(id: Int, voor: String) {
+            for (k in 0 until 150) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); r.mainClock.advanceTimeBy(50); r.waitForIdle(); if (stand(id).beeld.toString() != voor) return; Thread.sleep(100) }
+            foto("fout"); error("zet komt niet aan")
+        }
+        for ((spel, naam) in listOf("negenbord" to "Negenbord", "kamertje" to "Kamertje verhuren")) {
+            val tag = if (spel == "negenbord") "negenbord" else "kamerbord"
+            tik("Daag uit"); wacht("Tegen wie?"); tik(naam); tik("Noor"); tik("Start $naam")
+            r.waitUntil(15000) { r.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }; foto("88-$spel")
+            val id = partijId(spel)
+            for (q in 0 until 3) {
+                if (staat.thuis!!.ik.id !in stand(id).aanZet) {
+                    val hb = stand(id, h).beeld
+                    if (spel == "negenbord") zet(h, id) { put("soort", "zet"); put("v", hb["vrij"]!!.jsonArray[q].jsonPrimitive.int) }
+                    else zet(h, id) { put("soort", "zet"); put("l", hb["strepen"]!!.jsonArray.withIndex().filter { it.value is JsonNull }.map { it.index }.let { it[(q * 7 + 3) % it.size] }) }
+                    r.mainClock.advanceTimeBy(7100)
+                    r.waitUntil(20000) { r.onAllNodesWithText("Noor is aan de beurt").fetchSemanticsNodes().isEmpty() }
+                }
+                val b = stand(id).beeld
+                if (spel == "negenbord") {
+                    val v = b["vrij"]!!.jsonArray[0].jsonPrimitive.int
+                    r.onNodeWithTag(tag).performTouchInput {
+                        val rand = width * 0.016f; val bw = (width - 4 * rand) / 3; val bi = v / 9; val ci = v % 9
+                        click(androidx.compose.ui.geometry.Offset(rand + (bi % 3) * (bw + rand) + (ci % 3 + 0.5f) * bw / 3, rand + (bi / 3) * (bw + rand) + (ci / 3 + 0.5f) * bw / 3))
+                    }
+                } else {
+                    val l = b["strepen"]!!.jsonArray.withIndex().filter { it.value is JsonNull }.map { it.index }.let { it[(q * 3) % it.size] }
+                    val (x, y) = if (l < 30) (l % 5 + 0.5f) to (l / 5).toFloat() else ((l - 30) % 6).toFloat() to ((l - 30) / 6 + 0.5f)
+                    r.onNodeWithTag(tag).performTouchInput { val m = width / 6f; click(androidx.compose.ui.geometry.Offset((x + 0.5f) * m, (y + 0.5f) * m)) }
+                }
+                r.waitForIdle(); if (q == 0) foto("88-$spel-keus")
+                val voor = b.toString()
+                tik(if (spel == "negenbord") "Zet hier" else "Zet lijn"); wachtOp(id, voor)
+            }
+            foto("88-$spel-bezig")
+            r.onNodeWithContentDescription("Meer").performClick(); tik("Opgeven"); wacht("opgegeven"); foto("88-$spel-af")
+            r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
+        }
+        run {
+            tik("Daag uit"); wacht("Tegen wie?"); tik("Letterbak"); tik("Noor"); tik("Start Letterbak")
+            wacht("Start de klok"); foto("89-letterbak-voor"); tik("Start de klok"); r.waitUntil(15000) { r.onAllNodesWithTag("letterbak").fetchSemanticsNodes().isNotEmpty() }
+            val id = partijId("letterbak")
+            val letters = stand(id).beeld["letters"]!!.jsonArray.map { it.jsonPrimitive.content }
+            fun buur(a: Int, b: Int) = a != b && kotlin.math.abs(a / 4 - b / 4) <= 1 && kotlin.math.abs(a % 4 - b % 4) <= 1
+            fun zoek(w: String, q: List<Int>): List<Int>? = if (q.size == w.length) q else letters.indices.filter { letters[it] == w[q.size].toString() && it !in q && (q.isEmpty() || buur(q.last(), it)) }.firstNotNullOfOrNull { zoek(w, q + it) }
+            fun pad(w: String) = zoek(w, emptyList())
+            val te = File("../../data/woorden.txt").readLines().filter { Regex("^[a-z]{3,6}$").matches(it) }.mapNotNull { w -> pad(w)?.let { w to it } }.sortedByDescending { it.first.length }.take(2)
+            check(te.size == 2) { "geen woorden in de letterbak" }
+            r.onNodeWithTag("letterbak").performTouchInput { val m = { i: Int -> androidx.compose.ui.geometry.Offset((i % 4 + 0.5f) * width / 4f, (i / 4 + 0.5f) * width / 4f) }; down(m(te[0].second[0])); te[0].second.drop(1).forEach { moveTo(m(it)) }; up() }
+            wacht(te[0].first, false); foto("89-letterbak")
+            tik("Ik ben klaar"); wacht("Jouw ronde is klaar")
+            zet(h, id) { put("soort", "start") }; zet(h, id) { put("soort", "woord"); put("w", te[0].first) }; zet(h, id) { put("soort", "klaar") }
+            r.mainClock.advanceTimeBy(7100); staat.doe { staat.ververs() }; wacht("punten"); foto("89-letterbak-af")
+            r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
         foto("86-samen")
         // Uitgedaagd worden en weigeren

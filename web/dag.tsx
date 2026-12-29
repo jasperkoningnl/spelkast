@@ -2,6 +2,7 @@
 import { PointerEvent as Wijs, useEffect, useMemo, useRef, useState } from "react";
 import { beoordeel, Kleur } from "@/lib/spellen/woordle-regels";
 import { Kroontjes } from "./kroontjes";
+import { Lijntje } from "./nieuwespellen";
 import { Prikker } from "./prikker";
 import { Dader } from "./dader";
 import { Sudoku } from "./sudoku";
@@ -10,7 +11,7 @@ import { ApiFout, DagInfo, DagStand, deel, duur, isWoord, Los, mv, schudden, Thu
 import { Blad, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Patroon, Pil, Schuif, spelKleur } from "./ui";
 
 export type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void; wacht: (ja: boolean) => void }; // wacht houdt de uitslag nog even achter
-const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, sudoku: Sudoku, dader: Dader };
+const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader };
 const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"] };
 
 export function DagScherm({ t, id }: { t: Thuis; id: string }) {
