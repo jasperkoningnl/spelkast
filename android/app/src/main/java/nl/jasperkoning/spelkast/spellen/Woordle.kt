@@ -1,5 +1,6 @@
 package nl.jasperkoning.spelkast.spellen
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -46,10 +47,9 @@ fun beoordeel(gok: String, antwoord: String): List<Kleur> {
 }
 
 @Composable
-fun vakKleur(k: Kleur) = when (k) { Kleur.GOED -> WOORDJE_GOED; Kleur.PLEK -> WOORDJE_PLEK; Kleur.FOUT -> K.fout }
+fun vakKleur(k: Kleur) = when (k) { Kleur.GOED -> K.goed; Kleur.PLEK -> WOORDJE_PLEK; Kleur.FOUT -> K.fout }
 
-// Eigen kleuren voor Woordje: blauw staat goed, oranje zit op een andere plek.
-val WOORDJE_GOED = androidx.compose.ui.graphics.Color(0xFF2A6F97)
+// Woordje: groen staat goed, oranje zit op een andere plek.
 val WOORDJE_PLEK = androidx.compose.ui.graphics.Color(0xFFC9741A)
 
 /**
@@ -104,20 +104,22 @@ fun Woordle(s: DagSpel) {
         }
     }
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(7.dp)) {
-        listOf("qwertyuiop", "asdfghjkl", ">zxcvbnm<").forEach { rij ->
+        listOf("qwertyuiop", "asdfghjkl", "<zxcvbnm>").forEach { rij ->
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
                 rij.forEach { ch ->
                     val k = bekend[ch]
                     val speciaal = ch == '>' || ch == '<'
                     Box(
-                        Modifier.weight(if (speciaal) 1.55f else 1f).height(52.dp).clip(RoundedCornerShape(9.dp)).background(if (ch == '>') spelKleur("woordle") else k?.let { vakKleur(it) } ?: K.vak)
+                        Modifier.weight(if (speciaal) 1.55f else 1f).height(52.dp).clip(RoundedCornerShape(9.dp))
+                            // Wissen ziet er anders uit dan een letter: geen vlak, wel een rand.
+                            .then(if (ch == '<') Modifier.border(1.5.dp, K.zacht, RoundedCornerShape(9.dp)) else Modifier.background(if (ch == '>') spelKleur("woordle") else k?.let { vakKleur(it) } ?: K.vak))
                             .clickable { when (ch) { '>' -> enter(); '<' -> v = v.wis(); else -> v = v.typ(ch) } }
                             .semantics { contentDescription = when (ch) { '>' -> "Raad"; '<' -> "Wis letter"; else -> ch.uppercase() } },
                         Alignment.Center,
                     ) {
                         when (ch) {
                             '>' -> Text("Raad", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            '<' -> Icon(Iconen.Wis, null, tint = K.inkt)
+                            '<' -> Icon(Iconen.Wis, null, tint = K.zacht)
                             else -> Text(ch.uppercase(), color = if (k == null) K.inkt else Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         }
                     }

@@ -95,7 +95,7 @@ fun Strengen(s: DagSpel) {
         Klein("${gevonden.size} van ${p.woorden.size} woorden gevonden")
         Text(keuze.joinToString("") { p.letters[it] }.ifEmpty { " " }, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 32.sp)
 
-        val blauw = Color(0xFF2472BE)
+        val groen = Color(0xFF23875A) // gevonden woorden: groen, zoals overal bij goed
         val geel = Color(0xFFE0A614)
         val grijs = K.zacht
         Box(
@@ -146,8 +146,8 @@ fun Strengen(s: DagSpel) {
                     cellen.zipWithNext { a, b -> drawLine(k, m(a), m(b), c * 0.2f, StrokeCap.Round) }
                     cellen.forEach { drawCircle(k, c * 0.4f, m(it)) }
                 }
-                p.woorden.filter { it.woord in gevonden || af }.forEach { lijn(it.cellen, if (it.spangram) geel else blauw) }
-                hintWoord?.let { if (!af) it.cellen.forEach { i -> drawCircle(blauw, c * 0.4f, m(i), style = androidx.compose.ui.graphics.drawscope.Stroke(c * 0.05f)) } }
+                p.woorden.filter { it.woord in gevonden || af }.forEach { lijn(it.cellen, if (it.spangram) geel else groen) }
+                hintWoord?.let { if (!af) it.cellen.forEach { i -> drawCircle(groen, c * 0.4f, m(i), style = androidx.compose.ui.graphics.drawscope.Stroke(c * 0.05f)) } }
                 lijn(keuze, grijs)
             }
             Column(Modifier.fillMaxSize()) {
@@ -159,7 +159,7 @@ fun Strengen(s: DagSpel) {
                             Box(Modifier.weight(1f).fillMaxSize(), Alignment.Center) {
                                 Text(p.letters[i], fontWeight = FontWeight.Bold, fontSize = 24.sp, color = if (bezet) Color.White else K.inkt)
                                 val rang = hintWoord?.cellen?.indexOf(i) ?: -1
-                                if (hintVolgorde && rang >= 0) Text("${rang + 1}", Modifier.align(Alignment.TopEnd).clip(CircleShape).background(blauw).widthIn(min = 18.dp), color = Color.White, fontSize = 11.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                                if (hintVolgorde && rang >= 0) Text("${rang + 1}", Modifier.align(Alignment.TopEnd).clip(CircleShape).background(groen).widthIn(min = 18.dp), color = Color.White, fontSize = 11.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

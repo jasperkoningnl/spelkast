@@ -94,7 +94,7 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class Klassement(val spel: String, val periode: String, val kamer: Int? = null, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>)
 @Serializable data class Prijzenkast(val lid: Int, val bekers: List<BekerInfo>)
 
-@Serializable data class Suggestie(val id: Int, val lid: Int, val tekst: String, val soort: String = "overig", val status: String, val stemmen: Int, val ikStem: Boolean)
+@Serializable data class Suggestie(val id: Int, val lid: Int, val tekst: String, val soort: String = "overig", val spel: String? = null, val status: String, val stemmen: Int, val ikStem: Boolean)
 @Serializable data class Suggesties(val suggesties: List<Suggestie>)
 @Serializable data class Voorraad(val spel: String, val naam: String, val totaal: Int, val over: Int)
 @Serializable data class Beheer(val leden: List<Lid>, val voorraad: List<Voorraad>)

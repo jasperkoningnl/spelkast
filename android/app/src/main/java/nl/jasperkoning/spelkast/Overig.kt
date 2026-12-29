@@ -1,5 +1,10 @@
 package nl.jasperkoning.spelkast
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.OutlinedTextField
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -45,33 +50,31 @@ fun IdeeenScherm(staat: Staat, t: Thuis) {
     var lijst by remember { mutableStateOf<List<Suggestie>?>(null) }
     var tekst by remember { mutableStateOf("") }
     var soort by remember { mutableStateOf("") }
+    var spel by remember { mutableStateOf("") }
+    val spellen = (t.dagspellen.map { it.id to it.naam } + t.duels.map { it.id to it.naam })
+    fun spelNaam(id: String?) = spellen.firstOrNull { it.first == id }?.second
     LaunchedEffect(Unit) { try { lijst = staat.api.haal("suggesties").als<Suggesties>().suggesties } catch (e: ApiFout) { staat.fout(e) } }
     Schuif(boven = true) {
         Kop("Ideeën", maat = 30)
         Klein("Een idee voor een nieuw spel, of voor iets wat beter kan? Stuur het in. Het komt rechtstreeks bij de maker binnen.")
         Tussen(14)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            IDEESOORTEN.forEach { (id, naam) ->
-                val aan = soort == id
-                Text(naam, Modifier.clip(CircleShape).background(if (aan) K.inkt else K.vak).clickable(role = Role.RadioButton) { soort = id }.semantics { selected = aan }.padding(horizontal = 14.dp, vertical = 9.dp),
-                    color = if (aan) K.papier else K.zacht, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            }
-        }
+        Keuzelijst("Waar gaat je idee over?", soort, IDEESOORTEN) { soort = it; if (it != "verbetering") spel = "" }
+        if (soort == "verbetering") { Tussen(8); Keuzelijst("Welk spel?", spel, spellen) { spel = it } }
         Tussen(12)
         Veld(tekst, { tekst = it.take(300) }, "Jouw idee", regels = 4)
         Tussen(10)
         Knop("Stuur in", {
             staat.doe {
-                lijst = staat.api.stuur("suggesties") { put("tekst", tekst); put("soort", soort) }.als<Suggesties>().suggesties
-                tekst = ""; soort = ""; staat.melding = "Verstuurd, dank je wel"
+                lijst = staat.api.stuur("suggesties") { put("tekst", tekst); put("soort", soort); if (soort == "verbetering") put("spel", spel) }.als<Suggesties>().suggesties
+                tekst = ""; soort = ""; spel = ""; staat.melding = "Verstuurd, dank je wel"
             }
-        }, Modifier.fillMaxWidth(), aan = soort.isNotEmpty() && tekst.trim().length >= 3)
+        }, Modifier.fillMaxWidth(), aan = soort.isNotEmpty() && (soort != "verbetering" || spel.isNotEmpty()) && tekst.trim().length >= 3)
         val l = lijst.orEmpty()
         if (l.isNotEmpty()) { Tussen(24); Kop(if (t.ik.beheerder) "Alle ideeën" else "Jouw ideeën", maat = 20); Tussen(4); Klein("Een idee dat gemaakt is of niet doorgaat, verdwijnt na 30 dagen uit deze lijst."); Tussen(8) }
         l.forEach { s ->
             Kaart(Modifier.padding(bottom = 8.dp), vulling = 12.dp) {
                 Text(s.tekst, fontWeight = FontWeight.SemiBold)
-                Klein((IDEESOORTEN.firstOrNull { it.first == s.soort }?.second ?: "Overig") + (if (t.ik.beheerder) ", van ${staat.lid(s.lid).naam}" else "") +
+                Klein((IDEESOORTEN.firstOrNull { it.first == s.soort }?.second ?: "Overig") + (spelNaam(s.spel)?.let { " ($it)" } ?: "") + (if (t.ik.beheerder) ", van ${staat.lid(s.lid).naam}" else "") +
                     when (s.status) { "gemaakt" -> ", gemaakt"; "nee" -> ", gaat niet door"; else -> "" })
                 if (t.ik.beheerder) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                     listOf("open" to "Open", "gemaakt" to "Gemaakt", "nee" to "Niet").forEach { (id, naam) ->
@@ -84,6 +87,27 @@ fun IdeeenScherm(staat: Staat, t: Thuis) {
 }
 
 private val IDEESOORTEN = listOf("spel" to "Nieuw spel", "verbetering" to "Bestaand spel", "app" to "De app", "overig" to "Overig")
+
+/** Een keuzelijst in dezelfde stijl als een veld: tik erop en kies uit het menu. */
+@Composable
+fun Keuzelijst(naam: String, waarde: String, opties: List<Pair<String, String>>, op: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            opties.firstOrNull { it.first == waarde }?.second ?: "", {}, Modifier.fillMaxWidth(), readOnly = true, label = { Text(naam) }, singleLine = true,
+            shape = RoundedCornerShape(14.dp), textStyle = TextStyle(fontFamily = TekstLetter, fontSize = 17.sp, color = K.inkt),
+            trailingIcon = { Icon(Iconen.Klapuit, null, Modifier.size(20.dp), tint = K.zacht) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = K.lijn, unfocusedBorderColor = K.lijn, focusedLabelColor = K.zacht, unfocusedLabelColor = K.zacht,
+                focusedContainerColor = K.kaart, unfocusedContainerColor = K.kaart, focusedTextColor = K.inkt, unfocusedTextColor = K.inkt,
+            ),
+        )
+        Box(Modifier.matchParentSize().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.DropdownList) { open = true }.semantics { contentDescription = naam })
+        DropdownMenu(open, { open = false }, Modifier.background(K.kaart)) {
+            opties.forEach { (id, n) -> DropdownMenuItem({ Text(n, color = K.inkt, fontWeight = if (id == waarde) FontWeight.Bold else FontWeight.Normal) }, { op(id); open = false }) }
+        }
+    }
+}
 
 @Composable
 fun ProfielScherm(staat: Staat, t: Thuis) {

@@ -170,8 +170,8 @@ function Woordle(s: Spel) {
         })}
       </div>
       {af ? !gokken.includes(antwoord) && <p style={{ fontSize: 18 }}><b>Het woord was {antwoord.toUpperCase()}.</b></p> : (
-        <div className="toetsen">{["qwertyuiop", "asdfghjkl", ">zxcvbnm<"].map((rij) => <div key={rij}>{[...rij].map((c) => (
-          <button type="button" key={c} className={`${bekend[c] ?? ""} ${c === ">" ? "raad" : ""} ${"<>".includes(c) ? "breed" : ""}`} aria-label={c === ">" ? "Raad" : c === "<" ? "Wis letter" : undefined} onClick={(e) => { e.currentTarget.blur(); toets(c); }}>{c === ">" ? "Raad" : c === "<" ? <Icoon n="wis" /> : c}</button>
+        <div className="toetsen">{["qwertyuiop", "asdfghjkl", "<zxcvbnm>"].map((rij) => <div key={rij}>{[...rij].map((c) => (
+          <button type="button" key={c} className={`${bekend[c] ?? ""} ${c === ">" ? "raad" : ""} ${c === "<" ? "wis" : ""} ${"<>".includes(c) ? "breed" : ""}`} aria-label={c === ">" ? "Raad" : c === "<" ? "Wis letter" : undefined} onClick={(e) => { e.currentTarget.blur(); toets(c); }}>{c === ">" ? "Raad" : c === "<" ? <Icoon n="wis" /> : c}</button>
         ))}</div>)}</div>
       )}
     </>
@@ -283,8 +283,8 @@ function Strengen(s: Spel) {
       <div className="gekozen" aria-live="polite">{keuze.map((i) => p.letters[i]).join("")}&nbsp;</div>
       <div className="raster" data-raster onPointerDown={neer} onPointerMove={beweeg} onPointerUp={los} onPointerCancel={() => { sleep.current = null; zetKeuze([]); }}>
         <svg viewBox={`0 0 ${KOL} ${RIJ}`}>
-          {p.woorden.filter((w) => af || gevonden.includes(w.woord)).map((w) => streng(w.cellen, w.spangram ? "#E0A614" : "#2472BE", w.woord))}
-          {hint && !af && hint.cellen.map((i) => <circle key={i} cx={m(i)[0]} cy={m(i)[1]} r={0.4} fill="none" stroke="#2472BE" strokeWidth={0.05} />)}
+          {p.woorden.filter((w) => af || gevonden.includes(w.woord)).map((w) => streng(w.cellen, w.spangram ? "#E0A614" : "#23875A", w.woord))}
+          {hint && !af && hint.cellen.map((i) => <circle key={i} cx={m(i)[0]} cy={m(i)[1]} r={0.4} fill="none" stroke="#23875A" strokeWidth={0.05} />)}
           {streng(keuze, "var(--sleep)", "keuze")}
         </svg>
         {p.letters.map((l, i) => <span key={i} className={bezet.has(i) ? "bezet" : ""}>{l}{volgorde && !af && hint!.cellen.includes(i) && <i>{hint!.cellen.indexOf(i) + 1}</i>}</span>)}

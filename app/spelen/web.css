@@ -45,8 +45,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .gezicht { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font-family: Kop, sans-serif; font-weight: 700; line-height: 1; flex: none; } .gezicht.rand { box-shadow: 0 0 0 2px #fff; }
 .stip { width: 11px; height: 11px; border-radius: 50%; flex: none; }
 .veld { display: block; margin-bottom: 10px; } .veld > span { display: block; font-size: 14px; color: var(--zacht); margin: 0 0 4px 2px; }
-.veld input, .veld textarea { width: 100%; font: 17px/1.4 Tekst, sans-serif; color: var(--inkt); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; padding: 13px 14px; resize: none; user-select: text; -webkit-user-select: text; -webkit-appearance: none; }
-.veld input:focus, .veld textarea:focus { outline: 2px solid var(--actief); outline-offset: -1px; }
+.veld input, .veld textarea, .veld select { width: 100%; font: 17px/1.4 Tekst, sans-serif; color: var(--inkt); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; padding: 13px 14px; resize: none; user-select: text; -webkit-user-select: text; -webkit-appearance: none; }
+.veld input:focus, .veld textarea:focus, .veld select:focus { outline: 2px solid var(--actief); outline-offset: -1px; }
 .veld input.code { font: 800 26px/1.2 Kop, sans-serif; letter-spacing: 8px; }
 .laden { flex: 1; display: grid; place-content: center; justify-items: center; padding: 32px; text-align: center; }
 .draai { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--lijn); border-top-color: var(--actief); animation: draai .9s linear infinite; }
@@ -80,7 +80,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 
 .voorkant { position: relative; aspect-ratio: 100/86; border-radius: 22px; overflow: hidden; } .voorkant > .kop { position: absolute; left: 18px; bottom: 16px; } .voorkant .doostegel { position: absolute; inset: 0; height: 100%; }
 .goed { --k: var(--goed); } .plek { --k: var(--plek); } .fout { --k: var(--fout); }
-.woordraster, .toetsen, .poging, .plekken { --goed: #2a6f97; --plek: #c9741a; }
+.woordraster, .toetsen, .poging, .plekken { --plek: #c9741a; }
 .woordraster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: min(330px, 46dvh); margin: 0 auto 16px; }
 .vak { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; background: var(--kaart); box-shadow: inset 0 0 0 2px var(--lijn); font: 800 30px/1 Kop, sans-serif; text-transform: uppercase; } .vak.vol { box-shadow: inset 0 0 0 2px var(--zacht); }
 .sk button.vak { background: var(--kaart); font: 800 30px/1 Kop, sans-serif; text-align: center; } .sk button.vak.hier { box-shadow: inset 0 0 0 3px var(--woordle); }
@@ -165,3 +165,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 @media (prefers-reduced-motion: reduce) { .sk *, .sk *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
 .sk button.weglink { display: block; margin: 18px auto 0; color: var(--scrabble); font-weight: 600; text-decoration: underline; }
 .sk .kamercode { font-family: Kop, sans-serif; font-size: 32px; letter-spacing: 6px; font-weight: 800; margin: 10px 0 2px; text-align: center; }
+
+.sk .toetsen button.wis { background: transparent; border: 1.5px solid var(--zacht); color: var(--zacht); }
+.keuzelijst select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--zacht) 50%), linear-gradient(135deg, var(--zacht) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }

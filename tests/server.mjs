@@ -265,7 +265,11 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.deepEqual(i.suggesties.map((x) => [x.soort, x.lid]), [["spel", ids.Noor], ...i.suggesties.slice(1).map((x) => [x.soort, ids.Noor])]);
   assert(i.suggesties.every((x) => x.lid === ids.Noor), "je ziet alleen je eigen ideeën");
   assert((await ok("GET", "suggesties", A)).suggesties.some((x) => x.lid === ids.Noor), "de beheerder ziet alles");
-  assert.equal((await ok("POST", "suggesties", H, { tekst: "Iets anders", soort: "constructor" })).suggesties[0].soort, "overig"); }
+  assert.equal((await ok("POST", "suggesties", H, { tekst: "Iets anders", soort: "constructor" })).suggesties[0].soort, "overig");
+  const b = (await ok("POST", "suggesties", H, { tekst: "Woordje mag langer", soort: "verbetering", spel: "woordle" })).suggesties[0];
+  assert.deepEqual([b.soort, b.spel], ["verbetering", "woordle"], "bij een bestaand spel staat het spel erbij");
+  assert.equal((await ok("POST", "suggesties", H, { tekst: "Nog een", soort: "app", spel: "woordle" })).suggesties[0].spel, null, "alleen bij een bestaand spel");
+  assert.equal((await ok("POST", "suggesties", H, { tekst: "En nog een", soort: "verbetering", spel: "bestaatniet" })).suggesties[0].spel, null); }
 { const w = await ok("POST", "partijen", A, { spel: "scrabble", spelers: [ids.Noor] }); assert.equal(w.beeld.indeling, 2); }
 { const weg = H; await ok("POST", "profiel", weg, { naam: "Wegwezen", kleur: 2 });
   assert.equal((await roep("POST", "account/verwijder", weg, {})).s, 400);

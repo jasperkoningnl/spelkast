@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
 import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat, nogTijd } from "./staat";
 import { KamerKaart } from "./kamers";
-import { Avatar, AVATARS, Venster, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
+import { Keuzelijst, Avatar, AVATARS, Venster, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
-  woordle: "Raad het woord van vijf letters in zes beurten. Blauw staat goed, oranje zit in het woord maar op een andere plek.",
+  woordle: "Raad het woord van vijf letters in zes beurten. Groen staat goed, oranje zit in het woord maar op een andere plek.",
   verbanden: "Zestien woorden, vier groepen van vier. Pas op: sommige woorden lijken in meer groepen te passen. Je mag vier fouten maken.",
   strengen: "Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.",
   top5: "Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.",
@@ -283,31 +283,34 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   );
 }
 
-type Suggestie = { id: number; lid: number; tekst: string; soort?: string; status: string; stemmen: number; ikStem: boolean };
+type Suggestie = { id: number; lid: number; tekst: string; soort?: string; spel?: string | null; status: string; stemmen: number; ikStem: boolean };
 const SOORTEN: [string, string][] = [["spel", "Nieuw spel"], ["verbetering", "Bestaand spel"], ["app", "De app"], ["overig", "Overig"]];
 export function Ideeen({ t }: { t: Thuis }) {
   const st = useStaat();
   const [lijst, zet] = useState<Suggestie[]>([]);
   const [tekst, zetTekst] = useState("");
   const [soort, zetSoort] = useState("");
+  const [spel, zetSpel] = useState("");
+  const spellen: [string, string][] = [...t.dagspellen, ...t.duels].map((s) => [s.id, s.naam]);
+  const spelNaam = (id?: string | null) => spellen.find(([x]) => x === id)?.[1];
+  const klaar = !!soort && (soort !== "verbetering" || !!spel) && tekst.trim().length >= 3;
   const haal = (w: Promise<{ suggesties: Suggestie[] }>) => st.doe(async () => zet((await w).suggesties));
   useEffect(() => void haal(st.haal("suggesties")), []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Schuif>
       <Kop maat={30}>Ideeën</Kop>
       <Klein stijl={{ marginBottom: 14 }}>Een idee voor een nieuw spel, of voor iets wat beter kan? Stuur het in. Het komt rechtstreeks bij de maker binnen.</Klein>
-      <div className="rij" role="radiogroup" aria-label="Waar gaat je idee over?" style={{ flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        {SOORTEN.map(([id, n]) => <button type="button" key={id} role="radio" aria-checked={soort === id} className={`pil ${soort === id ? "aan" : ""}`} onClick={() => zetSoort(id)}>{n}</button>)}
-      </div>
+      <Keuzelijst naam="Waar gaat je idee over?" leeg="Kies" waarde={soort} op={(x) => { zetSoort(x); if (x !== "verbetering") zetSpel(""); }} opties={SOORTEN} />
+      {soort === "verbetering" && <Keuzelijst naam="Welk spel?" leeg="Kies een spel" waarde={spel} op={zetSpel} opties={spellen} />}
       <Veld waarde={tekst} op={zetTekst} naam="Jouw idee" regels={3} maxLength={300} />
-      <Knop aan={!!soort && tekst.trim().length >= 3} op={() => st.doe(async () => { zet((await st.stuur<{ suggesties: Suggestie[] }>("suggesties", { tekst, soort })).suggesties); zetTekst(""); zetSoort(""); st.zeg("Verstuurd, dank je wel"); })}>Stuur in</Knop>
+      <Knop aan={klaar} op={() => st.doe(async () => { zet((await st.stuur<{ suggesties: Suggestie[] }>("suggesties", { tekst, soort, spel: soort === "verbetering" ? spel : undefined })).suggesties); zetTekst(""); zetSoort(""); zetSpel(""); st.zeg("Verstuurd, dank je wel"); })}>Stuur in</Knop>
       {lijst.length > 0 && <Kop maat={20} stijl={{ margin: "24px 0 8px" }}>{t.ik.beheerder ? "Alle ideeën" : "Jouw ideeën"}</Kop>}
       {lijst.length > 0 && <Klein stijl={{ marginBottom: 8 }}>Een idee dat gemaakt is of niet doorgaat, verdwijnt na 30 dagen uit deze lijst.</Klein>}
       <div className="lijst">
         {lijst.map((s) => (
           <Kaart key={s.id} stijl={{ padding: 12 }}>
             <b>{s.tekst}</b>
-            <Klein>{SOORTEN.find(([id]) => id === s.soort)?.[1] ?? "Overig"}{t.ik.beheerder ? `, van ${st.lid(s.lid).naam}` : ""}{s.status === "gemaakt" ? ", gemaakt" : s.status === "nee" ? ", gaat niet door" : ""}</Klein>
+            <Klein>{SOORTEN.find(([id]) => id === s.soort)?.[1] ?? "Overig"}{spelNaam(s.spel) ? ` (${spelNaam(s.spel)})` : ""}{t.ik.beheerder ? `, van ${st.lid(s.lid).naam}` : ""}{s.status === "gemaakt" ? ", gemaakt" : s.status === "nee" ? ", gaat niet door" : ""}</Klein>
             {t.ik.beheerder && <div className="rij" style={{ marginTop: 8 }}>{[["open", "Open"], ["gemaakt", "Gemaakt"], ["nee", "Niet"]].map(([id, n]) => <button type="button" key={id} className={`pil ${s.status === id ? "aan" : ""}`} onClick={() => haal(st.stuur(`beheer/suggesties/${s.id}`, { status: id }))}>{n}</button>)}</div>}
           </Kaart>
         ))}

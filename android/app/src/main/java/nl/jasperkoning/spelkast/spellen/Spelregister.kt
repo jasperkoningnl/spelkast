@@ -38,7 +38,7 @@ object Spelregister {
     private class Duel(val uitleg: String, val scherm: @Composable (DuelSpel) -> Unit)
 
     private val dag = mapOf(
-        "woordle" to Dag("Raad het woord van vijf letters in zes beurten. Blauw staat goed, oranje zit in het woord maar op een andere plek.") { Woordle(it) },
+        "woordle" to Dag("Raad het woord van vijf letters in zes beurten. Groen staat goed, oranje zit in het woord maar op een andere plek.") { Woordle(it) },
         "verbanden" to Dag("Zestien woorden, vier groepen van vier. Pas op: sommige woorden lijken in meer groepen te passen. Je mag vier fouten maken.") { Verbanden(it) },
         "strengen" to Dag("Zoek de themawoorden door letters aan elkaar te slepen, ook schuin. Elke letter hoort bij één woord. Het gele spangram raakt twee overkanten. Drie andere woorden leveren een hint op.") { Strengen(it) },
         "top5" to Dag("Kies de vijf goede antwoorden en zet ze op volgorde. Je hebt vijf pogingen.") { Top5(it) },

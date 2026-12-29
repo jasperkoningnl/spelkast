@@ -89,7 +89,7 @@ async function suggesties(lid: Lid) {
     bewaardagen: BEWAARDAGEN,
     suggesties: await sql(
       // Je ziet alleen je eigen ideeën; de beheerder ziet ze allemaal.
-      `select s.id, s.lid_id as lid, s.tekst, s.soort, s.status, (select count(*)::int from stemmen t where t.suggestie_id = s.id) as stemmen,
+      `select s.id, s.lid_id as lid, s.tekst, s.soort, s.spel, s.status, (select count(*)::int from stemmen t where t.suggestie_id = s.id) as stemmen,
          exists (select 1 from stemmen t where t.suggestie_id = s.id and t.lid_id = $1) as "ikStem"
        from suggesties s where s.lid_id = $1 or $2 order by (s.status = 'open') desc, s.id desc limit 100`,
       [lid.id, lid.beheerder],
@@ -247,10 +247,12 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       const tekst = String(l.tekst ?? "").trim().slice(0, 300);
       if (tekst.length < 3) throw new Spelfout("Schrijf eerst je idee op.");
       const soort = Object.hasOwn(SOORTEN, String(l.soort)) ? String(l.soort) : "overig";
-      const [{ id }] = await sql("insert into suggesties (lid_id, tekst, soort) values ($1, $2, $3) returning id", [lid.id, tekst, soort]);
+      // Bij een bestaand spel zeg je welk spel. Oudere apps sturen geen spel mee; dat mag.
+      const spel = soort === "verbetering" && [...DAGSPELLEN, ...DUELS].some((s) => s.id === l.spel) ? String(l.spel) : null;
+      const [{ id }] = await sql("insert into suggesties (lid_id, tekst, soort, spel) values ($1, $2, $3, $4) returning id", [lid.id, tekst, soort, spel]);
       await sql("insert into stemmen (suggestie_id, lid_id) values ($1, $2)", [id, lid.id]);
       after(() =>
-        naarGitHub(id, soort, tekst, `${lid.naam} (speler ${lid.id})`)
+        naarGitHub(id, soort, tekst, `${lid.naam} (speler ${lid.id})`, "", spel)
           .then(async (u) => {
             if (u === "ok") await sql("update suggesties set op_github = true where id = $1", [id]);
             else console.error("Idee naar GitHub", u);

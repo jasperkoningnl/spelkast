@@ -345,6 +345,7 @@ object Iconen {
     val Deel = lijnIcoon("M12 15V4M8 7.5L12 3.5L16 7.5M7 11H5V20H19V11H17")
     val Schud = lijnIcoon("M3 7H7L16 17H21M18 14L21 17L18 20M3 17H7L10 13.7M13 10.3L16 7H21M18 4L21 7L18 10")
     val Neer = lijnIcoon("M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19")
+    val Klapuit = lijnIcoon("M6 9L12 15L18 9")
     val Loep = lijnIcoon("M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13M15.5 15.5L20.5 20.5M10.5 8V13M8 10.5H13")
     val Plus = lijnIcoon("M12 5V19M5 12H19")
     val Min = lijnIcoon("M5 12H19")

@@ -65,6 +65,19 @@ export function Veld({ waarde, op, naam, soort = "text", klaar, regels, ...rest 
   );
 }
 
+/** Een keuzelijst in dezelfde stijl als een veld. */
+export function Keuzelijst({ waarde, op, naam, opties, leeg }: { waarde: string; op: (s: string) => void; naam: string; opties: [string, string][]; leeg: string }) {
+  return (
+    <label className="veld keuzelijst">
+      <span>{naam}</span>
+      <select value={waarde} onChange={(e) => op(e.target.value)}>
+        <option value="" disabled>{leeg}</option>
+        {opties.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+      </select>
+    </label>
+  );
+}
+
 /** Een scherm met terugknop en titel. */
 export function Blad({ titel, rechts, terug, children }: { titel: string; rechts?: ReactNode; terug?: () => void; children: ReactNode }) {
   const st = useStaat();
