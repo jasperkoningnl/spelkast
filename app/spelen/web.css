@@ -168,3 +168,4 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 
 .sk .toetsen button.wis { background: transparent; border: 1.5px solid var(--zacht); color: var(--zacht); }
 .keuzelijst select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--zacht) 50%), linear-gradient(135deg, var(--zacht) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.sk .kamerregel { width: 100%; background: none; border: 0; padding: 9px 0; color: var(--inkt); font: inherit; cursor: pointer; border-bottom: 1px solid var(--lijn); }

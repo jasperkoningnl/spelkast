@@ -326,6 +326,7 @@ export function Profiel({ t }: { t: Thuis }) {
   const [kleur, zetKleur] = useState(t.ik.kleur);
   const [avatar, zetAvatar] = useState(t.ik.avatar ?? "");
   const [weg, zetWeg] = useState(false);
+  const [bewerk, zetBewerk] = useState(false);
   const [meld, zetMeld] = useState<boolean | null>(null);
   const [b, zetB] = useState<BeheerInfo | null>(null);
   const [app, zetApp] = useState(true);
@@ -336,6 +337,10 @@ export function Profiel({ t }: { t: Thuis }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Blad titel="Profiel"><Schuif>
+      {/* Eerst alleen naam en plaatje; aanpassen pas na Bewerk. */}
+      {!bewerk && <div className="rij midden"><Gezicht lid={t.ik} maat={64} /><div style={{ flex: 1, minWidth: 0 }}><Kop maat={22}>{t.ik.naam}</Kop>{t.ik.beheerder && <Klein>Maker van de app</Klein>}</div>
+        <button type="button" className="pil" onClick={() => { zetNaam(t.ik.naam); zetKleur(t.ik.kleur); zetAvatar(t.ik.avatar ?? ""); zetBewerk(true); }}>Bewerk</button></div>}
+      {bewerk && <>
       <div className="rij midden"><Gezicht lid={{ naam: naam.trim() || "?", kleur, avatar }} maat={64} /><div style={{ flex: 1 }}><Veld waarde={naam} op={zetNaam} naam="Je naam" maxLength={20} /></div></div>
       <Klein stijl={{ marginTop: 6 }}>Gebruik liever geen achternaam. Andere spelers zien je naam.</Klein>
       <div className="kleuren" role="radiogroup" aria-label="Kleur">{LID.map((k, i) => <button type="button" key={k} role="radio" aria-checked={i === kleur} aria-label={`Kleur ${i + 1}`} onClick={() => zetKleur(i)}><i style={{ background: k }} /></button>)}</div>
@@ -345,8 +350,16 @@ export function Profiel({ t }: { t: Thuis }) {
           {AVATARS.map((a) => <button type="button" key={a.id} role="radio" aria-checked={avatar === a.id} aria-label={a.naam} onClick={() => zetAvatar(a.id)}><i style={{ background: LID[kleur] }}><Avatar id={a.id} /></i></button>)}
         </div>
       </div>
-      <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); })}>Bewaar</Knop>
-      <Kaart stijl={{ marginTop: 18 }} op={() => st.naar({ s: "kamers" })}><b>Kamers</b><Klein>{t.kamers.length ? t.kamers.map((k) => k.naam).join(", ") : "Open een spelkamer of doe mee met een uitnodiging."}</Klein></Kaart>
+      <Knop aan={!!naam.trim() && (naam.trim() !== t.ik.naam || kleur !== t.ik.kleur || avatar !== (t.ik.avatar ?? ""))} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("profiel", { naam, kleur, avatar }); st.zeg("Bewaard"); zetBewerk(false); })}>Bewaar</Knop>
+      <Knop vol={false} op={() => zetBewerk(false)}>Annuleer</Knop>
+      </>}
+      <Kaart stijl={{ marginTop: 18 }}>
+        <b>Spelkamers</b>
+        <Klein>{t.kamers.length ? "Je zit nu in:" : "Je zit nog in geen spelkamer."}</Klein>
+        {t.kamers.map((k) => <button type="button" key={k.id} className="rij midden kamerregel" onClick={() => st.naar({ s: "kamer", id: k.id })}><b style={{ flex: 1, textAlign: "left" }}>{k.naam}</b><Klein>{k.ikBeheer ? "beheerder" : `${k.leden.length} spelers`}</Klein></button>)}
+        <Knop stijl={{ marginTop: 10 }} op={() => st.naar({ s: "kamers" })}>Open een nieuwe spelkamer</Knop>
+        <button type="button" className="weglink" style={{ color: "var(--zacht)", marginTop: 4 }} onClick={() => st.naar({ s: "kamers" })}>Ik heb een uitnodiging</button>
+      </Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "kast", id: t.ik.id })}><b>Jouw prijzenkast</b><Klein>Bekijk welke bekers je hebt en welke er nog te winnen zijn.</Klein></Kaart>
       <Kaart stijl={{ marginTop: 10 }} op={() => st.naar({ s: "favorieten" })}><b>Favorieten</b><Klein>Kies welke spellen bovenaan staan, en in welke volgorde.</Klein></Kaart>
       {!app && <Kaart stijl={{ marginTop: 18 }}><b>Zet Spelkamer op je beginscherm</b><Klein>Dan opent hij als een app en kun je meldingen krijgen.</Klein><ZetOpBeginscherm /></Kaart>}
@@ -354,7 +367,9 @@ export function Profiel({ t }: { t: Thuis }) {
         if (await meldAan(st).catch((e: Los) => { if (e?.status) throw e; return false; })) { zetMeld(true); st.zeg("Meldingen staan aan"); } else st.zeg("Zet meldingen eerst aan bij de instellingen van je telefoon");
       })}><b>Meldingen staan uit</b><Klein>Tik om ze aan te zetten. Dan hoor je het als je aan de beurt bent.</Klein></Kaart>}
       {b && <>
-        <Kop maat={20} stijl={{ margin: "28px 0 8px" }}>Alle spelers van de app</Kop>
+        <Kop maat={24} stijl={{ marginTop: 28 }}>Maker van de app</Kop>
+        <Klein>Dit deel zie alleen jij.</Klein>
+        <Kop maat={20} stijl={{ margin: "14px 0 8px" }}>Alle spelers van de app</Kop>
         <Kaart stijl={{ padding: 14 }}>{b.leden.map((l) => (
           <div key={l.id} className="rij midden regel"><Gezicht lid={l} maat={32} /><div style={{ flex: 1, minWidth: 0, opacity: l.actief ? 1 : 0.6 }}><b>{l.naam}</b><Klein stijl={{ overflowWrap: "anywhere" }}>{l.email}{!l.actief && ", uitgezet"}</Klein></div>
             {l.id !== t.ik.id && <button type="button" className="pil" onClick={() => st.doe(async () => zetB(await st.stuur(`beheer/leden/${l.id}`, { actief: !l.actief })))}>{l.actief ? "Zet uit" : "Zet aan"}</button>}</div>))}

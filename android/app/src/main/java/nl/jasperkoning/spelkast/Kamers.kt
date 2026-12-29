@@ -92,7 +92,7 @@ fun GeenStand(staat: Staat, k: KamerApp?) {
 
 /** Al je kamers, en een nieuwe starten of meedoen. */
 @Composable
-fun KamersScherm(staat: Staat, t: Thuis) = Blad(staat, "Kamers") {
+fun KamersScherm(staat: Staat, t: Thuis) = Blad(staat, "Spelkamers") {
     var naam by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     Schuif {

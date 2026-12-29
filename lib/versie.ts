@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 16, naam: "1.5.1", pad: "/spelkamer.apk", nieuw: "Kamers met een eigen stand, en Woordje weer in het groen. Kom je van De Spelkast? Log in de nieuwe app in en verwijder daarna De Spelkast" };
+export const APP = { code: 17, naam: "1.5.2", pad: "/spelkamer.apk", nieuw: "Kamers met een eigen stand, en Woordje weer in het groen. Kom je van De Spelkast? Log in de nieuwe app in en verwijder daarna De Spelkast" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.5.2", datum: "29 december 2026", punten: ["Je profiel toont eerst je naam en plaatje; aanpassen doe je met Bewerk.", "Bij je profiel zie je in welke spelkamers je zit, en open je een nieuwe spelkamer."] },
   { versie: "1.5.1", datum: "29 december 2026", punten: ["Groen betekent overal goed: in Woordje en Top 5 voor een goede letter of plek, en in Strengen voor een gevonden woord.", "Raad staat nu rechts onder op het toetsenbord en Wissen links, met een eigen uiterlijk.", "Bij een idee kies je uit een lijst waar het over gaat, en bij een bestaand spel ook welk spel."] },
   { versie: "1.5.0", datum: "28 december 2026", punten: ["Kamers: open een spelkamer voor je familie of vrienden en nodig ze uit met een link of code. Elke kamer heeft een eigen stand en eigen bekers.", "Je kunt in meer kamers zitten. Je puzzels tellen in elke kamer, een partij in elke kamer waar jullie allebei in zitten.", "De familie zit in de Koninklijke Loge, met alle bekers die al gewonnen zijn."] },
   { versie: "1.4.1", datum: "28 december 2026", punten: ["Lange spelnamen zoals Woordbouwer passen weer op de tegel bij Samen."] },

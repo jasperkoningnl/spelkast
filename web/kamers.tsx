@@ -59,7 +59,7 @@ export function KamersScherm({ t }: { t: Thuis }) {
   const [naam, zetNaam] = useState("");
   const [code, zetCode] = useState("");
   return (
-    <Blad titel="Kamers"><Schuif>
+    <Blad titel="Spelkamers"><Schuif>
       {t.kamers.length > 0 && <div className="lijst">{t.kamers.map((k) => (
         <Kaart key={k.id} op={() => st.naar({ s: "kamer", id: k.id })}>
           <b>{k.naam}</b>

@@ -116,9 +116,20 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
     var kleur by remember { mutableStateOf(t.ik.kleur) }
     var avatar by remember { mutableStateOf(t.ik.avatar) }
     var beheer by remember { mutableStateOf<Beheer?>(null) }
+    var bewerk by remember { mutableStateOf(false) }
     if (t.ik.beheerder) LaunchedEffect(Unit) { try { beheer = staat.api.haal("beheer").als<Beheer>() } catch (e: ApiFout) { staat.fout(e) } }
     Blad(staat, "Profiel") {
         Schuif {
+            // Eerst alleen naam en plaatje; aanpassen pas na Bewerk.
+            if (!bewerk) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Gezicht(Lid(t.ik.id, t.ik.naam, t.ik.kleur, avatar = t.ik.avatar), 64.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(t.ik.naam, fontFamily = KopLetter, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, maxLines = 1)
+                    if (t.ik.beheerder) Klein("Maker van de app")
+                }
+                Pilknop("Bewerk") { naam = t.ik.naam; kleur = t.ik.kleur; avatar = t.ik.avatar; bewerk = true }
+            }
+            if (bewerk) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Gezicht(Lid(t.ik.id, naam.trim(), kleur, avatar = avatar), 64.dp)
                 Box(Modifier.weight(1f)) { Veld(naam, { naam = it.take(20) }, "Je naam") }
@@ -150,9 +161,27 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
                 }
             }
             Tussen(12)
-            Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur); put("avatar", avatar) }.als<Thuis>(); staat.melding = "Bewaard" } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur || avatar != t.ik.avatar))
+            Knop("Bewaar", { staat.doe { staat.thuis = staat.api.stuur("profiel") { put("naam", naam); put("kleur", kleur); put("avatar", avatar) }.als<Thuis>(); staat.melding = "Bewaard"; bewerk = false } }, Modifier.fillMaxWidth(), aan = naam.isNotBlank() && (naam.trim() != t.ik.naam || kleur != t.ik.kleur || avatar != t.ik.avatar))
+            Tussen(8)
+            Knop("Annuleer", { bewerk = false }, Modifier.fillMaxWidth(), vol = false)
+            }
             Tussen(18)
-            Kaart(op = { staat.naar(Scherm.Kamers) }) { Text("Kamers", fontWeight = FontWeight.Bold); Klein(if (t.kamers.isEmpty()) "Open een spelkamer of doe mee met een uitnodiging." else t.kamers.joinToString(", ") { it.naam }) }
+            Kaart {
+                Text("Spelkamers", fontWeight = FontWeight.Bold)
+                if (t.kamers.isEmpty()) Klein("Je zit nog in geen spelkamer.")
+                else {
+                    Klein("Je zit nu in:")
+                    t.kamers.forEach { k ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { staat.naar(Scherm.Kamer(k.id)) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(k.naam, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                            Klein(if (k.ikBeheer) "beheerder" else "${k.leden.size} spelers")
+                        }
+                    }
+                }
+                Tussen(10)
+                Knop("Open een nieuwe spelkamer", { staat.naar(Scherm.Kamers) }, Modifier.fillMaxWidth())
+                Text("Ik heb een uitnodiging", Modifier.fillMaxWidth().padding(top = 8.dp).clickable(role = Role.Button) { staat.naar(Scherm.Kamers) }.padding(6.dp), color = K.zacht, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            }
             Tussen(8)
             Kaart(op = { staat.naar(Scherm.Kast(t.ik.id)) }) { Text("Jouw prijzenkast", fontWeight = FontWeight.Bold); Klein("Bekijk welke bekers je hebt en welke er nog te winnen zijn.") }
             Tussen(8)
@@ -184,6 +213,9 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
 @Composable
 private fun BeheerDeel(staat: Staat, t: Thuis, b: Beheer, nieuw: (Beheer) -> Unit) {
     Tussen(28)
+    Kop("Maker van de app", maat = 24)
+    Klein("Dit deel zie alleen jij.")
+    Tussen(14)
     Kop("Alle spelers van de app", maat = 20)
     Tussen(8)
     Kaart(vulling = 14.dp) {
