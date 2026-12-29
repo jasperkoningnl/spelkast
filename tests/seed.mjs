@@ -6,7 +6,7 @@ const B = "http://localhost:3900";
 await fetch(`${B}/api/inlog/vraag`, { method: "POST", body: JSON.stringify({ email: "niemand@test.nl" }) });
 await c.query("truncate leden, puzzels, partijen, suggesties restart identity cascade");
 const n = [["Sam", "sam@test.nl", 0, true], ["Noor", "noor@test.nl", 1, false], ["Daan", "daan@test.nl", 4, false], ["Lotte", "lotte@test.nl", 3, false], ["Eva", "eva@test.nl", 6, false], ["Fien", "fien@test.nl", 5, false]];
-for (const r of n) await c.query("insert into leden (naam,email,kleur,beheerder) values ($1,$2,$3,$4)", r);
+for (const r of n) await c.query("insert into leden (naam,email,kleur,beheerder,welkom) values ($1,$2,$3,$4,true)", r);
 // De familie zit in de Koninklijke Loge, zoals na de overstap naar kamers.
 await c.query("truncate kamers restart identity cascade");
 await c.query("insert into kamers (naam, code, door, gestart) values ('Koninklijke Loge', 'LOGE23', null, '2000-01-01')");

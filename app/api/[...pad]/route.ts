@@ -10,7 +10,7 @@ import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldi
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
 import { bekersVan, klassement, leesDagen, ledenNu, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
-import { bekijkCode, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, startKamer, uitAlleKamers, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
+import { bekijkCode, dagenAlleen, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, maakThuis, startKamer, uitAlleKamers, uitnodigingInfo, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
 
@@ -57,6 +57,10 @@ async function thuis(lid: Lid) {
     kamers: kamersVoorApp(kamers, lid.id),
     dag,
     reeks: r.samen.nu,
+    // Nieuwe spelers zien eerst de kennismaking: een kamer openen en mensen uitnodigen.
+    welkom: lid.welkom !== false,
+    // Zit je alleen, dan het aantal dagen dat je reeks nog meetelt (0 als die tijd om is). Anders null.
+    alleen: dagenAlleen(kamers, lid.id, lid.gemaakt ?? new Date()),
     besteReeks: r.samen.beste,
     favorieten,
     // Bekers die nog niet in de kast zijn gezet; de app laat ze een voor een zien.
@@ -124,6 +128,9 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   if (route === "POST inlog/code") return { token: await metCode(l.email, l.code, ipVan(req)) };
   if (route === "POST inlog/link") return { token: await metLink(l.t) };
 
+  // Wie met een uitnodigingslink binnenkomt, ziet al voor het inloggen in welke kamer.
+  if (route === "GET uitnodiging") return uitnodigingInfo(url.searchParams.get("code"), url.searchParams.get("van"), ipVan(req));
+
   if (route === "GET ideeen/opruimen") {
     // Doet alleen iets als er ideeën op GitHub moeten of over tijd zijn, dus iedereen mag hem aanroepen.
     await ruimIdeeenOp();
@@ -140,6 +147,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await sql("delete from codepogingen where gemaakt < now() - interval '2 days'");
     await sql("delete from kamerpogingen where gemaakt < now() - interval '2 days'");
     await sql("delete from aanmeldingen where gemaakt < now() - interval '2 days'");
+    await sql("delete from uitnodigpogingen where gemaakt < now() - interval '2 days'");
     await stuurMeldingen();
     return { ok: true };
   }
@@ -182,7 +190,13 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       return bekijkCode(lid.id, url.searchParams.get("code"));
     case "POST kamers/meedoen":
       await doeMee(lid.id, l.code);
+      return thuis({ ...lid, welkom: true });
+    case "POST kamers/#/thuis":
+      await maakThuis(lid.id, nr);
       return thuis(lid);
+    case "POST welkom":
+      await sql("update leden set welkom = true where id = $1", [lid.id]);
+      return thuis({ ...lid, welkom: true });
     case "POST kamers/#/naam":
       await hernoem(lid.id, nr, l.naam);
       return thuis(lid);

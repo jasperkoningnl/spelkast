@@ -8,7 +8,8 @@ import { StandScherm } from "./stand";
 import { Favorieten, KastScherm } from "./kast";
 import { KamerScherm, KamersScherm, Meedoen } from "./kamers";
 import { BekerMelding } from "./beker";
-import { laadWoorden, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
+import { Welkom } from "./welkom";
+import { laadWoorden, opslag, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
 import { Icoon, IcoonNaam, Laden } from "./ui";
 
 export function Spelkast() {
@@ -19,7 +20,7 @@ export function Spelkast() {
     zetEr(true);
     laadWoorden();
     const zoek = new URLSearchParams(location.search), doel = zoek.get("doel");
-    if (zoek.get("k")) st.bewaarUitnodiging(zoek.get("k")!);
+    if (zoek.get("k")) st.bewaarUitnodiging(zoek.get("k")!, zoek.get("van"));
     st.ververs().then(() => {
       if (!st.token) return;
       if (doel) st.open(doel);
@@ -51,6 +52,8 @@ function Binnen() {
   }, [sleutel, st]);
   if (!st.token) return <Inloggen />;
   if (!t) return <Laden fout={st.laadfout} opnieuw={() => st.ververs()} />;
+  // Nieuwe spelers eerst de kennismaking, behalve als ze met een uitnodiging binnenkwamen.
+  if (!t.welkom && !opslag.lees("uitnodiging") && s.s === "vandaag") return <div className="inhoud"><Welkom t={t} /></div>;
   const beurten = t.partijen.filter((p) => !p.klaar && p.spelers.some((x) => x.id === t.ik.id && x.aanZet)).length;
   return (
     <>

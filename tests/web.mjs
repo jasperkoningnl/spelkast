@@ -29,7 +29,7 @@ await p.getByLabel("Code van zes cijfers").waitFor(); await kiek("03-code");
 await p.reload(); // iOS sluit de app soms als je naar de mail gaat
 await knop("Liever in de browser spelen").click();
 await p.getByLabel("Code van zes cijfers").pressSequentially(code("sam@test.nl"));
-await p.getByText("Hoi Sam").waitFor();
+await knop("Koninklijke Loge, kies een andere kamer").waitFor();
 // Bekers uit de afgelopen weken: een voor een in de kast
 await p.locator(".bekermelding").waitFor(); await kiek("05-beker");
 for (let n = 0; await p.locator(".bekermelding").count(); n++) { if (n > 30) throw new Error("bekers blijven komen"); await knop("Zet in de kast").click(); await p.waitForTimeout(250); }
@@ -270,12 +270,17 @@ await knop("Prijzenkast").click(); await p.locator(".bekerplank").first().waitFo
 await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug();
 // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
 await api(A, "POST", "kamers/1/leden/3/beheerder"); await p.reload(); await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor();
-await knop("Kamer").click(); await p.getByText("LOGE23").waitFor(); await kiek("79-kamer"); await terug();
+await knop("Koninklijke Loge, kies een andere kamer").click(); await kiek("79-paneel-een"); await knop("Naar Koninklijke Loge").click(); await p.getByText("LOGE23").waitFor(); await kiek("79-kamer"); await terug();
 await knop("Vandaag").click(); await knop("Profiel").click(); await knop("Open een nieuwe spelkamer").click(); await p.getByLabel("Naam van de kamer").fill("Vrienden"); await kiek("79-kamers"); await knop("Open spelkamer").click();
 await p.getByText("De stand begint bij 3 spelers").waitFor(); await kiek("79-nieuwe-kamer");
 await terug(); await terug(); await knop("Stand").click();
-await p.getByRole("radio", { name: "Vrienden" }).waitFor(); await kiek("79-stand-wacht");
-await p.getByRole("radio", { name: "Koninklijke Loge" }).click(); await p.getByText(/^Bekers 20/).waitFor(); await kiek("79-stand-loge");
+await knop("Vrienden, kies een andere kamer").waitFor(); await kiek("79-stand-wacht");
+await knop("Vandaag").click(); await p.getByText("Nodig nog 2 mensen uit").waitFor(); await kiek("79-vandaag-vrienden");
+await p.locator(".tabs").getByText("Samen").click(); await p.getByText("Nog 2 spelers, dan gaan ze open").waitFor(); assert(await knop("Woordbouwer, gaat open bij 3 spelers").isDisabled()); assert.equal(await knop("Daag uit").count(), 0); await kiek("79-samen-dicht");
+await knop("Stand").click(); await knop("Vrienden, kies een andere kamer").click(); await p.getByRole("dialog").getByText("Koninklijke Loge").click(); await p.getByText(/^Bekers 20/).waitFor(); await kiek("79-stand-loge");
+await knop("Koninklijke Loge, kies een andere kamer").click(); await kiek("79-paneel");
+await p.getByRole("dialog").getByText("Vrienden").hover(); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.getByText("Vrienden is nu je thuiskamer").waitFor();
+assert.equal((await api(A, "GET", "thuis")).kamers[0].naam, "Vrienden"); await api(A, "POST", "kamers/1/thuis"); await p.keyboard.press("Escape"); await p.reload(); await knop("Koninklijke Loge, kies een andere kamer").waitFor();
 await knop("Ideeën").click(); await p.getByLabel("Waar gaat je idee over?").selectOption("verbetering"); await p.getByLabel("Welk spel?").selectOption("woordle"); await p.getByLabel("Jouw idee").fill("Woordje met zes letters"); await kiek("71-ideeen-spel"); await knop("Stuur in").click(); await p.getByText("Bestaand spel (Woordje)").first().waitFor();
 await p.getByLabel("Waar gaat je idee over?").selectOption("spel"); assert.equal(await p.getByLabel("Welk spel?").count(), 0); await p.getByLabel("Jouw idee").fill("Mastermind"); await kiek("71-ideeen-voor"); await knop("Stuur in").click(); await p.getByText("Mastermind").last().waitFor(); await kiek("71-ideeen");
 await knop("Vandaag").click(); await knop("Profiel").click(); await p.getByText("Over Spelkamer").click(); await p.getByText("Bronnen").waitFor(); await kiek("72-over"); await terug();
@@ -287,11 +292,24 @@ await knop("Uitloggen").click(); await p.getByText("beginscherm").first().or(p.g
 // Uitgenodigd via een link, nog zonder account
 {
   await p.goto(`${B}/k/${vcode}`); await p.getByText("Je bent uitgenodigd").waitFor(); await kiek("80-uitnodiging");
-  await p.goto(`${B}/spelen?k=${vcode}`); await knop("Liever in de browser spelen").click(); await p.getByText("Je bent uitgenodigd voor een kamer").waitFor(); await kiek("80-inloggen");
-  await p.getByLabel("Je e-mailadres").fill("nieuw@test.nl"); await knop("Stuur mij een inlogcode").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
+  await p.goto(`${B}/spelen?k=${vcode}&van=1`); await knop("Liever in de browser spelen").click(); await p.getByText("Sam nodigt je uit om mee te spelen.").waitFor(); await p.getByText("Vrienden", { exact: true }).waitFor(); await kiek("80-inloggen");
+  await p.getByLabel("Je e-mailadres").fill("nieuw@test.nl"); await knop("Doe mee").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
   await p.getByLabel("Code van zes cijfers").fill(code("nieuw@test.nl"));
-  await knop("Doe mee").click(); await p.getByText("Welkom in Vrienden").waitFor(); await kiek("80-welkom");
-  assert.equal((await api(H, "GET", "thuis")).kamers.length, 1, "Noor zit niet in Vrienden"); }
+  await p.getByText("Welkom in Vrienden").waitFor(); await knop("Vrienden, kies een andere kamer").waitFor(); await kiek("80-welkom");
+  assert.equal((await api(H, "GET", "thuis")).kamers.length, 1, "Noor zit niet in Vrienden");
+  await knop("Uitloggen").count(); await p.evaluate(() => localStorage.clear()); }
+// Zonder uitnodiging: de kennismaking met een eigen kamer en uitnodigen
+{
+  await p.goto(`${B}/spelen`); await knop("Liever in de browser spelen").click();
+  await p.getByLabel("Je e-mailadres").fill("solo@test.nl"); await p.getByText("Al een uitnodiging gekregen?", { exact: false }).waitFor(); await kiek("81-welkom");
+  await knop("Stuur mij een inlogcode").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
+  await p.getByLabel("Code van zes cijfers").fill(code("solo@test.nl"));
+  await p.getByText("Open je Spelkamer").first().waitFor(); assert.equal(await p.locator(".tabs").count(), 0, "eerst de kennismaking"); await kiek("81-openen");
+  await p.getByLabel("Naam van je kamer").fill("Familie Solo"); await knop("Open Spelkamer").click();
+  await p.getByText("Wie nodig je uit?").waitFor(); await p.getByText("1 van 3 spelers").waitFor(); await kiek("81-uitnodigen");
+  await knop("Later, ik ga eerst zelf spelen").click(); await knop("Familie Solo, kies een andere kamer").waitFor(); await p.getByText("Nodig nog 2 mensen uit").waitFor(); await p.getByText(/nog 30 dagen mee/).waitFor(); await kiek("81-vandaag");
+  const S = await p.evaluate(() => localStorage.getItem("token")); assert.equal((await api(S, "GET", "thuis")).welkom, true);
+  await p.reload(); await knop("Familie Solo, kies een andere kamer").waitFor(); }
 await b.close();
 assert.deepEqual(fouten, []);
 console.log("web: alles goed");

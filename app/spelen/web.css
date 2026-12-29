@@ -169,3 +169,12 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .sk .toetsen button.wis { background: transparent; border: 1.5px solid var(--zacht); color: var(--zacht); }
 .keuzelijst select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--zacht) 50%), linear-gradient(135deg, var(--zacht) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
 .sk .kamerregel { width: 100%; background: none; border: 0; padding: 9px 0; color: var(--inkt); font: inherit; cursor: pointer; border-bottom: 1px solid var(--lijn); }
+.stappenbalk { display: flex; gap: 6px; margin-bottom: 4px; } .stappenbalk i { flex: 1; height: 5px; border-radius: 3px; background: var(--lijn); } .stappenbalk i.aan { background: var(--petrol); }
+.plaatsen { display: inline-flex; gap: 6px; flex: none; } .plaatsen .leeg { width: 34px; height: 34px; border-radius: 99px; border: 2px dashed var(--lijn); display: inline-grid; place-items: center; color: var(--zacht); }
+.sk button.kamerkop { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; max-width: 100%; } .kamerkop .kop { font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.kamerleden { gap: 8px; margin-top: 6px; } .kamerleden .gezichten { margin-left: 4px; }
+.paneelachter { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.42); display: flex; align-items: flex-end; justify-content: center; }
+.paneel { background: var(--kaart); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; } .paneel .greep { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--lijn); margin: 0 auto 12px; }
+.paneel .kamerregel { gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--lijn); } .paneel .kamerregel .gezichten { margin-left: 4px; }
+.sk .uitdagen button.dicht { filter: grayscale(1); opacity: .45; cursor: default; } .uitdagen .slotje { position: absolute; top: 7px; right: 7px; background: rgba(0,0,0,.55); border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+.codeklein { letter-spacing: 2px; color: var(--inkt); }

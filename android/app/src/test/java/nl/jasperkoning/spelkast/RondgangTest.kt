@@ -56,11 +56,11 @@ class RondgangTest {
         runBlocking { Woorden.laad(r.activity) }
         foto("01-inloggen")
         r.onNodeWithText("Je e-mailadres").performTextInput("sam@test.nl")
-        tik("Stuur mij een inloglink")
+        tik("Stuur mij een inlogcode")
         wacht("Kijk in je mail")
         foto("02-code")
         r.onNodeWithText("Code van zes cijfers").performTextInput(code("sam@test.nl"))
-        wacht("Hoi Sam")
+        wacht("Koninklijke Loge")
         // Bekers uit de afgelopen weken: een voor een in de kast
         wacht("Zet in de kast"); foto("03-beker")
         var n = 0
@@ -153,7 +153,7 @@ class RondgangTest {
         for (q in 2 until kn) kroon(q, ko[q])
         wacht("Opgelost"); foto("47-kroon-klaar")
         r.onNodeWithContentDescription("Terug").performClick()
-        wacht("Hoi Sam"); r.onNodeWithText("Meer puzzels").performScrollTo(); foto("70-meer")
+        wacht("Koninklijke Loge"); r.onNodeWithText("Meer puzzels").performScrollTo(); foto("70-meer")
 
         // Sudoku: notities, een dubbel cijfer, een hint en weglopen
         tik("Sudoku"); wacht("Begin"); foto("71-sudoku-voor"); tik("Begin"); wacht("Notities")
@@ -183,7 +183,7 @@ class RondgangTest {
         }
         zetNeer(0); foto("76-dader-een"); tik("Hint"); r.waitForIdle(); (2 until dn).forEach(::zetNeer); foto("77-dader-vol")
         tik("Los op"); wacht("Zaak opgelost"); foto("78-dader-klaar"); r.onNodeWithContentDescription("Terug").performClick()
-        wacht("Hoi Sam"); foto("15-vandaag-klaar")
+        wacht("Koninklijke Loge"); foto("15-vandaag-klaar")
 
         // Quiz
         r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Speel om de beurt"); foto("16-samen")
@@ -367,16 +367,18 @@ class RondgangTest {
         r.onNodeWithContentDescription("Terug").performClick()
         // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
         runBlocking { staat.api.stuur("kamers/1/leden/3/beheerder") }; staat.doe { staat.ververs() }; r.waitForIdle()
-        tik("Kamer"); wacht("LOGE23"); wacht("Nodig iemand uit"); foto("94-kamer"); r.onNodeWithContentDescription("Terug").performClick()
+        tik("Koninklijke Loge"); wacht("Je Spelkamers"); foto("94-paneel-een"); tik("Naar Koninklijke Loge"); wacht("LOGE23"); wacht("Nodig iemand uit"); foto("94-kamer"); r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Vandaag").onLast().performClick(); r.onAllNodesWithContentDescription("Sam").onFirst().performClick(); wacht("Voorraad puzzels")
         r.onNodeWithText("Open een nieuwe spelkamer").performScrollTo().performClick(); wacht("Open een spelkamer"); r.onNodeWithText("Naam van de kamer").performScrollTo().performTextInput("Vrienden"); foto("95-kamers"); tik("Open spelkamer")
         wacht("De stand begint bij 3 spelers"); foto("96-nieuwe-kamer")
         r.onNodeWithContentDescription("Terug").performClick(); r.onNodeWithContentDescription("Terug").performClick()
         r.onAllNodesWithText("Stand").onLast().performClick(); wacht("Vrienden heeft er nu 1"); foto("97-stand-wacht")
-        tik("Koninklijke Loge"); wacht("Bekers 20", true); foto("98-stand-loge")
+        r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Nodig nog 2 mensen uit"); foto("97-vandaag-vrienden")
+        r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Nog 2 spelers, dan gaan ze open"); check(r.onAllNodesWithText("Daag uit").fetchSemanticsNodes().isEmpty()); foto("97-samen-dicht")
+        r.onAllNodesWithText("Stand").onLast().performClick(); tik("Vrienden"); wacht("Je Spelkamers"); foto("97-paneel"); tik("Koninklijke Loge"); wacht("Bekers 20", true); foto("98-stand-loge")
         r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Niet bij je favorieten"); foto("91-favorieten")
         r.onNodeWithContentDescription("Woordje weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
-        repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Hoi Sam"); foto("93-vandaag")
+        repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Koninklijke Loge"); foto("93-vandaag")
         check(runBlocking { staat.api.haal("thuis").als<Thuis>() }.favorieten.dag.take(2) == listOf("sudoku", "verbanden"))
         r.onAllNodesWithText("Ideeën").onLast().performClick(); wacht("Stuur in")
         r.onNodeWithContentDescription("Waar gaat je idee over?").performClick(); tik("Bestaand spel")
@@ -392,6 +394,23 @@ class RondgangTest {
         r.onNodeWithText("Over Spelkamer").performScrollTo().performClick(); wacht("Bronnen"); foto("32-over")
         r.onNodeWithContentDescription("Terug").performClick(); wacht("Account verwijderen")
         r.onNodeWithText("Account verwijderen").performScrollTo().performClick(); wacht("Ja, verwijder mijn account"); foto("33-weg"); tik("Sluiten")
+        // Uitgenodigd met een link, nog zonder account: na het inloggen meteen in de kamer
+        val vcode = runBlocking { staat.api.haal("thuis").als<Thuis>() }.kamers.first { it.naam == "Vrienden" }.code!!
+        r.runOnIdle { staat.uit(); staat.uitnodiging(vcode, "1") }
+        wacht("Sam nodigt je uit"); wacht("Vrienden"); foto("34-uitgenodigd")
+        r.onNodeWithText("Je e-mailadres").performTextClearance(); r.onNodeWithText("Je e-mailadres").performTextInput("gast@test.nl"); tik("Doe mee"); wacht("Kijk in je mail")
+        r.onNodeWithText("Code van zes cijfers").performTextInput(code("gast@test.nl"))
+        wacht("Welkom in Vrienden"); wacht("Vrienden"); foto("35-gast-binnen")
+        check(runBlocking { staat.api.haal("thuis").als<Thuis>() }.kamers.map { it.naam } == listOf("Vrienden"))
+        // Zonder uitnodiging: de kennismaking met een eigen kamer
+        r.runOnIdle { staat.uit() }
+        wacht("Al een uitnodiging gekregen"); foto("36-welkom")
+        r.onNodeWithText("Je e-mailadres").performTextClearance(); r.onNodeWithText("Je e-mailadres").performTextInput("solo@test.nl"); tik("Stuur mij een inlogcode"); wacht("Kijk in je mail")
+        r.onNodeWithText("Code van zes cijfers").performTextInput(code("solo@test.nl"))
+        wacht("Open je Spelkamer"); check(r.onAllNodesWithText("Ideeën").fetchSemanticsNodes().isEmpty()); foto("37-openen")
+        r.onNodeWithText("Naam van je kamer").performTextInput("Familie Solo"); tik("Open Spelkamer")
+        wacht("Wie nodig je uit?"); wacht("1 van 3 spelers"); foto("38-uitnodigen")
+        tik("Later, ik ga eerst zelf spelen"); wacht("Nodig nog 2 mensen uit"); wacht("nog 30 dagen mee"); foto("39-vandaag-solo")
     }
 }
 

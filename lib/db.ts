@@ -64,6 +64,8 @@ create table if not exists codepogingen (email text not null, ip text not null, 
 create index if not exists codepogingen_email on codepogingen (email, gemaakt);
 create index if not exists codepogingen_ip on codepogingen (ip, gemaakt);
 create table if not exists kamerpogingen (lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now());
+create table if not exists uitnodigpogingen (ip text not null, gemaakt timestamptz not null default now());
+create index if not exists uitnodigpogingen_ip on uitnodigpogingen (ip, gemaakt);
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
 do $$ declare t text; k int; begin
@@ -98,6 +100,15 @@ do $$ declare t text; k int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'weigeraars') then
     alter table partijen add column weigeraars jsonb not null default '[]';
   end if;
+  -- Wie er al was, heeft de kennismaking niet meer nodig. Nieuwe spelers beginnen met welkom = false.
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'welkom') then
+    alter table leden add column welkom boolean not null default true, add column thuiskamer int;
+    alter table leden alter column welkom set default false;
+  end if;
+  -- Uitslagen van wie al een maand alleen speelt, tellen niet mee voor de reeks.
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'dagspellen' and column_name = 'solo') then
+    alter table dagspellen add column solo boolean not null default false;
+  end if;
   -- Eenmalig: wie er al was, komt in de eerste kamer, de Koninklijke Loge. Die telt alles mee wat er al gespeeld is.
   -- Bekers krijgen het nummer van hun kamer voor hun naam, dus ook wat al gezien was.
   if not exists (select 1 from instellingen where naam = 'kamers_ingericht') then
@@ -112,7 +123,7 @@ do $$ declare t text; k int; begin
   end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
-    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd','kamers','kamerleden','kamerpogingen','codepogingen','aanmeldingen')
+    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd','kamers','kamerleden','kamerpogingen','codepogingen','aanmeldingen','uitnodigpogingen')
   loop execute format('alter table %I enable row level security', t); end loop;
 end $$;
 `;

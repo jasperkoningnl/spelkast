@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
     private fun verwerk(i: Intent?) {
         i?.data?.getQueryParameter("t")?.let { if (!staat.ingelogd) staat.metLink(it) }
         // Uitnodiging: https://spelkamer.eu/k/CODE of spelkamer://k/CODE
-        i?.data?.let { d -> if (d.host == "k" || d.pathSegments.firstOrNull() == "k") d.lastPathSegment?.takeIf { it.length in 6..8 }?.let { staat.uitnodiging(it.uppercase()) } }
+        i?.data?.let { d -> if (d.host == "k" || d.pathSegments.firstOrNull() == "k") d.lastPathSegment?.takeIf { it.length in 6..8 }?.let { staat.uitnodiging(it.uppercase(), d.getQueryParameter("van")?.filter(Char::isDigit)) } }
         i?.getStringExtra("doel")?.let { if (staat.ingelogd) staat.open(it) }
     }
 }

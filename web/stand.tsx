@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { duur, Thuis, useStaat } from "./staat";
 import { Beker } from "./beker";
-import { GeenStand, KamerKeuze } from "./kamers";
+import { GeenStand } from "./kamers";
+import { KamerKop } from "./welkom";
 import { DoosTegel, Gezicht, Icoon, Kaart, Klein, Kop, Schuif } from "./ui";
 
 type Medailles = { jaar: number; kamer: number; rang: { id: number; goud: number; zilver: number; brons: number }[] };
@@ -28,15 +29,12 @@ export function StandScherm({ t }: { t: Thuis }) {
     return () => void (weg = true);
   }, [spel, periode, st, t, kid]);
   const kop = (
-    <div className="rij midden"><div style={{ flex: 1 }}><Kop maat={30}>Stand</Kop>{kamer && t.kamers.length < 2 && <Klein>{kamer.naam}</Klein>}</div>
-      {kamer && <button type="button" className="pil" onClick={() => st.naar({ s: "kamer", id: kamer.id })}>Kamer</button>}
-      {kid && <button type="button" className="pil" style={{ marginLeft: 6 }} onClick={() => st.naar({ s: "kast", id: t.ik.id, kamer: kid })}>Prijzenkast</button>}</div>
+    <KamerKop t={t} titel="Stand" rechts={kid && <button type="button" className="pil" onClick={() => st.naar({ s: "kast", id: t.ik.id, kamer: kid })}>Prijzenkast</button>} />
   );
-  if (!kid) return <Schuif>{kop}<KamerKeuze t={t} /><GeenStand t={t} k={kamer} /></Schuif>;
+  if (!kid) return <Schuif>{kop}<GeenStand t={t} k={kamer} /></Schuif>;
   return (
     <Schuif>
       {kop}
-      <KamerKeuze t={t} />
       {m && m.kamer === kid && <>
         <Kop maat={20} stijl={{ margin: "16px 0 8px" }}>Bekers {m.jaar}</Kop>
         {!m.rang.length ? <Klein>Nog geen bekers.</Klein> : <Kaart stijl={{ padding: "6px 14px" }}>{m.rang.map((r, i) => (

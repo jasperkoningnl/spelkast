@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -107,13 +109,11 @@ private fun kort(namen: List<String>) = if (namen.size > 3) "${namen.take(2).joi
 
 @Composable
 fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 10.dp)) {
-            Kop("Samen", maat = 30)
-            Klein("Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.")
-        }
-        Knop("Daag uit", { staat.naar(Scherm.NieuwePartij(null)) }, icoon = Iconen.Plus)
-    }
+    // De Samen-spellen gaan open zodra de kamer drie spelers heeft.
+    val kamer = staat.kamer(t)
+    val kamerOpen = kamer?.gestart == true
+    KamerKop(staat, t, titel = "Samen") { if (kamerOpen) Knop("Daag uit", { staat.naar(Scherm.NieuwePartij(null)) }, icoon = Iconen.Plus) }
+    if (kamerOpen) Klein("Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.", Modifier.padding(top = 8.dp)) else UitnodigKaart(staat, t, samen = true)
     val (af, lopend) = t.partijen.partition { it.klaar }
     val (daagt, open) = lopend.partition { it.uitdaging }
     Groep(staat, t, "Je bent uitgedaagd", daagt)
@@ -121,16 +121,19 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     Groep(staat, t, "Jij bent aan de beurt", mijn)
     Tussen(22)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Kop("Daag iemand uit", Modifier.weight(1f), 20)
-        Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten) }
+        Kop(if (kamerOpen) "Daag iemand uit" else "Samen-spellen", Modifier.weight(1f), 20)
+        if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten) }
     }
     t.duels.take(t.favorieten.samen.size.takeIf { it > 0 } ?: t.duels.size).filter { Spelregister.kent(it.id) }.chunked(3).forEach { rij ->
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
             rij.forEach { d ->
-                Box(Modifier.weight(1f).aspectRatio(1.16f).clip(RoundedCornerShape(13.dp)).background(spelKleur(d.id)).clickable(role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }) {
+                Box(Modifier.weight(1f).aspectRatio(1.16f).clip(RoundedCornerShape(13.dp)).alpha(if (kamerOpen) 1f else 0.45f).background(if (kamerOpen) spelKleur(d.id) else K.zacht)
+                    .clickable(enabled = kamerOpen, role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }
+                    .semantics { if (!kamerOpen) contentDescription = "${d.naam}, gaat open bij ${kamer?.min ?: 3} spelers" }) {
                     Canvas(Modifier.fillMaxSize()) { doosPatroon(d.id) }
+                    if (!kamerOpen && kamer != null) Pil("${kamer.leden.size} van ${kamer.min}", Color.Black.copy(alpha = 0.55f), Color.White, Modifier.align(Alignment.TopEnd).padding(6.dp))
                     // Lange namen als Woordbouwer krimpen tot ze passen, ook bij grote letters in de telefooninstellingen.
-                    BasicText(d.naam, Modifier.align(Alignment.BottomStart).fillMaxWidth().background(spelKleur(d.id)).padding(start = 9.dp, end = 6.dp, top = 3.dp, bottom = 6.dp), style = TextStyle(fontFamily = TekstLetter, color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 15.sp, 0.5.sp))
+                    BasicText(d.naam, Modifier.align(Alignment.BottomStart).fillMaxWidth().background(if (kamerOpen) spelKleur(d.id) else K.zacht).padding(start = 9.dp, end = 6.dp, top = 3.dp, bottom = 6.dp), style = TextStyle(fontFamily = TekstLetter, color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 15.sp, 0.5.sp))
                 }
             }
             repeat(3 - rij.size) { Box(Modifier.weight(1f)) }
@@ -157,7 +160,7 @@ fun NieuwePartijScherm(staat: Staat, t: Thuis, keuze: String?) {
     var bezig by remember { mutableStateOf(false) }
     val d = duels.first { it.id == spel }
     // Alleen wie nu met je in een kamer zit.
-    val genoten = t.kamers.flatMap { k -> k.leden.map { it.id } }.toSet()
+    val genoten = t.kamers.filter { it.gestart }.flatMap { k -> k.leden.map { it.id } }.toSet()
     val anderen = t.leden.filter { it.actief && it.id != t.ik.id && it.id in genoten }
     Blad(staat, "Nieuwe partij") {
         Schuif(Modifier.weight(1f)) {

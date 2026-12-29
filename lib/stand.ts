@@ -7,7 +7,7 @@ import { KamerInfo, lidOp } from "./kamers";
 // Per spel is er elke week een bronzen, elke maand een zilveren en elk jaar een gouden beker.
 // Alles wordt steeds opnieuw uitgerekend uit wat er gespeeld is; er wordt niets van bewaard.
 
-export type DagRij = { lid_id: number; spel: string; dag: string; ms: number; gewonnen: boolean; punten: number };
+export type DagRij = { lid_id: number; spel: string; dag: string; ms: number; gewonnen: boolean; punten: number; solo?: boolean };
 export type PartijRij = { id: number; spel: string; dag: string; spelers: { id: number; score: number; plek: number }[] };
 export type Periode = "week" | "maand" | "jaar";
 export const PERIODES: Periode[] = ["week", "maand", "jaar"];
@@ -52,7 +52,8 @@ export function reeks(dagen: Set<string>, vandaag: string): { nu: number; beste:
   return { nu, beste: langste([...dagen]) };
 }
 export function reeksen(dagen: DagRij[], lid: number, vandaag: string) {
-  const mijn = dagen.filter((r) => r.lid_id === lid);
+  // Wat je speelde toen je al een maand alleen zat, telt niet mee.
+  const mijn = dagen.filter((r) => r.lid_id === lid && !r.solo);
   return {
     samen: reeks(new Set(mijn.map((r) => r.dag)), vandaag),
     perSpel: Object.fromEntries(DAGSPELLEN.map((s) => [s.id, reeks(new Set(mijn.filter((r) => r.spel === s.id && r.gewonnen).map((r) => r.dag)), vandaag)])),
@@ -61,7 +62,7 @@ export function reeksen(dagen: DagRij[], lid: number, vandaag: string) {
 
 /** Opgeloste puzzels van deze spelers. */
 export async function leesDagen(ids: number[]): Promise<DagRij[]> {
-  return sql("select d.lid_id, d.spel, d.dag, d.ms, d.gewonnen, d.punten from dagspellen d join leden l on l.id = d.lid_id and l.actief where d.klaar and d.lid_id = any($1)", [ids]);
+  return sql("select d.lid_id, d.spel, d.dag, d.ms, d.gewonnen, d.punten, d.solo from dagspellen d join leden l on l.id = d.lid_id and l.actief where d.klaar and d.lid_id = any($1)", [ids]);
 }
 /** Afgelopen partijen waar alleen deze spelers in zaten, de oudste eerst. De dag is de dag waarop de partij afliep. */
 export async function leesPartijen(ids: number[]): Promise<PartijRij[]> {

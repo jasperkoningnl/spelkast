@@ -71,7 +71,10 @@ fun App(staat: Staat) {
             val thuis = staat.thuis
             if (thuis == null) Laden(staat.laadfout) { staat.doe { staat.ververs() } }
             else Column(Modifier.fillMaxSize()) {
+                // Nieuwe spelers eerst de kennismaking, behalve als ze met een uitnodiging binnenkwamen.
+                val welkom = !thuis.welkom && !staat.uitnodigingOpen && staat.scherm == Scherm.Vandaag
                 Box(Modifier.weight(1f)) {
+                    if (welkom) WelkomScherm(staat, thuis) else
                     when (val s = staat.scherm) {
                         Scherm.Vandaag -> VandaagScherm(staat, thuis)
                         Scherm.Samen -> SamenScherm(staat, thuis)
@@ -89,7 +92,7 @@ fun App(staat: Staat) {
                         is Scherm.NieuwePartij -> NieuwePartijScherm(staat, thuis, s.spel)
                     }
                 }
-                if (staat.scherm in TABS.map { it.first }) Balk(staat, thuis)
+                if (!welkom && staat.scherm in TABS.map { it.first }) Balk(staat, thuis)
             }
             if (thuis != null) BekerMelding(staat, thuis)
         }

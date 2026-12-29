@@ -75,20 +75,33 @@ class Staat(val api: Api, val opslag: Opslag, private val scope: CoroutineScope)
 
     fun lid(id: Int): Lid = thuis?.leden?.find { it.id == id } ?: Lid(id, "?", 0)
 
-    // De kamer die je bij Stand bekijkt: de laatst gekozen, of anders de eerste.
-    private var kamerKeuze by mutableStateOf(opslag.lees("kamer")?.toIntOrNull())
+    // De kamer die je nu bekijkt: de laatst gekozen tijdens dit bezoek, of anders je thuiskamer, die de server vooraan zet.
+    private var kamerKeuze by mutableStateOf<Int?>(null)
     fun kamer(t: Thuis): KamerApp? = t.kamers.find { it.id == kamerKeuze } ?: t.kamers.firstOrNull()
-    fun kiesKamer(id: Int) { kamerKeuze = id; opslag.bewaar("kamer", "$id") }
+    fun kiesKamer(id: Int) { kamerKeuze = id }
 
-    /** Een uitnodiging uit een link. Wie nog niet is ingelogd, ziet hem na het inloggen. */
-    fun uitnodiging(code: String) {
-        if (ingelogd && thuis != null) naar(Scherm.Meedoen(code)) else opslag.bewaar("uitnodiging", code)
+    /** Een uitnodiging uit een link. Wie nog niet is ingelogd, doet na het inloggen meteen mee. */
+    var uitnodigingOpen by mutableStateOf(opslag.lees("uitnodiging") != null)
+    fun uitnodiging(code: String, van: String? = null) {
+        if (ingelogd && thuis != null) naar(Scherm.Meedoen(code))
+        else { opslag.bewaar("uitnodiging", code); opslag.bewaar("uitnodigVan", van); uitnodigingOpen = true }
     }
-    private fun pakUitnodiging() {
+    private suspend fun pakUitnodiging() {
         val c = opslag.lees("uitnodiging") ?: return
         if (thuis == null) return
-        opslag.bewaar("uitnodiging", null)
-        tab(Scherm.Vandaag); naar(Scherm.Meedoen(c))
+        fun weg() { opslag.bewaar("uitnodiging", null); opslag.bewaar("uitnodigVan", null); uitnodigingOpen = false }
+        try {
+            val info = api.haal("kamers/code?code=${java.net.URLEncoder.encode(c, "UTF-8")}").als<CodeInfo>()
+            if (!info.alLid) {
+                if (info.vol) throw ApiFout("vol", 400)
+                thuis = api.stuur("kamers/meedoen") { put("code", c) }.als<Thuis>()
+                melding = "Welkom in ${info.naam}"
+            }
+            weg(); kiesKamer(info.id); tab(Scherm.Vandaag)
+        } catch (e: ApiFout) {
+            // Lukt het niet vanzelf, dan het scherm met uitleg.
+            weg(); tab(Scherm.Vandaag); naar(Scherm.Meedoen(c))
+        }
     }
 
     /** Voert werk uit en toont een fout als melding onderin. */

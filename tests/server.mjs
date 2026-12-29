@@ -270,7 +270,44 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.deepEqual([b.soort, b.spel], ["verbetering", "woordle"], "bij een bestaand spel staat het spel erbij");
   assert.equal((await ok("POST", "suggesties", H, { tekst: "Nog een", soort: "app", spel: "woordle" })).suggesties[0].spel, null, "alleen bij een bestaand spel");
   assert.equal((await ok("POST", "suggesties", H, { tekst: "En nog een", soort: "verbetering", spel: "bestaatniet" })).suggesties[0].spel, null); }
-{ const w = await ok("POST", "partijen", A, { spel: "scrabble", spelers: [ids.Noor] }); assert.equal(w.beeld.indeling, 2); }
+// Samen-spellen pas vanaf drie spelers in de kamer
+{ assert.match((await roep("POST", "partijen", A, { spel: "scrabble", spelers: [ids.Noor] })).j.fout, /drie spelers/, "samen in een kamer van twee");
+  const k2 = (await ok("GET", "thuis", H)).kamers.find((k) => k.naam === "Tweede kamer");
+  assert.equal(k2.gestart, false);
+  await ok("POST", "kamers/meedoen", M, { code: k2.code });
+  assert((await ok("GET", "thuis", H)).kamers.find((k) => k.id === k2.id).gestart, "de derde speler opent de kamer");
+  const w = await ok("POST", "partijen", A, { spel: "scrabble", spelers: [ids.Noor] }); assert.equal(w.beeld.indeling, 2);
+  // Thuiskamer: die komt vooraan
+  const voor = (await ok("GET", "thuis", A)).kamers.map((k) => k.id);
+  const na = (await ok("POST", `kamers/${k2.id}/thuis`, A)).kamers.map((k) => k.id);
+  assert.equal(na[0], k2.id); assert.deepEqual([...na].sort(), [...voor].sort());
+  assert.equal((await roep("POST", "kamers/999999/thuis", A)).s, 404);
+  // Een uitnodiging bekijken kan zonder in te loggen, met de naam van wie uitnodigt
+  const u = await ok("GET", `uitnodiging?code=${k2.code}&van=${ids.Noor}`, null);
+  assert.equal(u.naam, "Tweede kamer"); assert.equal(u.van.naam, "Noor"); assert.equal(u.aantal, 3); assert(!JSON.stringify(u).includes("@"), "geen mailadressen");
+  assert.equal((await roep("GET", "uitnodiging?code=QQQQQQ", null)).s, 404);
+  assert.equal((await ok("GET", `uitnodiging?code=${k2.code}&van=999`, null)).van, null, "alleen een lid kan uitnodigen"); }
+// Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
+{ const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
+  const n = await login("nieuw@test.nl"), N = (await ok("POST", "inlog/code", null, { email: "nieuw@test.nl", code: n.code })).token;
+  let t = await ok("GET", "thuis", N);
+  assert.equal(t.welkom, false); assert.equal(t.alleen, 30); assert.deepEqual(t.kamers, []);
+  t = await ok("POST", "kamers", N, { naam: "Mijn kamer" }); assert.equal(t.welkom, false, "na de kamer nog uitnodigen");
+  t = await ok("POST", "welkom", N); assert.equal(t.welkom, true);
+  await c.query("update leden set gemaakt = now() - interval '10 days' where id = $1", [t.ik.id]);
+  assert.equal((await ok("GET", "thuis", N)).alleen, 20);
+  await c.query("update leden set gemaakt = now() - interval '40 days' where id = $1", [t.ik.id]);
+  assert.equal((await ok("GET", "thuis", N)).alleen, 0);
+  const dag = (await ok("GET", "thuis", N)).dag;
+  await c.query("insert into dagspellen (lid_id, spel, dag, klaar, gewonnen, punten, ms, zetten, solo) values ($1, 'sudoku', $2, true, true, 80, 60000, '[]', true)", [t.ik.id, dag]);
+  assert.equal((await ok("GET", "thuis", N)).reeks, 0, "alleen gespeeld telt niet mee");
+  // Wie meedoet met een uitnodiging, is niet meer alleen en slaat de kennismaking over
+  const m = await login("mee@test.nl"), Mee = (await ok("POST", "inlog/code", null, { email: "mee@test.nl", code: m.code })).token;
+  const mijn = (await ok("GET", "thuis", N)).kamers[0];
+  t = await ok("POST", "kamers/meedoen", Mee, { code: mijn.code });
+  assert.equal(t.welkom, true); assert.equal(t.alleen, null);
+  assert.equal((await ok("GET", "thuis", N)).alleen, null, "nu zit er iemand bij");
+  await c.end(); }
 { const weg = H; await ok("POST", "profiel", weg, { naam: "Wegwezen", kleur: 2 });
   assert.equal((await roep("POST", "account/verwijder", weg, {})).s, 400);
   await ok("POST", "account/verwijder", weg, { zeker: true });

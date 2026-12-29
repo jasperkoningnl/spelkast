@@ -1,3 +1,4 @@
+import { speeltSolo } from "./kamers";
 import { sql, transactie } from "./db";
 import { datumSleutel, maandDag, plusDagen } from "./datum";
 import { Spelfout } from "./fout";
@@ -87,6 +88,7 @@ export async function speel(lid: number, spelId: string, dag: string, zetten: un
     const o = spel.oordeel(puzzel, zetten);
     const ms = Date.now() - new Date(r.begonnen).getTime();
     const nieuw: Rij = { ...r, zetten, klaar: o.klaar, ...(o.klaar ? { ms, gewonnen: o.gewonnen, punten: o.punten, samenvatting: o.samenvatting } : {}) };
+    if (o.klaar && (await speeltSolo(lid))) await c.query("update dagspellen set solo = true where lid_id = $1 and spel = $2 and dag = $3", [lid, spel.id, dag]);
     await c.query("update dagspellen set zetten = $4, klaar = $5, ms = $6, gewonnen = $7, punten = $8, samenvatting = $9 where lid_id = $1 and spel = $2 and dag = $3", [
       lid, spel.id, dag, JSON.stringify(zetten), nieuw.klaar, nieuw.ms, nieuw.gewonnen, nieuw.punten, nieuw.samenvatting,
     ]);

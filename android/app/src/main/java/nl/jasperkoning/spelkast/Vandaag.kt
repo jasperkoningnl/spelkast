@@ -51,12 +51,8 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
         }
     }
     Schuif(boven = true) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Klein(LocalDate.parse(t.dag).format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.forLanguageTag("nl"))).replaceFirstChar { it.uppercase() })
-                Kop("Hoi ${t.ik.naam}", maat = 30)
-            }
-            if (t.reeks > 0) Row(
+        KamerKop(staat, t, onder = LocalDate.parse(t.dag).format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.forLanguageTag("nl"))).replaceFirstChar { it.uppercase() }) {
+            if (t.reeks > 0 && t.alleen != 0) Row(
                 Modifier.clip(CircleShape).background(spelKleur("top5").copy(alpha = 0.16f)).padding(start = 9.dp, end = 13.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Iconen.Vlam, "Dagen op rij", Modifier.size(20.dp), spelKleur("top5"))
@@ -73,7 +69,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
                 Klein("${t.app.nieuw}. Tik om te downloaden en open daarna het bestand.")
             }
         }
-        KamerKaart(staat, t)
+        UitnodigKaart(staat, t)
         if (staat.laadfout != null) { Tussen(12); Klein(staat.laadfout!!, kleur = spelKleur("scrabble")) }
         Tussen(18)
 

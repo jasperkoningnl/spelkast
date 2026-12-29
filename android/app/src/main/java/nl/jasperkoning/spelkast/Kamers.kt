@@ -36,8 +36,8 @@ import java.net.URLEncoder
 
 private fun nogNodig(k: KamerApp) = maxOf(0, k.min - k.leden.size)
 
-fun uitnodigTekst(k: KamerApp) =
-    "Doe je mee in mijn Spelkamer \"${k.naam}\"? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nTik op de link om mee te doen: ${BuildConfig.SERVER}/k/${k.code}\nOf vul in de app deze code in: ${k.code}"
+fun uitnodigTekst(k: KamerApp, van: Int? = null) =
+    "Doe je mee in mijn Spelkamer \"${k.naam}\"? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nTik op de link om mee te doen: ${uitnodigLink(k.code!!, van)}\nOf vul in de app deze code in: ${k.code}"
 
 /** Het deelmenu van de telefoon, zodat je zelf kiest waarheen. */
 fun deelMenu(context: Context, tekst: String) =
@@ -180,10 +180,14 @@ fun KamerScherm(staat: Staat, t: Thuis, id: Int) {
                     Text("Nodig iemand uit", fontWeight = FontWeight.Bold)
                     Klein("Deel de link. Wie hem opent, kan meedoen. Op een iPhone of zonder de app kan het ook met de code.")
                     Text(code, Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics { contentDescription = "Code ${code.toList().joinToString(" ")}" }, fontFamily = KopLetter, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 6.sp, textAlign = TextAlign.Center)
-                    Knop("Nodig uit", { deelMenu(context, uitnodigTekst(k)) }, Modifier.fillMaxWidth())
+                    Knop("Nodig uit", { deelMenu(context, uitnodigTekst(k, t.ik.id)) }, Modifier.fillMaxWidth())
                     Tussen(8)
                     Knop("Nieuwe link", { vraag = Vraag("Nieuwe link maken?", "De oude link en code werken dan niet meer. Wie al in de kamer zit, blijft erin.", "Maak een nieuwe link", "kamers/${k.id}/code") }, Modifier.fillMaxWidth(), vol = false)
                 }
+            }
+            if (t.kamers.size > 1 && t.kamers.first().id != k.id) {
+                Tussen(14)
+                Knop("Maak dit je thuiskamer", { staat.doe { staat.thuis = staat.api.stuur("kamers/${k.id}/thuis").als<Thuis>(); staat.melding = "${k.naam} is nu je thuiskamer" } }, Modifier.fillMaxWidth(), vol = false)
             }
             Tussen(22)
             Kop("Spelers", maat = 20)

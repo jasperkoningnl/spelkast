@@ -47,7 +47,7 @@ export async function nieuwePartij(door: number, spelId: string, anderen: unknow
   if (spelers.length > d.max) throw new Spelfout("Je speelt tegen een iemand.");
   const [{ n }] = await sql("select count(*)::int as n from leden where id = any($1) and actief and bevestigd", [spelers]);
   if (n !== spelers.length) throw new Spelfout("Een van deze spelers bestaat niet.");
-  if (!(await zittenSamen(spelers))) throw new Spelfout("Je kunt alleen iemand uitdagen die bij je in een kamer zit.");
+  if (!(await zittenSamen(spelers))) throw new Spelfout("Je kunt alleen iemand uitdagen die bij je in een kamer zit. De Samen-spellen gaan open zodra er drie spelers in de kamer zitten.");
   const eerder = await sql(
     "select p.stand - 'lijnen' as stand from partijen p where p.spel = $1 and exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = any($2)) order by p.id desc limit 40",
     [spelId, spelers],

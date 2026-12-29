@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { kanMelden, magMelden, meldAan, meldAf } from "./push";
 import { deel, isApp, isApple, Lid, Los, mv, opslag, opsomming, Partij, PartijInfo, Thuis, useStaat, nogTijd } from "./staat";
-import { KamerKaart } from "./kamers";
+import { KamerKop, Stappen, UitnodigKaart, UitnodigingKaart, useUitnodiging } from "./welkom";
 import { Keuzelijst, Avatar, AVATARS, Venster, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Blad, Patroon, Pil, Plank, Schuif, spelKleur, Veld } from "./ui";
 
 export const UITLEG: Record<string, string> = {
@@ -39,6 +39,7 @@ export function Inloggen() {
   const [bezig, zetBezig] = useState(false);
   const [uitleg, zetUitleg] = useState(false);
   const [uitgenodigd, zetUitgenodigd] = useState(false);
+  const u = useUitnodiging();
   useEffect(() => {
     zetEmail(opslag.lees("email") ?? "");
     zetUitgenodigd(!!opslag.lees("uitnodiging"));
@@ -65,7 +66,7 @@ export function Inloggen() {
   });
   return (
     <div className="inlog">
-      <div className="inlog-boven"><Kop maat={44} kleur="#fff">Spelkamer</Kop><p>Elke dag nieuwe puzzels, en familie en vrienden om van te winnen.</p><Plank /></div>
+      <div className="inlog-boven"><Kop maat={44} kleur="#fff">Spelkamer</Kop><p>{u?.van ? `${u.van.naam} nodigt je uit om mee te spelen.` : uitgenodigd ? "Je bent uitgenodigd om mee te spelen." : "Spelkamer speel je samen. Elke dag nieuwe puzzels, en spellen tegen familie, vrienden of collega's."}</p><Plank /></div>
       <div className="inlog-onder"><div>
         <NieuwAdres />
         {uitleg ? (
@@ -76,12 +77,14 @@ export function Inloggen() {
           </>
         ) : !verstuurd ? (
           <>
-            {uitgenodigd && <Klein stijl={{ marginBottom: 10 }}>Je bent uitgenodigd voor een kamer. Log eerst in, daarna doe je mee.</Klein>}
+            {uitgenodigd ? (u ? <UitnodigingKaart u={u} /> : null) : <Stappen nu={1} />}
             <Veld waarde={email} op={zetEmail} naam="Je e-mailadres" soort="email" autoComplete="email" klaar={vraag} />
-            <Knop op={vraag} aan={!bezig && email.includes("@")}>{bezig ? "Bezig" : "Stuur mij een inlogcode"}</Knop>
+            <Knop op={vraag} aan={!bezig && email.includes("@")}>{bezig ? "Bezig" : uitgenodigd ? "Doe mee" : "Stuur mij een inlogcode"}</Knop>
+            <Klein>{uitgenodigd ? "Je krijgt een code in je mail. Daarna zit je meteen in de kamer." : "Al een uitnodiging gekregen? Tik op de link in je bericht, dan kom je meteen in die Spelkamer."}</Klein>
           </>
         ) : (
           <>
+            {!uitgenodigd && <Stappen nu={2} />}
             <Kop maat={21}>Kijk in je mail</Kop>
             <Klein>Er is een code onderweg naar {email.trim()}. Kijk ook bij de spam.</Klein>
             <Veld waarde={code} op={(s) => { const c = s.replace(/\D/g, "").slice(0, 6); zetCode(c); if (c.length === 6 && c !== code) log(c); }} naam="Code van zes cijfers" inputMode="numeric" autoComplete="one-time-code" className="code" klaar={() => log()} />
@@ -133,14 +136,13 @@ export function Vandaag({ t }: { t: Thuis }) {
   const rijen = [vast.slice(0, 2), vast.slice(2, 4), vast.slice(4)].filter((r) => r.length);
   return (
     <Schuif>
-      <div className="rij midden">
-        <div style={{ flex: 1 }}><Klein>{dag[0].toUpperCase() + dag.slice(1)}</Klein><Kop maat={30}>Hoi {t.ik.naam}</Kop></div>
-        {t.reeks > 0 && <span className="vlam"><Icoon n="vlam" maat={20} kleur="var(--top5)" titel="Dagen op rij" />{t.reeks}</span>}
+      <KamerKop t={t} onder={dag[0].toUpperCase() + dag.slice(1)} rechts={<>
+        {t.reeks > 0 && t.alleen !== 0 && <span className="vlam"><Icoon n="vlam" maat={20} kleur="var(--top5)" titel="Dagen op rij" />{t.reeks}</span>}
         <button type="button" className="kaal" aria-label="Profiel" onClick={() => st.naar({ s: "profiel" })}><Gezicht lid={t.ik} maat={42} /></button>
-      </div>
+      </>} />
       <NieuwAdres />
+      <UitnodigKaart t={t} waar="vandaag" />
       <MeldingVraag />
-      <KamerKaart t={t} />
       {st.laadfout && <p style={{ color: "var(--scrabble)" }}>{st.laadfout}</p>}
       <div style={{ height: 18 }} />
       {rijen.map((rij, k) => (
@@ -222,17 +224,17 @@ export function Samen({ t }: { t: Thuis }) {
   const wacht = t.partijen.filter((p) => !p.klaar && !p.uitdaging && !mijn.includes(p));
   const groepen: [string, PartijInfo[]][] = [["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
   const groep = ([kop, l]: [string, PartijInfo[]]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>;
+  // De Samen-spellen gaan open zodra de kamer drie spelers heeft.
+  const k = st.kamer(t), open = !!k?.gestart;
   return (
     <Schuif>
-      <div className="rij midden">
-        <div style={{ flex: 1 }}><Kop maat={30}>Samen</Kop><Klein>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein></div>
-        <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>
-      </div>
+      <KamerKop t={t} titel="Samen" rechts={open && <Knop icoon="plus" stijl={{ width: "auto", flex: "none" }} op={() => st.naar({ s: "nieuw" })}>Daag uit</Knop>} />
+      {open ? <Klein stijl={{ marginTop: 8 }}>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein> : <UitnodigKaart t={t} waar="samen" />}
       {groep(["Je bent uitgedaagd", daagt])}
       {groep(["Jij bent aan de beurt", mijn])}
-      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>Daag iemand uit</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button></div>
+      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button>}</div>
       <div className="uitdagen">{t.duels.slice(0, t.favorieten.samen.length).filter((d) => kent(d.id)).map((d) => (
-        <button type="button" key={d.id} style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><Patroon id={d.id} h={62} /><b style={{ background: spelKleur(d.id) }}>{d.naam}</b></button>
+        <button type="button" key={d.id} className={open ? "" : "dicht"} disabled={!open} aria-label={open ? undefined : `${d.naam}, gaat open bij ${k?.min ?? 3} spelers`} style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><Patroon id={d.id} h={62} /><b style={{ background: spelKleur(d.id) }}>{d.naam}</b>{!open && k && <span className="slotje">{k.leden.length} van {k.min}</span>}</button>
       ))}</div>
       {groepen.map(groep)}
       {!t.partijen.length && <Klein stijl={{ marginTop: 24 }}>Je lopende partijen komen hier te staan.</Klein>}
@@ -248,7 +250,7 @@ export function NieuwePartij({ t, keuze }: { t: Thuis; keuze?: string }) {
   const [bezig, zetBezig] = useState(false);
   const d = duels.find((x) => x.id === spel)!;
   // Alleen wie nu met je in een kamer zit.
-  const genoten = new Set(t.kamers.flatMap((k) => k.leden.map((m) => m.id)));
+  const genoten = new Set(t.kamers.filter((k) => k.gestart).flatMap((k) => k.leden.map((m) => m.id)));
   const anderen = t.leden.filter((l) => l.actief && l.id !== t.ik.id && genoten.has(l.id));
   const kies = (id: number) => {
     zet(gekozen.includes(id) ? [] : [id]); // altijd een tegen een

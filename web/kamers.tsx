@@ -5,9 +5,9 @@ import { Blad, Gezicht, Kaart, Klein, Knop, Kop, Schuif, Veld, Venster } from ".
 
 // Kamers: een eigen groep spelers met een eigen stand. De beheerder nodigt uit met een link of code.
 
-export const uitnodigLink = (code: string) => `${location.origin}/k/${code}`;
-export const uitnodigTekst = (k: KamerApp) =>
-  `Doe je mee in mijn Spelkamer "${k.naam}"? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nTik op de link om mee te doen: ${uitnodigLink(k.code!)}\nOf vul in de app deze code in: ${k.code}`;
+export const uitnodigLink = (code: string, van?: number) => `${location.origin}/k/${code}${van ? `?van=${van}` : ""}`;
+export const uitnodigTekst = (k: KamerApp, van?: number) =>
+  `Doe je mee in mijn Spelkamer "${k.naam}"? Elke dag nieuwe puzzels, en spellen als Woordbouwer en schaken tegen elkaar.\n\nTik op de link om mee te doen: ${uitnodigLink(k.code!, van)}\nOf vul in de app deze code in: ${k.code}`;
 const nogNodig = (k: KamerApp) => Math.max(0, k.min - k.leden.length);
 
 /** Een kaart op Vandaag als je nog nergens in zit, of als je kamer nog spelers nodig heeft. */
@@ -136,9 +136,10 @@ export function KamerScherm({ t, id }: { t: Thuis; id: number }) {
         <b>Nodig iemand uit</b>
         <Klein>Deel de link. Wie hem opent, kan meedoen. Op een iPhone of zonder de app kan het ook met de code.</Klein>
         <div className="kamercode" aria-label={`Code ${k.code.split("").join(" ")}`}>{k.code}</div>
-        <Knop op={() => deel(st, uitnodigTekst(k))}>Nodig uit</Knop>
+        <Knop op={() => deel(st, uitnodigTekst(k, t.ik.id))}>Nodig uit</Knop>
         <Knop vol={false} op={() => zetVraag({ titel: "Nieuwe link maken?", tekst: "De oude link en code werken dan niet meer. Wie al in de kamer zit, blijft erin.", knop: "Maak een nieuwe link", pad: `kamers/${k.id}/code` })}>Nieuwe link</Knop>
       </Kaart>}
+      {t.kamers.length > 1 && t.kamers[0].id !== k.id && <Knop vol={false} stijl={{ marginTop: 14 }} op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>(`kamers/${k.id}/thuis`); st.zeg(`${k.naam} is nu je thuiskamer`); })}>Maak dit je thuiskamer</Knop>}
       <Kop maat={20} stijl={{ margin: "22px 0 8px" }}>Spelers</Kop>
       <Kaart stijl={{ padding: "6px 14px" }}>{leden.map((m) => (
         <div key={m.id} className="rij midden regel">

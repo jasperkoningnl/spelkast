@@ -45,9 +45,13 @@ Een kamer is een groep spelers met een eigen stand en eigen bekers (`lib/kamers.
 - De stand begint als de derde speler erbij komt (`kamers.gestart`). Wat eerder gespeeld is, telt niet.
 - Lidmaatschap heeft `sinds` en `tot` (datums). Een puzzel telt in een kamer als de speler die dag lid was; een partij als alle spelers die dag lid waren. Wie later komt of weggaat, verandert de oude stand dus niet.
 - Een beheerder kan pas weg als er een andere beheerder is. Wie zijn account verwijdert als laatste beheerder, maakt het langst zittende lid beheerder.
-- Uitdagen kan alleen binnen een kamer. Je ziet bij `thuis` alleen spelers uit je kamers en uit je partijen.
+- Uitdagen kan alleen binnen een kamer die gestart is, dus met drie spelers of meer (`zittenSamen`). Je ziet bij `thuis` alleen spelers uit je kamers en uit je partijen.
+- Thuiskamer: `leden.thuiskamer`, te kiezen met `POST kamers/#/thuis`. `kamersVan` zet hem vooraan; de app opent hem als eerste en houdt een andere keuze alleen tijdens het bezoek vast.
+- Kennismaking: nieuwe spelers hebben `leden.welkom = false` en zien in de app eerst "Open je Spelkamer" en "Wie nodig je uit?". `POST welkom` of meedoen met een uitnodiging zet hem op true. Wie er al was, kreeg bij de invoering true.
+- Alleen spelen: `thuis.alleen` is het aantal dagen dat je reeks nog meetelt zolang je met niemand in een kamer zit (30 dagen vanaf `leden.gemaakt`), 0 als die tijd om is, en null als je niet alleen bent. Een puzzel die je dan afmaakt, krijgt `dagspellen.solo = true` en telt niet mee voor de reeks.
+- Uitnodiging voor het inloggen: `GET uitnodiging?code=&van=` geeft zonder login de kamernaam, het aantal spelers en een paar namen en plaatjes (geen mailadressen). `van` is de speler die de link deelde; die naam komt alleen mee als hij in de kamer zit. Hooguit 30 verkeerde codes per dag per adres (`uitnodigpogingen`). Na het inloggen doet de app meteen mee.
 - Bij de overstap (instelling `kamers_ingericht`) kwamen alle spelers in de Koninklijke Loge, met `sinds` en `gestart` op 2000-01-01, zodat de oude stand gelijk bleef. Beker-id's kregen het kamernummer ervoor, ook in `leden.gezien`.
-- Routes: `POST kamers`, `GET kamers/code?code=`, `POST kamers/meedoen`, `POST kamers/#/naam`, `POST kamers/#/code`, `POST kamers/#/verlaat`, `POST kamers/#/leden/#/beheerder`, `POST kamers/#/leden/#/weg`. Stand-routes nemen `?kamer=`; zonder kamer geldt je eerste kamer, zodat oudere apps blijven werken.
+- Routes: `POST kamers`, `GET kamers/code?code=`, `POST kamers/#/thuis`, `POST welkom`, `GET uitnodiging`, `POST kamers/meedoen`, `POST kamers/#/naam`, `POST kamers/#/code`, `POST kamers/#/verlaat`, `POST kamers/#/leden/#/beheerder`, `POST kamers/#/leden/#/weg`. Stand-routes nemen `?kamer=`; zonder kamer geldt je eerste kamer, zodat oudere apps blijven werken.
 
 ## Stand en bekers
 

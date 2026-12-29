@@ -75,6 +75,8 @@ fun Inloggen(staat: Staat) {
     var code by rememberSaveable { mutableStateOf("") }
     var verstuurd by rememberSaveable { mutableStateOf(false) }
     var bezig by remember { mutableStateOf(false) }
+    val uitgenodigd = staat.uitnodigingOpen
+    val u = uitnodigingInfo(staat)
 
     fun vraag() {
         if (bezig || email.isBlank()) return
@@ -96,17 +98,19 @@ fun Inloggen(staat: Staat) {
     Column(Modifier.fillMaxSize().background(Color(0xFF0E4A52))) {
         Column(Modifier.fillMaxWidth().weight(1f).statusBarsPadding().padding(horizontal = 28.dp), Arrangement.Bottom) {
             Kop("Spelkamer", maat = 44, kleur = Color.White)
-            Text("Elke dag nieuwe puzzels, en de rest van de familie om van te winnen.", Modifier.padding(top = 6.dp, bottom = 28.dp), color = Color(0xFFC7DEE0), fontSize = 18.sp, lineHeight = 25.sp)
+            Text(u?.van?.let { "${it.naam} nodigt je uit om mee te spelen." } ?: if (uitgenodigd) "Je bent uitgenodigd om mee te spelen." else "Spelkamer speel je samen. Elke dag nieuwe puzzels, en spellen tegen familie, vrienden of collega's.", Modifier.padding(top = 6.dp, bottom = 28.dp), color = Color(0xFFC7DEE0), fontSize = 18.sp, lineHeight = 25.sp)
             Plank()
         }
         Column(Modifier.fillMaxWidth().background(K.papier).imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 480.dp)) {
                 if (!verstuurd) {
+                    if (uitgenodigd) u?.let { UitnodigingKaart(it); Tussen(12) } else { Stappen(1); Tussen(10) }
                     Veld(email, { email = it }, "Je e-mailadres", soort = KeyboardType.Email, klaar = ::vraag)
                     Tussen(12)
-                    Knop(if (bezig) "Bezig" else "Stuur mij een inloglink", ::vraag, Modifier.fillMaxWidth(), aan = !bezig && email.contains("@"))
-                    Klein("Je krijgt een mail met een inlogcode.", Modifier.padding(top = 12.dp))
+                    Knop(if (bezig) "Bezig" else if (uitgenodigd) "Doe mee" else "Stuur mij een inlogcode", ::vraag, Modifier.fillMaxWidth(), aan = !bezig && email.contains("@"))
+                    Klein(if (uitgenodigd) "Je krijgt een code in je mail. Daarna zit je meteen in de kamer." else "Al een uitnodiging gekregen? Tik op de link in je bericht, dan kom je meteen in die Spelkamer.", Modifier.padding(top = 12.dp))
                 } else {
+                    if (!uitgenodigd) { Stappen(2); Tussen(10) }
                     Text("Kijk in je mail", fontWeight = FontWeight.Bold, fontSize = 19.sp)
                     Klein("Er is een mail onderweg naar ${email.trim()}. Kijk ook bij de spam. Tik daarin op de knop of vul hier de code in.", Modifier.padding(top = 4.dp, bottom = 14.dp))
                     Veld(code, { code = it.filter(Char::isDigit).take(6); if (code.length == 6) log() }, "Code van zes cijfers", soort = KeyboardType.Number, klaar = ::log, stijl = TextStyle(fontFamily = KopLetter, fontSize = 26.sp, letterSpacing = 8.sp, fontWeight = FontWeight.Bold))

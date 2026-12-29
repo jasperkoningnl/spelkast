@@ -80,15 +80,7 @@ fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     val kid = kamer?.takeIf { it.gestart }?.id
     LaunchedEffect(t, kid) { if (kid != null) try { m = staat.api.haal("medailles?kamer=$kid").als<Medailles>() } catch (e: ApiFout) { staat.fout(e) } }
     LaunchedEffect(spel, periode, t, kid) { if (kid != null) try { k = staat.api.haal("klassement?spel=$spel&periode=$periode&kamer=$kid").als<Klassement>() } catch (e: ApiFout) { staat.fout(e) } }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Kop("Stand", maat = 30)
-            if (kamer != null && t.kamers.size < 2) Klein(kamer.naam)
-        }
-        if (kamer != null) Pilknop("Kamer") { staat.naar(Scherm.Kamer(kamer.id)) }
-        if (kid != null) { Box(Modifier.width(6.dp)); Pilknop("Prijzenkast") { staat.naar(Scherm.Kast(t.ik.id, kid)) } }
-    }
-    KamerKeuze(staat, t)
+    KamerKop(staat, t, titel = "Stand") { if (kid != null) Pilknop("Prijzenkast") { staat.naar(Scherm.Kast(t.ik.id, kid)) } }
     if (kid == null) { GeenStand(staat, kamer); return@Schuif }
     m?.takeIf { it.kamer == kid }?.let { med ->
         Tussen(16)

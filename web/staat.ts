@@ -10,6 +10,7 @@ export type KamerApp = { id: number; naam: string; gestart: boolean; ikBeheer: b
 export type Thuis = {
   ik: { id: number; naam: string; kleur: number; avatar?: string; beheerder: boolean; email: string };
   leden: Lid[]; dag: string; reeks: number; besteReeks: number; dagspellen: DagInfo[]; duels: DuelInfo[]; favorieten: { dag: string[]; samen: string[] }; partijen: PartijInfo[]; nieuweBekers: Beker[]; kamers: KamerApp[];
+  welkom: boolean; alleen: number | null;
 };
 export type Beker = { id: string; kamer?: number; lid: number; spel: string; periode: "week" | "maand" | "jaar"; metaal: "brons" | "zilver" | "goud"; van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -114,23 +115,37 @@ export class Staat {
     else if (this.pad.length > 1) this.zetPad(this.pad.slice(0, -1), false);
   }
 
-  /** De kamer die je bij Stand bekijkt: de laatst gekozen, of anders de eerste. */
+  /** De kamer die je nu bekijkt: de laatst gekozen tijdens dit bezoek, of anders je thuiskamer, die de server vooraan zet. */
+  gekozenKamer: number | null = null;
   kamer(t: Thuis): KamerApp | null {
-    const id = Number(lees("kamer"));
-    return t.kamers.find((k) => k.id === id) ?? t.kamers[0] ?? null;
+    return t.kamers.find((k) => k.id === this.gekozenKamer) ?? t.kamers[0] ?? null;
   }
   kiesKamer(id: number) {
-    bewaar("kamer", String(id));
+    this.gekozenKamer = id;
     this.meld();
   }
-  /** Een uitnodiging uit een link: na het inloggen meteen laten zien. */
-  bewaarUitnodiging(code: string) {
+  /** Een uitnodiging uit een link: na het inloggen doe je meteen mee. */
+  bewaarUitnodiging(code: string, van?: string | null) {
     bewaar("uitnodiging", code);
+    bewaar("uitnodigVan", van ?? null);
   }
-  pakUitnodiging() {
+  async pakUitnodiging() {
     const c = lees("uitnodiging");
-    if (c && this.thuis) {
-      bewaar("uitnodiging", null);
+    if (!c || !this.thuis) return;
+    const weg = () => { bewaar("uitnodiging", null); bewaar("uitnodigVan", null); };
+    try {
+      const info = await this.haal<{ id: number; naam: string; alLid: boolean; vol: boolean }>(`kamers/code?code=${encodeURIComponent(c)}`);
+      if (!info.alLid) {
+        if (info.vol) throw new Error("vol");
+        this.thuis = await this.stuur<Thuis>("kamers/meedoen", { code: c });
+        this.zeg(`Welkom in ${info.naam}`);
+      }
+      weg();
+      this.kiesKamer(info.id);
+      this.zetPad([VANDAAG], false);
+    } catch {
+      // Lukt het niet vanzelf, dan het scherm met uitleg.
+      weg();
       this.zetPad([VANDAAG, { s: "meedoen", code: c }], false);
     }
   }
@@ -191,7 +206,7 @@ export class Staat {
     bewaar("token", token);
     this.zetPad([VANDAAG], false);
     await this.ververs();
-    this.pakUitnodiging();
+    await this.pakUitnodiging();
   }
   uit() {
     this.token = this.thuis = null;
