@@ -108,6 +108,7 @@ fun spelKleur(id: String) = when (id) {
     "negenbord" -> Color(0xFFB83B5E)
     "kamertje" -> Color(0xFF3F6F3A)
     "letterbak" -> Color(0xFF2F7F9F)
+    "vlaggenroof" -> Color(0xFF8C3B2E)
     else -> Color(0xFF56696D)
 }
 
@@ -263,7 +264,7 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
         // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
-        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
             val y = h / w * 100
             fun pad(d: String) = PathParser().parsePathString(d).toPath()
             fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -322,6 +323,13 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
                     drawRect(a(0.45f), q(1, 1), Size(s, s)); drawRect(a(0.25f), q(2, 1), Size(s, s))
                     listOf(listOf(1, 1, 3, 1), listOf(1, 2, 3, 2), listOf(1, 1, 1, 2), listOf(2, 1, 2, 2), listOf(3, 1, 3, 2), listOf(0, 3, 2, 3), listOf(4, 0, 4, 2)).forEach { (x1, r1, x2, r2) -> drawLine(a(0.95f), q(x1, r1), q(x2, r2), 3f, StrokeCap.Round) }
                     for (r in 0..4) for (x in 0..5) drawCircle(licht, 2.2f, q(x, r))
+                }
+                "vlaggenroof" -> {
+                    val s = 20f
+                    for (y in 0..3) for (x in 0..4) drawRoundRect(a(if ((x + y) % 2 == 1) 0.1f else 0.2f), Offset(x * s + 1, y * s + 1), Size(s - 2, s - 2), CornerRadius(2f))
+                    listOf(Triple(1, 0, 0.4f), Triple(3, 0, 0.4f), Triple(4, 0, 0.4f), Triple(0, 3, 0.95f), Triple(1, 3, 0.95f), Triple(4, 3, 0.95f)).forEach { (x, y, al) -> drawRoundRect(a(al), Offset(x * s + s * 0.16f, y * s + s * 0.16f), Size(s * 0.68f, s * 0.68f), CornerRadius(3f)) }
+                    drawLine(licht, Offset(2.35f * s, 3.8f * s), Offset(2.35f * s, 0.9f * s), 2.6f, StrokeCap.Round)
+                    drawPath(Path().apply { moveTo(2.35f * s, 0.9f * s); lineTo(3.5f * s, 1.35f * s); lineTo(2.35f * s, 1.8f * s); close() }, Color(0xFFF7CF2E))
                 }
                 "letterbak" -> {
                     val s = 100f / 4.4f

@@ -1,6 +1,6 @@
 # Spelkamer
 
-Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag negen puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje) en negen spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Negenbord, Kamertje verhuren, Letterbak). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag negen puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje) en tien spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Negenbord, Kamertje verhuren, Letterbak, Vlaggenroof). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
@@ -102,6 +102,18 @@ Een idee komt in de database en als issue in een privé GitHub-repo, met het soo
 ## Namen
 
 `lib/namen.ts` weigert spelersnamen met scheldwoorden, webadressen, mailadressen en telefoonnummers. De lijst is bewust kort; vul hem aan als er iets doorheen glipt.
+
+## Op de planning
+
+Besproken en nog te bouwen:
+
+- Zoek de verschillen (dagelijks): twee foto's of schilderijen naast elkaar, met een meldknop voor puzzels die niet kloppen.
+- Wanneer was dit? (dagelijks): het jaartal raden bij historische foto's, zonder kaart.
+- Raad het geluid (dagelijks): vijf geluiden met elk vier keuzes, uit vrije geluidsbanken, met een meldknop.
+- Prikker opknappen: een mooiere kaart waarop je makkelijker mikt.
+- Later: gebeurtenissen op volgorde zetten, Syllo, en titels per spel.
+- Fase B, voor F-Droid: een tegenstander zoeken buiten je kamer, melden en blokkeren.
+- Fase C, voor F-Droid: landelijk "beter dan x procent" en een maandbeker per dagspel (goud, zilver en brons voor het hoogste gemiddelde, minstens tien dagen gespeeld).
 
 ## Licentie
 

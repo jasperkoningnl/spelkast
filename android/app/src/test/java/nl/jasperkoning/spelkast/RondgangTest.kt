@@ -420,6 +420,29 @@ class RondgangTest {
             r.mainClock.advanceTimeBy(7100); staat.doe { staat.ververs() }; wacht("punten"); foto("89-letterbak-af")
             r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
+        run {
+            tik("Daag uit"); wacht("Tegen wie?"); tik("Vlaggenroof"); tik("Noor"); tik("Start Vlaggenroof")
+            r.waitUntil(15000) { r.onAllNodesWithTag("vlagbord").fetchSemanticsNodes().isNotEmpty() }
+            val id = partijId("vlaggenroof")
+            fun vak(d: Int) = r.onNodeWithTag("vlagbord").performTouchInput { click(androidx.compose.ui.geometry.Offset((d % 8 + 0.5f) * width / 8f, (d / 8 + 0.5f) * width / 8f)) }
+            val plek = listOf(56, 57, 58, 59, 49, 50, 51, 52, 53, 54, 55, 48)
+            r.onNodeWithContentDescription("vlag").performClick()
+            plek.forEachIndexed { i, d -> vak(d); if (i == 5) foto("90-vlag-opstellen") }
+            wacht("Alles staat. Klaar?"); foto("90-vlag-opgesteld"); tik("Klaar"); wacht("Wacht tot Noor heeft opgesteld")
+            val ik = stand(id).beeld["ik"]!!.jsonPrimitive.int
+            fun scherm(v: Int) = if (ik == 1) 63 - v else v
+            zet(h, id) { put("soort", "opstelling"); putJsonArray("plek") { (if (ik == 1) plek else listOf(0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15)).forEach { add(it) } } }
+            fun eerste(b: JsonObject) = b["mag"]!!.jsonObject.entries.first().let { it.key.toInt() to it.value.jsonArray[0].jsonPrimitive.int }
+            if (stand(id).beeld["beurt"]!!.jsonPrimitive.int != staat.thuis!!.ik.id) {
+                val (van, naar) = eerste(stand(id, h).beeld); zet(h, id) { put("soort", "zet"); put("van", van); put("naar", naar) }
+            }
+            r.mainClock.advanceTimeBy(7100); staat.doe { staat.ververs() }; wacht("Kies een stuk")
+            val b = stand(id).beeld; val (van, naar) = eerste(b)
+            vak(scherm(van)); r.waitForIdle(); vak(scherm(naar)); r.waitForIdle(); foto("90-vlag-keus")
+            tik("Zet"); wachtOp(id, b.toString()); foto("90-vlag-gezet")
+            r.onNodeWithContentDescription("Meer").performClick(); tik("Opgeven"); wacht("opgegeven"); foto("90-vlag-af")
+            r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
+        }
         foto("86-samen")
         // Uitgedaagd worden en weigeren
         runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }

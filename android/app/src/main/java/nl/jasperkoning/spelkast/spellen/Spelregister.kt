@@ -57,6 +57,7 @@ object Spelregister {
         "dammen" to Duel("Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.") { Bordspel(it) },
         "negenbord" to Duel("Boter, kaas en eieren op negen borden. Waar jij zet, bepaalt op welk bord de ander verder moet. Drie gewonnen borden op een rij wint.") { Negenbord(it) },
         "kamertje" to Duel("Zet om de beurt een lijn tussen twee stippen. Wie een kamertje dichtmaakt, krijgt het en mag nog een keer. De meeste kamertjes wint.") { Kamertje(it) },
+        "vlaggenroof" to Duel("Stel je twaalf stukken op en verover de vlag van de ander. Het hoogste getal wint een gevecht. Een bom verslaat iedereen behalve een mineur, en de spion wint als hij de maarschalk aanvalt.") { Vlaggenroof(it) },
         "letterbak" to Duel("Drie minuten om woorden te vinden in zestien letters. Woorden die jullie allebei vinden, tellen niet. Lange woorden leveren meer op.") { Letterbak(it) },
     )
 

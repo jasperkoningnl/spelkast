@@ -4,6 +4,7 @@ import { PointerEvent as Wijs, useEffect, useRef, useState } from "react";
 import { KN, LIGGEND, LIJNTAL } from "@/lib/spellen/kamertje-regels";
 import { geldigPad, LN, MIN_LENGTE, waarde } from "@/lib/spellen/letterbak-regels";
 import { lijnFout, raakt } from "@/lib/spellen/lijntje-regels";
+import { eigenVak, LEGER, NAAM, TEKEN, VLAG, VN } from "@/lib/spellen/vlaggenroof-regels";
 import type { Spel } from "./dag";
 import { EindUitslag } from "./eind";
 
@@ -274,5 +275,97 @@ export function Lijntje(s: Spel) {
         <Knop vol={false} aan={(hints + 1) * 0.2 < 1} op={() => s.doe({ t: "h" })}>Hint</Knop>
       </div>}
     </>
+  );
+}
+
+// ---------- Vlaggenroof
+
+type VlagStuk = { v: number; zij: 0 | 1; r: number | null };
+type VlagBeeld = {
+  spelers: number[]; ik: number; klaar: [boolean, boolean]; meer: number[]; stukken: VlagStuk[]; open: { v: number; r: number } | null;
+  weg: { zij: 0 | 1; r: number }[]; laatste: { van: number; naar: number; zij: 0 | 1; botsing: { aanvaller: number; verdediger: number; uitkomst: "a" | "v" | "=" } | null } | null;
+  beurt: number | null; mag: Record<string, number[]>; einde: { winnaar: number | null; hoe: string } | null;
+};
+const VLAG_KLEUR = ["#2472BE", "#D9701A"];
+
+/** Wat er bij de laatste botsing gebeurde, in een zin. */
+function botsingTekst(b: VlagBeeld, ik: number, hij: string) {
+  const l = b.laatste, bo = l?.botsing;
+  if (!l || !bo) return null;
+  const mijn = l.zij === ik, wie = mijn ? "Jouw" : `De`, a = `${wie} ${NAAM[bo.aanvaller]}`, d = mijn ? `de ${NAAM[bo.verdediger]} van ${hij}` : `jouw ${NAAM[bo.verdediger]}`;
+  const van = mijn ? "" : ` van ${hij}`;
+  if (bo.verdediger === VLAG) return `${a}${van} veroverde ${d}.`;
+  return bo.uitkomst === "a" ? `${a}${van} versloeg ${d}.` : bo.uitkomst === "v" ? `${a}${van} viel ${d} aan en verloor.` : `${a}${van} en ${d} waren even sterk. Allebei weg.`;
+}
+
+export function Vlaggenroof({ t, p, zet }: Duel) {
+  const st = useStaat();
+  const b: VlagBeeld = p.beeld;
+  const ik = b.ik < 0 ? 0 : b.ik, hij = st.lid(b.spelers[1 - ik]);
+  const abs = (d: number) => (ik === 1 ? VN * VN - 1 - d : d); // scherm naar bord; werkt ook andersom
+  const [bezig, zetBezig] = useState(false);
+  const [keus, zetKeus] = useState<number | null>(null); // bordvak van het gekozen stuk
+  const [doel, zetDoel] = useState<number | null>(null);
+  const sleutel = `vlaggenroof-${p.id}`;
+  const [plek, zetPlek] = useState<(number | null)[]>(() => { try { const x = JSON.parse(opslag.lees(sleutel) ?? "null"); if (Array.isArray(x) && x.length === LEGER.length) return x; } catch {} return LEGER.map(() => null); });
+  const [pak, zetPak] = useState<number | null>(null); // index in LEGER van het stuk dat je neerzet
+  useEffect(() => { opslag.bewaar(sleutel, JSON.stringify(plek)); }, [plek, sleutel]);
+  const stuur = async (z: object) => { zetBezig(true); const n = await zet(z); zetBezig(false); zetKeus(null); zetDoel(null); if (n) st.ververs(); };
+  const { knop, venster } = useOpgeven(hij.naam, stuur);
+  const opstellen = !p.klaar && !b.klaar[ik], wacht = !p.klaar && b.klaar[ik] && !b.klaar[1 - ik];
+  const mijn = !p.klaar && b.beurt === t.ik.id && !bezig;
+  const meer = new Set(b.meer), opVak = new Map(b.stukken.map((s) => [s.v, s]));
+  const doelen = new Set(keus !== null ? b.mag[keus] ?? [] : []);
+
+  const tik = (v: number) => {
+    if (opstellen) {
+      const i = plek.indexOf(v);
+      if (pak !== null) { if (!eigenVak(ik, v)) return; const n = plek.map((x) => (x === v ? plek[pak] : x)); n[pak] = v; zetPlek(n); zetPak(n.findIndex((x) => x === null) >= 0 ? n.findIndex((x) => x === null) : null); }
+      else if (i >= 0) zetPak(i);
+      return;
+    }
+    if (!mijn) return;
+    if (doelen.has(v)) zetDoel(doel === v ? null : v);
+    else if (b.mag[v]) { zetKeus(keus === v ? null : v); zetDoel(null); }
+  };
+  const inhoud = (v: number) => {
+    if (opstellen) { const i = plek.indexOf(v); return i >= 0 ? { zij: ik, r: LEGER[i] as number | null, gekozen: pak === i } : null; }
+    const s = opVak.get(v);
+    if (!s) return null;
+    return { zij: s.zij, r: s.r ?? (b.open?.v === v ? b.open.r : null), gekozen: v === keus };
+  };
+  const laatste = new Set(b.laatste && !opstellen ? [b.laatste.van, b.laatste.naar] : []);
+  const kop = p.klaar ? null : opstellen ? (pak !== null ? `Zet je ${NAAM[LEGER[pak]]} neer` : plek.every((x) => x !== null) ? "Alles staat. Klaar?" : "Kies een stuk") : wacht ? `Wacht tot ${hij.naam} heeft opgesteld` : !mijn ? `${hij.naam} is aan de beurt` : doel !== null ? (opVak.get(doel) ? "Aanvallen?" : "Hierheen?") : keus !== null ? "Kies waar hij heen gaat" : "Kies een stuk";
+  const tekst = botsingTekst(b, ik, hij.naam);
+  const wegVan = (zij: number) => b.weg.filter((x) => x.zij === zij).map((x) => x.r).sort((x, y) => y - x);
+  return (
+    <Blad titel={`Vlaggenroof tegen ${hij.naam}`} rechts={!p.klaar && knop}><Schuif>
+      {p.klaar && <><EindUitslag t={t} p={p} /><Klein stijl={{ margin: "-6px 0 10px" }}>{b.einde!.hoe === "opgegeven" && b.einde!.winnaar !== null ? opgegeven(t.ik.id, b.spelers.find((x) => x !== b.einde!.winnaar)!, hij.naam) : b.einde!.hoe[0].toUpperCase() + b.einde!.hoe.slice(1) + "."}</Klein></>}
+      {kop && <Kop maat={20} stijl={{ marginBottom: 6 }}>{kop}</Kop>}
+      {tekst && !opstellen && <Klein stijl={{ marginBottom: 8 }}>{tekst}</Klein>}
+      {opstellen && <Klein stijl={{ marginBottom: 8 }}>Je stelt op in je onderste twee rijen. {hij.naam} ziet niet waar je stukken staan.</Klein>}
+      <div className="vlagbord" data-bord>
+        {Array.from({ length: VN * VN }, (_, d) => {
+          const v = abs(d), x = inhoud(v), rij = Math.floor(d / VN);
+          const zone = opstellen && rij >= VN - 2;
+          return <button type="button" key={d} className={`${meer.has(v) ? "meer" : (rij + d) % 2 ? "donker" : ""} ${zone ? "zone" : ""} ${laatste.has(v) ? "laatste" : ""} ${doelen.has(v) ? "doel" : ""} ${v === doel ? "keus" : ""}`}
+            aria-label={`vak ${String.fromCharCode(97 + (d % VN))}${VN - rij}${meer.has(v) ? ", water" : x ? (x.zij === ik ? `, jouw ${NAAM[x.r!]}` : x.r !== null ? `, ${NAAM[x.r]} van ${hij.naam}` : `, stuk van ${hij.naam}`) : ""}`}
+            disabled={meer.has(v) || p.klaar || (!opstellen && !mijn)} onClick={() => tik(v)}>
+            {x && <span className={`stuk ${x.gekozen ? "gekozen" : ""}`} style={{ background: VLAG_KLEUR[x.zij === ik ? 0 : 1] }}>{x.r !== null ? TEKEN[x.r] : ""}</span>}
+          </button>;
+        })}
+      </div>
+      {opstellen && <div className="vlagbak">{LEGER.map((r, i) => plek[i] === null && <button type="button" key={i} className={`stuk ${pak === i ? "gekozen" : ""}`} style={{ background: VLAG_KLEUR[0] }} aria-label={NAAM[r]} onClick={() => zetPak(pak === i ? null : i)}>{TEKEN[r]}</button>)}</div>}
+      {opstellen && <div className="rij" style={{ marginTop: 12, gap: 10 }}>
+        <Knop vol={false} aan={plek.some((x) => x !== null)} op={() => { zetPlek(LEGER.map(() => null)); zetPak(0); }}>Alles terug</Knop>
+        <Knop kleur={spelKleur("vlaggenroof")} aan={!bezig && plek.every((x) => x !== null)} op={() => stuur({ soort: "opstelling", plek })}>Klaar</Knop>
+      </div>}
+      {!p.klaar && !opstellen && !wacht && <div className="rij" style={{ marginTop: 14 }}><Knop kleur={spelKleur("vlaggenroof")} aan={mijn && keus !== null && doel !== null} op={() => stuur({ soort: "zet", van: keus, naar: doel })}>{!mijn ? `Wacht op ${hij.naam}` : doel !== null && opVak.get(doel) ? "Val aan" : "Zet"}</Knop></div>}
+      {!opstellen && b.weg.length > 0 && <div style={{ marginTop: 14 }}>
+        {[[ik, "Jij bent kwijt"], [1 - ik, `${hij.naam} is kwijt`]].map(([zij, label]) => wegVan(zij as number).length > 0 && <div key={zij} className="rij midden vlagweg"><Klein>{label}</Klein>{wegVan(zij as number).map((r, i) => <span key={i} className="stuk klein" style={{ background: VLAG_KLEUR[zij === ik ? 0 : 1] }}>{TEKEN[r]}</span>)}</div>)}
+      </div>}
+      <Klein stijl={{ marginTop: 12 }}>Het hoogste getal wint. Een bom verslaat iedereen behalve een mineur (3), en de spion (S) wint als hij de maarschalk (10) aanvalt. Een verkenner (2) mag zo ver als hij wil.</Klein>
+      {venster}
+    </Schuif></Blad>
   );
 }

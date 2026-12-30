@@ -297,6 +297,29 @@ for (const [spel, naam, zet, zetKnop] of [["negenbord", "Negenbord", ".negenbord
   await knop("Ik ben klaar").click(); await p.getByText("Jouw ronde is klaar").waitFor(); await kiek("99-letterbak-wacht");
   await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "start" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "woord", w: te[1][0] } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "klaar" } });
   await terug(); await knop("Letterbak met Noor", false).first().click(); await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
+// Vlaggenroof: opstellen, zetten en een botsing
+{ await knop("Daag uit").click(); await p.getByRole("radio", { name: "Vlaggenroof" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Vlaggenroof").click();
+  await p.locator(".vlagbord").waitFor(); id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "vlaggenroof" && !x.klaar).id;
+  const vak = (d) => p.locator(".vlagbord button").nth(d), plek = [56, 57, 58, 59, 49, 50, 51, 52, 53, 54, 55, 48];
+  await p.locator(".vlagbak .stuk").first().click();
+  for (const [i, d] of plek.entries()) { await vak(d).click(); if (i === 5) await kiek("99-vlag-opstellen"); }
+  await p.getByText("Alles staat. Klaar?").waitFor(); await kiek("99-vlag-opgesteld"); await knop("Klaar").click();
+  await p.getByText("Wacht tot Noor heeft opgesteld").waitFor();
+  const ik = (await api(A, "GET", `partijen/${id}`)).beeld.ik, scherm = (v) => (ik === 1 ? 63 - v : v);
+  await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "opstelling", plek: ik === 1 ? plek : [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15] } });
+  const kies = (b) => { const z = Object.entries(b.mag).flatMap(([v, n]) => n.map((w) => [+v, w])), vijand = new Set(b.stukken.filter((x) => x.zij !== b.ik).map((x) => x.v)); return z.find(([, w]) => vijand.has(w)) ?? z.sort((x, y) => Math.abs(y[0] - y[1]) - Math.abs(x[0] - x[1]))[0]; };
+  for (let n = 0; n < 16; n++) {
+    const b = (await api(A, "GET", `partijen/${id}`)).beeld;
+    if (b.laatste?.botsing) break;
+    if (b.beurt !== b.spelers[b.ik]) { const h = (await api(H, "GET", `partijen/${id}`)).beeld, [van, naar] = kies(h); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "zet", van, naar } }); continue; }
+    await terug(); await knop("Vlaggenroof met Noor", false).first().click(); await p.locator(".vlagbord").waitFor();
+    const [van, naar] = kies(b); await vak(scherm(van)).click(); await vak(scherm(naar)).click(); if (!n || n === 1) await kiek("99-vlag-keus");
+    const voor = JSON.stringify(b); await knop(/^(Zet|Val aan)$/).click();
+    for (let w = 0; JSON.stringify((await api(A, "GET", `partijen/${id}`)).beeld) === voor; w++) { assert(w < 40, "zet komt niet aan"); await p.waitForTimeout(150); }
+  }
+  await terug(); await knop("Vlaggenroof met Noor", false).first().click(); await p.locator(".vlagbord").waitFor();
+  if ((await api(A, "GET", `partijen/${id}`)).beeld.laatste?.botsing) await p.getByText(/versloeg|verloor|even sterk|veroverde/).first().waitFor();
+  await kiek("99-vlag-botsing"); await geefOp(); await kiek("99-vlag-af"); await terug(); }
 // Lijntje: een stuk slepen, een hint, en dan in een keer af
 { await knop("Vandaag").click(); await knop("Lijntje", false).first().click(); if (await knop("Begin").count()) await knop("Begin").click();
   await p.locator(".lijnbord").waitFor(); await kiek("99-lijntje-voor"); const o = pz.lijntje.oplossing, n = pz.lijntje.n;

@@ -15,13 +15,14 @@ import { schaken } from "./schaken";
 import { dammen } from "./dammen";
 import { lijntje } from "./lijntje";
 import { negenbord } from "./negenbord";
+import { vlaggenroof } from "./vlaggenroof";
 import { kamertje } from "./kamertje";
 import { letterbak } from "./letterbak";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DAGSPELLEN: Dagspel<any, any>[] = [woordle, verbanden, strengen, top5, prikker, kroontjes, sudoku, dader, lijntje];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const DUELS: Duel<any>[] = [scrabble, quiz, krabbel, zeeslag, schaken, dammen, negenbord, kamertje, letterbak];
+export const DUELS: Duel<any>[] = [scrabble, quiz, krabbel, zeeslag, schaken, dammen, negenbord, kamertje, letterbak, vlaggenroof];
 
 export const dagspel = (id: string) => DAGSPELLEN.find((s) => s.id === id);
 export const duel = (id: string) => DUELS.find((s) => s.id === id);

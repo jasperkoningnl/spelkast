@@ -428,3 +428,148 @@ fun Lijntje(s: DagSpel) {
         Knop("Hint", { s.doe(buildJsonObject { put("t", "h") }) }, Modifier.weight(1f), vol = false, aan = (hints + 1) * 0.2 < 1)
     }
 }
+
+// ---------- Vlaggenroof
+
+private const val VN = 8
+private val LEGER = listOf(0, 11, 11, 1, 2, 2, 2, 3, 3, 5, 9, 10)
+private val VNAAM = mapOf(0 to "vlag", 1 to "spion", 2 to "verkenner", 3 to "mineur", 5 to "luitenant", 9 to "generaal", 10 to "maarschalk", 11 to "bom")
+private val VTEKEN = mapOf(0 to "⚑", 1 to "S", 2 to "2", 3 to "3", 5 to "5", 9 to "9", 10 to "10", 11 to "B")
+private val VLAG_KLEUR = listOf(Color(0xFF2472BE), Color(0xFFD9701A))
+
+@Serializable data class VlagStuk(val v: Int, val zij: Int, val r: Int? = null)
+@Serializable data class VlagOpen(val v: Int, val r: Int)
+@Serializable data class VlagWeg(val zij: Int, val r: Int)
+@Serializable data class VlagBotsing(val aanvaller: Int, val verdediger: Int, val uitkomst: String)
+@Serializable data class VlagLaatste(val van: Int, val naar: Int, val zij: Int, val botsing: VlagBotsing? = null)
+@Serializable data class VlagBeeld(
+    val spelers: List<Int>, val ik: Int, val klaar: List<Boolean>, val meer: List<Int>, val stukken: List<VlagStuk>, val open: VlagOpen? = null,
+    val weg: List<VlagWeg> = emptyList(), val laatste: VlagLaatste? = null, val beurt: Int? = null, val mag: Map<String, List<Int>> = emptyMap(), val einde: NegenEinde? = null,
+)
+
+private fun botsingTekst(b: VlagBeeld, ik: Int, hij: String): String? {
+    val l = b.laatste ?: return null; val bo = l.botsing ?: return null
+    val mijn = l.zij == ik
+    val a = (if (mijn) "Jouw " else "De ") + VNAAM[bo.aanvaller] + if (mijn) "" else " van $hij"
+    val d = if (mijn) "de ${VNAAM[bo.verdediger]} van $hij" else "jouw ${VNAAM[bo.verdediger]}"
+    return when {
+        bo.verdediger == 0 -> "$a veroverde $d."
+        bo.uitkomst == "a" -> "$a versloeg $d."
+        bo.uitkomst == "v" -> "$a viel $d aan en verloor."
+        else -> "$a en $d waren even sterk. Allebei weg."
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Vlaggenroof(s: DuelSpel) {
+    val b = remember(s.partij) { s.partij.beeld.als<VlagBeeld>() }
+    val klaar = s.partij.klaar
+    val ik = b.ik.coerceAtLeast(0)
+    val hij = s.staat.lid(b.spelers[1 - ik]).naam
+    fun abs(d: Int) = if (ik == 1) VN * VN - 1 - d else d
+    val context = LocalContext.current
+    val opslag = remember { Opslag(context) }
+    val sleutel = "vlaggenroof-${s.partij.id}"
+    var plek by remember { mutableStateOf(opslag.lees(sleutel)?.split(",")?.map { it.toIntOrNull() }?.takeIf { it.size == LEGER.size } ?: LEGER.map { null }) }
+    LaunchedEffect(plek) { opslag.bewaar(sleutel, plek.joinToString(",") { it?.toString() ?: "" }) }
+    var pak by remember { mutableStateOf<Int?>(null) }
+    var keus by remember(s.partij) { mutableStateOf<Int?>(null) }
+    var doel by remember(s.partij) { mutableStateOf<Int?>(null) }
+    var bezig by remember { mutableStateOf(false) }
+    var stop by remember { mutableStateOf(false) }
+    val opstellen = !klaar && !b.klaar[ik]
+    val wacht = !klaar && b.klaar[ik] && !b.klaar[1 - ik]
+    val mijn = !klaar && b.beurt == s.staat.thuis!!.ik.id && !bezig
+    val meer = b.meer.toSet()
+    val opVak = b.stukken.associateBy { it.v }
+    val doelen = keus?.let { b.mag["$it"] }?.toSet() ?: emptySet()
+    fun eigen(v: Int) = if (ik == 0) v in 48..63 else v in 0..15
+    fun tik(v: Int) {
+        if (opstellen) {
+            val i = plek.indexOf(v)
+            val p = pak
+            if (p != null) {
+                if (!eigen(v)) return
+                val n = plek.map { if (it == v) plek[p] else it }.toMutableList(); n[p] = v
+                plek = n; pak = n.indexOf(null).takeIf { it >= 0 }
+            } else if (i >= 0) pak = i
+            return
+        }
+        if (!mijn) return
+        if (v in doelen) doel = if (doel == v) null else v
+        else if (b.mag.containsKey("$v")) { keus = if (keus == v) null else v; doel = null }
+    }
+    val kop = when {
+        klaar -> null
+        opstellen -> pak?.let { "Zet je ${VNAAM[LEGER[it]]} neer" } ?: if (plek.all { it != null }) "Alles staat. Klaar?" else "Kies een stuk"
+        wacht -> "Wacht tot $hij heeft opgesteld"
+        !mijn -> "$hij is aan de beurt"
+        doel != null -> if (opVak[doel!!] != null) "Aanvallen?" else "Hierheen?"
+        keus != null -> "Kies waar hij heen gaat"
+        else -> "Kies een stuk"
+    }
+    val meter = rememberTextMeasurer()
+    val laatste = if (!opstellen) b.laatste?.let { setOf(it.van, it.naar) } ?: emptySet() else emptySet()
+    val vlak = Color(0xFFD6E4C8); val vlakDonker = Color(0xFFC8D9B8); val water = Color(0xFF7FB0D6); val spoor = Color(0xFFEAD9A2); val gekozenKleur = Color(0xFFF0C27A)
+    val donkerThema = K.inkt.red > 0.5f
+    Blad(s.staat, "Vlaggenroof tegen $hij", rechts = { if (!klaar) IcoonKnop(Iconen.Meer, "Meer", { stop = true }) }) {
+        Schuif {
+            if (klaar) {
+                EindUitslag(s)
+                b.einde?.let { e -> if (e.hoe == "opgegeven" && e.winnaar != null) Opgegeven(s, b.spelers.first { it != e.winnaar }) else if (e.hoe.isNotEmpty()) Klein(e.hoe.replaceFirstChar { it.uppercase() } + ".", Modifier.padding(bottom = 10.dp)) }
+            }
+            kop?.let { Kop(it, Modifier.padding(bottom = 6.dp), 20) }
+            if (!opstellen) botsingTekst(b, ik, hij)?.let { Klein(it, Modifier.padding(bottom = 8.dp)) }
+            if (opstellen) Klein("Je stelt op in je onderste twee rijen. $hij ziet niet waar je stukken staan.", Modifier.padding(bottom = 8.dp))
+            Canvas(
+                Modifier.align(Alignment.CenterHorizontally).widthIn(max = 460.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).testTag("vlagbord")
+                    .semantics { contentDescription = "Vlaggenroof-bord, ${b.stukken.count { it.zij == ik }} stukken van jou" }
+                    .pointerInput(b, opstellen, mijn, plek, pak, keus, doel) { detectTapGestures { o -> val c = size.width / VN.toFloat(); val x = (o.x / c).toInt().coerceIn(0, VN - 1); val y = (o.y / c).toInt().coerceIn(0, VN - 1); val v = abs(y * VN + x); if (v !in meer && !klaar) tik(v) } },
+            ) {
+                val c = size.width / VN
+                for (d in 0 until VN * VN) {
+                    val v = abs(d); val rij = d / VN
+                    val o = Offset((d % VN) * c, rij * c)
+                    var kl = when { v in meer -> water; v == doel -> gekozenKleur; v in laatste -> spoor; (rij + d) % 2 == 1 -> vlakDonker; else -> vlak }
+                    if (donkerThema) kl = kl.copy(red = kl.red * 0.45f, green = kl.green * 0.5f, blue = kl.blue * 0.45f)
+                    drawRect(kl, o, Size(c, c))
+                    if (opstellen && rij >= VN - 2) drawRect(VLAG_KLEUR[0].copy(alpha = 0.35f), o + Offset(1f, 1f), Size(c - 2f, c - 2f), style = Stroke(3f))
+                    if (v in doelen) drawCircle(if (donkerThema) Color.White.copy(alpha = 0.4f) else Color(0x5912282D), c * 0.14f, o + Offset(c / 2, c / 2))
+                    val inhoud: Triple<Int, Int?, Boolean> = (if (opstellen) plek.indexOf(v).takeIf { it >= 0 }?.let { i -> Triple(ik, LEGER[i], pak == i) } else opVak[v]?.let { Triple(it.zij, it.r ?: b.open?.takeIf { op -> op.v == v }?.r, v == keus) }) ?: continue
+                    val (zij, r, gekozen) = inhoud
+                    val m = c * 0.08f
+                    drawRoundRect(VLAG_KLEUR[if (zij == ik) 0 else 1], o + Offset(m, m), Size(c - 2 * m, c - 2 * m), CornerRadius(c * 0.14f))
+                    if (gekozen) drawRoundRect(if (donkerThema) Color.White else Color(0xFF12282D), o + Offset(m / 2, m / 2), Size(c - m, c - m), CornerRadius(c * 0.16f), style = Stroke(c * 0.06f))
+                    if (r != null) { val t = meter.measure(VTEKEN[r]!!, TextStyle(color = Color.White, fontSize = (c * 0.36f).toSp(), fontWeight = FontWeight.ExtraBold)); drawText(t, topLeft = o + Offset(c / 2 - t.size.width / 2f, c / 2 - t.size.height / 2f)) }
+                }
+            }
+            if (opstellen) {
+                FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LEGER.forEachIndexed { i, r ->
+                        if (plek[i] == null) Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(VLAG_KLEUR[0]).then(if (pak == i) Modifier.randje(RoundedCornerShape(8.dp), K.inkt, 3.dp) else Modifier).clickable { pak = if (pak == i) null else i }.semantics { contentDescription = VNAAM[r]!! }, Alignment.Center) {
+                            Text(VTEKEN[r]!!, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Knop("Alles terug", { plek = LEGER.map { null }; pak = 0 }, Modifier.weight(1f), vol = false, aan = plek.any { it != null })
+                    Knop("Klaar", { s.stuur(buildJsonObject { put("soort", "opstelling"); putJsonArray("plek") { plek.forEach { add(it!!) } } }, { bezig = it }) }, Modifier.weight(1f), aan = !bezig && plek.all { it != null }, kleur = spelKleur("vlaggenroof"))
+                }
+            }
+            if (!klaar && !opstellen && !wacht) { Tussen(14); Knop(if (!mijn) "Wacht op $hij" else if (doel != null && opVak[doel!!] != null) "Val aan" else "Zet", { val v = keus; val n = doel; if (v != null && n != null) s.stuur(buildJsonObject { put("soort", "zet"); put("van", v); put("naar", n) }, { bezig = it }) }, Modifier.fillMaxWidth(), aan = mijn && keus != null && doel != null, kleur = spelKleur("vlaggenroof")) }
+            if (!opstellen && b.weg.isNotEmpty()) {
+                Tussen(12)
+                listOf(ik to "Jij bent kwijt", 1 - ik to "$hij is kwijt").forEach { (zij, label) ->
+                    val weg = b.weg.filter { it.zij == zij }.map { it.r }.sortedDescending()
+                    if (weg.isNotEmpty()) FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Klein(label, Modifier.align(Alignment.CenterVertically))
+                        weg.forEach { r -> Box(Modifier.size(26.dp).clip(RoundedCornerShape(6.dp)).background(VLAG_KLEUR[if (zij == ik) 0 else 1]), Alignment.Center) { Text(VTEKEN[r]!!, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp) } }
+                    }
+                }
+            }
+            Uitleg("Het hoogste getal wint. Een bom verslaat iedereen behalve een mineur (3), en de spion (S) wint als hij de maarschalk (10) aanvalt. Een verkenner (2) mag zo ver als hij wil.")
+        }
+    }
+    if (stop) Bevestig("De partij opgeven?", "Dan wint $hij. Dit kun je niet terugdraaien.", "Opgeven", { stop = false }) { s.stuur(buildJsonObject { put("soort", "stop") }, { bezig = it }) }
+}

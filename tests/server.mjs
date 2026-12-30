@@ -333,6 +333,34 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: [...p.oplossing].reverse() }] })).j.fout, /begint bij 1/);
   const af = await ok("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "h" }, { t: "p", pad: p.oplossing }] });
   assert.deepEqual([af.klaar, af.punten, af.samenvatting], [true, 85, "1 hint"]); }
+// Vlaggenroof: opstellen, verborgen stukken, gevechten en de vlag
+{ let v = await ok("POST", "partijen", A, { spel: "vlaggenroof", spelers: [ids.Noor] });
+  const sp = (await ok("GET", `partijen/${v.id}`, A)).beeld.spelers, tok = (zij) => (sp[zij] === ids.Noor ? H : A);
+  const zet = (zij, z) => ok("POST", `partijen/${v.id}/zet`, tok(zij), { zet: z }), mag = (zij, z) => roep("POST", `partijen/${v.id}/zet`, tok(zij), { zet: z });
+  const kijk = async (zij) => (await ok("GET", `partijen/${v.id}`, tok(zij))).beeld;
+  assert.match((await mag(0, { soort: "opstelling", plek: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] })).j.fout, /eigen twee rijen/);
+  await zet(0, { soort: "opstelling", plek: [56, 57, 58, 59, 49, 50, 51, 52, 53, 54, 55, 48] });
+  assert.match((await mag(0, { soort: "zet", van: 49, naar: 41 })).j.fout, /allebei klaar/);
+  assert.equal((await kijk(1)).stukken.length, 0, "opstelling van de ander is geheim");
+  await zet(1, { soort: "opstelling", plek: [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15] });
+  let b = await kijk(1);
+  assert.equal(b.stukken.length, 24); assert(b.stukken.filter((x) => x.zij === 0).every((x) => x.r === null), "rang van de ander verborgen");
+  await zet(0, { soort: "zet", van: 49, naar: 9 }); // verkenner tegen verkenner: allebei weg
+  b = await kijk(0); assert.equal(b.weg.length, 2); assert.equal(b.open, null);
+  await zet(1, { soort: "zet", van: 8, naar: 48 }); // verkenner valt de maarschalk aan en verliest
+  for (const zij of [0, 1]) assert.deepEqual((await kijk(zij)).open, { v: 48, r: 10 });
+  assert.match((await mag(1, { soort: "zet", van: 10, naar: 18 })).j.fout, /niet aan de beurt/);
+  await zet(0, { soort: "zet", van: 48, naar: 40 });
+  b = await kijk(1); assert.equal(b.open, null); assert.equal(b.stukken.find((x) => x.v === 40).r, null, "weer verborgen");
+  assert.match((await mag(0, { soort: "zet", van: 50, naar: 42 })).j.fout, /niet aan de beurt/);
+  const heen = [18, 10];
+  for (let i = 0; i < 5; i++) {
+    await zet(1, { soort: "zet", van: heen[(i + 1) % 2], naar: heen[i % 2] });
+    if (!i) { assert.match((await mag(0, { soort: "zet", van: 56, naar: 48 })).j.fout, /mag niet/, "de vlag staat stil"); assert.match((await mag(0, { soort: "zet", van: 52, naar: 36 })).j.fout, /mag niet/, "een mineur zet een stap"); }
+    v = await zet(0, { soort: "zet", van: 40 - i * 8, naar: 32 - i * 8 });
+  }
+  assert(v.klaar, "vlag veroverd"); assert.equal(v.uitslag[0].speler, sp[0]);
+  b = await kijk(1); assert.equal(b.einde.hoe, "de vlag is veroverd"); assert(b.stukken.every((x) => x.r !== null), "na afloop alles open"); }
 // Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
   const n = await login("nieuw@test.nl"), N = (await ok("POST", "inlog/code", null, { email: "nieuw@test.nl", code: n.code })).token;

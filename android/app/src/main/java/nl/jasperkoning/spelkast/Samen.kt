@@ -76,7 +76,7 @@ private fun nogTijd(l: List<PartijSpeler>): String {
 }
 
 /** Bij schaken en dammen zegt een score niets. */
-val ZONDER_SCORE = setOf("schaken", "dammen", "negenbord")
+val ZONDER_SCORE = setOf("schaken", "dammen", "negenbord", "vlaggenroof")
 
 @Composable
 fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
