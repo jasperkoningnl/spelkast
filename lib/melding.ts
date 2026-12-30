@@ -5,7 +5,7 @@ import { Spelfout } from "./fout";
 import type { Lid } from "./inlog";
 import { mijnPartijen, nietMee, ruimOp } from "./partij";
 import { fase, TERMIJN, urenOver } from "./termijn";
-import { spelNaam } from "./spellen/register";
+import { spelNaam, VERVALLEN } from "./spellen/register";
 import { leesDagen, opsomming, reeksen } from "./stand";
 
 export const ledenLijst = () => sql<Lid>("select id, naam, kleur, avatar, beheerder, actief from leden where bevestigd order by lower(naam)");
@@ -39,7 +39,7 @@ export async function meldingenVoor(lid: { id: number }): Promise<Melding[]> {
   }
   for (const p of await nietMee(lid.id)) {
     const weg = p.weigeraars.filter((w) => w.lid !== lid.id);
-    if (p.status === "vervallen" && !p.weigeraars.length) uit.push({ id: `vervallen:${p.id}`, titel: `${spelNaam(p.spel)} is vervallen`, tekst: "Niemand speelde op tijd. De partij telt niet mee.", doel: "thuis" });
+    if (p.status === "vervallen" && !p.weigeraars.length) uit.push({ id: `vervallen:${p.id}`, titel: `${spelNaam(p.spel)} is vervallen`, tekst: VERVALLEN[p.spel] ? `${VERVALLEN[p.spel]} is uit Spelkamer gehaald. De partij telt niet mee.` : "Niemand speelde op tijd. De partij telt niet mee.", doel: "thuis" });
     for (const w of weg)
       uit.push({ id: `nee:${p.id}:${w.lid}`, titel: `${naam(w.lid)} doet niet mee met ${spelNaam(p.spel)}`, tekst: (w.tijd ? "Er kwam binnen 72 uur geen eerste zet. " : "") + (p.status === "vervallen" ? "De partij vervalt en telt niet mee." : "De rest speelt door."), doel: p.status === "vervallen" ? "thuis" : `partij/${p.id}` });
   }

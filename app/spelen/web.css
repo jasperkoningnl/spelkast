@@ -4,7 +4,7 @@
   color-scheme: light dark;
   --papier: #f1f5f4; --kaart: #fff; --inkt: #12282d; --zacht: #56696d; --lijn: #d9e2e0; --vak: #e5ecea; --petrol: #0e4a52;
   --goed: #23875a; --plek: #a87800; --fout: #66777c; --sleep: #56696d; --actief: #0e4a52; --plankkleur: #0e4a52; --juist: #23875a;
-  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --negenbord: #b83b5e; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --vlaggenroof: #8c3b2e; --verschillen: #a0522d; --jaartal: #86630a; --geluid: #7446ba;
+  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --geluid: #7446ba;
   --zee: #bcdbe6; --land: #f7f4ea; --kust: #7c969b; --grens: #c3c6bb; --water: #cfe3ee; --waterlijn: #a9c8d9; --boot: #56707f;
   --bord: #c9d5d2; --vW: #c93a33; --vw: #eda6a0; --vL: #2472be; --vl: #a9cfec; --ster: #8e2a25; --vtekst: #45575b;
 }
@@ -178,15 +178,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .paneel .kamerregel { gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--lijn); } .paneel .kamerregel .gezichten { margin-left: 4px; }
 .sk .uitdagen button.dicht { filter: grayscale(1); opacity: .45; cursor: default; } .uitdagen .slotje { position: absolute; top: 7px; right: 7px; background: rgba(0,0,0,.55); border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
 .codeklein { letter-spacing: 2px; color: var(--inkt); }
-/* Negenbord */
-.teken { width: 100%; height: 100%; fill: none; stroke-width: 3; stroke-linecap: round; } .teken.kruisje { stroke: var(--scrabble); } .teken.rondje { stroke: var(--strengen); }
-.rij .teken { width: 22px; height: 22px; } .teken.groot { stroke-width: 2.4; }
-.negenbord { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; background: var(--inkt); padding: 7px; border-radius: 14px; max-width: 460px; margin: 0 auto; }
-.bordje { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--lijn); border-radius: 8px; overflow: hidden; }
-.sk .bordje button { aspect-ratio: 1; background: var(--kaart); display: grid; place-items: center; padding: 3px; }
-.sk .bordje button:disabled { cursor: default; } .bordje.hier { box-shadow: 0 0 0 3px var(--top5); } .sk .bordje.hier button:enabled { background: color-mix(in srgb, var(--top5) 12%, var(--kaart)); }
-.sk .bordje button.laatste { background: color-mix(in srgb, var(--inkt) 10%, var(--kaart)); } .sk .bordje button.keus { background: color-mix(in srgb, var(--top5) 35%, var(--kaart)); }
-.bordje.af button { opacity: .35; } .bordje .winst { position: absolute; inset: 8%; pointer-events: none; } .bordje.rij { box-shadow: 0 0 0 3px var(--goed); }
 /* Kamertje verhuren */
 .kamerbord { max-width: 460px; margin: 0 auto; background: var(--kaart); border-radius: 16px; padding: 4px; } .kamerbord svg { display: block; width: 100%; }
 .kamerlijn { stroke-linecap: round; stroke-width: .12; stroke: var(--inkt); } .kamerlijn.leeg { stroke: var(--lijn); stroke-width: .05; stroke-dasharray: .08 .1; } .kamerlijn.keus { stroke-width: .14; opacity: .7; } .kamerlijn.nieuw { stroke-width: .15; }
@@ -202,32 +193,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .lijnbord { max-width: 460px; margin: 0 auto; } .lijnbord svg { display: block; width: 100%; } .lijnvak { fill: var(--kaart); }
 .lijnspoor { fill: none; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; opacity: .85; } .lijnhint { fill: none; stroke: var(--zacht); stroke-width: .16; stroke-dasharray: .1 .14; stroke-linecap: round; stroke-linejoin: round; }
 
-.vlagbord { display: grid; grid-template-columns: repeat(8, 1fr); max-width: 460px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--lijn); }
-.sk .vlagbord button { aspect-ratio: 1; min-width: 0; background: #d6e4c8; display: grid; place-items: center; padding: 8%; position: relative; }
-.sk .vlagbord button.donker { background: #c8d9b8; } .sk .vlagbord button.meer { background: #7fb0d6; }
-.sk .vlagbord button.zone { box-shadow: inset 0 0 0 2px rgba(36, 114, 190, .35); } .sk .vlagbord button.laatste { background: #ead9a2; }
-.sk .vlagbord button.doel::after { content: ""; position: absolute; width: 28%; aspect-ratio: 1; border-radius: 50%; background: rgba(18, 40, 45, .35); }
-.sk .vlagbord button.keus { background: #f0c27a; }
-.stuk { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 8px; color: #fff; font: 800 clamp(13px, 4vw, 20px)/1 Kop, sans-serif; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.stuk.gekozen { outline: 3px solid #12282d; outline-offset: 1px; }
-.vlagbak { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; min-height: 44px; }
-.sk .vlagbak .stuk { width: 44px; height: 44px; color: #fff; font: 800 18px/1 Kop, sans-serif; }
-.stuk.klein { width: 26px; height: 26px; font-size: 12px; border-radius: 6px; }
-.vlagweg { gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
-@media (prefers-color-scheme: dark) { .sk .vlagbord button { background: #3a4a35; } .sk .vlagbord button.donker { background: #33422f; } .sk .vlagbord button.meer { background: #2e5878; } .sk .vlagbord button.laatste { background: #6a5d2e; } .sk .vlagbord button.keus { background: #8a6a2e; } .sk .vlagbord button.doel::after { background: rgba(255, 255, 255, .4); } .stuk.gekozen { outline-color: #fff; } }
-
-.verschillen { display: grid; gap: 8px; } .verschilbeeld { position: relative; width: min(100%, calc(var(--a) * (50dvh - 115px))); margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--vak); touch-action: manipulation; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-.verschilbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-touch-callout: none; }
-.verschilring { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #23875a; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
-.verschilring.gemist { border-color: #d9701a; } .verschilring.hint { border-color: #fff; border-style: dashed; box-shadow: 0 0 0 2px rgba(0,0,0,.4); animation: puls 1.2s ease-in-out infinite; }
-.verschilmis { position: absolute; transform: translate(-50%, -50%); color: #c93a33; font: 900 34px/1 Kop, sans-serif; text-shadow: 0 0 3px #fff, 0 0 6px #fff; pointer-events: none; animation: weg 0.9s ease-out forwards; }
-@keyframes weg { from { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
-@keyframes puls { 50% { opacity: .45; } }
-.levens { font-size: 22px; letter-spacing: 2px; color: var(--lijn); } .levens .vol { color: #c93a33; }
-.jaarfoto { border-radius: 12px; overflow: hidden; background: #000; } .jaarfoto img { display: block; width: 100%; max-height: 56dvh; object-fit: contain; }
-.jaargok { text-align: center; font: 800 52px/1.1 Kop, sans-serif; }
-.jaarschuif { width: 100%; accent-color: var(--kleur); height: 34px; }
-.jaarregel { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .jaarregel img { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; } .jaarregel > div { flex: 1; }
 .sk .meldknop { display: block; margin: 18px auto 0; color: var(--zacht); font-size: 14px; text-decoration: underline; background: none; padding: 8px; }
 .geluidvak { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 8px; }
 .sk .geluidknop { position: relative; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: var(--kleur); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--kleur) 40%, transparent); transition: transform .15s; }
@@ -241,9 +206,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .geluidknop.speelt::after { animation-delay: .8s; }
 @keyframes golf { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .geluidknop.speelt::before, .geluidknop.speelt::after { animation: none; opacity: .5; transform: scale(1.15); } }
-.geluidopties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.sk .geluidoptie { min-height: 64px; padding: 10px 12px; border-radius: 14px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); font-weight: 700; text-align: center; transition: background .2s, opacity .2s; }
-.sk .geluidoptie:disabled { opacity: .55; }
-.sk .geluidoptie.goed { background: #23875a; color: #fff; box-shadow: none; opacity: 1; }
-.sk .geluidoptie.fout { background: #c93a33; color: #fff; box-shadow: none; opacity: 1; }
+.geluidbalk { position: relative; width: min(100%, 360px); height: 10px; border-radius: 5px; background: var(--vak); overflow: hidden; margin-top: 6px; }
+.geluidbalk span { position: absolute; top: 0; bottom: 0; border-right: 2px solid var(--papier); } .geluidbalk span.open { background: color-mix(in srgb, var(--geluid) 30%, var(--vak)); }
+.geluidbalk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--geluid); }
+.geluidpogingen { display: grid; gap: 6px; margin-top: 12px; }
+.geluidpoging { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); }
+.geluidpoging b { flex: 1; } .geluidpoging span { font-size: 13px; font-weight: 700; color: #b8650a; }
+.geluidpoging.fout b { text-decoration: line-through; color: var(--zacht); } .geluidpoging.over b { color: var(--zacht); font-weight: 400; font-style: italic; }
+.geluidpoging.buur { box-shadow: inset 0 0 0 2px #d9701a; } @media (prefers-color-scheme: dark) { .geluidpoging span { color: #f0a050; } } .geluidpoging.goed { background: #23875a; color: #fff; box-shadow: none; }
+.geluidtips { display: grid; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--lijn); background: var(--kaart); margin-top: 6px; }
+.sk .geluidtips button { padding: 12px 14px; border-top: 1px solid var(--lijn); font-weight: 600; } .sk .geluidtips button:first-child { border-top: 0; }
 .geluidregel { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .geluidregel > div { flex: 1; }

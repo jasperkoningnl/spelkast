@@ -44,7 +44,7 @@ function weekNr(maandag: string) {
 }
 
 const MAX = 6;
-export function Favorieten({ t }: { t: Thuis }) {
+export function Favorieten({ t, soort }: { t: Thuis; soort?: "dag" | "samen" }) {
   const st = useStaat();
   const [dag, zetDag] = useState(t.favorieten.dag), [samen, zetSamen] = useState(t.favorieten.samen);
   const deel = (kop: string, uitleg: string, alle: { id: string; naam: string }[], fav: string[], zet: (l: string[]) => void) => {
@@ -53,7 +53,7 @@ export function Favorieten({ t }: { t: Thuis }) {
     const naam = (id: string) => alle.find((s) => s.id === id)?.naam ?? id;
     return (
       <div style={{ marginBottom: 28 }}>
-        <Kop maat={21}>{kop}</Kop><Klein>{uitleg}</Klein>
+        {!soort && <Kop maat={21}>{kop}</Kop>}<Klein>{uitleg}</Klein>
         <div className="lijst">{fav.map((id, i) => (
           <div key={id} className="favoriet"><b>{i + 1}</b><DoosTegel id={id} maat={40} /><b>{naam(id)}</b>
             <IcoonKnop n="op" naam={`${naam(id)} omhoog`} aan={i > 0} op={() => ruil(i, i - 1)} smal /><IcoonKnop n="af" naam={`${naam(id)} omlaag`} aan={i < fav.length - 1} op={() => ruil(i, i + 1)} smal />
@@ -66,9 +66,9 @@ export function Favorieten({ t }: { t: Thuis }) {
     );
   };
   return (
-    <Blad titel="Favorieten"><Schuif>
-      {deel("Vandaag", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen, dag, zetDag)}
-      {deel("Samen", "Deze spellen staan klaar om iemand uit te dagen.", t.duels, samen, zetSamen)}
+    <Blad titel={soort === "dag" ? "Favoriete puzzels" : soort === "samen" ? "Favoriete Samen-spellen" : "Favorieten"}><Schuif>
+      {soort !== "samen" && deel("Vandaag", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen, dag, zetDag)}
+      {soort !== "dag" && deel("Samen", "Deze spellen staan vooraan bij Samen, in deze volgorde. De rest staat erachter.", t.duels, samen, zetSamen)}
     </Schuif><div className="voet"><Knop op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("favorieten", { dag, samen }); st.zeg("Bewaard"); st.terug(); })}>Bewaar</Knop></div></Blad>
   );
 }

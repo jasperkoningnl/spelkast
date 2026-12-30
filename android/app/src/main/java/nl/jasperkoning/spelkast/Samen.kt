@@ -76,7 +76,7 @@ private fun nogTijd(l: List<PartijSpeler>): String {
 }
 
 /** Bij schaken en dammen zegt een score niets. */
-val ZONDER_SCORE = setOf("schaken", "dammen", "negenbord", "vlaggenroof")
+val ZONDER_SCORE = setOf("schaken", "dammen")
 
 @Composable
 fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
@@ -122,9 +122,9 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     Tussen(22)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Kop(if (kamerOpen) "Daag iemand uit" else "Samen-spellen", Modifier.weight(1f), 20)
-        if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten) }
+        if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten("samen")) }
     }
-    t.duels.take(t.favorieten.samen.size.takeIf { it > 0 } ?: t.duels.size).filter { Spelregister.kent(it.id) }.chunked(3).forEach { rij ->
+    t.duels.filter { Spelregister.kent(it.id) }.chunked(3).forEach { rij ->
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
             rij.forEach { d ->
                 Box(Modifier.weight(1f).aspectRatio(1.16f).clip(RoundedCornerShape(13.dp)).alpha(if (kamerOpen) 1f else 0.45f).background(if (kamerOpen) spelKleur(d.id) else K.zacht)

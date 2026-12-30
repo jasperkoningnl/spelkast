@@ -1,3202 +1,3152 @@
-[
- {
-  "id": "g01",
-  "geluiden": [
-   {
-    "id": "huilende-honden",
-    "opties": [
-     "Een bij",
-     "Huilende honden",
-     "Een varken",
-     "Een hyena"
-    ],
-    "goed": 1,
-    "titel": "Dogs Howling",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2149-Dogs-Howling.html"
-   },
-   {
-    "id": "biljarten",
-    "opties": [
-     "Schaatsen op ijs",
-     "Een stuiterende bal",
-     "Een luchthoorn",
-     "Biljarten"
-    ],
-    "goed": 3,
-    "titel": "Playing Pool",
-    "maker": "Pool Shot",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2035-Playing-Pool.html"
-   },
-   {
-    "id": "ambulance",
-    "opties": [
-     "Een helikopter",
-     "Een metro",
-     "Een motor",
-     "Een ambulance"
-    ],
-    "goed": 3,
-    "titel": "Ambulance",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/558-Ambulance.html"
-   },
-   {
-    "id": "knappende-ballon",
-    "opties": [
-     "Een knappende ballon",
-     "Een muziekdoosje",
-     "Een rammelaar",
-     "Een propellervliegtuig"
-    ],
-    "goed": 0,
-    "titel": "Balloon Popping",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1522-Balloon-Popping.html"
-   },
-   {
-    "id": "metro",
-    "opties": [
-     "Een misthoorn",
-     "Toeterend verkeer",
-     "Een metro",
-     "Een vliegtuig dat opstijgt"
-    ],
-    "goed": 2,
-    "titel": "Riding NYC Subway Car",
-    "maker": "Glaneur de Sons",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/386-Riding-NYC-Subway-Car.html"
-   }
-  ]
- },
- {
-  "id": "g02",
-  "geluiden": [
-   {
-    "id": "fluiten",
-    "opties": [
-     "Spelende kinderen",
-     "Niezen",
-     "Lopen op grind",
-     "Fluiten"
-    ],
-    "goed": 3,
-    "titel": "Whistling",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/778-Whistling.html"
-   },
-   {
-    "id": "steen-in-het-water",
-    "opties": [
-     "Een lawine",
-     "Vogels in het bos",
-     "Een steen in het water",
-     "Een burlend hert"
-    ],
-    "goed": 2,
-    "titel": "Splash Rock In Lake",
-    "maker": "Ploor",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2100-Splash-Rock-In-Lake.html"
-   },
-   {
-    "id": "snurken",
-    "opties": [
-     "Hoesten",
-     "Applaus",
-     "Een huilende baby",
-     "Snurken"
-    ],
-    "goed": 3,
-    "titel": "Snoring",
-    "maker": "Popup Pixels",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1634-Snoring.html"
-   },
-   {
-    "id": "zweep",
-    "opties": [
-     "Klittenband",
-     "Brekend glas",
-     "Een koekoeksklok",
-     "Een zweep"
-    ],
-    "goed": 3,
-    "titel": "Whip Crack",
-    "maker": "snottyboi",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1375-Whip-Crack.html"
-   },
-   {
-    "id": "wc-die-doortrekt",
-    "opties": [
-     "Een krakende deur",
-     "Een vallende munt",
-     "Een wc die doortrekt",
-     "Een wekker"
-    ],
-    "goed": 2,
-    "titel": "Flush Toilet  2",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2114-Flush-Toilet--2.html"
-   }
-  ]
- },
- {
-  "id": "g03",
-  "geluiden": [
-   {
-    "id": "graafmachine",
-    "opties": [
-     "Een vliegtuig dat opstijgt",
-     "Een graafmachine",
-     "Een metro",
-     "Een autoalarm"
-    ],
-    "goed": 1,
-    "titel": "Tractor Digging",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2134-Tractor-Digging.html"
-   },
-   {
-    "id": "vuurwerk",
-    "opties": [
-     "Een winkelcentrum",
-     "Vuurwerk",
-     "Een zwembad",
-     "Een restaurant"
-    ],
-    "goed": 1,
-    "titel": "Fireworks",
-    "maker": "Stephan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/692-Fireworks.html"
-   },
-   {
-    "id": "goederentrein",
-    "opties": [
-     "Een goederentrein",
-     "Een propellervliegtuig",
-     "Een ambulance",
-     "Een auto die op slot gaat"
-    ],
-    "goed": 0,
-    "titel": "Cargo Train",
-    "maker": "Stephan Schutze",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1874-Cargo-Train.html"
-   },
-   {
-    "id": "bij",
-    "opties": [
-     "Een varken",
-     "Een hyena",
-     "Een bij",
-     "Een cavia"
-    ],
-    "goed": 2,
-    "titel": "Bee",
-    "maker": "nps.gov",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/971-Bee.html"
-   },
-   {
-    "id": "bakken-in-een-koekenpan",
-    "opties": [
-     "Een lepeltje in een kopje",
-     "Een magnetron",
-     "Bakken in een koekenpan",
-     "Een fluitketel"
-    ],
-    "goed": 2,
-    "titel": "Frying Food",
-    "maker": "J Bravo",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2031-Frying-Food.html"
-   }
-  ]
- },
- {
-  "id": "g04",
-  "geluiden": [
-   {
-    "id": "uil",
-    "opties": [
-     "Een kurk die knalt",
-     "Ganzen",
-     "Fladderende vleugels",
-     "Een uil"
-    ],
-    "goed": 3,
-    "titel": "Horned Owl",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1851-Horned-Owl.html"
-   },
-   {
-    "id": "motorboot",
-    "opties": [
-     "Een motorboot",
-     "Een misthoorn",
-     "Een straaljager",
-     "Een graafmachine"
-    ],
-    "goed": 0,
-    "titel": "Boat",
-    "maker": "nps.gov",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/890-Boat.html"
-   },
-   {
-    "id": "hout-hakken",
-    "opties": [
-     "Schaatsen op ijs",
-     "Hout hakken",
-     "Een rolmaat",
-     "Hameren"
-    ],
-    "goed": 1,
-    "titel": "Chopping Wood 2",
-    "maker": "Sound Explorer",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1985-Chopping-Wood-2.html"
-   },
-   {
-    "id": "ingesprektoon",
-    "opties": [
-     "De ingesprektoon",
-     "Een computer die opstart",
-     "Een oude platenspeler",
-     "Een fototoestel"
-    ],
-    "goed": 0,
-    "titel": "Busy Signal",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1072-Busy-Signal.html"
-   },
-   {
-    "id": "leeuw",
-    "opties": [
-     "Een leeuw",
-     "Kikkers",
-     "Een blaffende hond",
-     "Een varken"
-    ],
-    "goed": 0,
-    "titel": "Lion Roar",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1282-Lion-Roar.html"
-   }
-  ]
- },
- {
-  "id": "g05",
-  "geluiden": [
-   {
-    "id": "lopen-op-grind",
-    "opties": [
-     "Een huilende baby",
-     "Snurken",
-     "Lopen op grind",
-     "Hoesten"
-    ],
-    "goed": 2,
-    "titel": "Walking On Gravel",
-    "maker": "Caroline Ford",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1432-Walking-On-Gravel.html"
-   },
-   {
-    "id": "vrachtwagen-die-voorbijrijdt",
-    "opties": [
-     "Een graafmachine",
-     "Een vrachtwagen die voorbijrijdt",
-     "De fluit van een stoomtrein",
-     "Een misthoorn"
-    ],
-    "goed": 1,
-    "titel": "Transfer Truck Drive By",
-    "maker": "Jason Baker",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2097-Transfer-Truck-Drive-By.html"
-   },
-   {
-    "id": "magnetron",
-    "opties": [
-     "Een espressoapparaat",
-     "Een mes slijpen",
-     "Een kurk die knalt",
-     "Een magnetron"
-    ],
-    "goed": 3,
-    "titel": "Microwave",
-    "maker": "KevanGC",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1602-Microwave.html"
-   },
-   {
-    "id": "typemachine",
-    "opties": [
-     "Een voorzittershamer",
-     "Een koe",
-     "Een typemachine",
-     "Ganzen"
-    ],
-    "goed": 2,
-    "titel": "Typewriter And Bell",
-    "maker": "tamskp",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/853-Typewriter-And-Bell.html"
-   },
-   {
-    "id": "toeter-van-een-trein",
-    "opties": [
-     "Een ambulance",
-     "Een graafmachine",
-     "De toeter van een trein",
-     "Een propellervliegtuig"
-    ],
-    "goed": 2,
-    "titel": "Train Honk Horn Clear",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1696-Train-Honk-Horn-Clear.html"
-   }
-  ]
- },
- {
-  "id": "g06",
-  "geluiden": [
-   {
-    "id": "wekker",
-    "opties": [
-     "Een wc die doortrekt",
-     "Een zweep",
-     "Een vallende munt",
-     "Een wekker"
-    ],
-    "goed": 3,
-    "titel": "Annoying Alarm Clock",
-    "maker": "UncleKornicob",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1787-Annoying-Alarm-Clock.html"
-   },
-   {
-    "id": "waterval",
-    "opties": [
-     "Een helikopter",
-     "Een waterval",
-     "Vogels in het bos",
-     "Een lawine"
-    ],
-    "goed": 1,
-    "titel": "Large Waterfall",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2201-Large-Waterfall.html"
-   },
-   {
-    "id": "beer",
-    "opties": [
-     "Een beer",
-     "Een vlieg",
-     "Een hinnikend paard",
-     "Een varken"
-    ],
-    "goed": 0,
-    "titel": "Bear",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1142-Bear.html"
-   },
-   {
-    "id": "propellervliegtuig",
-    "opties": [
-     "Een propellervliegtuig",
-     "De fluit van een stoomtrein",
-     "Een graafmachine",
-     "Een politieauto"
-    ],
-    "goed": 0,
-    "titel": "Propeller Plane",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "National Park Service",
-    "pagina": "https://www.nps.gov/subjects/sound/sounds-propeller.htm"
-   },
-   {
-    "id": "douchen",
-    "opties": [
-     "Een tikkende klok",
-     "Douchen",
-     "Een elektrische tandenborstel",
-     "Vegen met een bezem"
-    ],
-    "goed": 1,
-    "titel": "Having A Shower",
-    "maker": "ezwa",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1584-Having-A-Shower.html"
-   }
-  ]
- },
- {
-  "id": "g07",
-  "geluiden": [
-   {
-    "id": "brekend-glas",
-    "opties": [
-     "Brekend glas",
-     "Een vallende munt",
-     "Een aansteker",
-     "Een tikkende klok"
-    ],
-    "goed": 0,
-    "titel": "Glass Breaking",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1761-Glass-Breaking.html"
-   },
-   {
-    "id": "mug",
-    "opties": [
-     "Brulapen",
-     "Een orka",
-     "Een mug",
-     "Een beer"
-    ],
-    "goed": 2,
-    "titel": "Mosquito Buzzing",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/398-Mosquito-Buzzing.html"
-   },
-   {
-    "id": "metronoom",
-    "opties": [
-     "Sleebellen",
-     "Een metronoom",
-     "Een mondharmonica",
-     "Een tromgeroffel"
-    ],
-    "goed": 1,
-    "titel": "Metronome",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/914-Metronome.html"
-   },
-   {
-    "id": "vliegtuig-dat-opstijgt",
-    "opties": [
-     "Een vliegtuig dat opstijgt",
-     "Een graafmachine",
-     "Een motorboot",
-     "Een spoorwegovergang"
-    ],
-    "goed": 0,
-    "titel": "Airplane Takeoff",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2195-Airplane-Takeoff.html"
-   },
-   {
-    "id": "niezen",
-    "opties": [
-     "Niezen",
-     "Een huilende baby",
-     "Snurken",
-     "Knippende vingers"
-    ],
-    "goed": 0,
-    "titel": "Sneeze",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/526-Sneeze.html"
-   }
-  ]
- },
- {
-  "id": "g08",
-  "geluiden": [
-   {
-    "id": "kurk-die-knalt",
-    "opties": [
-     "Een kurk die knalt",
-     "Een blikje openen",
-     "IJsblokjes in een glas",
-     "Een magnetron"
-    ],
-    "goed": 0,
-    "titel": "Pop Cork",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/533-Pop-Cork.html"
-   },
-   {
-    "id": "cavia",
-    "opties": [
-     "Een stier",
-     "Een cavia",
-     "Cicaden",
-     "Een hyena"
-    ],
-    "goed": 1,
-    "titel": "Guinea Pig",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2144-Guinea-Pig.html"
-   },
-   {
-    "id": "huilende-baby",
-    "opties": [
-     "Snurken",
-     "Chips eten",
-     "Knippende vingers",
-     "Een huilende baby"
-    ],
-    "goed": 3,
-    "titel": "Baby Crying",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/557-Baby-Crying.html"
-   },
-   {
-    "id": "regen-en-wind",
-    "opties": [
-     "Regen en wind",
-     "IJsblokjes in een glas",
-     "Een feesttoeter",
-     "Hout hakken"
-    ],
-    "goed": 0,
-    "titel": "Heavy Rain Wind",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2217-Heavy-Rain-Wind.html"
-   },
-   {
-    "id": "elektrische-tandenborstel",
-    "opties": [
-     "Douchen",
-     "Een staande klok die slaat",
-     "Knikkers",
-     "Een elektrische tandenborstel"
-    ],
-    "goed": 3,
-    "titel": "Electric Toothbrush",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1731-Electric-Toothbrush.html"
-   }
-  ]
- },
- {
-  "id": "g09",
-  "geluiden": [
-   {
-    "id": "helikopter",
-    "opties": [
-     "Een helikopter",
-     "Een oude auto die start",
-     "Een ambulance",
-     "De fluit van een stoomtrein"
-    ],
-    "goed": 0,
-    "titel": "Helicopter Approach",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2074-Helicopter-Approach.html"
-   },
-   {
-    "id": "hyena",
-    "opties": [
-     "Een hinnikend paard",
-     "Een olifant",
-     "Een tijger",
-     "Een hyena"
-    ],
-    "goed": 3,
-    "titel": "Hyena Laughing",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2191-Hyena-Laughing.html"
-   },
-   {
-    "id": "knikkers",
-    "opties": [
-     "Een knappend haardvuur",
-     "Knikkers",
-     "Een koekoeksklok",
-     "Een krakende deur"
-    ],
-    "goed": 1,
-    "titel": "Marbles",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2199-Marbles.html"
-   },
-   {
-    "id": "triangel",
-    "opties": [
-     "Een metronoom",
-     "Een fluit",
-     "Een tromgeroffel",
-     "Een triangel"
-    ],
-    "goed": 3,
-    "titel": "Triangle Dinner Bell",
-    "maker": "CowBoyTyrone",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1525-Triangle-Dinner-Bell.html"
-   },
-   {
-    "id": "straaljager",
-    "opties": [
-     "Een autoalarm",
-     "De fluit van een stoomtrein",
-     "Een straaljager",
-     "Een misthoorn"
-    ],
-    "goed": 2,
-    "titel": "Jet",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "National Park Service",
-    "pagina": "https://www.nps.gov/subjects/sound/sounds-jet.htm"
-   }
-  ]
- },
- {
-  "id": "g10",
-  "geluiden": [
-   {
-    "id": "klikkende-pen",
-    "opties": [
-     "Hout zagen",
-     "Een voorzittershamer",
-     "Een brandweerauto",
-     "Een klikkende pen"
-    ],
-    "goed": 3,
-    "titel": "Pen Clicks",
-    "maker": "Simon Craggs",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1970-Pen-Clicks.html"
-   },
-   {
-    "id": "sportvliegtuigje",
-    "opties": [
-     "Een optrekkende auto",
-     "Een spoorwegovergang",
-     "Een sportvliegtuigje",
-     "Een misthoorn"
-    ],
-    "goed": 2,
-    "titel": "Small Airplane Long Flyby",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1600-Small-Airplane-Long-Flyby.html"
-   },
-   {
-    "id": "chimpansee",
-    "opties": [
-     "Een bizon",
-     "Een galopperend paard",
-     "Een mug",
-     "Een chimpansee"
-    ],
-    "goed": 3,
-    "titel": "Chimpanzee",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1188-Chimpanzee.html"
-   },
-   {
-    "id": "kraan-die-loopt",
-    "opties": [
-     "Een kraan die loopt",
-     "Een tikkende klok",
-     "Een knappend haardvuur",
-     "Een bladzijde omslaan"
-    ],
-    "goed": 0,
-    "titel": "Bathroom Sink",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1933-Bathroom-Sink.html"
-   },
-   {
-    "id": "oude-platenspeler",
-    "opties": [
-     "Een kassascanner",
-     "Een computer die opstart",
-     "Een ventilator",
-     "Een oude platenspeler"
-    ],
-    "goed": 3,
-    "titel": "Old Record Player",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2131-Old-Record-Player.html"
-   }
-  ]
- },
- {
-  "id": "g11",
-  "geluiden": [
-   {
-    "id": "papegaaien",
-    "opties": [
-     "Een duif",
-     "Fladderende vleugels",
-     "Papegaaien",
-     "Een goederentrein"
-    ],
-    "goed": 2,
-    "titel": "Parots Talking",
-    "maker": "aras",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1544-Parots-Talking.html"
-   },
-   {
-    "id": "fluit",
-    "opties": [
-     "Een tromgeroffel",
-     "Een metronoom",
-     "Sleebellen",
-     "Een fluit"
-    ],
-    "goed": 3,
-    "titel": "Flute Tone",
-    "maker": "Kushal Parikh",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1739-Flute-Tone-.html"
-   },
-   {
-    "id": "feesttoeter",
-    "opties": [
-     "Een rammelaar",
-     "Een vaatwasser",
-     "Een muziekdoosje",
-     "Een feesttoeter"
-    ],
-    "goed": 3,
-    "titel": "Party Horn",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1817-Party-Horn.html"
-   },
-   {
-    "id": "ijzerzaag",
-    "opties": [
-     "Een rolmaat",
-     "Hameren",
-     "Een ijzerzaag",
-     "Een filmprojector"
-    ],
-    "goed": 2,
-    "titel": "Hacksaw",
-    "maker": "qubodup",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1590-Hacksaw.html"
-   },
-   {
-    "id": "naaimachine",
-    "opties": [
-     "Een filmprojector",
-     "Telefoontoetsen",
-     "Een naaimachine",
-     "Een fototoestel"
-    ],
-    "goed": 2,
-    "titel": "Sewing Machine 3",
-    "maker": "Teto Yasha",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1616-Sewing-Machine-3.html"
-   }
-  ]
- },
- {
-  "id": "g12",
-  "geluiden": [
-   {
-    "id": "wolf",
-    "opties": [
-     "Een vlieg",
-     "Een wolf",
-     "Een tijger",
-     "Een varken"
-    ],
-    "goed": 1,
-    "titel": "Wolf Howling Yipping",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2132-Wolf-Howling-Yipping.html"
-   },
-   {
-    "id": "bladzijde-omslaan",
-    "opties": [
-     "Vegen met een bezem",
-     "Een bladzijde omslaan",
-     "Douchen",
-     "Een wekker"
-    ],
-    "goed": 1,
-    "titel": "Page Turn",
-    "maker": "Mark DiAngelo",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2066-Page-Turn.html"
-   },
-   {
-    "id": "vallende-munt",
-    "opties": [
-     "Een vallende munt",
-     "Een knappend haardvuur",
-     "Een vaatwasser",
-     "Een aquarium"
-    ],
-    "goed": 0,
-    "titel": "Coin Drop",
-    "maker": "Willem Hunt",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2081-Coin-Drop.html"
-   },
-   {
-    "id": "rolmaat",
-    "opties": [
-     "Een rolmaat",
-     "Hameren",
-     "Hout hakken",
-     "Een stier"
-    ],
-    "goed": 0,
-    "titel": "Tape Measure",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1324-Tape-Measure.html"
-   },
-   {
-    "id": "klittenband",
-    "opties": [
-     "Een elektrische tandenborstel",
-     "Een koekoeksklok",
-     "Douchen",
-     "Klittenband"
-    ],
-    "goed": 3,
-    "titel": "Velcro Rip",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/408-Velcro-Rip.html"
-   }
-  ]
- },
- {
-  "id": "g13",
-  "geluiden": [
-   {
-    "id": "filmprojector",
-    "opties": [
-     "Een scheerapparaat",
-     "Een filmprojector",
-     "Morsecode",
-     "Een ventilator"
-    ],
-    "goed": 1,
-    "titel": "Old Movie Projector",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2128-Old-Movie-Projector.html"
-   },
-   {
-    "id": "politieauto",
-    "opties": [
-     "Een politieauto",
-     "Een goederentrein",
-     "Een propellervliegtuig",
-     "Een misthoorn"
-    ],
-    "goed": 0,
-    "titel": "Cop Car Siren",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1058-Cop-Car-Siren.html"
-   },
-   {
-    "id": "kraai",
-    "opties": [
-     "Een kraai",
-     "Fladderende vleugels",
-     "Een kalkoen",
-     "Vuurwerk"
-    ],
-    "goed": 0,
-    "titel": "Crow Call 2",
-    "maker": "JimBob",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1929-Crow-Call-2.html"
-   },
-   {
-    "id": "onweer",
-    "opties": [
-     "Onweer",
-     "Douchen",
-     "Een fluitketel",
-     "Een hartslag"
-    ],
-    "goed": 0,
-    "titel": "Thunder Sound FX",
-    "maker": "Grant Evans",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2053-Thunder-Sound-FX.html"
-   },
-   {
-    "id": "autotoeter",
-    "opties": [
-     "Een helikopter",
-     "Een autotoeter",
-     "Een graafmachine",
-     "De fluit van een stoomtrein"
-    ],
-    "goed": 1,
-    "titel": "Horn Honk",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1048-Horn-Honk.html"
-   }
-  ]
- },
- {
-  "id": "g14",
-  "geluiden": [
-   {
-    "id": "koe",
-    "opties": [
-     "Een koe",
-     "Cicaden",
-     "Een wolf",
-     "Een gibbon"
-    ],
-    "goed": 0,
-    "titel": "Cow Moo",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1778-Cow-Moo.html"
-   },
-   {
-    "id": "stier",
-    "opties": [
-     "Een bultrug",
-     "Een olifant",
-     "Een stier",
-     "Een tijger"
-    ],
-    "goed": 2,
-    "titel": "Bull",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/755-Bull.html"
-   },
-   {
-    "id": "pauw",
-    "opties": [
-     "Een pauw",
-     "Een roofvogel",
-     "Fladderende vleugels",
-     "Een restaurant"
-    ],
-    "goed": 0,
-    "titel": "Peacock Bird",
-    "maker": "Caroline Ford",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1443-Peacock-Bird.html"
-   },
-   {
-    "id": "accuboormachine",
-    "opties": [
-     "Een oude auto die start",
-     "Hameren",
-     "Een rolmaat",
-     "Een accuboormachine"
-    ],
-    "goed": 3,
-    "titel": "Cordless Drill 2",
-    "maker": "Mike Koenig",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1722-Cordless-Drill-2.html"
-   },
-   {
-    "id": "ijsblokjes-in-een-glas",
-    "opties": [
-     "IJsblokjes in een glas",
-     "Een espressoapparaat",
-     "Een kurk die knalt",
-     "Een fluitketel"
-    ],
-    "goed": 0,
-    "titel": "Ice Cubes Glass",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2182-Ice-Cubes-Glass.html"
-   }
-  ]
- },
- {
-  "id": "g15",
-  "geluiden": [
-   {
-    "id": "luchtalarm",
-    "opties": [
-     "Een fototoestel",
-     "Een scheerapparaat",
-     "Telefoontoetsen",
-     "Een luchtalarm"
-    ],
-    "goed": 3,
-    "titel": "Tornado Siren II",
-    "maker": "Delilah",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1937-Tornado-Siren-II.html"
-   },
-   {
-    "id": "sleebellen",
-    "opties": [
-     "Een trombone",
-     "Sleebellen",
-     "Een metronoom",
-     "Een tromgeroffel"
-    ],
-    "goed": 1,
-    "titel": "Sleigh Bells Ringing",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1256-Sleigh-Bells-Ringing.html"
-   },
-   {
-    "id": "misthoorn",
-    "opties": [
-     "Toeterend verkeer",
-     "Een helikopter",
-     "Een stoomtrein",
-     "Een misthoorn"
-    ],
-    "goed": 3,
-    "titel": "FogHorn Barge",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2142-FogHorn-Barge.html"
-   },
-   {
-    "id": "kopieerapparaat",
-    "opties": [
-     "Een winkelcentrum",
-     "Een voorzittershamer",
-     "Een kopieerapparaat",
-     "Een luchthoorn"
-    ],
-    "goed": 2,
-    "titel": "Photocopy Machine",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2169-Photocopy-Machine.html"
-   },
-   {
-    "id": "bizon",
-    "opties": [
-     "Een cavia",
-     "Een bij",
-     "Een blaffende hond",
-     "Een bizon"
-    ],
-    "goed": 3,
-    "titel": "Bison",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "National Park Service",
-    "pagina": "https://www.nps.gov/subjects/sound/sounds-bison.htm"
-   }
-  ]
- },
- {
-  "id": "g16",
-  "geluiden": [
-   {
-    "id": "stuiterende-bal",
-    "opties": [
-     "Een stuiterende bal",
-     "Biljarten",
-     "Een skateboard",
-     "Schaatsen op ijs"
-    ],
-    "goed": 0,
-    "titel": "Ball Bounce",
-    "maker": "Popup Pixels",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1626-Ball-Bounce.html"
-   },
-   {
-    "id": "wind",
-    "opties": [
-     "Wind",
-     "Een la opentrekken",
-     "Een misthoorn",
-     "Een auto die op slot gaat"
-    ],
-    "goed": 0,
-    "titel": "Wind Blowing",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2125-Wind-Blowing.html"
-   },
-   {
-    "id": "mes-slijpen",
-    "opties": [
-     "Een kurk die knalt",
-     "IJsblokjes in een glas",
-     "Een mes slijpen",
-     "Een fluitketel"
-    ],
-    "goed": 2,
-    "titel": "Sharpen Knife",
-    "maker": "J Bravo",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2025-Sharpen-Knife.html"
-   },
-   {
-    "id": "blaffende-hond",
-    "opties": [
-     "Een galopperend paard",
-     "Een blaffende hond",
-     "Een varken",
-     "Een wasbeer"
-    ],
-    "goed": 1,
-    "titel": "Labrador Barking Dog",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2215-Labrador-Barking-Dog.html"
-   },
-   {
-    "id": "lepeltje-in-een-kopje",
-    "opties": [
-     "Een lepeltje in een kopje",
-     "Een magnetron",
-     "Een espressoapparaat",
-     "Een mes slijpen"
-    ],
-    "goed": 0,
-    "titel": "Clinking Teaspoon",
-    "maker": "Simon Craggs",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1967-Clinking-Teaspoon.html"
-   }
-  ]
- },
- {
-  "id": "g17",
-  "geluiden": [
-   {
-    "id": "ballon-opblazen",
-    "opties": [
-     "Een rammelaar",
-     "Een ballon opblazen",
-     "Een vlieg",
-     "Een muziekdoosje"
-    ],
-    "goed": 1,
-    "titel": "Inflating Balloon",
-    "maker": "NFour",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1410-Inflating-Balloon.html"
-   },
-   {
-    "id": "auto-die-op-slot-gaat",
-    "opties": [
-     "Een stoomtrein",
-     "Een vliegtuig dat landt",
-     "Een misthoorn",
-     "Een auto die op slot gaat"
-    ],
-    "goed": 3,
-    "titel": "Car Door Locking",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/832-Car-Door-Locking.html"
-   },
-   {
-    "id": "chips-eten",
-    "opties": [
-     "Een huilende baby",
-     "Chips eten",
-     "Applaus",
-     "Fluiten"
-    ],
-    "goed": 1,
-    "titel": "Eating Chips",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/402-Eating-Chips.html"
-   },
-   {
-    "id": "inbelmodem",
-    "opties": [
-     "Een scheerapparaat",
-     "Een computer die opstart",
-     "Een inbelmodem",
-     "Een radio afstemmen"
-    ],
-    "goed": 2,
-    "titel": "Modem",
-    "maker": "KP",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1701-Modem.html"
-   },
-   {
-    "id": "stoomtrein",
-    "opties": [
-     "Een graafmachine",
-     "Een misthoorn",
-     "Een stoomtrein",
-     "Een vrachtwagen die voorbijrijdt"
-    ],
-    "goed": 2,
-    "titel": "Steam Train",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2164-Steam-Train.html"
-   }
-  ]
- },
- {
-  "id": "g18",
-  "geluiden": [
-   {
-    "id": "beekje",
-    "opties": [
-     "Een espressoapparaat",
-     "Een beekje",
-     "Een lawine",
-     "Vogels in het bos"
-    ],
-    "goed": 1,
-    "titel": "Babbling Brook",
-    "maker": "stephan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1776-Babbling-Brook.html"
-   },
-   {
-    "id": "piepende-banden",
-    "opties": [
-     "Een graafmachine",
-     "Een straaljager",
-     "De fluit van een stoomtrein",
-     "Piepende banden"
-    ],
-    "goed": 3,
-    "titel": "Tires Squealing",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1178-Tires-Squealing.html"
-   },
-   {
-    "id": "lopen-in-de-sneeuw",
-    "opties": [
-     "Fluiten",
-     "Lopen in de sneeuw",
-     "Een huilende baby",
-     "Niezen"
-    ],
-    "goed": 1,
-    "titel": "Walking In Snow",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/660-Walking-In-Snow.html"
-   },
-   {
-    "id": "brandalarm",
-    "opties": [
-     "Een radio afstemmen",
-     "Een filmprojector",
-     "Een trillende telefoon",
-     "Een brandalarm"
-    ],
-    "goed": 3,
-    "titel": "School Fire Alarm",
-    "maker": "Cullen Card",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2022-School-Fire-Alarm.html"
-   },
-   {
-    "id": "hameren",
-    "opties": [
-     "Een waterval",
-     "Hout zagen",
-     "Hameren",
-     "Een rolmaat"
-    ],
-    "goed": 2,
-    "titel": "Hammering",
-    "maker": "Lisa Redfern",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2082-Hammering.html"
-   }
-  ]
- },
- {
-  "id": "g19",
-  "geluiden": [
-   {
-    "id": "kerkklok",
-    "opties": [
-     "Telefoontoetsen",
-     "Een trombone",
-     "Een kalkoen",
-     "Een kerkklok"
-    ],
-    "goed": 3,
-    "titel": "Tolling Bell",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2206-Tolling-Bell.html"
-   },
-   {
-    "id": "staande-klok-die-slaat",
-    "opties": [
-     "Een la opentrekken",
-     "Een aansteker",
-     "Een staande klok die slaat",
-     "Een zweep"
-    ],
-    "goed": 2,
-    "titel": "Clock Chimes 4x",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2170-Clock-Chimes-4x.html"
-   },
-   {
-    "id": "galopperend-paard",
-    "opties": [
-     "Een gibbon",
-     "Een vlieg",
-     "Een galopperend paard",
-     "Een stier"
-    ],
-    "goed": 2,
-    "titel": "Galloping Horse",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1302-Galloping-Horse.html"
-   },
-   {
-    "id": "tandartsboor",
-    "opties": [
-     "Een fototoestel",
-     "Een ventilator",
-     "Een tandartsboor",
-     "Ruis op de tv"
-    ],
-    "goed": 2,
-    "titel": "Dentist Drill",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1068-Dentist-Drill.html"
-   },
-   {
-    "id": "zwembad",
-    "opties": [
-     "Een zwembad",
-     "Een restaurant",
-     "Een winkelcentrum",
-     "Vuurwerk"
-    ],
-    "goed": 0,
-    "titel": "Swimming Pool Ambiance",
-    "maker": "Stephan Moebius",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1267-Swimming-Pool-Ambiance.html"
-   }
-  ]
- },
- {
-  "id": "g20",
-  "geluiden": [
-   {
-    "id": "in-een-appel-bijten",
-    "opties": [
-     "Applaus",
-     "Lopen op grind",
-     "In een appel bijten",
-     "Snurken"
-    ],
-    "goed": 2,
-    "titel": "Apple Bite",
-    "maker": "Simon Craggs",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1968-Apple-Bite.html"
-   },
-   {
-    "id": "olifant",
-    "opties": [
-     "Een galopperend paard",
-     "Een leeuw",
-     "Een olifant",
-     "Een vlieg"
-    ],
-    "goed": 2,
-    "titel": "Elephant",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1140-Elephant.html"
-   },
-   {
-    "id": "bultrug",
-    "opties": [
-     "Een stier",
-     "Een chimpansee",
-     "Een bultrug",
-     "Huilende honden"
-    ],
-    "goed": 2,
-    "titel": "Humpback Whale Call",
-    "maker": "Mike Koenig",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/985-Humpback-Whale-Call.html"
-   },
-   {
-    "id": "espressoapparaat",
-    "opties": [
-     "Bakken in een koekenpan",
-     "Popcorn",
-     "Een lepeltje in een kopje",
-     "Een espressoapparaat"
-    ],
-    "goed": 3,
-    "titel": "Making Espresso",
-    "maker": "BlastwaveFx.com",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/548-Making-Espresso.html"
-   },
-   {
-    "id": "cicaden",
-    "opties": [
-     "Cicaden",
-     "Een schaap",
-     "Een spinnende kat",
-     "Een beer"
-    ],
-    "goed": 0,
-    "titel": "Cicada",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/920-Cicada.html"
-   }
-  ]
- },
- {
-  "id": "g21",
-  "geluiden": [
-   {
-    "id": "scheerapparaat",
-    "opties": [
-     "Ruis op de tv",
-     "Een scheerapparaat",
-     "Een trillende telefoon",
-     "Een kassascanner"
-    ],
-    "goed": 1,
-    "titel": "Electric Razor",
-    "maker": "Mark DiAngelo",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1973-Electric-Razor.html"
-   },
-   {
-    "id": "vliegtuig-dat-landt",
-    "opties": [
-     "Een goederentrein",
-     "Een vliegtuig dat landt",
-     "Een brandweerauto",
-     "Een misthoorn"
-    ],
-    "goed": 1,
-    "titel": "Airplane Landing Airport",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2219-Airplane-Landing-Airport.html"
-   },
-   {
-    "id": "hinnikend-paard",
-    "opties": [
-     "Een miauwende kat",
-     "Een hinnikend paard",
-     "Brulapen",
-     "Een wasbeer"
-    ],
-    "goed": 1,
-    "titel": "Horse Neigh",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1296-Horse-Neigh.html"
-   },
-   {
-    "id": "brulapen",
-    "opties": [
-     "Een blaffende hond",
-     "Een koe",
-     "Cicaden",
-     "Brulapen"
-    ],
-    "goed": 3,
-    "titel": "Howler Monkeys",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2129-Howler-Monkeys.html"
-   },
-   {
-    "id": "fluit-van-een-stoomtrein",
-    "opties": [
-     "Een graafmachine",
-     "Een sportvliegtuigje",
-     "De fluit van een stoomtrein",
-     "Een brandweerauto"
-    ],
-    "goed": 2,
-    "titel": "Steam Train Whistle",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2177-Steam-Train-Whistle.html"
-   }
-  ]
- },
- {
-  "id": "g22",
-  "geluiden": [
-   {
-    "id": "luchthoorn",
-    "opties": [
-     "Een skateboard",
-     "Biljarten",
-     "Een luchthoorn",
-     "Schaatsen op ijs"
-    ],
-    "goed": 2,
-    "titel": "Air Horn",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1542-Air-Horn.html"
-   },
-   {
-    "id": "bus",
-    "opties": [
-     "Een propellervliegtuig",
-     "De fluit van een stoomtrein",
-     "Een graafmachine",
-     "Een bus"
-    ],
-    "goed": 3,
-    "titel": "Public Transit Bus",
-    "maker": "qubodup",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1698-Public-Transit-Bus.html"
-   },
-   {
-    "id": "krekels",
-    "opties": [
-     "Krekels",
-     "Kikkers",
-     "Een orka",
-     "Een hyena"
-    ],
-    "goed": 0,
-    "titel": "Crickets Chirping At Night",
-    "maker": "Lisa Redfern",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html"
-   },
-   {
-    "id": "kookaburra",
-    "opties": [
-     "Een kookaburra",
-     "Chips eten",
-     "Ganzen",
-     "Fladderende vleugels"
-    ],
-    "goed": 0,
-    "titel": "Laughing Kookaburra Birds",
-    "maker": "Christopher",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1786-Laughing-Kookaburra-Birds.html"
-   },
-   {
-    "id": "haan",
-    "opties": [
-     "Biljarten",
-     "Een roofvogel",
-     "Fladderende vleugels",
-     "Een haan"
-    ],
-    "goed": 3,
-    "titel": "Rooster Crowing 2",
-    "maker": "Shelley",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2040-Rooster-Crowing-2.html"
-   }
-  ]
- },
- {
-  "id": "g23",
-  "geluiden": [
-   {
-    "id": "duif",
-    "opties": [
-     "Een fototoestel",
-     "Een uil",
-     "Fladderende vleugels",
-     "Een duif"
-    ],
-    "goed": 3,
-    "titel": "Dove",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1850-Dove.html"
-   },
-   {
-    "id": "geit",
-    "opties": [
-     "Een beer",
-     "Een wolf",
-     "Een geit",
-     "Een bultrug"
-    ],
-    "goed": 2,
-    "titel": "Billy Goat Bleat",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/852-Billy-Goat-Bleat.html"
-   },
-   {
-    "id": "restaurant",
-    "opties": [
-     "Een winkelcentrum",
-     "Een regenwoud",
-     "Vuurwerk",
-     "Een restaurant"
-    ],
-    "goed": 3,
-    "titel": "Restaurant Ambiance",
-    "maker": "stephan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1664-Restaurant-Ambiance.html"
-   },
-   {
-    "id": "ouderwetse-telefoon",
-    "opties": [
-     "Een ventilator",
-     "Een tandartsboor",
-     "Een kassa",
-     "Een ouderwetse telefoon"
-    ],
-    "goed": 3,
-    "titel": "Ringing Phone",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1868-Ringing-Phone.html"
-   },
-   {
-    "id": "brandweerauto",
-    "opties": [
-     "Een helikopter",
-     "Een misthoorn",
-     "Een brandweerauto",
-     "Een stoomtrein"
-    ],
-    "goed": 2,
-    "titel": "Fire Truck Siren",
-    "maker": "FiremanSam",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1511-Fire-Truck-Siren.html"
-   }
-  ]
- },
- {
-  "id": "g24",
-  "geluiden": [
-   {
-    "id": "bestek",
-    "opties": [
-     "Bestek",
-     "Een espressoapparaat",
-     "Een kurk die knalt",
-     "Popcorn"
-    ],
-    "goed": 0,
-    "titel": "Cutlery Clank",
-    "maker": "Caroline Ford",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/967-Cutlery-Clank.html"
-   },
-   {
-    "id": "nietmachine",
-    "opties": [
-     "Een vaatwasser",
-     "Een vlieg",
-     "Een nietmachine",
-     "Een voorzittershamer"
-    ],
-    "goed": 2,
-    "titel": "Stapling Paper",
-    "maker": "earthcalling",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1537-Stapling-Paper.html"
-   },
-   {
-    "id": "muziekdoosje",
-    "opties": [
-     "Een muziekdoosje",
-     "Een oude platenspeler",
-     "Een rammelaar",
-     "Een knappende ballon"
-    ],
-    "goed": 0,
-    "titel": "Music Box",
-    "maker": "Big Daddy",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1619-Music-Box.html"
-   },
-   {
-    "id": "oude-auto-die-start",
-    "opties": [
-     "Een vliegtuig dat landt",
-     "Een misthoorn",
-     "Een oude auto die start",
-     "Een graafmachine"
-    ],
-    "goed": 2,
-    "titel": "Old Car Starting",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2214-Old-Car-Starting.html"
-   },
-   {
-    "id": "knippende-vingers",
-    "opties": [
-     "Knippende vingers",
-     "Applaus",
-     "Chips eten",
-     "Een lachend kind"
-    ],
-    "goed": 0,
-    "titel": "Finger Snapping",
-    "maker": "Maddie Fix",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1978-Finger-Snapping.html"
-   }
-  ]
- },
- {
-  "id": "g25",
-  "geluiden": [
-   {
-    "id": "zoemer-bij-de-deur",
-    "opties": [
-     "Een espressoapparaat",
-     "Een zoemer bij de deur",
-     "Een stuiterende bal",
-     "Een voorzittershamer"
-    ],
-    "goed": 1,
-    "titel": "Door Buzzer",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1206-Door-Buzzer.html"
-   },
-   {
-    "id": "ventilator",
-    "opties": [
-     "Een ventilator",
-     "Morsecode",
-     "Een kassa",
-     "Een ouderwetse telefoon"
-    ],
-    "goed": 0,
-    "titel": "Fan Startup",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/507-Fan-Startup.html"
-   },
-   {
-    "id": "schaap",
-    "opties": [
-     "Een wasbeer",
-     "Een orka",
-     "Een blaffende hond",
-     "Een schaap"
-    ],
-    "goed": 3,
-    "titel": "Sheep",
-    "maker": "Caroline Ford",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1012-Sheep.html"
-   },
-   {
-    "id": "rammelaar",
-    "opties": [
-     "Een rammelaar",
-     "Een knappende ballon",
-     "Een straaljager",
-     "Een muziekdoosje"
-    ],
-    "goed": 0,
-    "titel": "Baby Rattle",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1714-Baby-Rattle.html"
-   },
-   {
-    "id": "gong",
-    "opties": [
-     "Een metronoom",
-     "Een trompet",
-     "Een gong",
-     "Een tromgeroffel"
-    ],
-    "goed": 2,
-    "titel": "Chinese Gong",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2148-Chinese-Gong.html"
-   }
-  ]
- },
- {
-  "id": "g26",
-  "geluiden": [
-   {
-    "id": "skateboard",
-    "opties": [
-     "Een luchthoorn",
-     "Een stuiterende bal",
-     "Schaatsen op ijs",
-     "Een skateboard"
-    ],
-    "goed": 3,
-    "titel": "Skateboard Ollie",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1052-Skateboard-Ollie.html"
-   },
-   {
-    "id": "faxapparaat",
-    "opties": [
-     "Een voorzittershamer",
-     "Een vliegtuig dat opstijgt",
-     "Een faxapparaat",
-     "Een cirkelzaag"
-    ],
-    "goed": 2,
-    "titel": "Fax Machine",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/851-Fax-Machine.html"
-   },
-   {
-    "id": "voorzittershamer",
-    "opties": [
-     "Een nietmachine",
-     "Een accuboormachine",
-     "Een voorzittershamer",
-     "Een blaffende hond"
-    ],
-    "goed": 2,
-    "titel": "Gavel Banging",
-    "maker": "minuteman",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1679-Gavel-Banging.html"
-   },
-   {
-    "id": "morsecode",
-    "opties": [
-     "Een computer die opstart",
-     "Een radio afstemmen",
-     "Morsecode",
-     "Een trillende telefoon"
-    ],
-    "goed": 2,
-    "titel": "SOS Morse Code",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2210-SOS-Morse-Code.html"
-   },
-   {
-    "id": "hoesten",
-    "opties": [
-     "Een hartslag",
-     "Hoesten",
-     "Spelende kinderen",
-     "Snurken"
-    ],
-    "goed": 1,
-    "titel": "Male Cough",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1864-Male-Cough.html"
-   }
-  ]
- },
- {
-  "id": "g27",
-  "geluiden": [
-   {
-    "id": "aquarium",
-    "opties": [
-     "Een zweep",
-     "Een vallende munt",
-     "Een aquarium",
-     "Een krakende deur"
-    ],
-    "goed": 2,
-    "titel": "Fishtank Bubbles 2",
-    "maker": "amanda",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1571-Fishtank-Bubbles-2.html"
-   },
-   {
-    "id": "trombone",
-    "opties": [
-     "Een tromgeroffel",
-     "Een trombone",
-     "Sleebellen",
-     "Een metronoom"
-    ],
-    "goed": 1,
-    "titel": "Sad Trombone",
-    "maker": "Joe Lamb",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1830-Sad-Trombone.html"
-   },
-   {
-    "id": "vaatwasser",
-    "opties": [
-     "Een krakende deur",
-     "Een knappend haardvuur",
-     "Vegen met een bezem",
-     "Een vaatwasser"
-    ],
-    "goed": 3,
-    "titel": "Dishwasher",
-    "maker": "stephan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1667-Dishwasher.html"
-   },
-   {
-    "id": "optrekkende-auto",
-    "opties": [
-     "Een misthoorn",
-     "Een spoorwegovergang",
-     "Een vliegtuig dat landt",
-     "Een optrekkende auto"
-    ],
-    "goed": 3,
-    "titel": "Car Accelerating",
-    "maker": "SpeedJunkie",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1456-Car-Accelerating.html"
-   },
-   {
-    "id": "kikkers",
-    "opties": [
-     "Brulapen",
-     "Krekels",
-     "Kikkers",
-     "Een wasbeer"
-    ],
-    "goed": 2,
-    "titel": "Frogs",
-    "maker": "Lisa Redfern",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2033-Frogs.html"
-   }
-  ]
- },
- {
-  "id": "g28",
-  "geluiden": [
-   {
-    "id": "burlend-hert",
-    "opties": [
-     "Een orka",
-     "Een burlend hert",
-     "Een schaap",
-     "Een bij"
-    ],
-    "goed": 1,
-    "titel": "Red Stag Roar",
-    "maker": "Juan Carlos",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2073-Red-Stag-Roar.html"
-   },
-   {
-    "id": "knappend-haardvuur",
-    "opties": [
-     "Een krakende deur",
-     "Een kraan die loopt",
-     "Een knappend haardvuur",
-     "Een vallende munt"
-    ],
-    "goed": 2,
-    "titel": "Crackling Fireplace",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2178-Crackling-Fireplace.html"
-   },
-   {
-    "id": "applaus",
-    "opties": [
-     "Spelende kinderen",
-     "Applaus",
-     "Knippende vingers",
-     "Hoesten"
-    ],
-    "goed": 1,
-    "titel": "Audience Applause",
-    "maker": "Matthiew11",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2087-Audience-Applause.html"
-   },
-   {
-    "id": "aansteker",
-    "opties": [
-     "Een aansteker",
-     "Een elektrische tandenborstel",
-     "Vegen met een bezem",
-     "Een tikkende klok"
-    ],
-    "goed": 0,
-    "titel": "Zippo Lighter Click",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/349-Zippo-Lighter-Click.html"
-   },
-   {
-    "id": "vrachtwagen-die-achteruitrijdt",
-    "opties": [
-     "Een spoorwegovergang",
-     "Een vrachtwagen die achteruitrijdt",
-     "Een misthoorn",
-     "Een graafmachine"
-    ],
-    "goed": 1,
-    "titel": "Trash Truck Reverse Beep",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1050-Trash-Truck-Reverse-Beep.html"
-   }
-  ]
- },
- {
-  "id": "g29",
-  "geluiden": [
-   {
-    "id": "ouderwetse-deurbel",
-    "opties": [
-     "Hout zagen",
-     "Een propellervliegtuig",
-     "Een ouderwetse deurbel",
-     "Een kookaburra"
-    ],
-    "goed": 2,
-    "titel": "Old Fashion Door Bell",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2160-Old-Fashion-Door-Bell.html"
-   },
-   {
-    "id": "spinnende-kat",
-    "opties": [
-     "Een leeuw",
-     "Een chimpansee",
-     "Een spinnende kat",
-     "Huilende honden"
-    ],
-    "goed": 2,
-    "titel": "Purring",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1002-Purring.html"
-   },
-   {
-    "id": "spelende-kinderen",
-    "opties": [
-     "Fluiten",
-     "Snurken",
-     "Spelende kinderen",
-     "Hoesten"
-    ],
-    "goed": 2,
-    "titel": "Children Playing",
-    "maker": "Stephan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/460-Children-Playing.html"
-   },
-   {
-    "id": "popcorn",
-    "opties": [
-     "Popcorn",
-     "Een espressoapparaat",
-     "Bestek",
-     "Een kurk die knalt"
-    ],
-    "goed": 0,
-    "titel": "Popcorn Popping",
-    "maker": "KevanGC",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1710-Popcorn-Popping.html"
-   },
-   {
-    "id": "eend",
-    "opties": [
-     "Een eend",
-     "Fladderende vleugels",
-     "Een kookaburra",
-     "Een spinnende kat"
-    ],
-    "goed": 0,
-    "titel": "Mallard Duck Quacking",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1862-Mallard-Duck-Quacking.html"
-   }
-  ]
- },
- {
-  "id": "g30",
-  "geluiden": [
-   {
-    "id": "tikkende-klok",
-    "opties": [
-     "Een vaatwasser",
-     "Brekend glas",
-     "Douchen",
-     "Een tikkende klok"
-    ],
-    "goed": 3,
-    "titel": "Ticking Clock",
-    "maker": "KevanGC",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1580-Ticking-Clock.html"
-   },
-   {
-    "id": "baliebel",
-    "opties": [
-     "Een kopieerapparaat",
-     "De ingesprektoon",
-     "In een appel bijten",
-     "Een baliebel"
-    ],
-    "goed": 3,
-    "titel": "Service Bell Help",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2218-Service-Bell-Help.html"
-   },
-   {
-    "id": "wasbeer",
-    "opties": [
-     "Een hyena",
-     "Een wasbeer",
-     "Een varken",
-     "Een orka"
-    ],
-    "goed": 1,
-    "titel": "Raccoon",
-    "maker": "J Dawg",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1853-Raccoon.html"
-   },
-   {
-    "id": "cirkelzaag",
-    "opties": [
-     "Een rolmaat",
-     "Een filmprojector",
-     "Een cirkelzaag",
-     "Hameren"
-    ],
-    "goed": 2,
-    "titel": "Electric Table Saw",
-    "maker": "ezwa",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1583-Electric-Table-Saw.html"
-   },
-   {
-    "id": "winkelbel",
-    "opties": [
-     "Een restaurant",
-     "Een winkelbel",
-     "Vuurwerk",
-     "Een miauwende kat"
-    ],
-    "goed": 1,
-    "titel": "Store Door Chime",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1599-Store-Door-Chime.html"
-   }
-  ]
- },
- {
-  "id": "g31",
-  "geluiden": [
-   {
-    "id": "winkelcentrum",
-    "opties": [
-     "Een winkelcentrum",
-     "Een regenwoud",
-     "Een zwembad",
-     "Vuurwerk"
-    ],
-    "goed": 0,
-    "titel": "Shopping Mall Ambiance",
-    "maker": "Natalie",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1265-Shopping-Mall-Ambiance.html"
-   },
-   {
-    "id": "motor",
-    "opties": [
-     "Een motor",
-     "Een helikopter",
-     "Een metro",
-     "Een graafmachine"
-    ],
-    "goed": 0,
-    "titel": "Harley Davidson",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2211-Harley-Davidson.html"
-   },
-   {
-    "id": "lachend-kind",
-    "opties": [
-     "In een appel bijten",
-     "Lopen in de sneeuw",
-     "Applaus",
-     "Een lachend kind"
-    ],
-    "goed": 3,
-    "titel": "Kid Laugh",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2026-Kid-Laugh.html"
-   },
-   {
-    "id": "la-opentrekken",
-    "opties": [
-     "Een la opentrekken",
-     "Een vallende munt",
-     "Een elektrische tandenborstel",
-     "Een tikkende klok"
-    ],
-    "goed": 0,
-    "titel": "Drawer Opening",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/613-Drawer-Opening.html"
-   },
-   {
-    "id": "lucifer-aansteken",
-    "opties": [
-     "Een lucifer aansteken",
-     "Een la opentrekken",
-     "Een koekoeksklok",
-     "Een elektrische tandenborstel"
-    ],
-    "goed": 0,
-    "titel": "Striking Match",
-    "maker": "Mike Koenig",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/984-Striking-Match.html"
-   }
-  ]
- },
- {
-  "id": "g32",
-  "geluiden": [
-   {
-    "id": "orka",
-    "opties": [
-     "Een schaap",
-     "Een orka",
-     "Een miauwende kat",
-     "Een bij"
-    ],
-    "goed": 1,
-    "titel": "Orca",
-    "maker": "nps",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/865-Orca.html"
-   },
-   {
-    "id": "fototoestel",
-    "opties": [
-     "Een scheerapparaat",
-     "Een brandalarm",
-     "Een fototoestel",
-     "Een kassa"
-    ],
-    "goed": 2,
-    "titel": "Take Picture",
-    "maker": "Ellie",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1820-Take-Picture.html"
-   },
-   {
-    "id": "tijger",
-    "opties": [
-     "Een gibbon",
-     "Een tijger",
-     "Huilende honden",
-     "Cicaden"
-    ],
-    "goed": 1,
-    "titel": "Tiger Growling",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1485-Tiger-Growling.html"
-   },
-   {
-    "id": "hartslag",
-    "opties": [
-     "Applaus",
-     "Lopen in de sneeuw",
-     "Een huilende baby",
-     "Een hartslag"
-    ],
-    "goed": 3,
-    "titel": "Human Heartbeat",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2162-Human-Heartbeat.html"
-   },
-   {
-    "id": "meeuwen",
-    "opties": [
-     "Fladderende vleugels",
-     "Een knappende ballon",
-     "Een kookaburra",
-     "Meeuwen"
-    ],
-    "goed": 3,
-    "titel": "Flock Seagulls",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2193-Flock-Seagulls.html"
-   }
-  ]
- },
- {
-  "id": "g33",
-  "geluiden": [
-   {
-    "id": "toeterend-verkeer",
-    "opties": [
-     "Een graafmachine",
-     "Een misthoorn",
-     "Toeterend verkeer",
-     "Een vliegtuig dat opstijgt"
-    ],
-    "goed": 2,
-    "titel": "Traffic Jam 3",
-    "maker": "Yo Mama",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1629-Traffic-Jam-3.html"
-   },
-   {
-    "id": "kip",
-    "opties": [
-     "Fladderende vleugels",
-     "Een kookaburra",
-     "Een kopieerapparaat",
-     "Een kip"
-    ],
-    "goed": 3,
-    "titel": "Hen Chicken",
-    "maker": "Caroline Ford",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1022-Hen-Chicken.html"
-   },
-   {
-    "id": "radio-afstemmen",
-    "opties": [
-     "Een radio afstemmen",
-     "Een oude platenspeler",
-     "Een naaimachine",
-     "Een ouderwetse telefoon"
-    ],
-    "goed": 0,
-    "titel": "AM Radio Tuning",
-    "maker": "SailorMoonFan",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2099-AM-Radio-Tuning.html"
-   },
-   {
-    "id": "vogels-in-het-bos",
-    "opties": [
-     "Vogels in het bos",
-     "Een pauw",
-     "Een beekje",
-     "Een lawine"
-    ],
-    "goed": 0,
-    "titel": "Birds In Forest",
-    "maker": "BlastwaveFx.com",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/547-Birds-In-Forest.html"
-   },
-   {
-    "id": "fladderende-vleugels",
-    "opties": [
-     "Een kalkoen",
-     "Een motor",
-     "Een uil",
-     "Fladderende vleugels"
-    ],
-    "goed": 3,
-    "titel": "Flapping Wings 3",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/628-Flapping-Wings-3.html"
-   }
-  ]
- },
- {
-  "id": "g34",
-  "geluiden": [
-   {
-    "id": "regenwoud",
-    "opties": [
-     "Een zwembad",
-     "Een regenwoud",
-     "Een winkelcentrum",
-     "Een restaurant"
-    ],
-    "goed": 1,
-    "titel": "Jungle",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1145-Jungle.html"
-   },
-   {
-    "id": "scheepsbel",
-    "opties": [
-     "Een orka",
-     "Een knappende ballon",
-     "Een scheepsbel",
-     "Een cirkelzaag"
-    ],
-    "goed": 2,
-    "titel": "Ship Bell",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1746-Ship-Bell.html"
-   },
-   {
-    "id": "trompet",
-    "opties": [
-     "Een gong",
-     "Een metronoom",
-     "Een trompet",
-     "Een tromgeroffel"
-    ],
-    "goed": 2,
-    "titel": "Reveille",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "National Park Service",
-    "pagina": "https://www.nps.gov/subjects/sound/sounds-reveille.htm"
-   },
-   {
-    "id": "kalkoen",
-    "opties": [
-     "Vegen met een bezem",
-     "Papegaaien",
-     "Fladderende vleugels",
-     "Een kalkoen"
-    ],
-    "goed": 3,
-    "titel": "Turkey Gobble",
-    "maker": "bod",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1737-Turkey-Gobble.html"
-   },
-   {
-    "id": "hout-zagen",
-    "opties": [
-     "Een rolmaat",
-     "Hameren",
-     "Hout zagen",
-     "Ruis op de tv"
-    ],
-    "goed": 2,
-    "titel": "Sawing Wood",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2200-Sawing-Wood.html"
-   }
-  ]
- },
- {
-  "id": "g35",
-  "geluiden": [
-   {
-    "id": "trillende-telefoon",
-    "opties": [
-     "Morsecode",
-     "Een trillende telefoon",
-     "Een computer die opstart",
-     "Een scheerapparaat"
-    ],
-    "goed": 1,
-    "titel": "Phone Vibrating",
-    "maker": "Sound Explorer",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1994-Phone-Vibrating.html"
-   },
-   {
-    "id": "telefoontoetsen",
-    "opties": [
-     "Telefoontoetsen",
-     "Een brandalarm",
-     "Een kassascanner",
-     "Een computer die opstart"
-    ],
-    "goed": 0,
-    "titel": "DTMF Tones",
-    "maker": "KevanGC",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1573-DTMF-Tones.html"
-   },
-   {
-    "id": "sneeuwscooter",
-    "opties": [
-     "Een spoorwegovergang",
-     "Een sneeuwscooter",
-     "Een graafmachine",
-     "Een propellervliegtuig"
-    ],
-    "goed": 1,
-    "titel": "Snow Mobile",
-    "maker": "NPS.gov",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1023-Snow-Mobile.html"
-   },
-   {
-    "id": "kassascanner",
-    "opties": [
-     "Een kassascanner",
-     "Een fototoestel",
-     "Een ventilator",
-     "Een radio afstemmen"
-    ],
-    "goed": 0,
-    "titel": "Grocery Scanning",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/820-Grocery-Scanning.html"
-   },
-   {
-    "id": "krakende-deur",
-    "opties": [
-     "Een vaatwasser",
-     "Een krakende deur",
-     "Een kraan die loopt",
-     "Brekend glas"
-    ],
-    "goed": 1,
-    "titel": "Sqeaking Door 2",
-    "maker": "Sarasprella",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1871-Sqeaking-Door-2.html"
-   }
-  ]
- },
- {
-  "id": "g36",
-  "geluiden": [
-   {
-    "id": "lawine",
-    "opties": [
-     "In een appel bijten",
-     "Vogels in het bos",
-     "Een steen in het water",
-     "Een lawine"
-    ],
-    "goed": 3,
-    "titel": "Snow Rock Avalanche",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2137-Snow-Rock-Avalanche.html"
-   },
-   {
-    "id": "kettingzaag",
-    "opties": [
-     "Hameren",
-     "Een galopperend paard",
-     "Een kettingzaag",
-     "Een rolmaat"
-    ],
-    "goed": 2,
-    "titel": "Chainsaw",
-    "maker": "ezwa",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1392-Chainsaw.html"
-   },
-   {
-    "id": "ganzen",
-    "opties": [
-     "Ganzen",
-     "Fladderende vleugels",
-     "Een naaimachine",
-     "Papegaaien"
-    ],
-    "goed": 0,
-    "titel": "Canadian Geese Migration",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1861-Canadian-Geese-Migration.html"
-   },
-   {
-    "id": "varken",
-    "opties": [
-     "Cicaden",
-     "Een gibbon",
-     "Een burlend hert",
-     "Een varken"
-    ],
-    "goed": 3,
-    "titel": "Pig Oink",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1221-Pig-Oink.html"
-   },
-   {
-    "id": "perforator",
-    "opties": [
-     "Een ambulance",
-     "Een perforator",
-     "Een motorboot",
-     "Een voorzittershamer"
-    ],
-    "goed": 1,
-    "titel": "Hole Punch",
-    "maker": "Simon Craggs",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1969-Hole-Punch.html"
-   }
-  ]
- },
- {
-  "id": "g37",
-  "geluiden": [
-   {
-    "id": "ruis-op-de-tv",
-    "opties": [
-     "Een scheerapparaat",
-     "Morsecode",
-     "Een naaimachine",
-     "Ruis op de tv"
-    ],
-    "goed": 3,
-    "titel": "TV Static",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1611-TV-Static.html"
-   },
-   {
-    "id": "vegen-met-een-bezem",
-    "opties": [
-     "Een koekoeksklok",
-     "Vegen met een bezem",
-     "Een la opentrekken",
-     "Een wc die doortrekt"
-    ],
-    "goed": 1,
-    "titel": "Sweeping Broom Shorter",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2112-Sweeping-Broom-Shorter.html"
-   },
-   {
-    "id": "autoalarm",
-    "opties": [
-     "Een autoalarm",
-     "Een straaljager",
-     "Een metro",
-     "Een misthoorn"
-    ],
-    "goed": 0,
-    "titel": "Vehicle Alarm",
-    "maker": "nps.gov",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/888-Vehicle-Alarm.html"
-   },
-   {
-    "id": "spoorwegovergang",
-    "opties": [
-     "Een motorboot",
-     "Een spoorwegovergang",
-     "Een straaljager",
-     "Een ambulance"
-    ],
-    "goed": 1,
-    "titel": "Railroad Crossing Bell",
-    "maker": "Brylon Terry",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2070-Railroad-Crossing-Bell.html"
-   },
-   {
-    "id": "tromgeroffel",
-    "opties": [
-     "Een trompet",
-     "Sleebellen",
-     "Een metronoom",
-     "Een tromgeroffel"
-    ],
-    "goed": 3,
-    "titel": "Drum Roll",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/716-Drum-Roll.html"
-   }
-  ]
- },
- {
-  "id": "g38",
-  "geluiden": [
-   {
-    "id": "computer-die-opstart",
-    "opties": [
-     "Een naaimachine",
-     "Een computer die opstart",
-     "De ingesprektoon",
-     "Een oude platenspeler"
-    ],
-    "goed": 1,
-    "titel": "IMac Startup Chime",
-    "maker": "Carlo",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1821-IMac-Startup-Chime.html"
-   },
-   {
-    "id": "roofvogel",
-    "opties": [
-     "Fladderende vleugels",
-     "Een pauw",
-     "Een roofvogel",
-     "Een ambulance"
-    ],
-    "goed": 2,
-    "titel": "Hawk Screeching",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1844-Hawk-Screeching.html"
-   },
-   {
-    "id": "schuurmachine",
-    "opties": [
-     "Een schuurmachine",
-     "Een waterval",
-     "Hameren",
-     "Een rolmaat"
-    ],
-    "goed": 0,
-    "titel": "Electric Sander",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1103-Electric-Sander.html"
-   },
-   {
-    "id": "gibbon",
-    "opties": [
-     "Een vlieg",
-     "Een gibbon",
-     "Een orka",
-     "Een koe"
-    ],
-    "goed": 1,
-    "titel": "Gibbon Monkey",
-    "maker": "Daniel Simon",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2145-Gibbon-Monkey.html"
-   },
-   {
-    "id": "blikje-openen",
-    "opties": [
-     "IJsblokjes in een glas",
-     "Een kurk die knalt",
-     "Een magnetron",
-     "Een blikje openen"
-    ],
-    "goed": 3,
-    "titel": "Open Soda Can",
-    "maker": "KP",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1659-Open-Soda-Can.html"
-   }
-  ]
- },
- {
-  "id": "g39",
-  "geluiden": [
-   {
-    "id": "kassa",
-    "opties": [
-     "Morsecode",
-     "Een kassa",
-     "Een tandartsboor",
-     "Een brandalarm"
-    ],
-    "goed": 1,
-    "titel": "Cha Ching Register",
-    "maker": "Muska666",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1997-Cha-Ching-Register.html"
-   },
-   {
-    "id": "thee-inschenken",
-    "opties": [
-     "Een mes slijpen",
-     "Een espressoapparaat",
-     "Thee inschenken",
-     "Een fluitketel"
-    ],
-    "goed": 2,
-    "titel": "Pouring Hot Tea",
-    "maker": "Cori Samuel",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1244-Pouring-Hot-Tea.html"
-   },
-   {
-    "id": "koekoeksklok",
-    "opties": [
-     "Een koekoeksklok",
-     "Een elektrische tandenborstel",
-     "Vegen met een bezem",
-     "Een aansteker"
-    ],
-    "goed": 0,
-    "titel": "Cuckoo Clock",
-    "maker": "Mike Koenig",
-    "licentie": "Public Domain",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1261-Cuckoo-Clock.html"
-   },
-   {
-    "id": "mondharmonica",
-    "opties": [
-     "Een tromgeroffel",
-     "Een metronoom",
-     "Een mondharmonica",
-     "Een gong"
-    ],
-    "goed": 2,
-    "titel": "Harmonica",
-    "maker": "",
-    "licentie": "Public Domain",
-    "bron": "National Park Service",
-    "pagina": "https://www.nps.gov/subjects/sound/sounds-harmonica.htm"
-   },
-   {
-    "id": "hagel",
-    "opties": [
-     "Klittenband",
-     "Een hartslag",
-     "Hagel",
-     "De ingesprektoon"
-    ],
-    "goed": 2,
-    "titel": "Hailstorm",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1718-Hailstorm.html"
-   }
-  ]
- },
- {
-  "id": "g40",
-  "geluiden": [
-   {
-    "id": "miauwende-kat",
-    "opties": [
-     "Kikkers",
-     "Een wasbeer",
-     "Een galopperend paard",
-     "Een miauwende kat"
-    ],
-    "goed": 3,
-    "titel": "Cat Meow 2",
-    "maker": "Cat Stevens",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1954-Cat-Meow-2.html"
-   },
-   {
-    "id": "schaatsen-op-ijs",
-    "opties": [
-     "Schaatsen op ijs",
-     "Een stuiterende bal",
-     "Een luchthoorn",
-     "Biljarten"
-    ],
-    "goed": 0,
-    "titel": "Ice Skating",
-    "maker": "Daniel Simion",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2198-Ice-Skating.html"
-   },
-   {
-    "id": "rookmelder",
-    "opties": [
-     "Een ouderwetse telefoon",
-     "Een oude platenspeler",
-     "Een rookmelder",
-     "Ruis op de tv"
-    ],
-    "goed": 2,
-    "titel": "House Fire Alarm",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/1656-House-Fire-Alarm.html"
-   },
-   {
-    "id": "vlieg",
-    "opties": [
-     "Een tijger",
-     "Een gibbon",
-     "Een vlieg",
-     "Een hyena"
-    ],
-    "goed": 2,
-    "titel": "Fly Buzzing",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/396-Fly-Buzzing.html"
-   },
-   {
-    "id": "fluitketel",
-    "opties": [
-     "Een lepeltje in een kopje",
-     "Een fluitketel",
-     "Een kurk die knalt",
-     "Bakken in een koekenpan"
-    ],
-    "goed": 1,
-    "titel": "Tea Pot Whistle",
-    "maker": "Mike Koenig",
-    "licentie": "CC BY 3.0",
-    "bron": "SoundBible",
-    "pagina": "https://soundbible.com/2126-Tea-Pot-Whistle.html"
-   }
-  ]
- }
-]
+{
+ "antwoorden": [
+  {
+   "nl": "Een aansteker",
+   "groep": [
+    23
+   ]
+  },
+  {
+   "nl": "Een accuboormachine",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Een ambulance",
+   "groep": [
+    14
+   ]
+  },
+  {
+   "nl": "Applaus",
+   "groep": []
+  },
+  {
+   "nl": "Een aquarium",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een auto die op slot gaat",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een autoalarm",
+   "groep": [
+    7,
+    14
+   ]
+  },
+  {
+   "nl": "Een autotoeter",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Bakken in een koekenpan",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Een baliebel",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een ballon opblazen",
+   "groep": [
+    9
+   ]
+  },
+  {
+   "nl": "Een beekje",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een beer",
+   "groep": [
+    18
+   ]
+  },
+  {
+   "nl": "Bestek",
+   "groep": [
+    29
+   ]
+  },
+  {
+   "nl": "Een bij",
+   "groep": [
+    17
+   ]
+  },
+  {
+   "nl": "Biljarten",
+   "groep": []
+  },
+  {
+   "nl": "Een bizon",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Een bladzijde omslaan",
+   "groep": []
+  },
+  {
+   "nl": "Een blaffende hond",
+   "groep": [
+    4
+   ]
+  },
+  {
+   "nl": "Een blikje openen",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een brandalarm",
+   "groep": [
+    14
+   ]
+  },
+  {
+   "nl": "Een brandweerauto",
+   "groep": [
+    7,
+    14
+   ]
+  },
+  {
+   "nl": "Brekend glas",
+   "groep": [
+    30
+   ]
+  },
+  {
+   "nl": "Brulapen",
+   "groep": [
+    13,
+    26
+   ]
+  },
+  {
+   "nl": "Een bultrug",
+   "groep": [
+    22
+   ]
+  },
+  {
+   "nl": "Een burlend hert",
+   "groep": []
+  },
+  {
+   "nl": "Een bus",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een cavia",
+   "groep": []
+  },
+  {
+   "nl": "Een chimpansee",
+   "groep": [
+    13
+   ]
+  },
+  {
+   "nl": "Chips eten",
+   "groep": [
+    27
+   ]
+  },
+  {
+   "nl": "Cicaden",
+   "groep": [
+    17
+   ]
+  },
+  {
+   "nl": "Een cirkelzaag",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Een computer die opstart",
+   "groep": []
+  },
+  {
+   "nl": "Douchen",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een duif",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een eend",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een elektrische tandenborstel",
+   "groep": [
+    28
+   ]
+  },
+  {
+   "nl": "Een espressoapparaat",
+   "groep": []
+  },
+  {
+   "nl": "Een faxapparaat",
+   "groep": [
+    8,
+    26
+   ]
+  },
+  {
+   "nl": "Een feesttoeter",
+   "groep": [
+    7,
+    9
+   ]
+  },
+  {
+   "nl": "Een filmprojector",
+   "groep": []
+  },
+  {
+   "nl": "Fladderende vleugels",
+   "groep": []
+  },
+  {
+   "nl": "Een fluit",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "De fluit van een stoomtrein",
+   "groep": [
+    1,
+    24
+   ]
+  },
+  {
+   "nl": "Fluiten",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "Een fluitketel",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "Een fototoestel",
+   "groep": []
+  },
+  {
+   "nl": "Een galopperend paard",
+   "groep": [
+    6
+   ]
+  },
+  {
+   "nl": "Ganzen",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een geit",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Een gibbon",
+   "groep": [
+    13
+   ]
+  },
+  {
+   "nl": "Een goederentrein",
+   "groep": [
+    1
+   ]
+  },
+  {
+   "nl": "Golven op het strand",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een gong",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een graafmachine",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Een haan",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Hagel",
+   "groep": [
+    11
+   ]
+  },
+  {
+   "nl": "Hameren",
+   "groep": []
+  },
+  {
+   "nl": "Een hartslag",
+   "groep": []
+  },
+  {
+   "nl": "Een helikopter",
+   "groep": [
+    0
+   ]
+  },
+  {
+   "nl": "Een hinnikend paard",
+   "groep": [
+    6
+   ]
+  },
+  {
+   "nl": "Hoesten",
+   "groep": []
+  },
+  {
+   "nl": "Hout hakken",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Hout zagen",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Een huilende baby",
+   "groep": [
+    16,
+    20
+   ]
+  },
+  {
+   "nl": "Huilende honden",
+   "groep": [
+    4,
+    16
+   ]
+  },
+  {
+   "nl": "Een hyena",
+   "groep": []
+  },
+  {
+   "nl": "IJsblokjes in een glas",
+   "groep": [
+    29,
+    30
+   ]
+  },
+  {
+   "nl": "Een ijzerzaag",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "In een appel bijten",
+   "groep": [
+    17,
+    27
+   ]
+  },
+  {
+   "nl": "Een inbelmodem",
+   "groep": [
+    3,
+    8
+   ]
+  },
+  {
+   "nl": "De ingesprektoon",
+   "groep": [
+    8
+   ]
+  },
+  {
+   "nl": "Een kalkoen",
+   "groep": [
+    15,
+    19
+   ]
+  },
+  {
+   "nl": "Een kassa",
+   "groep": [
+    25
+   ]
+  },
+  {
+   "nl": "Een kassascanner",
+   "groep": [
+    25
+   ]
+  },
+  {
+   "nl": "Een kerkklok",
+   "groep": [
+    2,
+    3
+   ]
+  },
+  {
+   "nl": "Een kettingzaag",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Kikkers",
+   "groep": []
+  },
+  {
+   "nl": "Een kip",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een klikkende pen",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Klittenband",
+   "groep": []
+  },
+  {
+   "nl": "Een knappend haardvuur",
+   "groep": [
+    23,
+    26
+   ]
+  },
+  {
+   "nl": "Een knappende ballon",
+   "groep": [
+    9,
+    26
+   ]
+  },
+  {
+   "nl": "Knikkers",
+   "groep": []
+  },
+  {
+   "nl": "Knippende vingers",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een koe",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Een koekoeksklok",
+   "groep": [
+    2,
+    19
+   ]
+  },
+  {
+   "nl": "Een kookaburra",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een kopieerapparaat",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een kraai",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een kraan die loopt",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een krakende deur",
+   "groep": []
+  },
+  {
+   "nl": "Krekels",
+   "groep": [
+    17
+   ]
+  },
+  {
+   "nl": "Een kurk die knalt",
+   "groep": []
+  },
+  {
+   "nl": "Een la opentrekken",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een lachend kind",
+   "groep": [
+    20
+   ]
+  },
+  {
+   "nl": "Een lawine",
+   "groep": []
+  },
+  {
+   "nl": "Een leeuw",
+   "groep": [
+    18
+   ]
+  },
+  {
+   "nl": "Een lepeltje in een kopje",
+   "groep": [
+    29
+   ]
+  },
+  {
+   "nl": "Lopen in de sneeuw",
+   "groep": [
+    21,
+    26
+   ]
+  },
+  {
+   "nl": "Lopen op grind",
+   "groep": [
+    21,
+    26
+   ]
+  },
+  {
+   "nl": "Een luchtalarm",
+   "groep": [
+    14
+   ]
+  },
+  {
+   "nl": "Een luchthoorn",
+   "groep": [
+    9
+   ]
+  },
+  {
+   "nl": "Een lucifer aansteken",
+   "groep": [
+    23
+   ]
+  },
+  {
+   "nl": "Een magnetron",
+   "groep": []
+  },
+  {
+   "nl": "Meeuwen",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een mes slijpen",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een metro",
+   "groep": [
+    1
+   ]
+  },
+  {
+   "nl": "Een metronoom",
+   "groep": [
+    1
+   ]
+  },
+  {
+   "nl": "Een miauwende kat",
+   "groep": [
+    5
+   ]
+  },
+  {
+   "nl": "Een misthoorn",
+   "groep": []
+  },
+  {
+   "nl": "Een mondharmonica",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "Morsecode",
+   "groep": []
+  },
+  {
+   "nl": "Een motor",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een motorboot",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een mug",
+   "groep": [
+    17
+   ]
+  },
+  {
+   "nl": "Een muziekdoosje",
+   "groep": []
+  },
+  {
+   "nl": "Een naaimachine",
+   "groep": []
+  },
+  {
+   "nl": "Een nietmachine",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Niezen",
+   "groep": []
+  },
+  {
+   "nl": "Een olifant",
+   "groep": []
+  },
+  {
+   "nl": "Onweer",
+   "groep": [
+    11
+   ]
+  },
+  {
+   "nl": "Een optrekkende auto",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een orka",
+   "groep": [
+    22
+   ]
+  },
+  {
+   "nl": "Een oude auto die start",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een oude platenspeler",
+   "groep": []
+  },
+  {
+   "nl": "Een ouderwetse deurbel",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een ouderwetse telefoon",
+   "groep": [
+    8
+   ]
+  },
+  {
+   "nl": "Papegaaien",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een pauw",
+   "groep": [
+    15
+   ]
+  },
+  {
+   "nl": "Een perforator",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Piepende banden",
+   "groep": [
+    7,
+    26
+   ]
+  },
+  {
+   "nl": "Een politieauto",
+   "groep": [
+    7,
+    14
+   ]
+  },
+  {
+   "nl": "Popcorn",
+   "groep": []
+  },
+  {
+   "nl": "Een propellervliegtuig",
+   "groep": [
+    0,
+    17
+   ]
+  },
+  {
+   "nl": "Een radio afstemmen",
+   "groep": []
+  },
+  {
+   "nl": "Een rammelaar",
+   "groep": []
+  },
+  {
+   "nl": "Regen en wind",
+   "groep": [
+    11
+   ]
+  },
+  {
+   "nl": "Een regenwoud",
+   "groep": [
+    11
+   ]
+  },
+  {
+   "nl": "Een restaurant",
+   "groep": []
+  },
+  {
+   "nl": "Een rolmaat",
+   "groep": []
+  },
+  {
+   "nl": "Een roofvogel",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een rookmelder",
+   "groep": [
+    14
+   ]
+  },
+  {
+   "nl": "Ruis op de tv",
+   "groep": []
+  },
+  {
+   "nl": "Een schaap",
+   "groep": [
+    13,
+    19
+   ]
+  },
+  {
+   "nl": "Schaatsen op ijs",
+   "groep": []
+  },
+  {
+   "nl": "Een scheepsbel",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een scheerapparaat",
+   "groep": [
+    28
+   ]
+  },
+  {
+   "nl": "Een schuurmachine",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Een skateboard",
+   "groep": [
+    5
+   ]
+  },
+  {
+   "nl": "Sleebellen",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een sneeuwscooter",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Snurken",
+   "groep": []
+  },
+  {
+   "nl": "Spelende kinderen",
+   "groep": [
+    20
+   ]
+  },
+  {
+   "nl": "Een spinnende kat",
+   "groep": [
+    5
+   ]
+  },
+  {
+   "nl": "Een spoorwegovergang",
+   "groep": [
+    1
+   ]
+  },
+  {
+   "nl": "Een sportvliegtuigje",
+   "groep": [
+    0,
+    17
+   ]
+  },
+  {
+   "nl": "Een staande klok die slaat",
+   "groep": [
+    2
+   ]
+  },
+  {
+   "nl": "Een steen in het water",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een stier",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Een stoomtrein",
+   "groep": [
+    1
+   ]
+  },
+  {
+   "nl": "Een straaljager",
+   "groep": [
+    0
+   ]
+  },
+  {
+   "nl": "Een stuiterende bal",
+   "groep": []
+  },
+  {
+   "nl": "Een tandartsboor",
+   "groep": [
+    10
+   ]
+  },
+  {
+   "nl": "Telefoontoetsen",
+   "groep": [
+    8
+   ]
+  },
+  {
+   "nl": "Thee inschenken",
+   "groep": [
+    29
+   ]
+  },
+  {
+   "nl": "Een tijger",
+   "groep": [
+    18
+   ]
+  },
+  {
+   "nl": "Een tikkende klok",
+   "groep": [
+    2
+   ]
+  },
+  {
+   "nl": "De toeter van een trein",
+   "groep": [
+    1,
+    7
+   ]
+  },
+  {
+   "nl": "Toeterend verkeer",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een triangel",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een trillende telefoon",
+   "groep": [
+    8
+   ]
+  },
+  {
+   "nl": "Een trombone",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "Een tromgeroffel",
+   "groep": []
+  },
+  {
+   "nl": "Een trompet",
+   "groep": [
+    24
+   ]
+  },
+  {
+   "nl": "Een typemachine",
+   "groep": [
+    26
+   ]
+  },
+  {
+   "nl": "Een uil",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een vaatwasser",
+   "groep": []
+  },
+  {
+   "nl": "Een vallende munt",
+   "groep": [
+    25
+   ]
+  },
+  {
+   "nl": "Een varken",
+   "groep": [
+    19
+   ]
+  },
+  {
+   "nl": "Vegen met een bezem",
+   "groep": []
+  },
+  {
+   "nl": "Een ventilator",
+   "groep": []
+  },
+  {
+   "nl": "Een vlieg",
+   "groep": [
+    17
+   ]
+  },
+  {
+   "nl": "Een vliegtuig dat landt",
+   "groep": [
+    0,
+    17
+   ]
+  },
+  {
+   "nl": "Een vliegtuig dat opstijgt",
+   "groep": [
+    0,
+    17
+   ]
+  },
+  {
+   "nl": "Vogels in het bos",
+   "groep": [
+    16
+   ]
+  },
+  {
+   "nl": "Een voorzittershamer",
+   "groep": []
+  },
+  {
+   "nl": "Een vrachtwagen die achteruitrijdt",
+   "groep": [
+    7
+   ]
+  },
+  {
+   "nl": "Een vrachtwagen die voorbijrijdt",
+   "groep": [
+    7,
+    17
+   ]
+  },
+  {
+   "nl": "Vuurwerk",
+   "groep": [
+    23
+   ]
+  },
+  {
+   "nl": "Een wasbeer",
+   "groep": [
+    18
+   ]
+  },
+  {
+   "nl": "Een waterval",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een wc die doortrekt",
+   "groep": [
+    12
+   ]
+  },
+  {
+   "nl": "Een wekker",
+   "groep": [
+    2
+   ]
+  },
+  {
+   "nl": "Wind",
+   "groep": [
+    11
+   ]
+  },
+  {
+   "nl": "Een winkelbel",
+   "groep": [
+    3
+   ]
+  },
+  {
+   "nl": "Een winkelcentrum",
+   "groep": []
+  },
+  {
+   "nl": "Een wolf",
+   "groep": [
+    4
+   ]
+  },
+  {
+   "nl": "Een zoemer bij de deur",
+   "groep": [
+    3,
+    17
+   ]
+  },
+  {
+   "nl": "Een zweep",
+   "groep": []
+  },
+  {
+   "nl": "Een zwembad",
+   "groep": [
+    12
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "g01",
+   "geluiden": [
+    {
+     "id": "huilende-honden",
+     "antwoord": "Huilende honden",
+     "titel": "Dogs Howling",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2149-Dogs-Howling.html"
+    },
+    {
+     "id": "biljarten",
+     "antwoord": "Biljarten",
+     "titel": "Playing Pool",
+     "maker": "Pool Shot",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2035-Playing-Pool.html"
+    },
+    {
+     "id": "ambulance",
+     "antwoord": "Een ambulance",
+     "titel": "Ambulance",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/558-Ambulance.html"
+    },
+    {
+     "id": "knappende-ballon",
+     "antwoord": "Een knappende ballon",
+     "titel": "Balloon Popping",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1522-Balloon-Popping.html"
+    },
+    {
+     "id": "metro",
+     "antwoord": "Een metro",
+     "titel": "Riding NYC Subway Car",
+     "maker": "Glaneur de Sons",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/386-Riding-NYC-Subway-Car.html"
+    }
+   ]
+  },
+  {
+   "id": "g02",
+   "geluiden": [
+    {
+     "id": "fluiten",
+     "antwoord": "Fluiten",
+     "titel": "Whistling",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/778-Whistling.html"
+    },
+    {
+     "id": "steen-in-het-water",
+     "antwoord": "Een steen in het water",
+     "titel": "Splash Rock In Lake",
+     "maker": "Ploor",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2100-Splash-Rock-In-Lake.html"
+    },
+    {
+     "id": "snurken",
+     "antwoord": "Snurken",
+     "titel": "Snoring",
+     "maker": "Popup Pixels",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1634-Snoring.html"
+    },
+    {
+     "id": "zweep",
+     "antwoord": "Een zweep",
+     "titel": "Whip Crack",
+     "maker": "snottyboi",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1375-Whip-Crack.html"
+    },
+    {
+     "id": "wc-die-doortrekt",
+     "antwoord": "Een wc die doortrekt",
+     "titel": "Flush Toilet  2",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2114-Flush-Toilet--2.html"
+    }
+   ]
+  },
+  {
+   "id": "g03",
+   "geluiden": [
+    {
+     "id": "graafmachine",
+     "antwoord": "Een graafmachine",
+     "titel": "Tractor Digging",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2134-Tractor-Digging.html"
+    },
+    {
+     "id": "vuurwerk",
+     "antwoord": "Vuurwerk",
+     "titel": "Fireworks",
+     "maker": "Stephan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/692-Fireworks.html"
+    },
+    {
+     "id": "goederentrein",
+     "antwoord": "Een goederentrein",
+     "titel": "Cargo Train",
+     "maker": "Stephan Schutze",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1874-Cargo-Train.html"
+    },
+    {
+     "id": "bij",
+     "antwoord": "Een bij",
+     "titel": "Bee",
+     "maker": "nps.gov",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/971-Bee.html"
+    },
+    {
+     "id": "bakken-in-een-koekenpan",
+     "antwoord": "Bakken in een koekenpan",
+     "titel": "Frying Food",
+     "maker": "J Bravo",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2031-Frying-Food.html"
+    }
+   ]
+  },
+  {
+   "id": "g04",
+   "geluiden": [
+    {
+     "id": "uil",
+     "antwoord": "Een uil",
+     "titel": "Horned Owl",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1851-Horned-Owl.html"
+    },
+    {
+     "id": "motorboot",
+     "antwoord": "Een motorboot",
+     "titel": "Boat",
+     "maker": "nps.gov",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/890-Boat.html"
+    },
+    {
+     "id": "hout-hakken",
+     "antwoord": "Hout hakken",
+     "titel": "Chopping Wood 2",
+     "maker": "Sound Explorer",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1985-Chopping-Wood-2.html"
+    },
+    {
+     "id": "ingesprektoon",
+     "antwoord": "De ingesprektoon",
+     "titel": "Busy Signal",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1072-Busy-Signal.html"
+    },
+    {
+     "id": "leeuw",
+     "antwoord": "Een leeuw",
+     "titel": "Lion Roar",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1282-Lion-Roar.html"
+    }
+   ]
+  },
+  {
+   "id": "g05",
+   "geluiden": [
+    {
+     "id": "lopen-op-grind",
+     "antwoord": "Lopen op grind",
+     "titel": "Walking On Gravel",
+     "maker": "Caroline Ford",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1432-Walking-On-Gravel.html"
+    },
+    {
+     "id": "vrachtwagen-die-voorbijrijdt",
+     "antwoord": "Een vrachtwagen die voorbijrijdt",
+     "titel": "Transfer Truck Drive By",
+     "maker": "Jason Baker",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2097-Transfer-Truck-Drive-By.html"
+    },
+    {
+     "id": "magnetron",
+     "antwoord": "Een magnetron",
+     "titel": "Microwave",
+     "maker": "KevanGC",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1602-Microwave.html"
+    },
+    {
+     "id": "typemachine",
+     "antwoord": "Een typemachine",
+     "titel": "Typewriter And Bell",
+     "maker": "tamskp",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/853-Typewriter-And-Bell.html"
+    },
+    {
+     "id": "toeter-van-een-trein",
+     "antwoord": "De toeter van een trein",
+     "titel": "Train Honk Horn Clear",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1696-Train-Honk-Horn-Clear.html"
+    }
+   ]
+  },
+  {
+   "id": "g06",
+   "geluiden": [
+    {
+     "id": "wekker",
+     "antwoord": "Een wekker",
+     "titel": "Annoying Alarm Clock",
+     "maker": "UncleKornicob",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1787-Annoying-Alarm-Clock.html"
+    },
+    {
+     "id": "waterval",
+     "antwoord": "Een waterval",
+     "titel": "Large Waterfall",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2201-Large-Waterfall.html"
+    },
+    {
+     "id": "beer",
+     "antwoord": "Een beer",
+     "titel": "Bear",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1142-Bear.html"
+    },
+    {
+     "id": "propellervliegtuig",
+     "antwoord": "Een propellervliegtuig",
+     "titel": "Propeller Plane",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "National Park Service",
+     "pagina": "https://www.nps.gov/subjects/sound/sounds-propeller.htm"
+    },
+    {
+     "id": "douchen",
+     "antwoord": "Douchen",
+     "titel": "Having A Shower",
+     "maker": "ezwa",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1584-Having-A-Shower.html"
+    }
+   ]
+  },
+  {
+   "id": "g07",
+   "geluiden": [
+    {
+     "id": "brekend-glas",
+     "antwoord": "Brekend glas",
+     "titel": "Glass Breaking",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1761-Glass-Breaking.html"
+    },
+    {
+     "id": "mug",
+     "antwoord": "Een mug",
+     "titel": "Mosquito Buzzing",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/398-Mosquito-Buzzing.html"
+    },
+    {
+     "id": "metronoom",
+     "antwoord": "Een metronoom",
+     "titel": "Metronome",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/914-Metronome.html"
+    },
+    {
+     "id": "vliegtuig-dat-opstijgt",
+     "antwoord": "Een vliegtuig dat opstijgt",
+     "titel": "Airplane Takeoff",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2195-Airplane-Takeoff.html"
+    },
+    {
+     "id": "niezen",
+     "antwoord": "Niezen",
+     "titel": "Sneeze",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/526-Sneeze.html"
+    }
+   ]
+  },
+  {
+   "id": "g08",
+   "geluiden": [
+    {
+     "id": "kurk-die-knalt",
+     "antwoord": "Een kurk die knalt",
+     "titel": "Pop Cork",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/533-Pop-Cork.html"
+    },
+    {
+     "id": "cavia",
+     "antwoord": "Een cavia",
+     "titel": "Guinea Pig",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2144-Guinea-Pig.html"
+    },
+    {
+     "id": "huilende-baby",
+     "antwoord": "Een huilende baby",
+     "titel": "Baby Crying",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/557-Baby-Crying.html"
+    },
+    {
+     "id": "regen-en-wind",
+     "antwoord": "Regen en wind",
+     "titel": "Heavy Rain Wind",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2217-Heavy-Rain-Wind.html"
+    },
+    {
+     "id": "elektrische-tandenborstel",
+     "antwoord": "Een elektrische tandenborstel",
+     "titel": "Electric Toothbrush",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1731-Electric-Toothbrush.html"
+    }
+   ]
+  },
+  {
+   "id": "g09",
+   "geluiden": [
+    {
+     "id": "helikopter",
+     "antwoord": "Een helikopter",
+     "titel": "Helicopter Approach",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2074-Helicopter-Approach.html"
+    },
+    {
+     "id": "hyena",
+     "antwoord": "Een hyena",
+     "titel": "Hyena Laughing",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2191-Hyena-Laughing.html"
+    },
+    {
+     "id": "knikkers",
+     "antwoord": "Knikkers",
+     "titel": "Marbles",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2199-Marbles.html"
+    },
+    {
+     "id": "triangel",
+     "antwoord": "Een triangel",
+     "titel": "Triangle Dinner Bell",
+     "maker": "CowBoyTyrone",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1525-Triangle-Dinner-Bell.html"
+    },
+    {
+     "id": "straaljager",
+     "antwoord": "Een straaljager",
+     "titel": "Jet",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "National Park Service",
+     "pagina": "https://www.nps.gov/subjects/sound/sounds-jet.htm"
+    }
+   ]
+  },
+  {
+   "id": "g10",
+   "geluiden": [
+    {
+     "id": "klikkende-pen",
+     "antwoord": "Een klikkende pen",
+     "titel": "Pen Clicks",
+     "maker": "Simon Craggs",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1970-Pen-Clicks.html"
+    },
+    {
+     "id": "sportvliegtuigje",
+     "antwoord": "Een sportvliegtuigje",
+     "titel": "Small Airplane Long Flyby",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1600-Small-Airplane-Long-Flyby.html"
+    },
+    {
+     "id": "chimpansee",
+     "antwoord": "Een chimpansee",
+     "titel": "Chimpanzee",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1188-Chimpanzee.html"
+    },
+    {
+     "id": "kraan-die-loopt",
+     "antwoord": "Een kraan die loopt",
+     "titel": "Bathroom Sink",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1933-Bathroom-Sink.html"
+    },
+    {
+     "id": "oude-platenspeler",
+     "antwoord": "Een oude platenspeler",
+     "titel": "Old Record Player",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2131-Old-Record-Player.html"
+    }
+   ]
+  },
+  {
+   "id": "g11",
+   "geluiden": [
+    {
+     "id": "papegaaien",
+     "antwoord": "Papegaaien",
+     "titel": "Parots Talking",
+     "maker": "aras",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1544-Parots-Talking.html"
+    },
+    {
+     "id": "fluit",
+     "antwoord": "Een fluit",
+     "titel": "Flute Tone",
+     "maker": "Kushal Parikh",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1739-Flute-Tone-.html"
+    },
+    {
+     "id": "feesttoeter",
+     "antwoord": "Een feesttoeter",
+     "titel": "Party Horn",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1817-Party-Horn.html"
+    },
+    {
+     "id": "ijzerzaag",
+     "antwoord": "Een ijzerzaag",
+     "titel": "Hacksaw",
+     "maker": "qubodup",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1590-Hacksaw.html"
+    },
+    {
+     "id": "naaimachine",
+     "antwoord": "Een naaimachine",
+     "titel": "Sewing Machine 3",
+     "maker": "Teto Yasha",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1616-Sewing-Machine-3.html"
+    }
+   ]
+  },
+  {
+   "id": "g12",
+   "geluiden": [
+    {
+     "id": "wolf",
+     "antwoord": "Een wolf",
+     "titel": "Wolf Howling Yipping",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2132-Wolf-Howling-Yipping.html"
+    },
+    {
+     "id": "bladzijde-omslaan",
+     "antwoord": "Een bladzijde omslaan",
+     "titel": "Page Turn",
+     "maker": "Mark DiAngelo",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2066-Page-Turn.html"
+    },
+    {
+     "id": "vallende-munt",
+     "antwoord": "Een vallende munt",
+     "titel": "Coin Drop",
+     "maker": "Willem Hunt",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2081-Coin-Drop.html"
+    },
+    {
+     "id": "rolmaat",
+     "antwoord": "Een rolmaat",
+     "titel": "Tape Measure",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1324-Tape-Measure.html"
+    },
+    {
+     "id": "klittenband",
+     "antwoord": "Klittenband",
+     "titel": "Velcro Rip",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/408-Velcro-Rip.html"
+    }
+   ]
+  },
+  {
+   "id": "g13",
+   "geluiden": [
+    {
+     "id": "filmprojector",
+     "antwoord": "Een filmprojector",
+     "titel": "Old Movie Projector",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2128-Old-Movie-Projector.html"
+    },
+    {
+     "id": "politieauto",
+     "antwoord": "Een politieauto",
+     "titel": "Cop Car Siren",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1058-Cop-Car-Siren.html"
+    },
+    {
+     "id": "kraai",
+     "antwoord": "Een kraai",
+     "titel": "Crow Call 2",
+     "maker": "JimBob",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1929-Crow-Call-2.html"
+    },
+    {
+     "id": "onweer",
+     "antwoord": "Onweer",
+     "titel": "Thunder Sound FX",
+     "maker": "Grant Evans",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2053-Thunder-Sound-FX.html"
+    },
+    {
+     "id": "autotoeter",
+     "antwoord": "Een autotoeter",
+     "titel": "Horn Honk",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1048-Horn-Honk.html"
+    }
+   ]
+  },
+  {
+   "id": "g14",
+   "geluiden": [
+    {
+     "id": "koe",
+     "antwoord": "Een koe",
+     "titel": "Cow Moo",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1778-Cow-Moo.html"
+    },
+    {
+     "id": "stier",
+     "antwoord": "Een stier",
+     "titel": "Bull",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/755-Bull.html"
+    },
+    {
+     "id": "pauw",
+     "antwoord": "Een pauw",
+     "titel": "Peacock Bird",
+     "maker": "Caroline Ford",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1443-Peacock-Bird.html"
+    },
+    {
+     "id": "accuboormachine",
+     "antwoord": "Een accuboormachine",
+     "titel": "Cordless Drill 2",
+     "maker": "Mike Koenig",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1722-Cordless-Drill-2.html"
+    },
+    {
+     "id": "ijsblokjes-in-een-glas",
+     "antwoord": "IJsblokjes in een glas",
+     "titel": "Ice Cubes Glass",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2182-Ice-Cubes-Glass.html"
+    }
+   ]
+  },
+  {
+   "id": "g15",
+   "geluiden": [
+    {
+     "id": "luchtalarm",
+     "antwoord": "Een luchtalarm",
+     "titel": "Tornado Siren II",
+     "maker": "Delilah",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1937-Tornado-Siren-II.html"
+    },
+    {
+     "id": "sleebellen",
+     "antwoord": "Sleebellen",
+     "titel": "Sleigh Bells Ringing",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1256-Sleigh-Bells-Ringing.html"
+    },
+    {
+     "id": "misthoorn",
+     "antwoord": "Een misthoorn",
+     "titel": "FogHorn Barge",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2142-FogHorn-Barge.html"
+    },
+    {
+     "id": "kopieerapparaat",
+     "antwoord": "Een kopieerapparaat",
+     "titel": "Photocopy Machine",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2169-Photocopy-Machine.html"
+    },
+    {
+     "id": "bizon",
+     "antwoord": "Een bizon",
+     "titel": "Bison",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "National Park Service",
+     "pagina": "https://www.nps.gov/subjects/sound/sounds-bison.htm"
+    }
+   ]
+  },
+  {
+   "id": "g16",
+   "geluiden": [
+    {
+     "id": "stuiterende-bal",
+     "antwoord": "Een stuiterende bal",
+     "titel": "Ball Bounce",
+     "maker": "Popup Pixels",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1626-Ball-Bounce.html"
+    },
+    {
+     "id": "wind",
+     "antwoord": "Wind",
+     "titel": "Wind Blowing",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2125-Wind-Blowing.html"
+    },
+    {
+     "id": "mes-slijpen",
+     "antwoord": "Een mes slijpen",
+     "titel": "Sharpen Knife",
+     "maker": "J Bravo",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2025-Sharpen-Knife.html"
+    },
+    {
+     "id": "blaffende-hond",
+     "antwoord": "Een blaffende hond",
+     "titel": "Labrador Barking Dog",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2215-Labrador-Barking-Dog.html"
+    },
+    {
+     "id": "lepeltje-in-een-kopje",
+     "antwoord": "Een lepeltje in een kopje",
+     "titel": "Clinking Teaspoon",
+     "maker": "Simon Craggs",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1967-Clinking-Teaspoon.html"
+    }
+   ]
+  },
+  {
+   "id": "g17",
+   "geluiden": [
+    {
+     "id": "ballon-opblazen",
+     "antwoord": "Een ballon opblazen",
+     "titel": "Inflating Balloon",
+     "maker": "NFour",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1410-Inflating-Balloon.html"
+    },
+    {
+     "id": "auto-die-op-slot-gaat",
+     "antwoord": "Een auto die op slot gaat",
+     "titel": "Car Door Locking",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/832-Car-Door-Locking.html"
+    },
+    {
+     "id": "chips-eten",
+     "antwoord": "Chips eten",
+     "titel": "Eating Chips",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/402-Eating-Chips.html"
+    },
+    {
+     "id": "inbelmodem",
+     "antwoord": "Een inbelmodem",
+     "titel": "Modem",
+     "maker": "KP",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1701-Modem.html"
+    },
+    {
+     "id": "stoomtrein",
+     "antwoord": "Een stoomtrein",
+     "titel": "Steam Train",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2164-Steam-Train.html"
+    }
+   ]
+  },
+  {
+   "id": "g18",
+   "geluiden": [
+    {
+     "id": "beekje",
+     "antwoord": "Een beekje",
+     "titel": "Babbling Brook",
+     "maker": "stephan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1776-Babbling-Brook.html"
+    },
+    {
+     "id": "piepende-banden",
+     "antwoord": "Piepende banden",
+     "titel": "Tires Squealing",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1178-Tires-Squealing.html"
+    },
+    {
+     "id": "lopen-in-de-sneeuw",
+     "antwoord": "Lopen in de sneeuw",
+     "titel": "Walking In Snow",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/660-Walking-In-Snow.html"
+    },
+    {
+     "id": "brandalarm",
+     "antwoord": "Een brandalarm",
+     "titel": "School Fire Alarm",
+     "maker": "Cullen Card",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2022-School-Fire-Alarm.html"
+    },
+    {
+     "id": "hameren",
+     "antwoord": "Hameren",
+     "titel": "Hammering",
+     "maker": "Lisa Redfern",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2082-Hammering.html"
+    }
+   ]
+  },
+  {
+   "id": "g19",
+   "geluiden": [
+    {
+     "id": "kerkklok",
+     "antwoord": "Een kerkklok",
+     "titel": "Tolling Bell",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2206-Tolling-Bell.html"
+    },
+    {
+     "id": "staande-klok-die-slaat",
+     "antwoord": "Een staande klok die slaat",
+     "titel": "Clock Chimes 4x",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2170-Clock-Chimes-4x.html"
+    },
+    {
+     "id": "galopperend-paard",
+     "antwoord": "Een galopperend paard",
+     "titel": "Galloping Horse",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1302-Galloping-Horse.html"
+    },
+    {
+     "id": "tandartsboor",
+     "antwoord": "Een tandartsboor",
+     "titel": "Dentist Drill",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1068-Dentist-Drill.html"
+    },
+    {
+     "id": "zwembad",
+     "antwoord": "Een zwembad",
+     "titel": "Swimming Pool Ambiance",
+     "maker": "Stephan Moebius",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1267-Swimming-Pool-Ambiance.html"
+    }
+   ]
+  },
+  {
+   "id": "g20",
+   "geluiden": [
+    {
+     "id": "in-een-appel-bijten",
+     "antwoord": "In een appel bijten",
+     "titel": "Apple Bite",
+     "maker": "Simon Craggs",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1968-Apple-Bite.html"
+    },
+    {
+     "id": "olifant",
+     "antwoord": "Een olifant",
+     "titel": "Elephant",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1140-Elephant.html"
+    },
+    {
+     "id": "bultrug",
+     "antwoord": "Een bultrug",
+     "titel": "Humpback Whale Call",
+     "maker": "Mike Koenig",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/985-Humpback-Whale-Call.html"
+    },
+    {
+     "id": "espressoapparaat",
+     "antwoord": "Een espressoapparaat",
+     "titel": "Making Espresso",
+     "maker": "BlastwaveFx.com",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/548-Making-Espresso.html"
+    },
+    {
+     "id": "cicaden",
+     "antwoord": "Cicaden",
+     "titel": "Cicada",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/920-Cicada.html"
+    }
+   ]
+  },
+  {
+   "id": "g21",
+   "geluiden": [
+    {
+     "id": "scheerapparaat",
+     "antwoord": "Een scheerapparaat",
+     "titel": "Electric Razor",
+     "maker": "Mark DiAngelo",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1973-Electric-Razor.html"
+    },
+    {
+     "id": "vliegtuig-dat-landt",
+     "antwoord": "Een vliegtuig dat landt",
+     "titel": "Airplane Landing Airport",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2219-Airplane-Landing-Airport.html"
+    },
+    {
+     "id": "hinnikend-paard",
+     "antwoord": "Een hinnikend paard",
+     "titel": "Horse Neigh",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1296-Horse-Neigh.html"
+    },
+    {
+     "id": "brulapen",
+     "antwoord": "Brulapen",
+     "titel": "Howler Monkeys",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2129-Howler-Monkeys.html"
+    },
+    {
+     "id": "fluit-van-een-stoomtrein",
+     "antwoord": "De fluit van een stoomtrein",
+     "titel": "Steam Train Whistle",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2177-Steam-Train-Whistle.html"
+    }
+   ]
+  },
+  {
+   "id": "g22",
+   "geluiden": [
+    {
+     "id": "luchthoorn",
+     "antwoord": "Een luchthoorn",
+     "titel": "Air Horn",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1542-Air-Horn.html"
+    },
+    {
+     "id": "bus",
+     "antwoord": "Een bus",
+     "titel": "Public Transit Bus",
+     "maker": "qubodup",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1698-Public-Transit-Bus.html"
+    },
+    {
+     "id": "krekels",
+     "antwoord": "Krekels",
+     "titel": "Crickets Chirping At Night",
+     "maker": "Lisa Redfern",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html"
+    },
+    {
+     "id": "kookaburra",
+     "antwoord": "Een kookaburra",
+     "titel": "Laughing Kookaburra Birds",
+     "maker": "Christopher",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1786-Laughing-Kookaburra-Birds.html"
+    },
+    {
+     "id": "haan",
+     "antwoord": "Een haan",
+     "titel": "Rooster Crowing 2",
+     "maker": "Shelley",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2040-Rooster-Crowing-2.html"
+    }
+   ]
+  },
+  {
+   "id": "g23",
+   "geluiden": [
+    {
+     "id": "duif",
+     "antwoord": "Een duif",
+     "titel": "Dove",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1850-Dove.html"
+    },
+    {
+     "id": "geit",
+     "antwoord": "Een geit",
+     "titel": "Billy Goat Bleat",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/852-Billy-Goat-Bleat.html"
+    },
+    {
+     "id": "restaurant",
+     "antwoord": "Een restaurant",
+     "titel": "Restaurant Ambiance",
+     "maker": "stephan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1664-Restaurant-Ambiance.html"
+    },
+    {
+     "id": "ouderwetse-telefoon",
+     "antwoord": "Een ouderwetse telefoon",
+     "titel": "Ringing Phone",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1868-Ringing-Phone.html"
+    },
+    {
+     "id": "brandweerauto",
+     "antwoord": "Een brandweerauto",
+     "titel": "Fire Truck Siren",
+     "maker": "FiremanSam",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1511-Fire-Truck-Siren.html"
+    }
+   ]
+  },
+  {
+   "id": "g24",
+   "geluiden": [
+    {
+     "id": "bestek",
+     "antwoord": "Bestek",
+     "titel": "Cutlery Clank",
+     "maker": "Caroline Ford",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/967-Cutlery-Clank.html"
+    },
+    {
+     "id": "nietmachine",
+     "antwoord": "Een nietmachine",
+     "titel": "Stapling Paper",
+     "maker": "earthcalling",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1537-Stapling-Paper.html"
+    },
+    {
+     "id": "muziekdoosje",
+     "antwoord": "Een muziekdoosje",
+     "titel": "Music Box",
+     "maker": "Big Daddy",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1619-Music-Box.html"
+    },
+    {
+     "id": "oude-auto-die-start",
+     "antwoord": "Een oude auto die start",
+     "titel": "Old Car Starting",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2214-Old-Car-Starting.html"
+    },
+    {
+     "id": "knippende-vingers",
+     "antwoord": "Knippende vingers",
+     "titel": "Finger Snapping",
+     "maker": "Maddie Fix",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1978-Finger-Snapping.html"
+    }
+   ]
+  },
+  {
+   "id": "g25",
+   "geluiden": [
+    {
+     "id": "zoemer-bij-de-deur",
+     "antwoord": "Een zoemer bij de deur",
+     "titel": "Door Buzzer",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1206-Door-Buzzer.html"
+    },
+    {
+     "id": "ventilator",
+     "antwoord": "Een ventilator",
+     "titel": "Fan Startup",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/507-Fan-Startup.html"
+    },
+    {
+     "id": "schaap",
+     "antwoord": "Een schaap",
+     "titel": "Sheep",
+     "maker": "Caroline Ford",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1012-Sheep.html"
+    },
+    {
+     "id": "rammelaar",
+     "antwoord": "Een rammelaar",
+     "titel": "Baby Rattle",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1714-Baby-Rattle.html"
+    },
+    {
+     "id": "gong",
+     "antwoord": "Een gong",
+     "titel": "Chinese Gong",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2148-Chinese-Gong.html"
+    }
+   ]
+  },
+  {
+   "id": "g26",
+   "geluiden": [
+    {
+     "id": "skateboard",
+     "antwoord": "Een skateboard",
+     "titel": "Skateboard Ollie",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1052-Skateboard-Ollie.html"
+    },
+    {
+     "id": "faxapparaat",
+     "antwoord": "Een faxapparaat",
+     "titel": "Fax Machine",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/851-Fax-Machine.html"
+    },
+    {
+     "id": "voorzittershamer",
+     "antwoord": "Een voorzittershamer",
+     "titel": "Gavel Banging",
+     "maker": "minuteman",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1679-Gavel-Banging.html"
+    },
+    {
+     "id": "morsecode",
+     "antwoord": "Morsecode",
+     "titel": "SOS Morse Code",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2210-SOS-Morse-Code.html"
+    },
+    {
+     "id": "hoesten",
+     "antwoord": "Hoesten",
+     "titel": "Male Cough",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1864-Male-Cough.html"
+    }
+   ]
+  },
+  {
+   "id": "g27",
+   "geluiden": [
+    {
+     "id": "aquarium",
+     "antwoord": "Een aquarium",
+     "titel": "Fishtank Bubbles 2",
+     "maker": "amanda",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1571-Fishtank-Bubbles-2.html"
+    },
+    {
+     "id": "trombone",
+     "antwoord": "Een trombone",
+     "titel": "Sad Trombone",
+     "maker": "Joe Lamb",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1830-Sad-Trombone.html"
+    },
+    {
+     "id": "vaatwasser",
+     "antwoord": "Een vaatwasser",
+     "titel": "Dishwasher",
+     "maker": "stephan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1667-Dishwasher.html"
+    },
+    {
+     "id": "optrekkende-auto",
+     "antwoord": "Een optrekkende auto",
+     "titel": "Car Accelerating",
+     "maker": "SpeedJunkie",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1456-Car-Accelerating.html"
+    },
+    {
+     "id": "kikkers",
+     "antwoord": "Kikkers",
+     "titel": "Frogs",
+     "maker": "Lisa Redfern",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2033-Frogs.html"
+    }
+   ]
+  },
+  {
+   "id": "g28",
+   "geluiden": [
+    {
+     "id": "burlend-hert",
+     "antwoord": "Een burlend hert",
+     "titel": "Red Stag Roar",
+     "maker": "Juan Carlos",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2073-Red-Stag-Roar.html"
+    },
+    {
+     "id": "knappend-haardvuur",
+     "antwoord": "Een knappend haardvuur",
+     "titel": "Crackling Fireplace",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2178-Crackling-Fireplace.html"
+    },
+    {
+     "id": "applaus",
+     "antwoord": "Applaus",
+     "titel": "Audience Applause",
+     "maker": "Matthiew11",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2087-Audience-Applause.html"
+    },
+    {
+     "id": "aansteker",
+     "antwoord": "Een aansteker",
+     "titel": "Zippo Lighter Click",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/349-Zippo-Lighter-Click.html"
+    },
+    {
+     "id": "vrachtwagen-die-achteruitrijdt",
+     "antwoord": "Een vrachtwagen die achteruitrijdt",
+     "titel": "Trash Truck Reverse Beep",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1050-Trash-Truck-Reverse-Beep.html"
+    }
+   ]
+  },
+  {
+   "id": "g29",
+   "geluiden": [
+    {
+     "id": "ouderwetse-deurbel",
+     "antwoord": "Een ouderwetse deurbel",
+     "titel": "Old Fashion Door Bell",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2160-Old-Fashion-Door-Bell.html"
+    },
+    {
+     "id": "spinnende-kat",
+     "antwoord": "Een spinnende kat",
+     "titel": "Purring",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1002-Purring.html"
+    },
+    {
+     "id": "spelende-kinderen",
+     "antwoord": "Spelende kinderen",
+     "titel": "Children Playing",
+     "maker": "Stephan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/460-Children-Playing.html"
+    },
+    {
+     "id": "popcorn",
+     "antwoord": "Popcorn",
+     "titel": "Popcorn Popping",
+     "maker": "KevanGC",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1710-Popcorn-Popping.html"
+    },
+    {
+     "id": "eend",
+     "antwoord": "Een eend",
+     "titel": "Mallard Duck Quacking",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1862-Mallard-Duck-Quacking.html"
+    }
+   ]
+  },
+  {
+   "id": "g30",
+   "geluiden": [
+    {
+     "id": "tikkende-klok",
+     "antwoord": "Een tikkende klok",
+     "titel": "Ticking Clock",
+     "maker": "KevanGC",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1580-Ticking-Clock.html"
+    },
+    {
+     "id": "baliebel",
+     "antwoord": "Een baliebel",
+     "titel": "Service Bell Help",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2218-Service-Bell-Help.html"
+    },
+    {
+     "id": "wasbeer",
+     "antwoord": "Een wasbeer",
+     "titel": "Raccoon",
+     "maker": "J Dawg",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1853-Raccoon.html"
+    },
+    {
+     "id": "cirkelzaag",
+     "antwoord": "Een cirkelzaag",
+     "titel": "Electric Table Saw",
+     "maker": "ezwa",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1583-Electric-Table-Saw.html"
+    },
+    {
+     "id": "winkelbel",
+     "antwoord": "Een winkelbel",
+     "titel": "Store Door Chime",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1599-Store-Door-Chime.html"
+    }
+   ]
+  },
+  {
+   "id": "g31",
+   "geluiden": [
+    {
+     "id": "winkelcentrum",
+     "antwoord": "Een winkelcentrum",
+     "titel": "Shopping Mall Ambiance",
+     "maker": "Natalie",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1265-Shopping-Mall-Ambiance.html"
+    },
+    {
+     "id": "motor",
+     "antwoord": "Een motor",
+     "titel": "Harley Davidson",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2211-Harley-Davidson.html"
+    },
+    {
+     "id": "lachend-kind",
+     "antwoord": "Een lachend kind",
+     "titel": "Kid Laugh",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2026-Kid-Laugh.html"
+    },
+    {
+     "id": "la-opentrekken",
+     "antwoord": "Een la opentrekken",
+     "titel": "Drawer Opening",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/613-Drawer-Opening.html"
+    },
+    {
+     "id": "lucifer-aansteken",
+     "antwoord": "Een lucifer aansteken",
+     "titel": "Striking Match",
+     "maker": "Mike Koenig",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/984-Striking-Match.html"
+    }
+   ]
+  },
+  {
+   "id": "g32",
+   "geluiden": [
+    {
+     "id": "orka",
+     "antwoord": "Een orka",
+     "titel": "Orca",
+     "maker": "nps",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/865-Orca.html"
+    },
+    {
+     "id": "fototoestel",
+     "antwoord": "Een fototoestel",
+     "titel": "Take Picture",
+     "maker": "Ellie",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1820-Take-Picture.html"
+    },
+    {
+     "id": "tijger",
+     "antwoord": "Een tijger",
+     "titel": "Tiger Growling",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1485-Tiger-Growling.html"
+    },
+    {
+     "id": "hartslag",
+     "antwoord": "Een hartslag",
+     "titel": "Human Heartbeat",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2162-Human-Heartbeat.html"
+    },
+    {
+     "id": "meeuwen",
+     "antwoord": "Meeuwen",
+     "titel": "Flock Seagulls",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2193-Flock-Seagulls.html"
+    }
+   ]
+  },
+  {
+   "id": "g33",
+   "geluiden": [
+    {
+     "id": "toeterend-verkeer",
+     "antwoord": "Toeterend verkeer",
+     "titel": "Traffic Jam 3",
+     "maker": "Yo Mama",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1629-Traffic-Jam-3.html"
+    },
+    {
+     "id": "kip",
+     "antwoord": "Een kip",
+     "titel": "Hen Chicken",
+     "maker": "Caroline Ford",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1022-Hen-Chicken.html"
+    },
+    {
+     "id": "radio-afstemmen",
+     "antwoord": "Een radio afstemmen",
+     "titel": "AM Radio Tuning",
+     "maker": "SailorMoonFan",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2099-AM-Radio-Tuning.html"
+    },
+    {
+     "id": "vogels-in-het-bos",
+     "antwoord": "Vogels in het bos",
+     "titel": "Birds In Forest",
+     "maker": "BlastwaveFx.com",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/547-Birds-In-Forest.html"
+    },
+    {
+     "id": "fladderende-vleugels",
+     "antwoord": "Fladderende vleugels",
+     "titel": "Flapping Wings 3",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/628-Flapping-Wings-3.html"
+    }
+   ]
+  },
+  {
+   "id": "g34",
+   "geluiden": [
+    {
+     "id": "regenwoud",
+     "antwoord": "Een regenwoud",
+     "titel": "Jungle",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1145-Jungle.html"
+    },
+    {
+     "id": "scheepsbel",
+     "antwoord": "Een scheepsbel",
+     "titel": "Ship Bell",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1746-Ship-Bell.html"
+    },
+    {
+     "id": "trompet",
+     "antwoord": "Een trompet",
+     "titel": "Reveille",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "National Park Service",
+     "pagina": "https://www.nps.gov/subjects/sound/sounds-reveille.htm"
+    },
+    {
+     "id": "kalkoen",
+     "antwoord": "Een kalkoen",
+     "titel": "Turkey Gobble",
+     "maker": "bod",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1737-Turkey-Gobble.html"
+    },
+    {
+     "id": "hout-zagen",
+     "antwoord": "Hout zagen",
+     "titel": "Sawing Wood",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2200-Sawing-Wood.html"
+    }
+   ]
+  },
+  {
+   "id": "g35",
+   "geluiden": [
+    {
+     "id": "trillende-telefoon",
+     "antwoord": "Een trillende telefoon",
+     "titel": "Phone Vibrating",
+     "maker": "Sound Explorer",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1994-Phone-Vibrating.html"
+    },
+    {
+     "id": "telefoontoetsen",
+     "antwoord": "Telefoontoetsen",
+     "titel": "DTMF Tones",
+     "maker": "KevanGC",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1573-DTMF-Tones.html"
+    },
+    {
+     "id": "sneeuwscooter",
+     "antwoord": "Een sneeuwscooter",
+     "titel": "Snow Mobile",
+     "maker": "NPS.gov",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1023-Snow-Mobile.html"
+    },
+    {
+     "id": "kassascanner",
+     "antwoord": "Een kassascanner",
+     "titel": "Grocery Scanning",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/820-Grocery-Scanning.html"
+    },
+    {
+     "id": "krakende-deur",
+     "antwoord": "Een krakende deur",
+     "titel": "Sqeaking Door 2",
+     "maker": "Sarasprella",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1871-Sqeaking-Door-2.html"
+    }
+   ]
+  },
+  {
+   "id": "g36",
+   "geluiden": [
+    {
+     "id": "lawine",
+     "antwoord": "Een lawine",
+     "titel": "Snow Rock Avalanche",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2137-Snow-Rock-Avalanche.html"
+    },
+    {
+     "id": "kettingzaag",
+     "antwoord": "Een kettingzaag",
+     "titel": "Chainsaw",
+     "maker": "ezwa",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1392-Chainsaw.html"
+    },
+    {
+     "id": "ganzen",
+     "antwoord": "Ganzen",
+     "titel": "Canadian Geese Migration",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1861-Canadian-Geese-Migration.html"
+    },
+    {
+     "id": "varken",
+     "antwoord": "Een varken",
+     "titel": "Pig Oink",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1221-Pig-Oink.html"
+    },
+    {
+     "id": "perforator",
+     "antwoord": "Een perforator",
+     "titel": "Hole Punch",
+     "maker": "Simon Craggs",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1969-Hole-Punch.html"
+    }
+   ]
+  },
+  {
+   "id": "g37",
+   "geluiden": [
+    {
+     "id": "ruis-op-de-tv",
+     "antwoord": "Ruis op de tv",
+     "titel": "TV Static",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1611-TV-Static.html"
+    },
+    {
+     "id": "vegen-met-een-bezem",
+     "antwoord": "Vegen met een bezem",
+     "titel": "Sweeping Broom Shorter",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2112-Sweeping-Broom-Shorter.html"
+    },
+    {
+     "id": "autoalarm",
+     "antwoord": "Een autoalarm",
+     "titel": "Vehicle Alarm",
+     "maker": "nps.gov",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/888-Vehicle-Alarm.html"
+    },
+    {
+     "id": "spoorwegovergang",
+     "antwoord": "Een spoorwegovergang",
+     "titel": "Railroad Crossing Bell",
+     "maker": "Brylon Terry",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2070-Railroad-Crossing-Bell.html"
+    },
+    {
+     "id": "tromgeroffel",
+     "antwoord": "Een tromgeroffel",
+     "titel": "Drum Roll",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/716-Drum-Roll.html"
+    }
+   ]
+  },
+  {
+   "id": "g38",
+   "geluiden": [
+    {
+     "id": "computer-die-opstart",
+     "antwoord": "Een computer die opstart",
+     "titel": "IMac Startup Chime",
+     "maker": "Carlo",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1821-IMac-Startup-Chime.html"
+    },
+    {
+     "id": "roofvogel",
+     "antwoord": "Een roofvogel",
+     "titel": "Hawk Screeching",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1844-Hawk-Screeching.html"
+    },
+    {
+     "id": "schuurmachine",
+     "antwoord": "Een schuurmachine",
+     "titel": "Electric Sander",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1103-Electric-Sander.html"
+    },
+    {
+     "id": "gibbon",
+     "antwoord": "Een gibbon",
+     "titel": "Gibbon Monkey",
+     "maker": "Daniel Simon",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2145-Gibbon-Monkey.html"
+    },
+    {
+     "id": "blikje-openen",
+     "antwoord": "Een blikje openen",
+     "titel": "Open Soda Can",
+     "maker": "KP",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1659-Open-Soda-Can.html"
+    }
+   ]
+  },
+  {
+   "id": "g39",
+   "geluiden": [
+    {
+     "id": "kassa",
+     "antwoord": "Een kassa",
+     "titel": "Cha Ching Register",
+     "maker": "Muska666",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1997-Cha-Ching-Register.html"
+    },
+    {
+     "id": "thee-inschenken",
+     "antwoord": "Thee inschenken",
+     "titel": "Pouring Hot Tea",
+     "maker": "Cori Samuel",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1244-Pouring-Hot-Tea.html"
+    },
+    {
+     "id": "koekoeksklok",
+     "antwoord": "Een koekoeksklok",
+     "titel": "Cuckoo Clock",
+     "maker": "Mike Koenig",
+     "licentie": "Public Domain",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1261-Cuckoo-Clock.html"
+    },
+    {
+     "id": "mondharmonica",
+     "antwoord": "Een mondharmonica",
+     "titel": "Harmonica",
+     "maker": "",
+     "licentie": "Public Domain",
+     "bron": "National Park Service",
+     "pagina": "https://www.nps.gov/subjects/sound/sounds-harmonica.htm"
+    },
+    {
+     "id": "hagel",
+     "antwoord": "Hagel",
+     "titel": "Hailstorm",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1718-Hailstorm.html"
+    }
+   ]
+  },
+  {
+   "id": "g40",
+   "geluiden": [
+    {
+     "id": "miauwende-kat",
+     "antwoord": "Een miauwende kat",
+     "titel": "Cat Meow 2",
+     "maker": "Cat Stevens",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1954-Cat-Meow-2.html"
+    },
+    {
+     "id": "schaatsen-op-ijs",
+     "antwoord": "Schaatsen op ijs",
+     "titel": "Ice Skating",
+     "maker": "Daniel Simion",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2198-Ice-Skating.html"
+    },
+    {
+     "id": "rookmelder",
+     "antwoord": "Een rookmelder",
+     "titel": "House Fire Alarm",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/1656-House-Fire-Alarm.html"
+    },
+    {
+     "id": "vlieg",
+     "antwoord": "Een vlieg",
+     "titel": "Fly Buzzing",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/396-Fly-Buzzing.html"
+    },
+    {
+     "id": "fluitketel",
+     "antwoord": "Een fluitketel",
+     "titel": "Tea Pot Whistle",
+     "maker": "Mike Koenig",
+     "licentie": "CC BY 3.0",
+     "bron": "SoundBible",
+     "pagina": "https://soundbible.com/2126-Tea-Pot-Whistle.html"
+    }
+   ]
+  }
+ ]
+}

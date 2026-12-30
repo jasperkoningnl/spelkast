@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 23, naam: "1.10.0", pad: "/spelkamer.apk", nieuw: "Nieuw dagspel: Raad het geluid." };
+export const APP = { code: 24, naam: "1.11.0", pad: "/spelkamer.apk", nieuw: "Raad het geluid is nieuw: eerst 1 seconde, steeds iets langer. Minder spellen, overzichtelijker." };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.11.0", datum: "30 december 2026", punten: ["Raad het geluid werkt anders: je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.", "Zoek de verschillen, Wanneer was dit?, Negenbord en Vlaggenroof zijn eruit. Lopende partijen Negenbord en Vlaggenroof tellen niet mee.", "Bij Samen zie je weer alle spellen, je favorieten vooraan.", "Kies je favorieten bij Vandaag voor de puzzels en bij Samen voor de Samen-spellen."] },
   { versie: "1.10.0", datum: "30 december 2026", punten: ["Nieuw elke dag: Raad het geluid. Vijf geluiden met elk vier keuzes. Speel ze zo vaak af als je wilt; wie sneller kiest, krijgt een paar punten extra."] },
   { versie: "1.9.0", datum: "30 december 2026", punten: ["Nieuw elke dag: Zoek de verschillen. Vijf verschillen in een schilderij uit het Rijksmuseum, met drie levens en twee hints.", "Nieuw elke dag: Wanneer was dit? Raad bij vijf oude foto's het jaartal.", "Prikker: je mikt nu met een vizier in het midden. Schuif de kaart eronder, of tik ergens om erheen te gaan. De kaart is groter.", "Klopt er iets niet aan een beeld? Onder de puzzel staat een meldknop."] },
   { versie: "1.8.0", datum: "30 december 2026", punten: ["Nieuw samen: Vlaggenroof. Stel je twaalf stukken zelf op en verover de vlag van de ander. Na een gevecht zien jullie allebei wat er stond; daarna draait het stuk weer om."] },

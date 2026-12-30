@@ -75,7 +75,7 @@ function Inhoud({ s, t }: { s: Scherm; t: Thuis }) {
   if (s.s === "kamers") return <KamersScherm t={t} />;
   if (s.s === "kamer") return <KamerScherm t={t} id={s.id} />;
   if (s.s === "meedoen") return <Meedoen t={t} code={s.code} />;
-  if (s.s === "favorieten") return <Favorieten t={t} />;
+  if (s.s === "favorieten") return <Favorieten t={t} soort={s.soort} />;
   if (s.s === "profiel") return <Profiel t={t} />;
   if (s.s === "over") return <Over />;
   if (s.s === "dag" && t.dagspellen.some((d) => d.id === s.spel)) return <DagScherm t={t} id={s.spel} />;

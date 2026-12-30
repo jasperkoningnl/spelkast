@@ -19,12 +19,8 @@ export const UITLEG: Record<string, string> = {
   dader: "Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.",
   schaken: "Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.",
   dammen: "Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.",
-  verschillen: "Twee keer hetzelfde beeld, maar op vijf plekken is het andere anders. Tik ze aan. Drie keer mis en je ronde is voorbij.",
-  jaartal: "Vijf oude foto's. Raad bij elke in welk jaar hij gemaakt is. Hoe dichterbij, hoe meer punten.",
-  geluid: "Vijf geluiden. Speel ze zo vaak af als je wilt en kies wat je hoort. Wie sneller kiest, krijgt een paar punten extra.",
+  geluid: "Vijf geluiden. Je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.",
   lijntje: "Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.",
-  vlaggenroof: "Stel je twaalf stukken op en verover de vlag van de ander. Het hoogste getal wint een gevecht. Een bom verslaat iedereen behalve een mineur, en de spion wint als hij de maarschalk aanvalt.",
-  negenbord: "Boter, kaas en eieren op negen borden. Waar jij zet, bepaalt op welk bord de ander verder moet. Drie gewonnen borden op een rij wint.",
   kamertje: "Zet om de beurt een lijn tussen twee stippen. Wie een kamertje dichtmaakt, krijgt het en mag nog een keer. De meeste kamertjes wint.",
   letterbak: "Drie minuten om woorden te vinden in zestien letters. Woorden die jullie allebei vinden, tellen niet. Lange woorden leveren meer op.",
   quiz: "Tien vragen, voor iedereen dezelfde. Je hebt 20 seconden per vraag en een snel goed antwoord levert meer op.",
@@ -176,7 +172,7 @@ export function Vandaag({ t }: { t: Thuis }) {
           <b />
         </div>
       ))}
-      <div className="rij midden" style={{ marginBottom: 8 }}><Kop maat={21} stijl={{ flex: 1 }}>{meer.length ? "Meer puzzels" : ""}</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button></div>
+      <div className="rij midden" style={{ marginBottom: 8 }}><Kop maat={21} stijl={{ flex: 1 }}>{meer.length ? "Meer puzzels" : ""}</Kop><button type="button" className="pil" onClick={() => st.naar({ s: "favorieten", soort: "dag" })}>Kies je favorieten</button></div>
       <div className="meerspellen">{meer.map((d) => {
         const mijn = d.uitslagen.find((u) => u.lid === t.ik.id);
         return <button type="button" key={d.id} onClick={() => st.naar({ s: "dag", spel: d.id })}><DoosTegel id={d.id} maat={48} /><span><b>{d.naam}</b><Klein>{mijn ? `${mijn.punten} punten` : d.status === "bezig" ? "Ga verder" : d.gespeeld.length ? `${d.gespeeld.length} gespeeld` : "Speel"}</Klein></span>{mijn && <Icoon n="vink" maat={18} kleur="var(--juist)" titel="klaar" />}</button>;
@@ -191,7 +187,7 @@ export function Vandaag({ t }: { t: Thuis }) {
 const kort = (n: string[]) => (n.length > 3 ? `${n.slice(0, 2).join(", ")} en ${n.length - 2} anderen` : opsomming(n));
 
 // Bij schaken en dammen zegt een score niets.
-const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen", "negenbord", "vlaggenroof"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
+const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
 
 function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
   const st = useStaat();
@@ -240,8 +236,8 @@ export function Samen({ t }: { t: Thuis }) {
       {open ? <Klein stijl={{ marginTop: 8 }}>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein> : <UitnodigKaart t={t} waar="samen" />}
       {groep(["Je bent uitgedaagd", daagt])}
       {groep(["Jij bent aan de beurt", mijn])}
-      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten" })}>Kies je favorieten</button>}</div>
-      <div className="uitdagen">{t.duels.slice(0, t.favorieten.samen.length).filter((d) => kent(d.id)).map((d) => (
+      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten", soort: "samen" })}>Kies je favorieten</button>}</div>
+      <div className="uitdagen">{t.duels.filter((d) => kent(d.id)).map((d) => (
         <button type="button" key={d.id} className={open ? "" : "dicht"} disabled={!open} aria-label={open ? undefined : `${d.naam}, gaat open bij ${k?.min ?? 3} spelers`} style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><Patroon id={d.id} h={62} /><b style={{ background: spelKleur(d.id) }}>{d.naam}</b>{!open && k && <span className="slotje">{k.leden.length} van {k.min}</span>}</button>
       ))}</div>
       {groepen.map(groep)}
@@ -407,7 +403,7 @@ export function Over() {
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
       <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
-      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schilderijen en foto's voor Zoek de verschillen en Wanneer was dit? komen uit de collectie van het Rijksmuseum (publiek domein). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
+      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>
       <Klein stijl={{ marginBottom: 24 }}>Spelkamer is vrije software onder de GNU GPL, versie 3.</Klein>
     </Schuif></Blad>

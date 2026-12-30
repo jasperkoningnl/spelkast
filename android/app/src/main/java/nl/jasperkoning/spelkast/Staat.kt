@@ -49,7 +49,7 @@ sealed interface Scherm {
     data object Stand : Scherm
     data object Ideeen : Scherm
     data object Profiel : Scherm
-    data object Favorieten : Scherm
+    data class Favorieten(val soort: String? = null) : Scherm
     data object Over : Scherm
     data class Kast(val id: Int, val kamer: Int? = null) : Scherm
     data object Kamers : Scherm

@@ -1,4 +1,4 @@
-"""Maakt data/geluiden.json en public/geluiden/*.mp3 uit de gedownloade bronbestanden.
+"""Maakt data/geluiden.json (alle antwoorden plus sets van vijf) en public/geluiden/*.mp3 uit de gedownloade bronbestanden.
 
 Invoer: een gekozen.json (lijst met bron, titel, mp3, pagina, licentie, maker, nl, groep)
 en een map met de ruwe mp3's (000.mp3, 001.mp3 ...). Gebruik:
@@ -67,30 +67,17 @@ for i, o in enumerate(d):
         print("te stil", i, o["titel"], gem); os.remove(doel); continue
     goed.append({**o, "id": gid})
 
-# Sets van vijf, met afleiders uit dezelfde soort maar nooit uit hetzelfde cluster.
+# Sets van vijf. Bij elk antwoord staan de groepjes waar het in valt: een fout antwoord uit hetzelfde groepje
+# telt als "in de buurt".
 rng = random.Random(1934)
 rng.shuffle(goed)
-alle = [x["nl"] for x in goed]
+lijst = sorted({x["nl"] for x in d}, key=lambda t: re.sub(r"^(een|de|het) ", "", t.lower()))
 sets = []
 for n in range(0, len(goed) - len(goed) % 5, 5):
-    stuk = goed[n:n + 5]
-    gel = []
-    for x in stuk:
-        c = cluster(x["nl"])
-        zelfde = [y["nl"] for y in goed if y["groep"] == x["groep"] and y["nl"] != x["nl"] and not (cluster(y["nl"]) & c)]
-        rest = [y["nl"] for y in goed if y["groep"] != x["groep"] and not (cluster(y["nl"]) & c)]
-        rng.shuffle(zelfde); rng.shuffle(rest)
-        afl = []
-        for kand in zelfde + rest:
-            if len(afl) == 3: break
-            if any(cluster(kand) & cluster(a) for a in afl): continue
-            afl.append(kand)
-        opties = afl + [x["nl"]]
-        rng.shuffle(opties)
-        maker = x.get("maker", "") if x["licentie"] != "Public Domain" else x.get("maker", "")
-        gel.append({"id": x["id"], "opties": opties, "goed": opties.index(x["nl"]), "titel": x["titel"], "maker": maker,
-                    "licentie": "Public Domain" if x["licentie"] == "Public Domain" else "CC BY 3.0",
-                    "bron": "SoundBible" if x["bron"] == "sb" else "National Park Service", "pagina": x["pagina"]})
+    gel = [{"id": x["id"], "antwoord": x["nl"], "titel": x["titel"], "maker": x.get("maker", ""),
+            "licentie": "Public Domain" if x["licentie"] == "Public Domain" else "CC BY 3.0",
+            "bron": "SoundBible" if x["bron"] == "sb" else "National Park Service", "pagina": x["pagina"]} for x in goed[n:n + 5]]
     sets.append({"id": f"g{len(sets) + 1:02d}", "geluiden": gel})
-json.dump(sets, open(os.path.join(repo, "data", "geluiden.json"), "w"), ensure_ascii=False, indent=1)
-print(len(goed), "geluiden,", len(sets), "sets")
+uitvoer = {"antwoorden": [{"nl": t, "groep": sorted(cluster(t))} for t in lijst], "sets": sets}
+json.dump(uitvoer, open(os.path.join(repo, "data", "geluiden.json"), "w"), ensure_ascii=False, indent=1)
+print(len(goed), "geluiden,", len(sets), "sets,", len(lijst), "antwoorden")

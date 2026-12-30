@@ -69,6 +69,8 @@ create index if not exists uitnodigpogingen_ip on uitnodigpogingen (ip, gemaakt)
 create table if not exists puzzelmeldingen (spel text not null, bron text not null, lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now(), primary key (spel, bron, lid_id));
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
+-- Negenbord en Vlaggenroof zijn eruit gehaald (1.11.0): lopende partijen vervallen.
+update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now() where spel in ('negenbord', 'vlaggenroof') and status = 'bezig';
 do $$ declare t text; k int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bevestigd') then
     alter table leden add column bevestigd boolean not null default true;

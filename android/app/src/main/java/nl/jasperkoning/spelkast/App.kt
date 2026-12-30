@@ -81,7 +81,7 @@ fun App(staat: Staat) {
                         Scherm.Stand -> StandScherm(staat, thuis)
                         Scherm.Ideeen -> IdeeenScherm(staat, thuis)
                         Scherm.Profiel -> ProfielScherm(staat, thuis)
-                        Scherm.Favorieten -> FavorietenScherm(staat, thuis)
+                        is Scherm.Favorieten -> FavorietenScherm(staat, thuis, s.soort)
                         Scherm.Over -> OverScherm(staat)
                         is Scherm.Kast -> key(s) { KastScherm(staat, thuis, s.id, s.kamer) }
                         Scherm.Kamers -> KamersScherm(staat, thuis)

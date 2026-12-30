@@ -45,9 +45,7 @@ object Spelregister {
         "prikker" to Dag("Prik vijf plaatsen op een kaart zonder namen, van makkelijk naar lastig. Hoe dichterbij, hoe meer punten. De laatste twee tellen driedubbel.") { Prikker(it) },
         "kroontjes" to Dag("Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.") { Kroontjes(it) },
         "sudoku" to Dag("Vul het bord zo dat elk cijfer van 1 tot en met 9 een keer voorkomt in elke rij, elke kolom en elk blok. Door de week is hij makkelijker dan in het weekend.") { Sudoku(it) },
-        "verschillen" to Dag("Twee keer hetzelfde beeld, maar op vijf plekken is het andere anders. Tik ze aan. Drie keer mis en je ronde is voorbij.") { Verschillen(it) },
-        "jaartal" to Dag("Vijf oude foto's. Raad bij elke in welk jaar hij gemaakt is. Hoe dichterbij, hoe meer punten.") { Jaartal(it) },
-        "geluid" to Dag("Vijf geluiden. Speel ze zo vaak af als je wilt en kies wat je hoort. Wie sneller kiest, krijgt een paar punten extra.") { Geluid(it) },
+        "geluid" to Dag("Vijf geluiden. Je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.") { Geluid(it) },
         "lijntje" to Dag("Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.") { Lijntje(it) },
         "dader" to Dag("Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.") { Dader(it) },
     )
@@ -58,9 +56,7 @@ object Spelregister {
         "zeeslag" to Duel("Leg je vloot klaar en breng die van de ander tot zinken. Je schiet drie keer per beurt.") { Zeeslag(it) },
         "schaken" to Duel("Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.") { Bordspel(it) },
         "dammen" to Duel("Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.") { Bordspel(it) },
-        "negenbord" to Duel("Boter, kaas en eieren op negen borden. Waar jij zet, bepaalt op welk bord de ander verder moet. Drie gewonnen borden op een rij wint.") { Negenbord(it) },
         "kamertje" to Duel("Zet om de beurt een lijn tussen twee stippen. Wie een kamertje dichtmaakt, krijgt het en mag nog een keer. De meeste kamertjes wint.") { Kamertje(it) },
-        "vlaggenroof" to Duel("Stel je twaalf stukken op en verover de vlag van de ander. Het hoogste getal wint een gevecht. Een bom verslaat iedereen behalve een mineur, en de spion wint als hij de maarschalk aanvalt.") { Vlaggenroof(it) },
         "letterbak" to Duel("Drie minuten om woorden te vinden in zestien letters. Woorden die jullie allebei vinden, tellen niet. Lange woorden leveren meer op.") { Letterbak(it) },
     )
 

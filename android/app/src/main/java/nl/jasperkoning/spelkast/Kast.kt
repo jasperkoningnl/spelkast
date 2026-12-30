@@ -151,14 +151,14 @@ fun Plankje() {
 private const val MAX = 6
 
 @Composable
-fun FavorietenScherm(staat: Staat, t: Thuis) {
+fun FavorietenScherm(staat: Staat, t: Thuis, soort: String? = null) {
     var dag by remember { mutableStateOf(t.favorieten.dag) }
     var samen by remember { mutableStateOf(t.favorieten.samen) }
-    Blad(staat, "Favorieten") {
+    Blad(staat, when (soort) { "dag" -> "Favoriete puzzels"; "samen" -> "Favoriete Samen-spellen"; else -> "Favorieten" }) {
         Schuif(Modifier.weight(1f)) {
-            Deel(staat, "Vandaag", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen.map { it.id to it.naam }, dag) { dag = it }
-            Tussen(26)
-            Deel(staat, "Samen", "Deze spellen staan klaar om iemand uit te dagen.", t.duels.map { it.id to it.naam }, samen) { samen = it }
+            if (soort != "samen") Deel(staat, if (soort == null) "Vandaag" else "", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen.map { it.id to it.naam }, dag) { dag = it }
+            if (soort == null) Tussen(26)
+            if (soort != "dag") Deel(staat, if (soort == null) "Samen" else "", "Deze spellen staan vooraan bij Samen, in deze volgorde. De rest staat erachter.", t.duels.map { it.id to it.naam }, samen) { samen = it }
         }
         Box(Modifier.padding(horizontal = 18.dp, vertical = 12.dp).navPad()) {
             Knop("Bewaar", {
@@ -177,7 +177,7 @@ fun FavorietenScherm(staat: Staat, t: Thuis) {
 private fun Deel(staat: Staat, kop: String, uitleg: String, alle: List<Pair<String, String>>, fav: List<String>, zet: (List<String>) -> Unit) {
     val namen = alle.toMap()
     fun ruil(i: Int, j: Int) = zet(fav.toMutableList().also { it[i] = fav[j]; it[j] = fav[i] })
-    Kop(kop, maat = 21)
+    if (kop.isNotEmpty()) Kop(kop, maat = 21)
     Klein(uitleg, Modifier.padding(bottom = 4.dp))
     fav.forEachIndexed { i, id ->
         val naam = namen[id] ?: id

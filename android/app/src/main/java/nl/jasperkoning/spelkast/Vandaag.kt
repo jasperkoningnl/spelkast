@@ -85,7 +85,7 @@ fun VandaagScherm(staat: Staat, t: Thuis) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Kop(if (meer.isEmpty()) "" else "Meer puzzels", Modifier.weight(1f), 21)
-            Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten) }
+            Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten("dag")) }
         }
         meer.chunked(2).forEach { rij ->
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(10.dp)) {

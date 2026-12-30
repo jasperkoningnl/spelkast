@@ -66,7 +66,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 }
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
-assert.equal(th.dagspellen.length, 12);
+assert.equal(th.dagspellen.length, 10); assert.equal(th.duels.length, 8);
 assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
@@ -287,17 +287,11 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(u.naam, "Tweede kamer"); assert.equal(u.van.naam, "Noor"); assert.equal(u.aantal, 3); assert(!JSON.stringify(u).includes("@"), "geen mailadressen");
   assert.equal((await roep("GET", "uitnodiging?code=QQQQQQ", null)).s, 404);
   assert.equal((await ok("GET", `uitnodiging?code=${k2.code}&van=999`, null)).van, null, "alleen een lid kan uitnodigen"); }
-// De nieuwe spellen: Negenbord, Kamertje verhuren, Letterbak en Lijntje
+// De nieuwere spellen: Kamertje verhuren, Letterbak en Lijntje
 { const wie = (p) => (p.aanZet[0] === ids.Noor ? H : A);
   const haal = (id, tok) => ok("GET", `partijen/${id}`, tok);
-  // Negenbord: waar je zet, bepaalt het volgende bord
-  let n = await ok("POST", "partijen", A, { spel: "negenbord", spelers: [ids.Noor] });
-  let b = (await haal(n.id, wie(n))).beeld; assert.equal(b.vrij.length, 81);
-  n = await ok("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: 4 * 9 + 2 } });
-  b = (await haal(n.id, wie(n))).beeld; assert(b.vrij.every((v) => Math.floor(v / 9) === 2), "naar bord 3");
-  assert.equal((await roep("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: 0 } })).s, 400, "niet op een ander bord");
-  for (let k = 0; k < 200 && !n.klaar; k++) { b = (await haal(n.id, wie(n))).beeld; n = await ok("POST", `partijen/${n.id}/zet`, wie(n), { zet: { soort: "zet", v: b.vrij[(k * 5) % b.vrij.length] } }); }
-  assert(n.klaar, "Negenbord loopt af"); assert.equal(n.uitslag.length, 2);
+  // Negenbord en Vlaggenroof zijn eruit gehaald
+  for (const spel of ["negenbord", "vlaggenroof"]) assert.equal((await roep("POST", "partijen", A, { spel, spelers: [ids.Noor] })).s >= 400, true, spel);
   // Kamertje verhuren: wie een kamertje dichtmaakt, mag door
   let k = await ok("POST", "partijen", A, { spel: "kamertje", spelers: [ids.Noor] });
   for (const l of [0, 30, 31]) { const voor = wie(k); k = await ok("POST", `partijen/${k.id}/zet`, voor, { zet: { soort: "zet", l } }); assert.notEqual(wie(k), voor); }
@@ -333,62 +327,19 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: [...p.oplossing].reverse() }] })).j.fout, /begint bij 1/);
   const af = await ok("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "h" }, { t: "p", pad: p.oplossing }] });
   assert.deepEqual([af.klaar, af.punten, af.samenvatting], [true, 85, "1 hint"]); }
-// Zoek de verschillen: raak, mis, hint, levens; en de meldknop
-{ const d = await ok("POST", "dag/verschillen/begin", A), pl = d.puzzel.plekken, mid = (b) => ({ t: "tik", x: b.x + b.w / 2, y: b.y + b.h / 2 });
-  assert.equal(pl.length, 5); assert.match(d.puzzel.beelden[1], /^\/beeld\/v\/.+\/1\.jpg$/);
-  const vrij = [[0.01, 0.01], [0.99, 0.01], [0.01, 0.99], [0.99, 0.99]].map(([x, y]) => ({ t: "tik", x, y })).filter((z) => !pl.some((b) => z.x >= b.x - 0.03 && z.x <= b.x + b.w + 0.03 && z.y >= b.y - 0.03 && z.y <= b.y + b.h + 0.03));
-  let r = await ok("POST", "dag/verschillen/zetten", A, { dag: d.dag, zetten: [mid(pl[0]), mid(pl[0]), { t: "hint" }] });
+// Raad het geluid: eerst 1 seconde, langer na fout of overslaan; kiezen uit de lijst
+{ const d = await ok("POST", "dag/geluid/begin", A), g = d.puzzel.geluiden, lijst = d.puzzel.lijst;
+  assert.equal(g.length, 5); assert.ok(lijst.length >= 150 && g.every((x) => lijst.includes(x.antwoord) && !x.buren.includes(x.antwoord)));
+  assert.match(g[0].bestand, /^\/geluiden\/[a-z0-9-]+\.mp3$/); assert.equal("opties" in g[0], false);
+  assert.match((await roep("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: ["een geluid dat niet bestaat"] })).j.fout, /uit de lijst/);
+  const fout = (x) => lijst.find((a) => a !== x.antwoord);
+  // 1: meteen goed (20), 2: na een fout (14), 3: twee keer overslaan (9), 4: niet geraden (0), 5: na drie fouten (5)
+  const zetten = [g[0].antwoord, fout(g[1]), g[1].antwoord, "", "", g[2].antwoord, fout(g[3]), "", fout(g[3]), "", fout(g[4]), fout(g[4]), fout(g[4]), g[4].antwoord];
+  let r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: zetten.slice(0, 6) });
   assert.equal(r.klaar, false);
-  r = await ok("POST", "dag/verschillen/zetten", A, { dag: d.dag, zetten: [mid(pl[0]), mid(pl[0]), { t: "hint" }, ...pl.slice(1).map(mid)] });
-  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, true, 75], "twee keer dezelfde plek telt als mis"); assert.match(r.samenvatting, /5 van 5 gevonden, 1 keer mis, 1 hint/);
-  const h = await ok("POST", "dag/verschillen/begin", H);
-  r = await ok("POST", "dag/verschillen/zetten", H, { dag: h.dag, zetten: [vrij[0], vrij[0], vrij[0]] });
-  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, false, 0], "drie keer mis");
-  assert.equal((await ok("POST", "dag/verschillen/zetten", H, { dag: h.dag, zetten: [vrij[0], vrij[0], vrij[0], mid(pl[0])] })).punten, 0, "na drie keer mis telt niets meer");
-  await ok("POST", "dag/verschillen/meld", A, { dag: d.dag }); await ok("POST", "dag/verschillen/meld", A, { dag: d.dag });
-  const { default: pg } = await import("pg"); const db = new pg.Client(process.env.SPELKAST_DATABASE_URL); await db.connect();
-  assert.equal((await db.query("select count(*)::int as n from puzzelmeldingen where spel = 'verschillen'")).rows[0].n, 1, "een melding per speler"); await db.end(); }
-// Wanneer was dit?: vijf foto's, punten naar hoe dichtbij
-{ const d = await ok("POST", "dag/jaartal/begin", A), f = d.puzzel.fotos;
-  assert.equal(f.length, 5); assert.match(f[0].beeld, /^\/beeld\/j\/.+\.jpg$/);
-  assert.match((await roep("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: [1700] })).j.fout, /tussen 1850 en 2000/);
-  const r = await ok("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: f.map((x, i) => x.jaar + (i ? 12 : 0)) });
-  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, true, Math.round((100 + 4 * Math.round(100 * Math.exp(-1))) / 5)]); }
-// Raad het geluid: vijf geluiden, vier keuzes, snelheid telt een beetje mee
-{ const d = await ok("POST", "dag/geluid/begin", A), g = d.puzzel.geluiden;
-  assert.equal(g.length, 5); assert.ok(g.every((x) => x.opties.length === 4 && x.opties.includes(x.opties[x.goed]) && new Set(x.opties).size === 4));
-  assert.match(g[0].bestand, /^\/geluiden\/[a-z0-9-]+\.mp3$/);
-  assert.match((await roep("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: [{ keuze: 7, ms: 100 }] })).j.fout, /vier antwoorden/);
-  const r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: g.map((x, i) => ({ keuze: i === 4 ? (x.goed + 1) % 4 : x.goed, ms: [1000, 12000, 30000, 2000, 500][i] })) });
-  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 20 + 18 + 15 + 20, "4 van 5 goed"]); }
-// Vlaggenroof: opstellen, verborgen stukken, gevechten en de vlag
-{ let v = await ok("POST", "partijen", A, { spel: "vlaggenroof", spelers: [ids.Noor] });
-  const sp = (await ok("GET", `partijen/${v.id}`, A)).beeld.spelers, tok = (zij) => (sp[zij] === ids.Noor ? H : A);
-  const zet = (zij, z) => ok("POST", `partijen/${v.id}/zet`, tok(zij), { zet: z }), mag = (zij, z) => roep("POST", `partijen/${v.id}/zet`, tok(zij), { zet: z });
-  const kijk = async (zij) => (await ok("GET", `partijen/${v.id}`, tok(zij))).beeld;
-  assert.match((await mag(0, { soort: "opstelling", plek: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] })).j.fout, /eigen twee rijen/);
-  await zet(0, { soort: "opstelling", plek: [56, 57, 58, 59, 49, 50, 51, 52, 53, 54, 55, 48] });
-  assert.match((await mag(0, { soort: "zet", van: 49, naar: 41 })).j.fout, /allebei klaar/);
-  assert.equal((await kijk(1)).stukken.length, 0, "opstelling van de ander is geheim");
-  await zet(1, { soort: "opstelling", plek: [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15] });
-  let b = await kijk(1);
-  assert.equal(b.stukken.length, 24); assert(b.stukken.filter((x) => x.zij === 0).every((x) => x.r === null), "rang van de ander verborgen");
-  await zet(0, { soort: "zet", van: 49, naar: 9 }); // verkenner tegen verkenner: allebei weg
-  b = await kijk(0); assert.equal(b.weg.length, 2); assert.equal(b.open, null);
-  await zet(1, { soort: "zet", van: 8, naar: 48 }); // verkenner valt de maarschalk aan en verliest
-  for (const zij of [0, 1]) assert.deepEqual((await kijk(zij)).open, { v: 48, r: 10 });
-  assert.match((await mag(1, { soort: "zet", van: 10, naar: 18 })).j.fout, /niet aan de beurt/);
-  await zet(0, { soort: "zet", van: 48, naar: 40 });
-  b = await kijk(1); assert.equal(b.open, null); assert.equal(b.stukken.find((x) => x.v === 40).r, null, "weer verborgen");
-  assert.match((await mag(0, { soort: "zet", van: 50, naar: 42 })).j.fout, /niet aan de beurt/);
-  const heen = [18, 10];
-  for (let i = 0; i < 5; i++) {
-    await zet(1, { soort: "zet", van: heen[(i + 1) % 2], naar: heen[i % 2] });
-    if (!i) { assert.match((await mag(0, { soort: "zet", van: 56, naar: 48 })).j.fout, /mag niet/, "de vlag staat stil"); assert.match((await mag(0, { soort: "zet", van: 52, naar: 36 })).j.fout, /mag niet/, "een mineur zet een stap"); }
-    v = await zet(0, { soort: "zet", van: 40 - i * 8, naar: 32 - i * 8 });
-  }
-  assert(v.klaar, "vlag veroverd"); assert.equal(v.uitslag[0].speler, sp[0]);
-  b = await kijk(1); assert.equal(b.einde.hoe, "de vlag is veroverd"); assert(b.stukken.every((x) => x.r !== null), "na afloop alles open"); }
+  r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 48, "4 van 5 goed"]); }
+
 // Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();
   const n = await login("nieuw@test.nl"), N = (await ok("POST", "inlog/code", null, { email: "nieuw@test.nl", code: n.code })).token;

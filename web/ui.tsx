@@ -4,7 +4,7 @@ import TEKENING from "@/data/tekeningen.json";
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
-export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof", "verschillen", "jaartal", "geluid"].includes(id) ? id : "zacht"})`;
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "kamertje", "letterbak", "geluid"].includes(id) ? id : "zacht"})`;
 export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
 
 const PAD = {
@@ -158,34 +158,15 @@ export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) v.push(<circle key={`${x}${y}`} cx={(x + 0.5) * s} cy={(y + 0.5) * s} r={1.7} {...wit(0.28)} />);
     v.push(<path key="s" transform={`translate(${s} ${s}) scale(${s})`} d="M.12 .5Q.12 .14 .5 .14H3.25Q3.7 .2 3.92 .5Q3.7 .8 3.25 .86H.5Q.12 .86 .12 .5Z" fill="#fff" />, <circle key="r" cx={s * 2.5} cy={s * 1.5} r={5.4} fill="#c93a33" />, <circle key="r2" cx={s * 3.5} cy={s * 1.5} r={5.4} fill="#c93a33" />,
       <circle key="m" cx={s * 4.5} cy={s * 0.5} r={4.6} {...lijn(0.8, 1.6)} />, <circle key="m2" cx={s * 1.5} cy={s * 2.5} r={4.6} {...lijn(0.8, 1.6)} />);
-  } else if (id === "negenbord") {
-    const s = w / 3.2, g = (w - 3 * s) / 2;
-    for (let b = 0; b < 9; b++) { const bx = (b % 3) * (s + g), by = (Math.floor(b / 3) * (s + g)) - s * 0.25; v.push(<rect key={`b${b}`} x={bx} y={by} width={s} height={s} rx={3} {...wit(b === 4 ? 0.3 : 0.14)} />); }
-    const kr = (x: number, y: number, k: string) => <path key={k} d={`M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}`} {...lijn(1, 3)} />;
-    const ro = (x: number, y: number, k: string) => <circle key={k} cx={x} cy={y} r={5.5} {...lijn(1, 3)} />;
-    const c = (b: number, i: number) => [(b % 3) * (s + g) + ((i % 3) + 0.5) * (s / 3), Math.floor(b / 3) * (s + g) - s * 0.25 + (Math.floor(i / 3) + 0.5) * (s / 3)];
-    v.push(kr(...(c(4, 0) as [number, number]), "a"), ro(...(c(4, 4) as [number, number]), "b"), kr(...(c(4, 8) as [number, number]), "c"), ro(...(c(1, 3) as [number, number]), "d"), kr(...(c(3, 5) as [number, number]), "e"));
-    v.push(<path key="X" d={`M${2 * (s + g) + s * 0.2} ${-s * 0.05}L${2 * (s + g) + s * 0.8} ${s * 0.55}M${2 * (s + g) + s * 0.8} ${-s * 0.05}L${2 * (s + g) + s * 0.2} ${s * 0.55}`} {...lijn(0.9, 5)} />);
   } else if (id === "kamertje") {
     const s = w / 5.4, o = s * 0.7;
     for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) v.push(<circle key={`p${x}${y}`} cx={o + x * s * 0.92} cy={y * s * 0.92 + 6} r={2.2} fill="#fff" />);
     const q = (x: number, y: number) => [o + x * s * 0.92, y * s * 0.92 + 6];
     v.push(<rect key="k1" x={q(1, 1)[0]} y={q(1, 1)[1]} width={s * 0.92} height={s * 0.92} {...wit(0.45)} />, <rect key="k2" x={q(2, 1)[0]} y={q(2, 1)[1]} width={s * 0.92} height={s * 0.92} {...wit(0.25)} />);
     for (const [a, b] of [[[1, 1], [3, 1]], [[1, 2], [3, 2]], [[1, 1], [1, 2]], [[2, 1], [2, 2]], [[3, 1], [3, 2]], [[0, 3], [2, 3]], [[4, 0], [4, 2]]]) v.push(<path key={`l${a}${b}`} d={`M${q(a[0], a[1]).join(" ")}L${q(b[0], b[1]).join(" ")}`} {...lijn(0.95, 3)} />);
-  } else if (id === "verschillen") {
-    for (const [y, a] of [[-4, 0.22], [44, 0.36]] as const) v.push(<rect key={`r${y}`} x={6} y={y} width={88} height={42} rx={6} {...wit(a)} />);
-    v.push(<path key="h" d="M14 34L34 16L48 28L62 10L86 34Z" {...wit(0.55)} />, <path key="h2" d="M14 82L34 64L48 76L62 58L86 82Z" {...wit(0.55)} />, <circle key="o" cx={62} cy={58} r={11} {...lijn(1, 3.5)} />, <circle key="o2" cx={62} cy={10} r={11} {...lijn(0.5, 2.5)} />);
-  } else if (id === "jaartal") {
-    v.push(<rect key="f" x={10} y={-6} width={80} height={56} rx={4} {...wit(0.3)} />, <path key="b" d="M18 42L38 18L52 32L64 22L82 42Z" {...wit(0.7)} />, <circle key="z" cx={70} cy={8} r={6} {...wit(0.85)} />,
-      <path key="s" d="M8 72H92" {...lijn(0.5, 4)} />, <path key="s2" d="M8 72H56" {...lijn(1, 4)} />, <circle key="k" cx={56} cy={72} r={7} fill="#fff" />);
   } else if (id === "geluid") {
     v.push(<path key="sp" d="M14 30H28L46 14V74L28 58H14Z" fill="#fff" />);
     for (const [r, a] of [[14, 1], [26, 0.7], [38, 0.4]] as const) v.push(<path key={`g${r}`} d={`M${50 + r * 0.5} ${44 - r}A${r} ${r} 0 0 1 ${50 + r * 0.5} ${44 + r}`} {...lijn(a, 4)} />);
-  } else if (id === "vlaggenroof") {
-    const s = w / 5;
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) v.push(<rect key={`v${x}${y}`} x={x * s + 1} y={y * s + 1} width={s - 2} height={s - 2} rx={2} {...wit((x + y) % 2 ? 0.1 : 0.2)} />);
-    for (const [x, y, a] of [[1, 0, 0.4], [3, 0, 0.4], [4, 0, 0.4], [0, 3, 0.95], [1, 3, 0.95], [4, 3, 0.95]] as const) v.push(<rect key={`s${x}${y}`} x={x * s + s * 0.16} y={y * s + s * 0.16} width={s * 0.68} height={s * 0.68} rx={3} {...wit(a)} />);
-    v.push(<path key="p" d={`M${2.35 * s} ${3.8 * s}V${0.9 * s}`} {...lijn(1, 2.6)} />, <path key="f" d={`M${2.35 * s} ${0.9 * s}L${3.5 * s} ${1.35 * s}L${2.35 * s} ${1.8 * s}Z`} fill="#f7cf2e" />);
   } else if (id === "letterbak") {
     const s = w / 4.4, L = ["D", "R", "O", "P", "E", "A", "S", "T", "N", "K", "L", "I"];
     L.forEach((l, i) => { const x = (i % 4) * (s * 1.1) + s * 0.05, y = Math.floor(i / 4) * (s * 1.1) + 1; const aan = [1, 2, 6, 7].includes(i); v.push(<g key={i}><rect x={x} y={y} width={s} height={s} rx={4} fill="#fff" opacity={aan ? 1 : 0.22} /><text x={x + s / 2} y={y + s * 0.7} textAnchor="middle" fontSize={s * 0.58} fontWeight={800} fill={aan ? "var(--letterbak)" : "#fff"} style={{ fontFamily: "Kop, sans-serif" }}>{l}</text></g>); });

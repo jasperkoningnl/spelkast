@@ -7,7 +7,7 @@ import { Krabbel } from "./krabbel";
 import { isWoord, Los, mv, opsomming, Partij, schudden, Thuis, useStaat } from "./staat";
 import { Blad, DoosTegel, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Pil, Schuif, spelKleur, Venster } from "./ui";
 import { Zeeslag } from "./zeeslag";
-import { Kamertje, Letterbak, Negenbord, Vlaggenroof } from "./nieuwespellen";
+import { Kamertje, Letterbak } from "./nieuwespellen";
 
 export type Duel = { t: Thuis; p: Partij; zet: (z: object) => Promise<Partij | null> };
 
@@ -55,7 +55,7 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
   return <Toon t={t} p={p} zet={zet} />;
 }
 
-const DUELS: Record<string, (d: Duel) => React.ReactNode> = { scrabble: Scrabble, quiz: Quiz, krabbel: Krabbel, zeeslag: Zeeslag, schaken: Bordspel, dammen: Bordspel, negenbord: Negenbord, kamertje: Kamertje, letterbak: Letterbak, vlaggenroof: Vlaggenroof };
+const DUELS: Record<string, (d: Duel) => React.ReactNode> = { scrabble: Scrabble, quiz: Quiz, krabbel: Krabbel, zeeslag: Zeeslag, schaken: Bordspel, dammen: Bordspel, kamertje: Kamertje, letterbak: Letterbak };
 
 // ---------- Quiz
 

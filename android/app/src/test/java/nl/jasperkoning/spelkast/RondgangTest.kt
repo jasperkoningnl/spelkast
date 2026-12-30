@@ -181,35 +181,27 @@ class RondgangTest {
             veeg(o.take(9)); wacht("Nog ${n * n - 9} vakken"); tik("Hint"); r.waitForIdle(); foto("74-lijntje")
             veeg(o.drop(8)); wacht("Opgelost"); foto("74-lijntje-klaar"); r.onNodeWithContentDescription("Terug").performClick()
         }
-        // Zoek de verschillen: alle vijf aantikken
-        tik("Zoek de verschillen"); wacht("Begin"); tik("Begin"); r.waitUntil(15000) { r.onAllNodesWithTag("verschil1").fetchSemanticsNodes().isNotEmpty() }
-        run {
-            val vp = runBlocking { staat.api.stuur("dag/verschillen/begin").jsonObject["puzzel"]!!.jsonObject }
-            val pl = vp["plekken"]!!.jsonArray.map { it.jsonObject }
-            r.waitUntil(20000) { r.onAllNodesWithText("Beeld laden…").fetchSemanticsNodes().isEmpty() }
-            foto("75-verschillen")
-            pl.forEach { b ->
-                val x = b["x"]!!.jsonPrimitive.float + b["w"]!!.jsonPrimitive.float / 2; val y = b["y"]!!.jsonPrimitive.float + b["h"]!!.jsonPrimitive.float / 2
-                r.onNodeWithTag("verschil1").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(x * width, y * height)) }
-                r.waitForIdle()
-            }
-            wacht("Alles gevonden"); foto("75-verschillen-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        // Raad het geluid: overslaan, een poging, typen en kiezen uit de lijst
+        tik("Raad het geluid"); wacht("Begin"); tik("Begin"); wacht("1 seconde, poging 1 van 4"); foto("77-geluid")
+        val gp = runBlocking { staat.api.stuur("dag/geluid/begin").jsonObject["puzzel"]!!.jsonObject }
+        val glijst = gp["lijst"]!!.jsonArray.map { it.jsonPrimitive.content }
+        fun raad(a: String) {
+            r.onNodeWithTag("geluidveld").performScrollTo().performTextReplacement(a.replace(Regex("^(Een|De|Het) "), ""))
+            r.waitForIdle(); r.onAllNodesWithText(a).onLast().performScrollTo().performClick(); tik("Raad")
         }
-        // Wanneer was dit?: vijf keer raden
-        tik("Wanneer was dit?"); wacht("Begin"); tik("Begin"); wacht("Raad 1920")
-        r.waitUntil(20000) { r.onAllNodesWithText("Beeld laden…").fetchSemanticsNodes().isEmpty() }; foto("76-jaartal")
-        repeat(5) { i -> tik("+10"); tik("Raad 19", true); wacht("van 100."); if (i == 0) foto("76-jaartal-na"); tik(if (i < 4) "Volgende foto" else "Bekijk je resultaat") }
-        wacht("jaar ernaast"); foto("76-jaartal-klaar"); r.onNodeWithContentDescription("Terug").performClick()
-        // Raad het geluid: luisteren, kiezen, vijf keer
-        tik("Raad het geluid"); wacht("Begin"); tik("Begin"); wacht("Tik om het geluid te horen."); foto("77-geluid")
-        val gp = runBlocking { staat.api.stuur("dag/geluid/begin").jsonObject["puzzel"]!!.jsonObject["geluiden"]!!.jsonArray }
         repeat(5) { i ->
-            val gv = gp[i].jsonObject; val opt = gv["opties"]!!.jsonArray.map { it.jsonPrimitive.content }; val gd = gv["goed"]!!.jsonPrimitive.int
-            r.onNodeWithTag("geluidknop").performScrollTo().performClick(); wacht("Speel zo vaak af als je wilt.")
-            tik(opt[if (i == 1) (gd + 1) % 4 else gd]); wacht(if (i == 1) "Helaas, het was" else " punten.", true)
+            val gv = gp["geluiden"]!!.jsonArray[i].jsonObject; val ant = gv["antwoord"]!!.jsonPrimitive.content
+            r.onNodeWithTag("geluidknop").performScrollTo().performClick()
+            when (i) {
+                0 -> { tik("Sla over (+1 s)"); wacht("2 seconden, poging 2 van 4"); raad(ant) }
+                1 -> { raad(glijst.first { it != ant }); wacht("2 seconden, poging 2 van 4"); foto("77-geluid-poging"); raad(ant) }
+                2 -> { repeat(3) { r.onAllNodesWithText("Sla over", true).onLast().performScrollTo().performClick(); r.waitForIdle() }; tik("Geef op") }
+                else -> raad(ant)
+            }
+            wacht(if (i == 2) "Helaas, het was" else " punten.", true)
             if (i < 2) foto("77-geluid-na$i"); tik(if (i < 4) "Volgend geluid" else "Bekijk je resultaat")
         }
-        wacht("Jij: "); foto("77-geluid-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        wacht("Niet geraden"); foto("77-geluid-klaar"); r.onNodeWithContentDescription("Terug").performClick()
 
         // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
         tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")
@@ -393,14 +385,14 @@ class RondgangTest {
             if (spel == "schaken") { tik("Remise aannemen"); wacht("afgesproken") } else { r.onNodeWithContentDescription("Meer").performClick(); foto("84-opgeven"); tik("Opgeven"); wacht("opgegeven") }
             foto("85-$spel-klaar"); r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
-        // Negenbord, Kamertje verhuren en Letterbak
+        // Kamertje verhuren en Letterbak
         fun partijId(spel: String) = runBlocking { staat.api.haal("thuis") }.jsonObject["partijen"]!!.jsonArray.map { it.jsonObject }.first { it["spel"]!!.jsonPrimitive.content == spel && !it["klaar"]!!.jsonPrimitive.boolean }["id"]!!.jsonPrimitive.int
         fun stand(id: Int, a: Api = staat.api) = runBlocking { a.haal("partijen/$id").als<Partij>() }
         fun wachtOp(id: Int, voor: String) {
             for (k in 0 until 150) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); r.mainClock.advanceTimeBy(50); r.waitForIdle(); if (stand(id).beeld.toString() != voor) return; Thread.sleep(100) }
             foto("fout"); error("zet komt niet aan")
         }
-        for ((spel, naam) in listOf("negenbord" to "Negenbord", "kamertje" to "Kamertje verhuren")) {
+        for ((spel, naam) in listOf("kamertje" to "Kamertje verhuren")) {
             val tag = if (spel == "negenbord") "negenbord" else "kamerbord"
             tik("Daag uit"); wacht("Tegen wie?"); tik(naam); tik("Noor"); tik("Start $naam")
             r.waitUntil(15000) { r.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }; foto("88-$spel")
@@ -450,29 +442,6 @@ class RondgangTest {
             r.mainClock.advanceTimeBy(7100); staat.doe { staat.ververs() }; wacht("punten"); foto("89-letterbak-af")
             r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
-        run {
-            tik("Daag uit"); wacht("Tegen wie?"); tik("Vlaggenroof"); tik("Noor"); tik("Start Vlaggenroof")
-            r.waitUntil(15000) { r.onAllNodesWithTag("vlagbord").fetchSemanticsNodes().isNotEmpty() }
-            val id = partijId("vlaggenroof")
-            fun vak(d: Int) = r.onNodeWithTag("vlagbord").performTouchInput { click(androidx.compose.ui.geometry.Offset((d % 8 + 0.5f) * width / 8f, (d / 8 + 0.5f) * width / 8f)) }
-            val plek = listOf(56, 57, 58, 59, 49, 50, 51, 52, 53, 54, 55, 48)
-            r.onNodeWithContentDescription("vlag").performClick()
-            plek.forEachIndexed { i, d -> vak(d); if (i == 5) foto("90-vlag-opstellen") }
-            wacht("Alles staat. Klaar?"); foto("90-vlag-opgesteld"); tik("Klaar"); wacht("Wacht tot Noor heeft opgesteld")
-            val ik = stand(id).beeld["ik"]!!.jsonPrimitive.int
-            fun scherm(v: Int) = if (ik == 1) 63 - v else v
-            zet(h, id) { put("soort", "opstelling"); putJsonArray("plek") { (if (ik == 1) plek else listOf(0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15)).forEach { add(it) } } }
-            fun eerste(b: JsonObject) = b["mag"]!!.jsonObject.entries.first().let { it.key.toInt() to it.value.jsonArray[0].jsonPrimitive.int }
-            if (stand(id).beeld["beurt"]!!.jsonPrimitive.int != staat.thuis!!.ik.id) {
-                val (van, naar) = eerste(stand(id, h).beeld); zet(h, id) { put("soort", "zet"); put("van", van); put("naar", naar) }
-            }
-            r.mainClock.advanceTimeBy(7100); staat.doe { staat.ververs() }; wacht("Kies een stuk")
-            val b = stand(id).beeld; val (van, naar) = eerste(b)
-            vak(scherm(van)); r.waitForIdle(); vak(scherm(naar)); r.waitForIdle(); foto("90-vlag-keus")
-            tik("Zet"); wachtOp(id, b.toString()); foto("90-vlag-gezet")
-            r.onNodeWithContentDescription("Meer").performClick(); tik("Opgeven"); wacht("opgegeven"); foto("90-vlag-af")
-            r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
-        }
         foto("86-samen")
         // Uitgedaagd worden en weigeren
         runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }
@@ -495,7 +464,9 @@ class RondgangTest {
         r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Nodig nog 2 mensen uit"); foto("97-vandaag-vrienden")
         r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Nog 2 spelers, dan gaan ze open"); check(r.onAllNodesWithText("Daag uit").fetchSemanticsNodes().isEmpty()); foto("97-samen-dicht")
         r.onAllNodesWithText("Stand").onLast().performClick(); tik("Vrienden"); wacht("Je Spelkamers"); foto("97-paneel"); tik("Koninklijke Loge"); wacht("Bekers 20", true); foto("98-stand-loge")
-        r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Niet bij je favorieten"); foto("91-favorieten")
+        r.onAllNodesWithText("Samen").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Favoriete Samen-spellen")
+        check(r.onAllNodesWithText("Deze puzzels staan bovenaan", true).fetchSemanticsNodes().isEmpty()) { "alleen Samen" }; foto("91-favorieten-samen"); r.onNodeWithContentDescription("Terug").performClick()
+        r.onAllNodesWithText("Vandaag").onLast().performClick(); wacht("Kies je favorieten"); tik("Kies je favorieten"); wacht("Favoriete puzzels"); foto("91-favorieten")
         r.onNodeWithContentDescription("Woordje weghalen").performClick(); r.onNodeWithContentDescription("Sudoku toevoegen").performScrollTo().performClick()
         repeat(5) { r.onNodeWithContentDescription("Sudoku omhoog").performScrollTo().performClick(); r.waitForIdle() }; foto("92-favorieten"); tik("Bewaar"); wacht("Bewaard"); wacht("Koninklijke Loge"); foto("93-vandaag")
         check(runBlocking { staat.api.haal("thuis").als<Thuis>() }.favorieten.dag.take(2) == listOf("sudoku", "verbanden"))

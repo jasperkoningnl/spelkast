@@ -185,7 +185,7 @@ fun ProfielScherm(staat: Staat, t: Thuis) {
             Tussen(8)
             Kaart(op = { staat.naar(Scherm.Kast(t.ik.id)) }) { Text("Jouw prijzenkast", fontWeight = FontWeight.Bold); Klein("Bekijk welke bekers je hebt en welke er nog te winnen zijn.") }
             Tussen(8)
-            Kaart(op = { staat.naar(Scherm.Favorieten) }) { Text("Favorieten", fontWeight = FontWeight.Bold); Klein("Kies welke spellen bovenaan staan, en in welke volgorde.") }
+            Kaart(op = { staat.naar(Scherm.Favorieten()) }) { Text("Favorieten", fontWeight = FontWeight.Bold); Klein("Kies welke spellen bovenaan staan, en in welke volgorde.") }
             if (!Kijker.magMelden(context)) {
                 Tussen(18)
                 Kaart(op = { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) {
@@ -248,7 +248,7 @@ fun OverScherm(staat: Staat) = Blad(staat, "Over Spelkamer") {
         Tussen(20); Kop("Je gegevens", maat = 20); Tussen(6)
         Text("Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.")
         Tussen(20); Kop("Bronnen", maat = 20); Tussen(6)
-        Klein("Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schilderijen en foto's voor Zoek de verschillen en Wanneer was dit? komen uit de collectie van het Rijksmuseum (publiek domein). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).")
+        Klein("Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).")
         Tussen(20); Kop("Broncode", maat = 20); Tussen(6)
         Klein("Spelkamer is vrije software onder de GNU GPL, versie 3.", Modifier.padding(bottom = 24.dp))
     }

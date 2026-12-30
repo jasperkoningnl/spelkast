@@ -190,10 +190,10 @@ export async function mijnPartijen(lid: number) {
   const rijen = await sql(
     `select p.id, p.spel, p.status, p.stand - 'lijnen' as stand, p.door, p.bijgewerkt, p.verlopen,
        (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten, 'sinds', (extract(epoch from s.sinds) * 1000)::bigint) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
-     from partijen p where exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = $1)
+     from partijen p where exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = $1) and p.spel = any($2)
        and (p.status = 'bezig' or p.status = 'klaar' and p.bijgewerkt > now() - interval '14 days')
      order by p.status, p.bijgewerkt desc limit 40`,
-    [lid],
+    [lid, DUELS.map((d) => d.id)],
   );
   return rijen.map((p) => ({
     id: p.id as number,
