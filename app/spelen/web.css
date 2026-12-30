@@ -4,7 +4,7 @@
   color-scheme: light dark;
   --papier: #f1f5f4; --kaart: #fff; --inkt: #12282d; --zacht: #56696d; --lijn: #d9e2e0; --vak: #e5ecea; --petrol: #0e4a52;
   --goed: #23875a; --plek: #a87800; --fout: #66777c; --sleep: #56696d; --actief: #0e4a52; --plankkleur: #0e4a52; --juist: #23875a;
-  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --negenbord: #b83b5e; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --vlaggenroof: #8c3b2e;
+  --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --negenbord: #b83b5e; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --vlaggenroof: #8c3b2e; --verschillen: #a0522d; --jaartal: #86630a; --geluid: #7446ba;
   --zee: #bcdbe6; --land: #f7f4ea; --kust: #7c969b; --grens: #c3c6bb; --water: #cfe3ee; --waterlijn: #a9c8d9; --boot: #56707f;
   --bord: #c9d5d2; --vW: #c93a33; --vw: #eda6a0; --vL: #2472be; --vl: #a9cfec; --ster: #8e2a25; --vtekst: #45575b;
 }
@@ -146,7 +146,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .verdachten { display: grid; gap: 6px; } .sk .verdachten button { display: flex; gap: 11px; align-items: center; padding: 8px 11px; border-radius: 13px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); color: inherit; } .verdachten [aria-checked=true] { box-shadow: inset 0 0 0 2.5px var(--inkt) !important; } .verdachten .klein { color: var(--inkt); font-size: 15px; }
 .tweeop { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .prikvraag { margin-bottom: 10px; } .prikvraag > .kop { margin-top: 8px; } .prikantwoord { min-height: 44px; margin-top: 3px; font-size: 15px; }
-.landkaart { position: relative; margin: 0 -8px 12px; } .zee { height: min(52dvh, 480px); border-radius: 18px; overflow: hidden; background: var(--zee); touch-action: none; cursor: crosshair; } .zee svg { display: block; width: 100%; height: 100%; } .land { fill: var(--land); stroke: var(--kust); stroke-width: 1px; } .grens { fill: none; stroke: var(--grens); stroke-width: 1px; }
+.landkaart { position: relative; margin: 0 -8px 12px; } .zee { position: relative; height: min(60dvh, 560px); border-radius: 18px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, var(--zee), color-mix(in srgb, var(--zee) 82%, #12282d)); touch-action: none; cursor: grab; } .ondiep { fill: none; stroke: color-mix(in srgb, var(--zee) 55%, #fff); stroke-width: 7px; stroke-linejoin: round; opacity: .55; } .zee svg.vizier { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); } .zee svg { display: block; width: 100%; height: 100%; } .land { fill: var(--land); stroke: var(--kust); stroke-width: 1px; } .grens { fill: none; stroke: var(--grens); stroke-width: 1px; }
 .zoomknoppen { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; } .sk .zoomknoppen .ik { width: 44px; height: 44px; background: var(--kaart); color: var(--inkt); box-shadow: 0 1px 4px rgba(6,18,21,.25); } .sk .zoomknoppen .ik:disabled { opacity: 1; color: var(--lijn); }
 .prikregel { display: flex; gap: 12px; align-items: center; padding: 6px 2px; } .prikregel > i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--prikker); color: #fff; font: 700 13px/24px Tekst, sans-serif; text-align: center; } .prikregel > div:nth-child(2) { flex: 1; } .prikregel > div:last-child { text-align: right; white-space: nowrap; }
 .kroonbord { display: grid; width: 100%; max-width: min(460px, 62dvh); margin: 0 auto; border: 2px solid #12282d; border-radius: 10px; overflow: hidden; touch-action: none; cursor: pointer; } .sk .kroonbord button { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; outline: 1px solid rgba(18,40,45,.16); outline-offset: -.5px; color: #12282d; touch-action: none; } .sk .kroonbord button:focus-visible { outline: 3px solid #12282d; outline-offset: -4px; }
@@ -215,3 +215,17 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .stuk.klein { width: 26px; height: 26px; font-size: 12px; border-radius: 6px; }
 .vlagweg { gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
 @media (prefers-color-scheme: dark) { .sk .vlagbord button { background: #3a4a35; } .sk .vlagbord button.donker { background: #33422f; } .sk .vlagbord button.meer { background: #2e5878; } .sk .vlagbord button.laatste { background: #6a5d2e; } .sk .vlagbord button.keus { background: #8a6a2e; } .sk .vlagbord button.doel::after { background: rgba(255, 255, 255, .4); } .stuk.gekozen { outline-color: #fff; } }
+
+.verschillen { display: grid; gap: 8px; } .verschilbeeld { position: relative; width: min(100%, calc(var(--a) * (50dvh - 115px))); margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--vak); touch-action: manipulation; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.verschilbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-touch-callout: none; }
+.verschilring { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #23875a; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.verschilring.gemist { border-color: #d9701a; } .verschilring.hint { border-color: #fff; border-style: dashed; box-shadow: 0 0 0 2px rgba(0,0,0,.4); animation: puls 1.2s ease-in-out infinite; }
+.verschilmis { position: absolute; transform: translate(-50%, -50%); color: #c93a33; font: 900 34px/1 Kop, sans-serif; text-shadow: 0 0 3px #fff, 0 0 6px #fff; pointer-events: none; animation: weg 0.9s ease-out forwards; }
+@keyframes weg { from { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
+@keyframes puls { 50% { opacity: .45; } }
+.levens { font-size: 22px; letter-spacing: 2px; color: var(--lijn); } .levens .vol { color: #c93a33; }
+.jaarfoto { border-radius: 12px; overflow: hidden; background: #000; } .jaarfoto img { display: block; width: 100%; max-height: 56dvh; object-fit: contain; }
+.jaargok { text-align: center; font: 800 52px/1.1 Kop, sans-serif; }
+.jaarschuif { width: 100%; accent-color: var(--kleur); height: 34px; }
+.jaarregel { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .jaarregel img { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; } .jaarregel > div { flex: 1; }
+.sk .meldknop { display: block; margin: 18px auto 0; color: var(--zacht); font-size: 14px; text-decoration: underline; background: none; padding: 8px; }

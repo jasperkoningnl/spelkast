@@ -2,7 +2,7 @@ import { naamProbleem } from "@/lib/namen";
 import { BEWAARDAGEN, naarGitHub, ruimIdeeenOp, SOORTEN } from "@/lib/ideeen";
 import { after } from "next/server";
 import { datumSleutel } from "@/lib/datum";
-import { begin, maakKlaar, speel, voorraad } from "@/lib/dag";
+import { begin, maakKlaar, meld, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, ipVan, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
@@ -161,6 +161,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
   if (pad[0] === "dag" && pad.length === 3 && methode === "POST") {
     if (pad[2] === "begin") return begin(lid.id, pad[1]);
     if (pad[2] === "zetten") return speel(lid.id, pad[1], String(l.dag), l.zetten);
+    if (pad[2] === "meld") return meld(lid.id, pad[1], String(l.dag));
   }
   switch (route) {
     case "GET thuis":

@@ -4,7 +4,7 @@ import TEKENING from "@/data/tekeningen.json";
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
-export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof"].includes(id) ? id : "zacht"})`;
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof", "verschillen", "jaartal", "geluid"].includes(id) ? id : "zacht"})`;
 export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
 
 const PAD = {
@@ -172,6 +172,15 @@ export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
     const q = (x: number, y: number) => [o + x * s * 0.92, y * s * 0.92 + 6];
     v.push(<rect key="k1" x={q(1, 1)[0]} y={q(1, 1)[1]} width={s * 0.92} height={s * 0.92} {...wit(0.45)} />, <rect key="k2" x={q(2, 1)[0]} y={q(2, 1)[1]} width={s * 0.92} height={s * 0.92} {...wit(0.25)} />);
     for (const [a, b] of [[[1, 1], [3, 1]], [[1, 2], [3, 2]], [[1, 1], [1, 2]], [[2, 1], [2, 2]], [[3, 1], [3, 2]], [[0, 3], [2, 3]], [[4, 0], [4, 2]]]) v.push(<path key={`l${a}${b}`} d={`M${q(a[0], a[1]).join(" ")}L${q(b[0], b[1]).join(" ")}`} {...lijn(0.95, 3)} />);
+  } else if (id === "verschillen") {
+    for (const [y, a] of [[-4, 0.22], [44, 0.36]] as const) v.push(<rect key={`r${y}`} x={6} y={y} width={88} height={42} rx={6} {...wit(a)} />);
+    v.push(<path key="h" d="M14 34L34 16L48 28L62 10L86 34Z" {...wit(0.55)} />, <path key="h2" d="M14 82L34 64L48 76L62 58L86 82Z" {...wit(0.55)} />, <circle key="o" cx={62} cy={58} r={11} {...lijn(1, 3.5)} />, <circle key="o2" cx={62} cy={10} r={11} {...lijn(0.5, 2.5)} />);
+  } else if (id === "jaartal") {
+    v.push(<rect key="f" x={10} y={-6} width={80} height={56} rx={4} {...wit(0.3)} />, <path key="b" d="M18 42L38 18L52 32L64 22L82 42Z" {...wit(0.7)} />, <circle key="z" cx={70} cy={8} r={6} {...wit(0.85)} />,
+      <path key="s" d="M8 72H92" {...lijn(0.5, 4)} />, <path key="s2" d="M8 72H56" {...lijn(1, 4)} />, <circle key="k" cx={56} cy={72} r={7} fill="#fff" />);
+  } else if (id === "geluid") {
+    v.push(<path key="sp" d="M14 30H28L46 14V74L28 58H14Z" fill="#fff" />);
+    for (const [r, a] of [[14, 1], [26, 0.7], [38, 0.4]] as const) v.push(<path key={`g${r}`} d={`M${50 + r * 0.5} ${44 - r}A${r} ${r} 0 0 1 ${50 + r * 0.5} ${44 + r}`} {...lijn(a, 4)} />);
   } else if (id === "vlaggenroof") {
     const s = w / 5;
     for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) v.push(<rect key={`v${x}${y}`} x={x * s + 1} y={y * s + 1} width={s - 2} height={s - 2} rx={2} {...wit((x + y) % 2 ? 0.1 : 0.2)} />);

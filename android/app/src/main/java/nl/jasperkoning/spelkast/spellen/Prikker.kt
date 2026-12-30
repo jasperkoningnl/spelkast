@@ -23,6 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.StrokeCap
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,7 +107,7 @@ fun Prikker(s: DagSpel) {
     var kaart by remember { mutableStateOf<Kaart?>(null) }
     LaunchedEffect(p.kaart) { kaart = Kaarten.haal(context, p.kaart) }
     var toon by remember { mutableStateOf(false) } // het antwoord op de laatste prik staat in beeld
-    var prik by remember { mutableStateOf<Offset?>(null) }
+    var midden by remember { mutableStateOf<Offset?>(null) } // waar het vizier op de kaart staat
     val k = kaart ?: return Box(Modifier.fillMaxWidth().height(300.dp)) { Laden(null) {} }
     val af = s.klaar || zetten.size >= p.plaatsen.size
     val nr = if (toon) zetten.size - 1 else zetten.size
@@ -125,20 +128,20 @@ fun Prikker(s: DagSpel) {
             if (toon) buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${if (los[nr].first < 1) "Precies raak" else kmTekst(los[nr].first) + " ernaast"}, ${los[nr].second} van 100. ") }
                 append(plek.wat)
-            } else buildAnnotatedString { append("Tik op de kaart. Verplaats en vergroot met je vingers.") },
+            } else buildAnnotatedString { append("Schuif de kaart tot het kruisje op de plek staat. Tikken brengt je er ook heen.") },
             Modifier.padding(top = 3.dp, bottom = 10.dp).defaultMinSize(minHeight = 44.dp), fontSize = 15.sp, lineHeight = 21.sp,
         )
     }
-    Landkaart(k, when (p.kaart) { "nl" -> 9f; "europa" -> 14f; else -> 24f }, if (toon || af) null else prik, if (toon || af) null else { { prik = it } }, paren)
+    Landkaart(k, when (p.kaart) { "nl" -> 9f; "europa" -> 14f; else -> 24f }, if (toon || af) null else { { midden = it } }, paren)
     Tussen(12)
     when {
-        toon -> Knop(if (af) "Bekijk je resultaat" else "Volgende plaats", { toon = false; prik = null; s.wacht(false) }, Modifier.fillMaxWidth(), kleur = kleur)
-        !af -> Knop(if (prik == null) "Kies een plek" else "Prik hier", {
-            val (lat, lon) = k.vorm.vanKaart(prik!!)
+        toon -> Knop(if (af) "Bekijk je resultaat" else "Volgende plaats", { toon = false; s.wacht(false) }, Modifier.fillMaxWidth(), kleur = kleur)
+        !af -> Knop("Prik hier", {
+            val (lat, lon) = k.vorm.vanKaart(midden!!)
             toon = true
             s.wacht(true)
             s.doe(buildJsonArray { add(JsonPrimitive((lat * 1e4).roundToLong() / 1e4)); add(JsonPrimitive((lon * 1e4).roundToLong() / 1e4)) })
-        }, Modifier.fillMaxWidth(), aan = prik != null, kleur = kleur)
+        }, Modifier.fillMaxWidth(), aan = midden != null, kleur = kleur)
         else -> p.plaatsen.zip(los).forEachIndexed { i, (plek, uit) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(kleur), Alignment.Center) { Text("${i + 1}", color = Color.White, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold) }
@@ -151,18 +154,23 @@ fun Prikker(s: DagSpel) {
 }
 
 @Composable
-private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Unit)?, paren: List<Paar>) {
+private fun Landkaart(k: Kaart, diep: Float, vizier: ((Offset) -> Unit)?, paren: List<Paar>) {
     val hoog = k.vorm.h.toFloat()
     val heel = Zicht(500f, hoog / 2, 1f)
     var v by remember { mutableStateOf(heel) }
     var m by remember { mutableStateOf(IntSize.Zero) }
-    val opNu by rememberUpdatedState(op)
+    val vizierNu by rememberUpdatedState(vizier)
+    val metVizier = vizier != null
+    LaunchedEffect(v.x, v.y, metVizier) { vizierNu?.invoke(Offset(v.x, v.y)) }
+    val glij = rememberCoroutineScope()
+    var glijTaak by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun breed() = max(1000f, hoog * m.width / m.height) // zo breed is het beeld als de hele kaart past
     fun binnen(n: Zicht): Zicht {
         val z = n.z.coerceIn(1f, diep)
         val w = breed() / z
         val h = w * m.height / m.width
-        fun klem(x: Float, half: Float, eind: Float) = if (half * 2 >= eind) eind / 2 else x.coerceIn(half, eind - half)
+        // Met het vizier mag het midden overal op de kaart staan, anders blijft de kaart in beeld.
+        fun klem(x: Float, half: Float, eind: Float) = if (metVizier) x.coerceIn(0f, eind) else if (half * 2 >= eind) eind / 2 else x.coerceIn(half, eind - half)
         return Zicht(klem(n.x, w / 2, 1000f), klem(n.y, h / 2, hoog), z)
     }
     fun e(z: Float) = breed() / z / m.width // kaartmaat van een schermpunt
@@ -183,6 +191,7 @@ private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Uni
     }
     val donker = K.donker
     val zee = if (donker) Color(0xFF16323D) else Color(0xFFBCDBE6)
+    val ondiep = if (donker) Color(0xFF24505F) else Color(0xFFDCEEF3)
     val landKleur = if (donker) Color(0xFF53665F) else Color(0xFFF7F4EA)
     val kust = if (donker) Color(0xFF9FB3AC) else Color(0xFF7C969B)
     val grens = if (donker) Color(0xFF738780) else Color(0xFFC3C6BB)
@@ -191,12 +200,13 @@ private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Uni
     val inkt = Color(0xFF12282D)
     val meter = rememberTextMeasurer()
     val pin = remember { PathParser().parsePathString("M0 0C-3 -9 -13 -14 -13 -25A13 13 0 0 1 13 -25C13 -14 3 -9 0 0Z").toPath() }
-    Box(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * 0.5f).coerceAtMost(480f).dp).clip(RoundedCornerShape(18.dp)).background(zee)) {
+    Box(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * 0.6f).coerceAtMost(560f).dp).clip(RoundedCornerShape(18.dp)).background(zee)) {
         Canvas(
             Modifier.fillMaxSize().testTag("kaart").onSizeChanged { m = it }.pointerInput(k) {
                 awaitEachGesture {
                     val neer = awaitFirstDown()
                     neer.consume()
+                    glijTaak?.cancel()
                     var ver = false
                     while (true) {
                         val g = awaitPointerEvent()
@@ -210,7 +220,11 @@ private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Uni
                         } else {
                             if (!ver) {
                                 val q = Offset(v.x, v.y) + (g.changes.first().position - Offset(m.width / 2f, m.height / 2f)) * e(v.z)
-                                if (q.x in 0f..1000f && q.y in 0f..hoog) opNu?.invoke(q)
+                                // Na een tik glijdt de kaart zo dat de getikte plek onder het vizier komt.
+                                if (q.x in 0f..1000f && q.y in 0f..hoog && vizierNu != null) glijTaak = glij.launch {
+                                    val van = Offset(v.x, v.y)
+                                    for (i in 1..12) { val a = i / 12f; val z = 1 - (1 - a) * (1 - a) * (1 - a); v = binnen(v.copy(x = van.x + (q.x - van.x) * z, y = van.y + (q.y - van.y) * z)); kotlinx.coroutines.delay(18) }
+                                }
                             }
                             break
                         }
@@ -222,6 +236,7 @@ private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Uni
             val f = e(v.z)
             fun op(q: Offset) = (q - Offset(v.x, v.y)) / f + Offset(size.width / 2, size.height / 2)
             withTransform({ translate(size.width / 2, size.height / 2); scale(1 / f, 1 / f, Offset.Zero); translate(-v.x, -v.y) }) {
+                drawPath(k.land, ondiep, style = Stroke(7.dp.toPx() * f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 drawPath(k.land, landKleur)
                 drawPath(k.grens, grens, style = Stroke(1.dp.toPx() * f))
                 drawPath(k.land, kust, style = Stroke(1.dp.toPx() * f))
@@ -242,13 +257,13 @@ private fun Landkaart(k: Kaart, diep: Float, prik: Offset?, op: ((Offset) -> Uni
                     drawText(t, inkt, hier, drawStyle = androidx.compose.ui.graphics.drawscope.Fill)
                 }
             }
-            if (prik != null) {
-                val a = op(prik)
-                val dp1 = 1.dp.toPx()
-                withTransform({ translate(a.x, a.y); scale(dp1, dp1, Offset.Zero) }) {
-                    drawOval(Color.Black.copy(alpha = 0.3f), Offset(-6f, -2.5f), androidx.compose.ui.geometry.Size(12f, 5f))
-                    drawPath(pin, rood); drawPath(pin, Color.White, style = Stroke(2f)); drawCircle(Color.White, 4.5f, Offset(0f, -25f))
+            if (metVizier) {
+                val c = Offset(size.width / 2, size.height / 2); val d = 1.dp.toPx()
+                for ((kl, dik) in listOf(Color.White to 5f, rood to 2.5f)) {
+                    drawCircle(kl, 13 * d, c, style = Stroke(dik * d))
+                    for ((a, b) in listOf(Offset(0f, -26f) to Offset(0f, -17f), Offset(0f, 17f) to Offset(0f, 26f), Offset(-26f, 0f) to Offset(-17f, 0f), Offset(17f, 0f) to Offset(26f, 0f))) drawLine(kl, c + a * d, c + b * d, dik * d, StrokeCap.Round)
                 }
+                drawCircle(Color.White, 3.2f * d, c); drawCircle(rood, 2.4f * d, c)
             }
         }
         Column(Modifier.align(Alignment.TopEnd).padding(8.dp), Arrangement.spacedBy(6.dp)) {

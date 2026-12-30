@@ -4,6 +4,7 @@ import { beoordeel, Kleur } from "@/lib/spellen/woordle-regels";
 import { Kroontjes } from "./kroontjes";
 import { Lijntje } from "./nieuwespellen";
 import { Prikker } from "./prikker";
+import { Jaartal, Verschillen } from "./beeldspellen";
 import { Dader } from "./dader";
 import { Sudoku } from "./sudoku";
 import { UITLEG } from "./schermen";
@@ -11,8 +12,9 @@ import { ApiFout, DagInfo, DagStand, deel, duur, isWoord, Los, mv, schudden, Thu
 import { Blad, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Patroon, Pil, Schuif, spelKleur } from "./ui";
 
 export type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void; wacht: (ja: boolean) => void }; // wacht houdt de uitslag nog even achter
-const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader };
-const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"] };
+const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader, verschillen: Verschillen, jaartal: Jaartal };
+const MELDBAAR = ["verschillen", "jaartal", "geluid"];
+const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"], verschillen: ["Alles gevonden", "Niet alles gevonden"], jaartal: ["Goed geschat", "Ver ernaast"] };
 
 export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   const st = useStaat();
@@ -82,10 +84,19 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
         <Schuif>
           {af && <Uitslag t={t} info={info} s={stand} />}
           <Toon puzzel={stand.puzzel} zetten={zetten} klaar={stand.klaar} doe={(z) => !stand.klaar && zetZetten([...zetten, z])} zeg={(x) => st.zeg(x)} wacht={zetWacht} />
+          {MELDBAAR.includes(id) && <Meld id={id} dag={stand.dag} />}
         </Schuif>
       )}
     </Blad>
   );
+}
+
+// Beelden en geluiden komen uit grote collecties en zijn niet vooraf nagekeken. Wie iets ziet dat niet klopt, meldt het.
+function Meld({ id, dag }: { id: string; dag: string }) {
+  const st = useStaat();
+  const [klaar, zetKlaar] = useState(false);
+  return klaar ? <Klein stijl={{ marginTop: 16 }}>Gemeld, dank je. Na drie meldingen komt deze puzzel niet meer terug.</Klein>
+    : <button type="button" className="meldknop" onClick={() => st.stuur(`dag/${id}/meld`, { dag }).then(() => zetKlaar(true), (e) => st.fout(e))}>Klopt er iets niet? Meld deze puzzel</button>;
 }
 
 const Voorkant = ({ info, start }: { info: DagInfo; start: () => void }) => (

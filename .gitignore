@@ -12,3 +12,4 @@ android/sleutel.properties
 *.jks
 android/.kotlin
 public/woorden.txt
+__pycache__/

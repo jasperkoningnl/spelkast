@@ -66,7 +66,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 }
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
-assert.equal(th.dagspellen.length, 9);
+assert.equal(th.dagspellen.length, 11);
 assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
@@ -333,6 +333,27 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: [...p.oplossing].reverse() }] })).j.fout, /begint bij 1/);
   const af = await ok("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "h" }, { t: "p", pad: p.oplossing }] });
   assert.deepEqual([af.klaar, af.punten, af.samenvatting], [true, 85, "1 hint"]); }
+// Zoek de verschillen: raak, mis, hint, levens; en de meldknop
+{ const d = await ok("POST", "dag/verschillen/begin", A), pl = d.puzzel.plekken, mid = (b) => ({ t: "tik", x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  assert.equal(pl.length, 5); assert.match(d.puzzel.beelden[1], /^\/beeld\/v\/.+\/1\.jpg$/);
+  const vrij = [[0.01, 0.01], [0.99, 0.01], [0.01, 0.99], [0.99, 0.99]].map(([x, y]) => ({ t: "tik", x, y })).filter((z) => !pl.some((b) => z.x >= b.x - 0.03 && z.x <= b.x + b.w + 0.03 && z.y >= b.y - 0.03 && z.y <= b.y + b.h + 0.03));
+  let r = await ok("POST", "dag/verschillen/zetten", A, { dag: d.dag, zetten: [mid(pl[0]), mid(pl[0]), { t: "hint" }] });
+  assert.equal(r.klaar, false);
+  r = await ok("POST", "dag/verschillen/zetten", A, { dag: d.dag, zetten: [mid(pl[0]), mid(pl[0]), { t: "hint" }, ...pl.slice(1).map(mid)] });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, true, 75], "twee keer dezelfde plek telt als mis"); assert.match(r.samenvatting, /5 van 5 gevonden, 1 keer mis, 1 hint/);
+  const h = await ok("POST", "dag/verschillen/begin", H);
+  r = await ok("POST", "dag/verschillen/zetten", H, { dag: h.dag, zetten: [vrij[0], vrij[0], vrij[0]] });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, false, 0], "drie keer mis");
+  assert.equal((await ok("POST", "dag/verschillen/zetten", H, { dag: h.dag, zetten: [vrij[0], vrij[0], vrij[0], mid(pl[0])] })).punten, 0, "na drie keer mis telt niets meer");
+  await ok("POST", "dag/verschillen/meld", A, { dag: d.dag }); await ok("POST", "dag/verschillen/meld", A, { dag: d.dag });
+  const { default: pg } = await import("pg"); const db = new pg.Client(process.env.SPELKAST_DATABASE_URL); await db.connect();
+  assert.equal((await db.query("select count(*)::int as n from puzzelmeldingen where spel = 'verschillen'")).rows[0].n, 1, "een melding per speler"); await db.end(); }
+// Wanneer was dit?: vijf foto's, punten naar hoe dichtbij
+{ const d = await ok("POST", "dag/jaartal/begin", A), f = d.puzzel.fotos;
+  assert.equal(f.length, 5); assert.match(f[0].beeld, /^\/beeld\/j\/.+\.jpg$/);
+  assert.match((await roep("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: [1700] })).j.fout, /tussen 1850 en 2000/);
+  const r = await ok("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: f.map((x, i) => x.jaar + (i ? 12 : 0)) });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, true, Math.round((100 + 4 * Math.round(100 * Math.exp(-1))) / 5)]); }
 // Vlaggenroof: opstellen, verborgen stukken, gevechten en de vlag
 { let v = await ok("POST", "partijen", A, { spel: "vlaggenroof", spelers: [ids.Noor] });
   const sp = (await ok("GET", `partijen/${v.id}`, A)).beeld.spelers, tok = (zij) => (sp[zij] === ids.Noor ? H : A);

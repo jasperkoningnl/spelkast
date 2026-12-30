@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 21, naam: "1.8.0", pad: "/spelkamer.apk", nieuw: "Nieuw om samen te spelen: Vlaggenroof. Stel je stukken op en verover de vlag" };
+export const APP = { code: 22, naam: "1.9.0", pad: "/spelkamer.apk", nieuw: "Twee nieuwe dagspellen met beelden uit het Rijksmuseum: Zoek de verschillen en Wanneer was dit?" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.9.0", datum: "30 december 2026", punten: ["Nieuw elke dag: Zoek de verschillen. Vijf verschillen in een schilderij uit het Rijksmuseum, met drie levens en twee hints.", "Nieuw elke dag: Wanneer was dit? Raad bij vijf oude foto's het jaartal.", "Prikker: je mikt nu met een vizier in het midden. Schuif de kaart eronder, of tik ergens om erheen te gaan. De kaart is groter.", "Klopt er iets niet aan een beeld? Onder de puzzel staat een meldknop."] },
   { versie: "1.8.0", datum: "30 december 2026", punten: ["Nieuw samen: Vlaggenroof. Stel je twaalf stukken zelf op en verover de vlag van de ander. Na een gevecht zien jullie allebei wat er stond; daarna draait het stuk weer om."] },
   { versie: "1.7.1", datum: "30 december 2026", punten: ["Kamertje verhuren: jij bent altijd blauw en de ander oranje, zodat je de kamertjes goed uit elkaar houdt."] },
   { versie: "1.7.0", datum: "29 december 2026", punten: ["Nieuw elke dag: Lijntje. Trek één lijn door alle vakken, langs de cijfers op volgorde.", "Nieuw samen: Negenbord, boter, kaas en eieren op negen borden. Waar jij zet, bepaalt waar de ander verder moet.", "Nieuw samen: Kamertje verhuren. Wie een kamertje dichtmaakt, mag nog een keer.", "Nieuw samen: Letterbak. Drie minuten woorden zoeken in zestien letters; woorden die jullie allebei vinden, tellen niet."] },

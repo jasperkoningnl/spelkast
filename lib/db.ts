@@ -66,6 +66,7 @@ create index if not exists codepogingen_ip on codepogingen (ip, gemaakt);
 create table if not exists kamerpogingen (lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now());
 create table if not exists uitnodigpogingen (ip text not null, gemaakt timestamptz not null default now());
 create index if not exists uitnodigpogingen_ip on uitnodigpogingen (ip, gemaakt);
+create table if not exists puzzelmeldingen (spel text not null, bron text not null, lid_id int not null references leden(id) on delete cascade, gemaakt timestamptz not null default now(), primary key (spel, bron, lid_id));
 create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
 do $$ declare t text; k int; begin
@@ -123,7 +124,7 @@ do $$ declare t text; k int; begin
   end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
-    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd','kamers','kamerleden','kamerpogingen','codepogingen','aanmeldingen','uitnodigpogingen')
+    and c.relname in ('leden','inlogcodes','sessies','puzzels','dagspellen','partijen','partij_spelers','suggesties','stemmen','instellingen','webpush','verstuurd','kamers','kamerleden','kamerpogingen','codepogingen','aanmeldingen','uitnodigpogingen','puzzelmeldingen')
   loop execute format('alter table %I enable row level security', t); end loop;
 end $$;
 `;

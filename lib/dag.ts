@@ -12,7 +12,7 @@ export async function puzzelVan(spel: Dagspel, dag: string): Promise<unknown> {
   const [r] = await sql("select data from puzzels where spel = $1 and dag = $2", [spel.id, dag]);
   if (r) return r.data;
   const gebruikt = (await sql("select bron from puzzels where spel = $1 order by dag", [spel.id])).map((x) => x.bron as string);
-  const bron = kiesBron(spel, dag, gebruikt);
+  const bron = kiesBron(spel, dag, gebruikt, await afgekeurd(spel.id));
   const data = spel.maak(bron, dag);
   await sql("insert into puzzels (spel, dag, bron, data) values ($1, $2, $3, $4) on conflict do nothing", [spel.id, dag, bron, JSON.stringify(data)]);
   return (await sql("select data from puzzels where spel = $1 and dag = $2", [spel.id, dag]))[0].data;
@@ -23,9 +23,25 @@ export async function maakKlaar() {
   for (const s of DAGSPELLEN) if (s.eindeloos) await puzzelVan(s, plusDagen(datumSleutel(), 1));
 }
 
-export function kiesBron(spel: Dagspel, dag: string, gebruikt: string[]): string {
+// Een puzzel die drie spelers meldden, of de beheerder, komt niet meer terug.
+export const MELD_GRENS = 3;
+async function afgekeurd(spel: string): Promise<string[]> {
+  const r = await sql("select m.bron from puzzelmeldingen m join leden l on l.id = m.lid_id where m.spel = $1 group by m.bron having count(*) >= $2 or bool_or(l.beheerder)", [spel, MELD_GRENS]);
+  return r.map((x) => x.bron as string);
+}
+
+export async function meld(lid: number, spelId: string, dag: string) {
+  const spel = haalSpel(spelId);
+  const [p] = await sql("select bron from puzzels where spel = $1 and dag = $2", [spel.id, dag]);
+  if (!p) throw new Spelfout("Deze puzzel bestaat niet.", 404);
+  await sql("insert into puzzelmeldingen (spel, bron, lid_id) values ($1, $2, $3) on conflict do nothing", [spel.id, p.bron, lid]);
+  return { ok: true };
+}
+
+export function kiesBron(spel: Dagspel, dag: string, gebruikt: string[], weg: string[] = []): string {
   if (spel.eindeloos) return dag;
-  const alle = spel.voorraad();
+  const goed = spel.voorraad().filter((p) => !weg.includes(p.id));
+  const alle = goed.length ? goed : spel.voorraad();
   const vast = alle.find((p) => p.datums?.includes(maandDag(dag)) && !gebruikt.slice(-20).includes(p.id));
   if (vast) return vast.id;
   const vrij = schud(alle.filter((p) => !p.datums), maakRng(`${spel.id}-${dag}`));

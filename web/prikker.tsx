@@ -18,7 +18,7 @@ export function Prikker(s: Spel) {
   const [k, zetK] = useState<KaartVorm | null>(null);
   const [fout, zetFout] = useState<string | null>(null);
   const [toon, zetToon] = useState(false); // het antwoord op de laatste prik staat in beeld
-  const [prik, zetPrik] = useState<Punt | null>(null);
+  const [midden, zetMidden] = useState<Punt | null>(null); // waar het vizier op de kaart staat
   const haal = () => { zetFout(null); haalKaarten().then((a) => zetK(a[p.kaart]), () => zetFout("De kaart wil niet laden. Controleer je internet.")); };
   useEffect(haal, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!k) return <Laden fout={fout} opnieuw={haal} />;
@@ -34,12 +34,12 @@ export function Prikker(s: Spel) {
         <div className="prikvraag">
           <div className="rij midden"><Pil achter={spelKleur("prikker")} voor="#fff">{WAAR[p.kaart]}</Pil><Klein stijl={{ marginLeft: "auto" }}>{nr + 1} van {p.plaatsen.length}{GEWICHT[nr] > 1 && `, telt ${GEWICHT[nr] === 2 ? "dubbel" : "driedubbel"}`}</Klein></div>
           <Kop maat={27}>{toon ? plek.naam : `Waar ligt ${plek.naam}?`}</Kop>
-          <div className="prikantwoord" aria-live="polite">{toon ? <><b>{los[nr].km < 1 ? "Precies raak" : `${kmTekst(los[nr].km)} ernaast`}, {los[nr].punten} van 100.</b> {plek.wat}</> : "Tik op de kaart. Verplaats en vergroot met je vingers."}</div>
+          <div className="prikantwoord" aria-live="polite">{toon ? <><b>{los[nr].km < 1 ? "Precies raak" : `${kmTekst(los[nr].km)} ernaast`}, {los[nr].punten} van 100.</b> {plek.wat}</> : "Schuif de kaart tot het kruisje op de plek staat. Tikken brengt je er ook heen."}</div>
         </div>
       )}
-      <Landkaart k={k} diep={DIEP[p.kaart]} prik={toon || af ? null : prik} op={toon || af ? undefined : zetPrik} paren={paren} />
-      {toon ? <Knop kleur={spelKleur("prikker")} op={() => { zetToon(false); zetPrik(null); s.wacht(false); }}>{af ? "Bekijk je resultaat" : "Volgende plaats"}</Knop>
-        : !af ? <Knop kleur={spelKleur("prikker")} aan={!!prik} op={() => { const [lat, lon] = vanKaart(k, ...prik!); zetToon(true); s.wacht(true); s.doe([Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4]); }}>{prik ? "Prik hier" : "Kies een plek"}</Knop>
+      <Landkaart k={k} diep={DIEP[p.kaart]} vizier={toon || af ? undefined : zetMidden} paren={paren} />
+      {toon ? <Knop kleur={spelKleur("prikker")} op={() => { zetToon(false); s.wacht(false); }}>{af ? "Bekijk je resultaat" : "Volgende plaats"}</Knop>
+        : !af ? <Knop kleur={spelKleur("prikker")} aan={!!midden} op={() => { const [lat, lon] = vanKaart(k, ...midden!); zetToon(true); s.wacht(true); s.doe([Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4]); }}>Prik hier</Knop>
           : <div className="lijst">{p.plaatsen.map((x, i) => los[i] && (
             <div key={x.naam} className="prikregel"><i>{i + 1}</i><div><b>{x.naam}</b><Klein>{x.wat}</Klein></div><div><b>{los[i].punten}</b><Klein>{kmTekst(los[i].km)}</Klein></div></div>
           ))}</div>}
@@ -49,7 +49,7 @@ export function Prikker(s: Spel) {
 }
 
 type Paar = { nr: number; van: Punt; naar: Punt; naam: string };
-function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; prik: Punt | null; op?: (p: Punt) => void; paren: Paar[] }) {
+function Landkaart({ k, diep, vizier, paren }: { k: KaartVorm; diep: number; vizier?: (p: Punt) => void; paren: Paar[] }) {
   const doos = useRef<HTMLDivElement>(null);
   const [m, zetM] = useState<{ b: number; h: number } | null>(null);
   const [v, zetV] = useState<Zicht>({ x: 500, y: k.h / 2, z: 1 });
@@ -65,7 +65,8 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
   const breed = m ? Math.max(1000, (k.h * m.b) / m.h) : 1000; // zo breed is het beeld als de hele kaart past
   const binnen = (n: Zicht): Zicht => {
     const z = Math.min(diep, Math.max(1, n.z)), w = breed / z, h = m ? (w * m.h) / m.b : w;
-    const klem = (x: number, half: number, eind: number) => (half * 2 >= eind ? eind / 2 : Math.min(eind - half, Math.max(half, x)));
+    // Met het vizier mag het midden overal op de kaart staan, anders blijft de kaart in beeld.
+    const klem = (x: number, half: number, eind: number) => (vizier ? Math.min(eind, Math.max(0, x)) : half * 2 >= eind ? eind / 2 : Math.min(eind - half, Math.max(half, x)));
     return { x: klem(n.x, w / 2, 1000), y: klem(n.y, h / 2, k.h), z };
   };
   // Laat bij het antwoord de prik en de echte plek samen zien.
@@ -80,6 +81,15 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
     zetV(binnen({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: breed / w }));
   }, [doel, m?.b, m?.h]); // eslint-disable-line react-hooks/exhaustive-deps
   const w = breed / v.z, h = m ? (w * m.h) / m.b : w, e = m ? w / m.b : 1; // e: kaartmaat van een schermpunt
+  useEffect(() => { vizier?.([v.x, v.y]); }, [v.x, v.y, vizier]);
+  // Na een tik glijdt de kaart zo dat de getikte plek onder het vizier komt.
+  const glij = useRef(0);
+  const glijNaar = (doelPunt: Punt) => {
+    cancelAnimationFrame(glij.current);
+    const van = { x: v.x, y: v.y }, t0 = performance.now();
+    const stap = (t: number) => { const a = Math.min(1, (t - t0) / 220), z = 1 - (1 - a) ** 3; zetV((o) => binnen({ ...o, x: van.x + (doelPunt[0] - van.x) * z, y: van.y + (doelPunt[1] - van.y) * z })); if (a < 1) glij.current = requestAnimationFrame(stap); };
+    glij.current = requestAnimationFrame(stap);
+  };
   const plek = (x: number, y: number): Punt => { const r = doos.current!.getBoundingClientRect(); return [v.x - w / 2 + (x - r.left) * e, v.y - h / 2 + (y - r.top) * e]; };
   const zoom = (f: number, x?: number, y?: number) => zetV((o) => {
     if (x === undefined || !m) return binnen({ ...o, z: o.z * f });
@@ -97,6 +107,7 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
   }, []);
   const neer = (g: Wijs<HTMLDivElement>) => {
     g.currentTarget.setPointerCapture(g.pointerId);
+    cancelAnimationFrame(glij.current);
     vingers.current.set(g.pointerId, [g.clientX, g.clientY]);
     gebaar.current = { ver: vingers.current.size > 1, x: g.clientX, y: g.clientY };
   };
@@ -118,7 +129,7 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
   };
   const los = (g: Wijs) => {
     if (!vingers.current.delete(g.pointerId) || vingers.current.size) return;
-    if (!gebaar.current.ver && op) { const [x, y] = plek(g.clientX, g.clientY); if (x >= 0 && x <= 1000 && y >= 0 && y <= k.h) op([x, y]); }
+    if (!gebaar.current.ver && vizier) { const [x, y] = plek(g.clientX, g.clientY); if (x >= 0 && x <= 1000 && y >= 0 && y <= k.h) glijNaar([x, y]); }
   };
   return (
     <div className="landkaart">
@@ -132,8 +143,8 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
             {paren.length > 1 ? <text x={q.naar[0]} y={q.naar[1] + 4 * e} fontSize={11 * e} textAnchor="middle" fill="#fff" fontWeight="700">{q.nr}</text>
               : <text x={q.naar[0]} y={q.naar[1] - 13 * e} fontSize={16 * e} textAnchor="middle" fill="#12282d" stroke="#fff" strokeWidth={4 * e} paintOrder="stroke" fontWeight="700">{q.naam}</text>}
           </g>)}
-          {prik && <g transform={`translate(${prik[0]} ${prik[1]}) scale(${e})`}><ellipse rx="6" ry="2.5" opacity=".3" /><path d="M0 0C-3 -9 -13 -14 -13 -25A13 13 0 0 1 13 -25C13 -14 3 -9 0 0Z" fill="#c93a33" stroke="#fff" strokeWidth="2" /><circle cy="-25" r="4.5" fill="#fff" /></g>}
         </svg>}
+        {vizier && <svg className="vizier" viewBox="-30 -30 60 60" aria-hidden><g fill="none" strokeLinecap="round"><circle r="13" stroke="#fff" strokeWidth="5" /><circle r="13" stroke="#c93a33" strokeWidth="2.5" /><path d="M0 -26V-17M0 17V26M-26 0H-17M17 0H26" stroke="#fff" strokeWidth="5" /><path d="M0 -26V-17M0 17V26M-26 0H-17M17 0H26" stroke="#c93a33" strokeWidth="2.5" /></g><circle r="2.6" fill="#c93a33" stroke="#fff" strokeWidth="1.2" /></svg>}
       </div>
       <div className="zoomknoppen"><IcoonKnop n="plus" naam="Vergroot" aan={v.z < diep} op={() => zoom(1.8)} /><IcoonKnop n="min" naam="Verklein" aan={v.z > 1} op={() => zoom(1 / 1.8)} /></div>
     </div>
@@ -142,4 +153,4 @@ function Landkaart({ k, diep, prik, op, paren }: { k: KaartVorm; diep: number; p
 const vast = { vectorEffect: "non-scaling-stroke" as const };
 let bewaard: { k: KaartVorm; el: React.ReactNode } | null = null;
 // Dezelfde elementen teruggeven, dan hoeft React die lange paden bij het schuiven niet te vergelijken.
-const Land = ({ k }: { k: KaartVorm }) => (bewaard?.k === k ? bewaard : (bewaard = { k, el: <><path d={k.land} className="land" fillRule="evenodd" style={vast} /><path d={k.grens} className="grens" style={vast} /></> })).el;
+const Land = ({ k }: { k: KaartVorm }) => (bewaard?.k === k ? bewaard : (bewaard = { k, el: <><path d={k.land} className="ondiep" fillRule="evenodd" style={vast} /><path d={k.land} className="land" fillRule="evenodd" style={vast} /><path d={k.grens} className="grens" style={vast} /></> })).el;

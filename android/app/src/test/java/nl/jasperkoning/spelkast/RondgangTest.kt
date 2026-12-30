@@ -124,11 +124,12 @@ class RondgangTest {
             if (i == 1) {
                 r.onNodeWithContentDescription("Vergroot").performClick()
                 r.onNodeWithTag("kaart").performTouchInput { swipe(center, center + androidx.compose.ui.geometry.Offset(-80f, 60f), 200) }
-                r.onNodeWithText("Kies een plek").assertExists()
+                r.onNodeWithText("Prik hier").assertIsEnabled()
                 r.onNodeWithTag("kaart").performTouchInput { pinch(center + androidx.compose.ui.geometry.Offset(-40f, 0f), center + androidx.compose.ui.geometry.Offset(-90f, 0f), center + androidx.compose.ui.geometry.Offset(40f, 0f), center + androidx.compose.ui.geometry.Offset(90f, 0f)) }
-                r.onNodeWithText("Kies een plek").assertExists()
+                r.onNodeWithText("Prik hier").assertIsEnabled()
             }
             r.onNodeWithTag("kaart").performTouchInput { click(androidx.compose.ui.geometry.Offset(width * (0.4f + i * 0.05f), height * 0.5f)) }
+            r.mainClock.advanceTimeBy(400); r.waitForIdle()
             if (i < 2) foto("41-prik$i")
             tik("Prik hier"); wacht("van 100."); if (i < 2) foto("42-prikna$i")
             tik(if (i < 4) "Volgende plaats" else "Bekijk je resultaat")
@@ -180,6 +181,25 @@ class RondgangTest {
             veeg(o.take(9)); wacht("Nog ${n * n - 9} vakken"); tik("Hint"); r.waitForIdle(); foto("74-lijntje")
             veeg(o.drop(8)); wacht("Opgelost"); foto("74-lijntje-klaar"); r.onNodeWithContentDescription("Terug").performClick()
         }
+        // Zoek de verschillen: alle vijf aantikken
+        tik("Zoek de verschillen"); wacht("Begin"); tik("Begin"); r.waitUntil(15000) { r.onAllNodesWithTag("verschil1").fetchSemanticsNodes().isNotEmpty() }
+        run {
+            val vp = runBlocking { staat.api.stuur("dag/verschillen/begin").jsonObject["puzzel"]!!.jsonObject }
+            val pl = vp["plekken"]!!.jsonArray.map { it.jsonObject }
+            r.waitUntil(20000) { r.onAllNodesWithText("Beeld laden…").fetchSemanticsNodes().isEmpty() }
+            foto("75-verschillen")
+            pl.forEach { b ->
+                val x = b["x"]!!.jsonPrimitive.float + b["w"]!!.jsonPrimitive.float / 2; val y = b["y"]!!.jsonPrimitive.float + b["h"]!!.jsonPrimitive.float / 2
+                r.onNodeWithTag("verschil1").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(x * width, y * height)) }
+                r.waitForIdle()
+            }
+            wacht("Alles gevonden"); foto("75-verschillen-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        }
+        // Wanneer was dit?: vijf keer raden
+        tik("Wanneer was dit?"); wacht("Begin"); tik("Begin"); wacht("Raad 1920")
+        r.waitUntil(20000) { r.onAllNodesWithText("Beeld laden…").fetchSemanticsNodes().isEmpty() }; foto("76-jaartal")
+        repeat(5) { i -> tik("+10"); tik("Raad 19", true); wacht("van 100."); if (i == 0) foto("76-jaartal-na"); tik(if (i < 4) "Volgende foto" else "Bekijk je resultaat") }
+        wacht("jaar ernaast"); foto("76-jaartal-klaar"); r.onNodeWithContentDescription("Terug").performClick()
 
         // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
         tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")

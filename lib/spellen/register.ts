@@ -1,3 +1,5 @@
+import { jaartal } from "./jaartal";
+import { verschillen } from "./verschillen";
 import type { Dagspel, Duel } from "./soorten";
 import { woordle } from "./woordle";
 import { verbanden } from "./verbanden";
@@ -20,7 +22,7 @@ import { kamertje } from "./kamertje";
 import { letterbak } from "./letterbak";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const DAGSPELLEN: Dagspel<any, any>[] = [woordle, verbanden, strengen, top5, prikker, kroontjes, sudoku, dader, lijntje];
+export const DAGSPELLEN: Dagspel<any, any>[] = [woordle, verbanden, strengen, top5, prikker, kroontjes, sudoku, dader, lijntje, verschillen, jaartal];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DUELS: Duel<any>[] = [scrabble, quiz, krabbel, zeeslag, schaken, dammen, negenbord, kamertje, letterbak, vlaggenroof];
 

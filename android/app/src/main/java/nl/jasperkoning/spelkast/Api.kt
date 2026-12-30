@@ -19,7 +19,7 @@ val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputVa
 /** Een fout met een tekst voor de speler. status 0 = geen verbinding. */
 class ApiFout(tekst: String, val status: Int) : Exception(tekst)
 
-class Api(private val basis: String, var token: String?) {
+class Api(val basis: String, var token: String?) {
     suspend fun haal(pad: String): JsonElement = roep("GET", pad, null)
     suspend fun stuur(pad: String, bouw: JsonObjectBuilder.() -> Unit = {}): JsonElement = roep("POST", pad, buildJsonObject(bouw))
 

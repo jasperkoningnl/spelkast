@@ -1,0 +1,7461 @@
+[
+{
+"id": "200107968",
+"beeld": "yuZXn",
+"rand": null,
+"titel": "Gezicht op de Rijn bij Reineck",
+"maker": "",
+"jaar": "1654",
+"verhouding": 1.5,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.0644,
+"y": 0.4,
+"w": 0.0744,
+"h": 0.12,
+"graden": 40
+},
+{
+"soort": "spiegel",
+"x": 0.4133,
+"y": 0.7467,
+"w": 0.0944,
+"h": 0.125
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.2,
+"w": 0.0744,
+"h": 0.12
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.64,
+"w": 0.0744,
+"h": 0.12,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.0711,
+"y": 0.6633,
+"w": 0.0944,
+"h": 0.125,
+"dx": 0.1078,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108082",
+"beeld": "fTONy",
+"rand": null,
+"titel": "Gezicht op Ankara",
+"maker": "anoniem",
+"jaar": "1700-1799",
+"verhouding": 1.7078,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.1378,
+"y": 0.6717,
+"w": 0.0744,
+"h": 0.148
+},
+{
+"soort": "spiegel",
+"x": 0.2667,
+"y": 0.6603,
+"w": 0.1144,
+"h": 0.1973
+},
+{
+"soort": "kloon",
+"x": 0.3822,
+"y": 0.129,
+"w": 0.0744,
+"h": 0.148,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.0797,
+"w": 0.0744,
+"h": 0.148,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7489,
+"y": 0.2277,
+"w": 0.0744,
+"h": 0.148,
+"graden": 40
+}
+]
+},
+{
+"id": "200108088",
+"beeld": "LVFGm",
+"rand": null,
+"titel": "Gezicht op Istanbul vanuit de Nederlandse ambassade in Pera",
+"maker": "Jean Baptiste Vanmour",
+"jaar": "1720-1737",
+"verhouding": 1.5707,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.7592,
+"w": 0.0944,
+"h": 0.1361,
+"dx": -0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3822,
+"y": 0.8482,
+"w": 0.0744,
+"h": 0.1117,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.5044,
+"y": 0.8115,
+"w": 0.0744,
+"h": 0.1117
+},
+{
+"soort": "spiegel",
+"x": 0.6267,
+"y": 0.8482,
+"w": 0.0744,
+"h": 0.1117
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.5183,
+"w": 0.0744,
+"h": 0.1117,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108212",
+"beeld": "xtfTS",
+"rand": null,
+"titel": "Gezicht op de Gouden Bocht in de Herengracht vanuit het oosten",
+"maker": "Gerrit Berckheyde",
+"jaar": "1685",
+"verhouding": 1.1842,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8333,
+"y": 0.5,
+"w": 0.1144,
+"h": 0.1289,
+"dx": 0.0,
+"dy": 0.1474
+},
+{
+"soort": "spiegel",
+"x": 0.2844,
+"y": 0.3526,
+"w": 0.0744,
+"h": 0.1053
+},
+{
+"soort": "kloon",
+"x": 0.5378,
+"y": 0.5276,
+"w": 0.0944,
+"h": 0.125,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.6947,
+"w": 0.0744,
+"h": 0.1053,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.6263,
+"w": 0.0744,
+"h": 0.1053,
+"graden": 35
+}
+]
+},
+{
+"id": "200108587",
+"beeld": "QQUaU",
+"rand": null,
+"titel": "Panoramisch gezicht op Antwerpen",
+"maker": "Jan Wildens",
+"jaar": "1636",
+"verhouding": 1.8789,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6311,
+"y": 0.7578,
+"w": 0.0944,
+"h": 0.1608,
+"dx": -0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1378,
+"y": 0.5678,
+"w": 0.0744,
+"h": 0.1148,
+"graden": -50
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.6054,
+"w": 0.0744,
+"h": 0.1148
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.4175,
+"w": 0.0744,
+"h": 0.1148,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5778,
+"y": 0.5678,
+"w": 0.0744,
+"h": 0.1148
+}
+]
+},
+{
+"id": "200109069",
+"beeld": "rNGkG",
+"rand": null,
+"titel": "Gezicht op de Houtmarkt te Amsterdam",
+"maker": "",
+"jaar": "1760-1787",
+"verhouding": 1.3196,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.4444,
+"y": 0.739,
+"w": 0.0944,
+"h": 0.1114
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.4311,
+"w": 0.0744,
+"h": 0.0909,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1133,
+"y": 0.8416,
+"w": 0.0744,
+"h": 0.0909,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.5924,
+"w": 0.0944,
+"h": 0.1114,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.8416,
+"w": 0.0744,
+"h": 0.0909,
+"dx": 0.0,
+"dy": -0.1056
+}
+]
+},
+{
+"id": "200109353",
+"beeld": "LvrEn",
+"rand": null,
+"titel": "Gezicht op het dorp Zoutelande op Walcheren",
+"maker": "",
+"jaar": "1910-1912",
+"verhouding": 1.9912,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.5689,
+"y": 0.7367,
+"w": 0.1144,
+"h": 0.219
+},
+{
+"soort": "kloon",
+"x": 0.1533,
+"y": 0.3717,
+"w": 0.1144,
+"h": 0.219,
+"dx": 0.0,
+"dy": -0.2522
+},
+{
+"soort": "tint",
+"x": 0.4067,
+"y": 0.7699,
+"w": 0.0744,
+"h": 0.1593,
+"graden": -45
+},
+{
+"soort": "kloon",
+"x": 0.4067,
+"y": 0.3982,
+"w": 0.0744,
+"h": 0.1593,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5289,
+"y": 0.4513,
+"w": 0.0744,
+"h": 0.1593
+}
+]
+},
+{
+"id": "200111810",
+"beeld": "CGawN",
+"rand": null,
+"titel": "Gezicht op de koffieplantage Marienbosch in Suriname",
+"maker": "",
+"jaar": "1829-1876",
+"verhouding": 1.295,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6622,
+"y": 0.5626,
+"w": 0.0944,
+"h": 0.1209
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.7899,
+"w": 0.0744,
+"h": 0.0849,
+"dx": 0.0,
+"dy": 0.0964
+},
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.7626,
+"w": 0.0744,
+"h": 0.0849,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.8446,
+"w": 0.0744,
+"h": 0.0849,
+"dx": 0.0,
+"dy": -0.0978
+},
+{
+"soort": "tint",
+"x": 0.1156,
+"y": 0.5223,
+"w": 0.1144,
+"h": 0.1223,
+"graden": 30
+}
+]
+},
+{
+"id": "200111811",
+"beeld": "cDnTw",
+"rand": null,
+"titel": "Gezicht op de vlakte van Montmorency bij Saint-Leu-la-Forêt",
+"maker": "Pieter Rudolph Kleijn",
+"jaar": "1808",
+"verhouding": 1.4925,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.7978,
+"y": 0.7065,
+"w": 0.0744,
+"h": 0.1078
+},
+{
+"soort": "tint",
+"x": 0.8178,
+"y": 0.2438,
+"w": 0.0944,
+"h": 0.1658,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.7489,
+"y": 0.4975,
+"w": 0.0744,
+"h": 0.1078
+},
+{
+"soort": "kloon",
+"x": 0.5778,
+"y": 0.8458,
+"w": 0.0744,
+"h": 0.1078,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.8109,
+"w": 0.0744,
+"h": 0.1078,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200111814",
+"beeld": "PPmWg",
+"rand": null,
+"titel": "Gezicht op Dordrecht",
+"maker": "Wouter Knijff",
+"jaar": "1643",
+"verhouding": 1.3373,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6444,
+"y": 0.7608,
+"w": 0.1144,
+"h": 0.1233,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.8222,
+"y": 0.5869,
+"w": 0.0744,
+"h": 0.0847
+},
+{
+"soort": "kloon",
+"x": 0.32,
+"y": 0.7162,
+"w": 0.0944,
+"h": 0.1471,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.8222,
+"y": 0.7845,
+"w": 0.0744,
+"h": 0.0847,
+"graden": 45
+},
+{
+"soort": "tint",
+"x": 0.8178,
+"y": 0.373,
+"w": 0.0944,
+"h": 0.1471,
+"graden": 45
+}
+]
+},
+{
+"id": "20015936",
+"beeld": "CepGg",
+"rand": null,
+"titel": "Gezicht op de Merwede voor Dordrecht",
+"maker": "",
+"jaar": "1660",
+"verhouding": 1.3006,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6933,
+"y": 0.7384,
+"w": 0.0944,
+"h": 0.1055,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1644,
+"y": 0.6691,
+"w": 0.0944,
+"h": 0.1055
+},
+{
+"soort": "tint",
+"x": 0.3511,
+"y": 0.8425,
+"w": 0.0944,
+"h": 0.1055,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.5067,
+"y": 0.8425,
+"w": 0.0944,
+"h": 0.1055
+},
+{
+"soort": "kloon",
+"x": 0.5289,
+"y": 0.6835,
+"w": 0.0744,
+"h": 0.0838,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20015966",
+"beeld": "fmUBW",
+"rand": null,
+"titel": "Gezicht op de Nieuwe Gracht bij het Bolwerk te Haarlem",
+"maker": "",
+"jaar": "1800-1831",
+"verhouding": 1.1765,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.6209,
+"w": 0.0744,
+"h": 0.0732,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5378,
+"y": 0.0797,
+"w": 0.0944,
+"h": 0.1033
+},
+{
+"soort": "tint",
+"x": 0.0644,
+"y": 0.1503,
+"w": 0.0744,
+"h": 0.0732,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.6311,
+"y": 0.3856,
+"w": 0.0944,
+"h": 0.1033,
+"dx": 0.1078,
+"dy": 0.1176
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.4092,
+"w": 0.0744,
+"h": 0.0732,
+"dx": -0.0867,
+"dy": -0.085
+}
+]
+},
+{
+"id": "20020092",
+"beeld": "GYopX",
+"rand": null,
+"titel": "Gezicht op het Oosterpark in Amsterdam in de sneeuw",
+"maker": "George Hendrik Breitner",
+"jaar": "1892",
+"verhouding": 1.5491,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.4045,
+"w": 0.0744,
+"h": 0.1102,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7956,
+"y": 0.2926,
+"w": 0.1144,
+"h": 0.1618,
+"dx": -0.1322,
+"dy": -0.1876
+},
+{
+"soort": "tint",
+"x": 0.1956,
+"y": 0.6472,
+"w": 0.0944,
+"h": 0.1566,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.4067,
+"y": 0.7659,
+"w": 0.0744,
+"h": 0.1102,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5311,
+"y": 0.3993,
+"w": 0.1144,
+"h": 0.1618
+}
+]
+},
+{
+"id": "20025893",
+"beeld": "yJOzH",
+"rand": null,
+"titel": "Gezicht op de stad Heusden",
+"maker": "anoniem",
+"jaar": "1640-1660",
+"verhouding": 1.8519,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.7,
+"y": 0.7469,
+"w": 0.0744,
+"h": 0.1543
+},
+{
+"soort": "kloon",
+"x": 0.4756,
+"y": 0.5103,
+"w": 0.0944,
+"h": 0.1893,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.6337,
+"w": 0.0944,
+"h": 0.1893,
+"dx": -0.2078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5778,
+"y": 0.7984,
+"w": 0.0744,
+"h": 0.1543
+},
+{
+"soort": "tint",
+"x": 0.2844,
+"y": 0.5412,
+"w": 0.0744,
+"h": 0.1543,
+"graden": 35
+}
+]
+},
+{
+"id": "20026019",
+"beeld": "mqFjY",
+"rand": null,
+"titel": "Gezicht op het huis van de resident, de heer J. Ph. van Zuylen van Nyevelt, te Banyuwangi (Oost-Java)",
+"maker": "",
+"jaar": "1828",
+"verhouding": 1.2228,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.1133,
+"y": 0.1644,
+"w": 0.0744,
+"h": 0.0856,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.3356,
+"w": 0.0744,
+"h": 0.0856,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.48,
+"y": 0.4212,
+"w": 0.0744,
+"h": 0.0856
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.4212,
+"w": 0.0744,
+"h": 0.0856,
+"dx": 0.0,
+"dy": -0.0992
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.5924,
+"w": 0.0744,
+"h": 0.0856
+}
+]
+},
+{
+"id": "20026056",
+"beeld": "RrLnX",
+"rand": null,
+"titel": "Gezicht op Dinant",
+"maker": "Geo Poggenbeek",
+"jaar": "1895-1896",
+"verhouding": 1.5679,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.7073,
+"w": 0.0744,
+"h": 0.101,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.6933,
+"y": 0.439,
+"w": 0.0944,
+"h": 0.1237
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.3432,
+"w": 0.0744,
+"h": 0.101,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.2267,
+"y": 0.5192,
+"w": 0.0944,
+"h": 0.1237
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.439,
+"w": 0.0944,
+"h": 0.1237,
+"graden": 55
+}
+]
+},
+{
+"id": "20026249",
+"beeld": "ajbUn",
+"rand": null,
+"titel": "Gezicht op de Rijn en de Elterberg",
+"maker": "",
+"jaar": "1645",
+"verhouding": 1.2295,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.7956,
+"y": 0.7896,
+"w": 0.1144,
+"h": 0.1667
+},
+{
+"soort": "tint",
+"x": 0.2844,
+"y": 0.7623,
+"w": 0.0744,
+"h": 0.0847,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.6067,
+"y": 0.7896,
+"w": 0.1144,
+"h": 0.1667,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.6803,
+"w": 0.0744,
+"h": 0.0847,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.48,
+"y": 0.7623,
+"w": 0.0744,
+"h": 0.0847,
+"graden": 25
+}
+]
+},
+{
+"id": "20026446",
+"beeld": "dmFYF",
+"rand": null,
+"titel": "Gezicht op Smyrna",
+"maker": "",
+"jaar": "1779",
+"verhouding": 1.7893,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.38,
+"y": 0.5885,
+"w": 0.1144,
+"h": 0.1948
+},
+{
+"soort": "kloon",
+"x": 0.7956,
+"y": 0.5249,
+"w": 0.1144,
+"h": 0.1948,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.5706,
+"w": 0.0744,
+"h": 0.1133,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.495,
+"w": 0.0744,
+"h": 0.1133,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.7972,
+"w": 0.0744,
+"h": 0.1133
+}
+]
+},
+{
+"id": "20026449",
+"beeld": "baUUW",
+"rand": null,
+"titel": "Gezicht op de Dardanellen",
+"maker": "Antoine van der Steen",
+"jaar": "1770-1780",
+"verhouding": 1.4263,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.0778,
+"y": 0.7591,
+"w": 0.1144,
+"h": 0.1585
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.7448,
+"w": 0.0744,
+"h": 0.0983,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.2667,
+"y": 0.6545,
+"w": 0.1144,
+"h": 0.1585,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.7132,
+"w": 0.0744,
+"h": 0.0983,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.3011,
+"w": 0.0744,
+"h": 0.0983,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026452",
+"beeld": "SkJpU",
+"rand": null,
+"titel": "Gezicht op Smyrna (Izmir) met op de voorgrond een ontvangst van de Nederlandse consul Daniël Jan Baron de Hochepied (1657-1723) in de Divan",
+"maker": "anoniem",
+"jaar": "1709-1723",
+"verhouding": 1.5679,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.8711,
+"y": 0.4547,
+"w": 0.0744,
+"h": 0.0958
+},
+{
+"soort": "kloon",
+"x": 0.5311,
+"y": 0.3153,
+"w": 0.1144,
+"h": 0.1812,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.3293,
+"w": 0.0744,
+"h": 0.0958,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7,
+"y": 0.831,
+"w": 0.0744,
+"h": 0.0958,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.2844,
+"y": 0.6742,
+"w": 0.0744,
+"h": 0.0958
+}
+]
+},
+{
+"id": "20026544",
+"beeld": "GQCer",
+"rand": null,
+"titel": "Gezicht op Egmond aan Zee",
+"maker": "",
+"jaar": "1660-1708",
+"verhouding": 1.3139,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.692,
+"w": 0.0744,
+"h": 0.0905,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1956,
+"y": 0.4161,
+"w": 0.0944,
+"h": 0.146,
+"graden": 40
+},
+{
+"soort": "spiegel",
+"x": 0.7956,
+"y": 0.7051,
+"w": 0.1144,
+"h": 0.1737
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.6336,
+"w": 0.0744,
+"h": 0.0905,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.6088,
+"w": 0.0944,
+"h": 0.146
+}
+]
+},
+{
+"id": "20026586",
+"beeld": "Ynnvp",
+"rand": null,
+"titel": "Gezicht op de kerk te Sloten in de winter",
+"maker": "Jan Abrahamsz. Beerstraten",
+"jaar": "1640-1666",
+"verhouding": 1.4516,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.5726,
+"w": 0.0744,
+"h": 0.0855,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.7371,
+"w": 0.0744,
+"h": 0.0855,
+"dx": 0.0,
+"dy": -0.0984
+},
+{
+"soort": "spiegel",
+"x": 0.8467,
+"y": 0.7919,
+"w": 0.0744,
+"h": 0.0855
+},
+{
+"soort": "tint",
+"x": 0.4556,
+"y": 0.5629,
+"w": 0.1144,
+"h": 0.1468,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.7097,
+"w": 0.0744,
+"h": 0.0855,
+"dx": 0.0,
+"dy": -0.0984
+}
+]
+},
+{
+"id": "20026718",
+"beeld": "RYYXr",
+"rand": null,
+"titel": "Italiaans landschap met gezicht op een haven",
+"maker": "",
+"jaar": "1645-1650",
+"verhouding": 1.3081,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.6032,
+"w": 0.0744,
+"h": 0.1061,
+"dx": 0.0,
+"dy": 0.1206
+},
+{
+"soort": "kloon",
+"x": 0.5067,
+"y": 0.3852,
+"w": 0.0944,
+"h": 0.1323,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1022,
+"y": 0.1235,
+"w": 0.0944,
+"h": 0.1323,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.7776,
+"w": 0.0744,
+"h": 0.1061,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.3939,
+"w": 0.0744,
+"h": 0.1061
+}
+]
+},
+{
+"id": "20026815",
+"beeld": "Ujtrt",
+"rand": null,
+"titel": "Gezicht op de stad Haarlem over het Spaarne bij de Eendjespoort",
+"maker": "Balthasar van der Veen",
+"jaar": "1650-1659",
+"verhouding": 1.4682,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2889,
+"y": 0.6949,
+"w": 0.0944,
+"h": 0.1436,
+"dx": -0.1089,
+"dy": -0.1664
+},
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.4715,
+"w": 0.0744,
+"h": 0.1175,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1333,
+"y": 0.7896,
+"w": 0.0944,
+"h": 0.1436
+},
+{
+"soort": "spiegel",
+"x": 0.0644,
+"y": 0.3931,
+"w": 0.0744,
+"h": 0.1175
+},
+{
+"soort": "tint",
+"x": 0.6067,
+"y": 0.5498,
+"w": 0.1144,
+"h": 0.1582,
+"graden": 50
+}
+]
+},
+{
+"id": "20026887",
+"beeld": "XxyrM",
+"rand": null,
+"titel": "Gezicht op een vervallen gebouw met een fontein",
+"maker": "",
+"jaar": "1637",
+"verhouding": 1.3657,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.2578,
+"y": 0.22,
+"w": 0.0944,
+"h": 0.1411
+},
+{
+"soort": "tint",
+"x": 0.1622,
+"y": 0.5797,
+"w": 0.0744,
+"h": 0.1002,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.6067,
+"y": 0.7709,
+"w": 0.1144,
+"h": 0.1745,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.78,
+"w": 0.0744,
+"h": 0.1002,
+"dx": -0.0867,
+"dy": -0.1153
+},
+{
+"soort": "tint",
+"x": 0.2889,
+"y": 0.7845,
+"w": 0.0944,
+"h": 0.1411,
+"graden": 55
+}
+]
+},
+{
+"id": "20027084",
+"beeld": "GvMqR",
+"rand": null,
+"titel": "Gezicht op de Rijn bij Andernach",
+"maker": "Herman Saftleven",
+"jaar": "1655",
+"verhouding": 1.2894,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.3089,
+"y": 0.7235,
+"w": 0.0744,
+"h": 0.1074
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.788,
+"w": 0.0944,
+"h": 0.1418,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1133,
+"y": 0.5444,
+"w": 0.0744,
+"h": 0.1074
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.7951,
+"w": 0.0744,
+"h": 0.1074,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1867,
+"y": 0.8309,
+"w": 0.0744,
+"h": 0.1074,
+"graden": 45
+}
+]
+},
+{
+"id": "20027240",
+"beeld": "UUQDp",
+"rand": null,
+"titel": "Gezicht op Dordrecht vanaf Papendrecht",
+"maker": "Christiaan Lodewijk Willem Dreibholtz",
+"jaar": "1830-1837",
+"verhouding": 1.391,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5378,
+"y": 0.5039,
+"w": 0.0944,
+"h": 0.1159,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1956,
+"y": 0.7743,
+"w": 0.0944,
+"h": 0.1159
+},
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.7218,
+"w": 0.0744,
+"h": 0.1206,
+"graden": -30
+},
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.8022,
+"w": 0.0744,
+"h": 0.1206,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.6816,
+"w": 0.0744,
+"h": 0.1206,
+"dx": 0.0,
+"dy": -0.1391
+}
+]
+},
+{
+"id": "20027515",
+"beeld": "EfhUB",
+"rand": null,
+"titel": "Gezicht op de Herengracht bij de Leidsestraat te Amsterdam",
+"maker": "",
+"jaar": "1774",
+"verhouding": 1.3554,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.4608,
+"w": 0.0744,
+"h": 0.1054,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.7726,
+"w": 0.0744,
+"h": 0.1054,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.8072,
+"w": 0.0744,
+"h": 0.1054,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1622,
+"y": 0.4955,
+"w": 0.0744,
+"h": 0.1054
+},
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.5301,
+"w": 0.0744,
+"h": 0.1054,
+"dx": 0.0,
+"dy": -0.122
+}
+]
+},
+{
+"id": "20027737",
+"beeld": "JoaBK",
+"rand": null,
+"titel": "Gezicht op Dordrecht bij zonsondergang",
+"maker": "",
+"jaar": "1700-1842",
+"verhouding": 1.2623,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5689,
+"y": 0.6283,
+"w": 0.0944,
+"h": 0.0982,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7489,
+"y": 0.4446,
+"w": 0.0744,
+"h": 0.1108,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.7556,
+"y": 0.7574,
+"w": 0.0944,
+"h": 0.0982
+},
+{
+"soort": "tint",
+"x": 0.2889,
+"y": 0.6283,
+"w": 0.0944,
+"h": 0.0982,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.6269,
+"w": 0.0744,
+"h": 0.1108,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20027813",
+"beeld": "basfX",
+"rand": null,
+"titel": "Gezicht op Batavia",
+"maker": "Hendrick Jacobsz. Dubbels",
+"jaar": "1640-1676",
+"verhouding": 1.2784,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.6705,
+"w": 0.0944,
+"h": 0.1364,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.6067,
+"y": 0.7386,
+"w": 0.1144,
+"h": 0.1236
+},
+{
+"soort": "tint",
+"x": 0.7489,
+"y": 0.4858,
+"w": 0.0744,
+"h": 0.0938,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.4858,
+"w": 0.0744,
+"h": 0.0938,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.642,
+"w": 0.0744,
+"h": 0.0938,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20027962",
+"beeld": "CKDSN",
+"rand": null,
+"titel": "Gezicht op een dorp aan een rivier",
+"maker": "",
+"jaar": "1645",
+"verhouding": 1.2605,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4933,
+"y": 0.3403,
+"w": 0.1144,
+"h": 0.1331,
+"dx": 0.0,
+"dy": 0.1527
+},
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.3445,
+"w": 0.0744,
+"h": 0.0882,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.4067,
+"y": 0.6387,
+"w": 0.0744,
+"h": 0.0882
+},
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.5336,
+"w": 0.0944,
+"h": 0.1148,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7,
+"y": 0.5504,
+"w": 0.0744,
+"h": 0.0882,
+"graden": 35
+}
+]
+},
+{
+"id": "20027966",
+"beeld": "bIOet",
+"rand": null,
+"titel": "Gezicht op het Valkhof te Nijmegen",
+"maker": "",
+"jaar": "1650",
+"verhouding": 1.2113,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.7,
+"y": 0.4468,
+"w": 0.0744,
+"h": 0.0848,
+"graden": 25
+},
+{
+"soort": "tint",
+"x": 0.4311,
+"y": 0.5882,
+"w": 0.0744,
+"h": 0.0848,
+"graden": 30
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.3055,
+"w": 0.0744,
+"h": 0.0848,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8711,
+"y": 0.1642,
+"w": 0.0744,
+"h": 0.0848,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5067,
+"y": 0.3149,
+"w": 0.0944,
+"h": 0.1036
+}
+]
+},
+{
+"id": "20027977",
+"beeld": "DoEAn",
+"rand": null,
+"titel": "Gezicht op het Isola di San Michele in Venetië",
+"maker": "",
+"jaar": "1774-1835",
+"verhouding": 1.61,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.2719,
+"w": 0.0744,
+"h": 0.1002,
+"dx": 0.0,
+"dy": -0.1163
+},
+{
+"soort": "tint",
+"x": 0.4444,
+"y": 0.5367,
+"w": 0.0944,
+"h": 0.1753,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.4973,
+"w": 0.0744,
+"h": 0.1002
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.6905,
+"w": 0.0744,
+"h": 0.1002,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.5295,
+"w": 0.0744,
+"h": 0.1002,
+"dx": 0.0,
+"dy": 0.1145
+}
+]
+},
+{
+"id": "20028073",
+"beeld": "tMjmj",
+"rand": null,
+"titel": "Gezicht op de haven van Sūrat (Gujarāt)",
+"maker": "anoniem",
+"jaar": "1670",
+"verhouding": 1.4754,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.2918,
+"w": 0.0744,
+"h": 0.1295,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.6328,
+"w": 0.0744,
+"h": 0.1295,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.8033,
+"w": 0.0744,
+"h": 0.1295,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.8222,
+"y": 0.377,
+"w": 0.0744,
+"h": 0.1295
+},
+{
+"soort": "kloon",
+"x": 0.6444,
+"y": 0.2885,
+"w": 0.1144,
+"h": 0.159,
+"dx": -0.1322,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20028118",
+"beeld": "TPFoJ",
+"rand": null,
+"titel": "Gezicht op het Valkhof te Nijmegen",
+"maker": "Frans de Hulst",
+"jaar": "1645-1650",
+"verhouding": 1.6304,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.6884,
+"w": 0.0744,
+"h": 0.1141,
+"dx": -0.0867,
+"dy": -0.1322
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.7264,
+"w": 0.0744,
+"h": 0.1141,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.26,
+"y": 0.8406,
+"w": 0.0744,
+"h": 0.1141
+},
+{
+"soort": "tint",
+"x": 0.6311,
+"y": 0.3605,
+"w": 0.0944,
+"h": 0.1703,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.8025,
+"w": 0.0744,
+"h": 0.1141,
+"dx": -0.0867,
+"dy": -0.1322
+}
+]
+},
+{
+"id": "20028513",
+"beeld": "nctWD",
+"rand": null,
+"titel": "Gezicht op de Houtmarkt te Amsterdam",
+"maker": "Hendrik Keun",
+"jaar": "1760-1787",
+"verhouding": 1.391,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1022,
+"y": 0.0788,
+"w": 0.0944,
+"h": 0.1406,
+"dx": 0.0,
+"dy": 0.1607
+},
+{
+"soort": "spiegel",
+"x": 0.5044,
+"y": 0.728,
+"w": 0.0744,
+"h": 0.0974
+},
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.1113,
+"w": 0.0744,
+"h": 0.0974,
+"dx": -0.0867,
+"dy": -0.1113
+},
+{
+"soort": "tint",
+"x": 0.8222,
+"y": 0.7929,
+"w": 0.0744,
+"h": 0.0974,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.1762,
+"w": 0.0744,
+"h": 0.0974,
+"dx": 0.0,
+"dy": -0.1128
+}
+]
+},
+{
+"id": "20028690",
+"beeld": "VmjZU",
+"rand": null,
+"titel": "Gezicht op een Seinebrug te Parijs bij maanlicht",
+"maker": "",
+"jaar": "1835",
+"verhouding": 1.2623,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5689,
+"y": 0.6999,
+"w": 0.0944,
+"h": 0.1108,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3089,
+"y": 0.5568,
+"w": 0.0744,
+"h": 0.0856,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.2356,
+"y": 0.7251,
+"w": 0.0744,
+"h": 0.0856
+},
+{
+"soort": "tint",
+"x": 0.7733,
+"y": 0.7251,
+"w": 0.0744,
+"h": 0.0856,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.4133,
+"y": 0.8093,
+"w": 0.0944,
+"h": 0.1108,
+"dx": -0.1089,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20029032",
+"beeld": "cCYbV",
+"rand": null,
+"titel": "Gezicht op Den Haag vanaf de Delftse vaart in de zeventiende eeuw",
+"maker": "Cornelis Springer",
+"jaar": "1852",
+"verhouding": 1.6544,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.0644,
+"y": 0.8125,
+"w": 0.0744,
+"h": 0.1158
+},
+{
+"soort": "tint",
+"x": 0.4933,
+"y": 0.6379,
+"w": 0.1144,
+"h": 0.2114,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.6967,
+"w": 0.0744,
+"h": 0.1158,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.2721,
+"w": 0.0744,
+"h": 0.1158,
+"dx": 0.0856,
+"dy": 0.1324
+},
+{
+"soort": "tint",
+"x": 0.7244,
+"y": 0.6581,
+"w": 0.0744,
+"h": 0.1158,
+"graden": 25
+}
+]
+},
+{
+"id": "20029035",
+"beeld": "TLErp",
+"rand": null,
+"titel": "Gezicht op Den Haag",
+"maker": "Cornelis Springer",
+"jaar": "1850-1852",
+"verhouding": 1.2228,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.8333,
+"y": 0.6304,
+"w": 0.1144,
+"h": 0.1196
+},
+{
+"soort": "kloon",
+"x": 0.1533,
+"y": 0.7486,
+"w": 0.1144,
+"h": 0.1196,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.4756,
+"y": 0.6875,
+"w": 0.0944,
+"h": 0.1155,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.32,
+"y": 0.6875,
+"w": 0.0944,
+"h": 0.1155,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.6444,
+"y": 0.6698,
+"w": 0.1144,
+"h": 0.1196,
+"graden": 35
+}
+]
+},
+{
+"id": "20042026",
+"beeld": "Oamvd",
+"rand": null,
+"titel": "Rivierlandschap met gezicht op Vianen",
+"maker": "",
+"jaar": "1649",
+"verhouding": 1.4563,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.5533,
+"y": 0.6909,
+"w": 0.0744,
+"h": 0.0906
+},
+{
+"soort": "tint",
+"x": 0.2889,
+"y": 0.7557,
+"w": 0.0944,
+"h": 0.11,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.7489,
+"y": 0.8366,
+"w": 0.0744,
+"h": 0.0906
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.6327,
+"w": 0.0744,
+"h": 0.0906,
+"dx": -0.0867,
+"dy": -0.1052
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.8366,
+"w": 0.0744,
+"h": 0.0906,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200494333",
+"beeld": "mLVTD",
+"rand": null,
+"titel": "Gezicht op de tuinen van Villa Medici",
+"maker": "Michel-Martin Drolling",
+"jaar": "1811-1816",
+"verhouding": 1.2694,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2289,
+"y": 0.591,
+"w": 0.1144,
+"h": 0.1396,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.7978,
+"y": 0.8237,
+"w": 0.0744,
+"h": 0.1044
+},
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.5529,
+"w": 0.0744,
+"h": 0.1044,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.5529,
+"w": 0.0744,
+"h": 0.1044,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.4556,
+"y": 0.519,
+"w": 0.0744,
+"h": 0.1044
+}
+]
+},
+{
+"id": "20063862",
+"beeld": "rpVEU",
+"rand": null,
+"titel": "Gezicht op de Ooijpolder, gezien vanaf de Belvédère te Nijmegen",
+"maker": "Abraham Johannes Couwenberg",
+"jaar": "1833-1844",
+"verhouding": 1.3196,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.2889,
+"y": 0.8182,
+"w": 0.0944,
+"h": 0.1232,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.8446,
+"w": 0.0744,
+"h": 0.0806,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.6622,
+"y": 0.7771,
+"w": 0.0944,
+"h": 0.1232
+},
+{
+"soort": "kloon",
+"x": 0.1333,
+"y": 0.8182,
+"w": 0.0944,
+"h": 0.1232,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5289,
+"y": 0.7126,
+"w": 0.0744,
+"h": 0.0806
+}
+]
+},
+{
+"id": "20078750",
+"beeld": "OOoAD",
+"rand": null,
+"titel": "Gezicht op Civita Castellana",
+"maker": "",
+"jaar": "1792-1809",
+"verhouding": 1.2968,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.5634,
+"w": 0.0944,
+"h": 0.1066,
+"dx": 0.0,
+"dy": 0.1225
+},
+{
+"soort": "kloon",
+"x": 0.6933,
+"y": 0.6326,
+"w": 0.0944,
+"h": 0.1066,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1911,
+"y": 0.6974,
+"w": 0.1144,
+"h": 0.1686,
+"graden": 40
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.6095,
+"w": 0.0744,
+"h": 0.0994
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.5764,
+"w": 0.0744,
+"h": 0.0994,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20015960",
+"beeld": "IhJqG",
+"rand": null,
+"titel": "Winterlandschap",
+"maker": "",
+"jaar": "1850-1877",
+"verhouding": 1.3235,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.0889,
+"y": 0.6294,
+"w": 0.0744,
+"h": 0.1,
+"graden": 50
+},
+{
+"soort": "tint",
+"x": 0.6067,
+"y": 0.125,
+"w": 0.1144,
+"h": 0.1397,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.3422,
+"y": 0.5809,
+"w": 0.1144,
+"h": 0.1397
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.2088,
+"w": 0.0744,
+"h": 0.1,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.6511,
+"y": 0.7912,
+"w": 0.0744,
+"h": 0.1,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20025808",
+"beeld": "MUNCG",
+"rand": null,
+"titel": "Winterlandschap met kerk en boerderijen",
+"maker": "",
+"jaar": "1775",
+"verhouding": 1.3043,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.1333,
+"y": 0.6464,
+"w": 0.0944,
+"h": 0.1014
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.7058,
+"w": 0.0744,
+"h": 0.1058,
+"dx": -0.0867,
+"dy": -0.1217
+},
+{
+"soort": "spiegel",
+"x": 0.2889,
+"y": 0.8464,
+"w": 0.0944,
+"h": 0.1014
+},
+{
+"soort": "kloon",
+"x": 0.6933,
+"y": 0.6464,
+"w": 0.0944,
+"h": 0.1014,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.5533,
+"y": 0.7058,
+"w": 0.0744,
+"h": 0.1058,
+"graden": 55
+}
+]
+},
+{
+"id": "20027607",
+"beeld": "yYaoh",
+"rand": null,
+"titel": "Winterlandschap",
+"maker": "",
+"jaar": "1615-1650",
+"verhouding": 1.3975,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.4891,
+"w": 0.0944,
+"h": 0.1134,
+"dx": -0.2078,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.3422,
+"y": 0.1366,
+"w": 0.1144,
+"h": 0.1739,
+"dx": 0.1311,
+"dy": 0.1988
+},
+{
+"soort": "tint",
+"x": 0.1333,
+"y": 0.1165,
+"w": 0.0944,
+"h": 0.1134,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.48,
+"y": 0.5512,
+"w": 0.0744,
+"h": 0.0901
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.4037,
+"w": 0.0744,
+"h": 0.0901,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20065884",
+"beeld": "DFERB",
+"rand": null,
+"titel": "Winterlandschap met schaatsers",
+"maker": "",
+"jaar": "1615-1620",
+"verhouding": 2.0642,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.078,
+"w": 0.0944,
+"h": 0.1651,
+"dx": 0.1078,
+"dy": 0.1881
+},
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.078,
+"w": 0.0744,
+"h": 0.1766,
+"dx": 0.0856,
+"dy": 0.2018
+},
+{
+"soort": "tint",
+"x": 0.6933,
+"y": 0.5183,
+"w": 0.0944,
+"h": 0.1651,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.3511,
+"y": 0.5183,
+"w": 0.0944,
+"h": 0.1651
+},
+{
+"soort": "spiegel",
+"x": 0.8711,
+"y": 0.4794,
+"w": 0.0744,
+"h": 0.1766
+}
+]
+},
+{
+"id": "200108164",
+"beeld": "WwEzP",
+"rand": null,
+"titel": "IJsvermaak",
+"maker": "",
+"jaar": "1610-1620",
+"verhouding": 1.5025,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4067,
+"y": 0.5125,
+"w": 0.0744,
+"h": 0.1336,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.2578,
+"y": 0.5626,
+"w": 0.0944,
+"h": 0.1486,
+"dx": 0.0,
+"dy": 0.1703
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.1285,
+"w": 0.1144,
+"h": 0.1536,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.7733,
+"y": 0.6861,
+"w": 0.0744,
+"h": 0.1336
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.7295,
+"w": 0.0744,
+"h": 0.1336,
+"graden": 40
+}
+]
+},
+{
+"id": "20026822",
+"beeld": "fOupw",
+"rand": null,
+"titel": "IJsvermaak op een stadsgracht",
+"maker": "",
+"jaar": "1615-1620",
+"verhouding": 1.8557,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.0644,
+"y": 0.5979,
+"w": 0.0744,
+"h": 0.1134,
+"graden": 35
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.6351,
+"w": 0.0744,
+"h": 0.1134
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.4124,
+"w": 0.0744,
+"h": 0.1134,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7733,
+"y": 0.4495,
+"w": 0.0744,
+"h": 0.1134,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.5608,
+"w": 0.0744,
+"h": 0.1134,
+"dx": -0.1644,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20027237",
+"beeld": "XdZRm",
+"rand": null,
+"titel": "IJsvermaak op een stadsgracht",
+"maker": "Abraham Johannes Couwenberg",
+"jaar": "1830-1837",
+"verhouding": 1.372,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.6933,
+"y": 0.7012,
+"w": 0.0944,
+"h": 0.1098,
+"graden": 30
+},
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.8034,
+"w": 0.0744,
+"h": 0.0884,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.0644,
+"y": 0.8323,
+"w": 0.0744,
+"h": 0.0884,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.5778,
+"y": 0.3979,
+"w": 0.0744,
+"h": 0.0884
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.6585,
+"w": 0.0744,
+"h": 0.0884,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20015638",
+"beeld": "MajVx",
+"rand": null,
+"titel": "Amsterdams stadsgezicht met huizen aan de Herengracht en de oude Haarlemmersluis",
+"maker": "Jan van der Heyden",
+"jaar": "1670",
+"verhouding": 1.3177,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.3367,
+"w": 0.0944,
+"h": 0.0996,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.489,
+"w": 0.0744,
+"h": 0.0878,
+"dx": 0.0,
+"dy": 0.101
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.5622,
+"w": 0.0944,
+"h": 0.0996,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.4067,
+"y": 0.4305,
+"w": 0.0744,
+"h": 0.0878,
+"dx": 0.0,
+"dy": 0.101
+},
+{
+"soort": "spiegel",
+"x": 0.5689,
+"y": 0.5944,
+"w": 0.0944,
+"h": 0.0996
+}
+]
+},
+{
+"id": "20026081",
+"beeld": "uRQNQ",
+"rand": null,
+"titel": "Gefantaseerd stadsgezicht met Romaanse kerk",
+"maker": "Johannes Huibert Prins",
+"jaar": "1793",
+"verhouding": 1.3616,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.6293,
+"w": 0.0944,
+"h": 0.121
+},
+{
+"soort": "tint",
+"x": 0.5689,
+"y": 0.7474,
+"w": 0.0944,
+"h": 0.121,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.3056,
+"w": 0.0744,
+"h": 0.1165,
+"dx": 0.0,
+"dy": 0.1331
+},
+{
+"soort": "tint",
+"x": 0.1378,
+"y": 0.3812,
+"w": 0.0744,
+"h": 0.1165,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.3511,
+"y": 0.826,
+"w": 0.0944,
+"h": 0.121,
+"dx": -0.2089,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026293",
+"beeld": "RaJFX",
+"rand": null,
+"titel": "Stadsgezicht in Dordrecht",
+"maker": "Johannes Schoenmakers",
+"jaar": "1819-1821",
+"verhouding": 1.2839,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.5689,
+"y": 0.6448,
+"w": 0.1144,
+"h": 0.1412,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.3795,
+"w": 0.0744,
+"h": 0.0927,
+"dx": 0.0856,
+"dy": 0.1056
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.5078,
+"w": 0.0944,
+"h": 0.1284
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.4094,
+"w": 0.0744,
+"h": 0.0927,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.679,
+"w": 0.0744,
+"h": 0.0927,
+"dx": -0.0867,
+"dy": -0.107
+}
+]
+},
+{
+"id": "20026433",
+"beeld": "jpROp",
+"rand": null,
+"titel": "Italiaans stadsgezicht",
+"maker": "Jacob van der Ulft",
+"jaar": "1650-1689",
+"verhouding": 1.6698,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.3525,
+"w": 0.0744,
+"h": 0.1206,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.2111,
+"y": 0.6252,
+"w": 0.0744,
+"h": 0.1206,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.7421,
+"w": 0.0744,
+"h": 0.1206,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.26,
+"y": 0.4304,
+"w": 0.0744,
+"h": 0.1206,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.6511,
+"y": 0.6252,
+"w": 0.0744,
+"h": 0.1206
+}
+]
+},
+{
+"id": "20027272",
+"beeld": "gseLn",
+"rand": null,
+"titel": "Stadsgezicht, geïnspireerd op de Kolksluis te Amsterdam",
+"maker": "Salomon Leonardus Verveer",
+"jaar": "1839",
+"verhouding": 1.2146,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.7867,
+"y": 0.6626,
+"w": 0.0944,
+"h": 0.0972,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.6756,
+"y": 0.4035,
+"w": 0.0744,
+"h": 0.0823
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.4305,
+"w": 0.0744,
+"h": 0.0823,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.5778,
+"y": 0.7814,
+"w": 0.0744,
+"h": 0.0823,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.6464,
+"w": 0.0744,
+"h": 0.0823,
+"dx": 0.0,
+"dy": 0.0945
+}
+]
+},
+{
+"id": "20027557",
+"beeld": "Zpkdc",
+"rand": null,
+"titel": "Stadsgezicht",
+"maker": "Jacob Maris",
+"jaar": "1898",
+"verhouding": 1.8557,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.7,
+"y": 0.7835,
+"w": 0.0744,
+"h": 0.1175
+},
+{
+"soort": "spiegel",
+"x": 0.2844,
+"y": 0.4701,
+"w": 0.0744,
+"h": 0.1175
+},
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.5485,
+"w": 0.0744,
+"h": 0.1175,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.7052,
+"w": 0.0744,
+"h": 0.1175,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.7052,
+"w": 0.0744,
+"h": 0.1175,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20028175",
+"beeld": "LwbrP",
+"rand": null,
+"titel": "Stadsgezicht",
+"maker": "",
+"jaar": "1840-1880",
+"verhouding": 1.3274,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.7168,
+"w": 0.0744,
+"h": 0.0811,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.7699,
+"w": 0.0744,
+"h": 0.0811,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.3578,
+"y": 0.5044,
+"w": 0.0744,
+"h": 0.0811
+},
+{
+"soort": "tint",
+"x": 0.5044,
+"y": 0.3451,
+"w": 0.0744,
+"h": 0.0811,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.823,
+"w": 0.0744,
+"h": 0.0811,
+"dx": 0.0,
+"dy": -0.0944
+}
+]
+},
+{
+"id": "20028249",
+"beeld": "VNpye",
+"rand": null,
+"titel": "Stadsgezicht met koepelkerk",
+"maker": "Jacob Maris",
+"jaar": "1872-1875",
+"verhouding": 1.5789,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5778,
+"y": 0.7351,
+"w": 0.0744,
+"h": 0.1193,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7556,
+"y": 0.6842,
+"w": 0.0944,
+"h": 0.1246,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.4649,
+"w": 0.0744,
+"h": 0.1193,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.3511,
+"y": 0.7246,
+"w": 0.0944,
+"h": 0.1246,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1333,
+"y": 0.6842,
+"w": 0.0944,
+"h": 0.1246
+}
+]
+},
+{
+"id": "20028253",
+"beeld": "pbgmw",
+"rand": null,
+"titel": "Stadsgezicht",
+"maker": "Jacob Maris",
+"jaar": "1885-1887",
+"verhouding": 1.495,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.8178,
+"y": 0.495,
+"w": 0.0944,
+"h": 0.1279,
+"graden": 50
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.6146,
+"w": 0.0744,
+"h": 0.1163,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.3511,
+"y": 0.7857,
+"w": 0.0944,
+"h": 0.1279,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.6311,
+"y": 0.6611,
+"w": 0.0944,
+"h": 0.1279
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.691,
+"w": 0.0744,
+"h": 0.1163,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20029041",
+"beeld": "OVYGI",
+"rand": null,
+"titel": "Stadsgezicht in de winter",
+"maker": "Dirk Jan van der Laan",
+"jaar": "1790-1813",
+"verhouding": 1.2912,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.5954,
+"w": 0.0944,
+"h": 0.1306,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.0889,
+"y": 0.2511,
+"w": 0.0744,
+"h": 0.1047,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.4178,
+"y": 0.3228,
+"w": 0.1144,
+"h": 0.1478
+},
+{
+"soort": "tint",
+"x": 0.5044,
+"y": 0.6298,
+"w": 0.0744,
+"h": 0.1047,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.6511,
+"y": 0.2855,
+"w": 0.0744,
+"h": 0.1047,
+"dx": -0.0867,
+"dy": -0.1205
+}
+]
+},
+{
+"id": "200108225",
+"beeld": "kdZgt",
+"rand": [
+567,
+1271,
+5607,
+3695
+],
+"titel": "Riviergezicht",
+"maker": "",
+"jaar": "1643-1650",
+"verhouding": 1.5177,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6933,
+"y": 0.7673,
+"w": 0.0944,
+"h": 0.1214,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4756,
+"y": 0.7268,
+"w": 0.0944,
+"h": 0.1214,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.7808,
+"w": 0.0744,
+"h": 0.1349,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.8489,
+"y": 0.5649,
+"w": 0.0944,
+"h": 0.1214
+},
+{
+"soort": "tint",
+"x": 0.3044,
+"y": 0.5278,
+"w": 0.1144,
+"h": 0.1939,
+"graden": 45
+}
+]
+},
+{
+"id": "200109802",
+"beeld": "uVzKG",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "anoniem",
+"jaar": "1635",
+"verhouding": 1.6245,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.5939,
+"w": 0.0744,
+"h": 0.1029,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.731,
+"w": 0.0744,
+"h": 0.1029,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.7437,
+"w": 0.0944,
+"h": 0.1245
+},
+{
+"soort": "tint",
+"x": 0.4067,
+"y": 0.5596,
+"w": 0.0744,
+"h": 0.1029,
+"graden": 30
+},
+{
+"soort": "kloon",
+"x": 0.1378,
+"y": 0.7996,
+"w": 0.0744,
+"h": 0.1029,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20012365",
+"beeld": "QkxJH",
+"rand": null,
+"titel": "Riviergezicht bij winter",
+"maker": "",
+"jaar": "1650-1655",
+"verhouding": 1.2517,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.2796,
+"w": 0.0744,
+"h": 0.1029,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.2844,
+"y": 0.7135,
+"w": 0.0744,
+"h": 0.1029,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.5466,
+"w": 0.0744,
+"h": 0.1029,
+"dx": -0.0867,
+"dy": -0.1196
+},
+{
+"soort": "spiegel",
+"x": 0.8489,
+"y": 0.4924,
+"w": 0.0944,
+"h": 0.1377
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.6467,
+"w": 0.1144,
+"h": 0.1419,
+"graden": 25
+}
+]
+},
+{
+"id": "20025813",
+"beeld": "GNCsU",
+"rand": null,
+"titel": "Riviergezicht bij zonsopgang",
+"maker": "",
+"jaar": "1640-1660",
+"verhouding": 1.8182,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.5434,
+"w": 0.0744,
+"h": 0.1414,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.7,
+"y": 0.7758,
+"w": 0.0744,
+"h": 0.1414
+},
+{
+"soort": "tint",
+"x": 0.5778,
+"y": 0.5899,
+"w": 0.0744,
+"h": 0.1414,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.497,
+"w": 0.0744,
+"h": 0.1414,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.6848,
+"w": 0.0944,
+"h": 0.1818
+}
+]
+},
+{
+"id": "20026237",
+"beeld": "MbSrw",
+"rand": null,
+"titel": "Riviergezicht bij Deventer",
+"maker": "",
+"jaar": "1645",
+"verhouding": 1.3975,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6622,
+"y": 0.4674,
+"w": 0.0944,
+"h": 0.118,
+"dx": 0.0,
+"dy": -0.1366
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.4922,
+"w": 0.0744,
+"h": 0.0901,
+"dx": 0.0,
+"dy": 0.1025
+},
+{
+"soort": "spiegel",
+"x": 0.26,
+"y": 0.8463,
+"w": 0.0744,
+"h": 0.0901
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.7578,
+"w": 0.0744,
+"h": 0.0901,
+"graden": 35
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.6398,
+"w": 0.0744,
+"h": 0.0901,
+"graden": 55
+}
+]
+},
+{
+"id": "20026250",
+"beeld": "OhCZJ",
+"rand": null,
+"titel": "Riviergezicht met veerpont",
+"maker": "Herman Saftleven",
+"jaar": "1655",
+"verhouding": 1.3636,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.6,
+"y": 0.7379,
+"w": 0.0944,
+"h": 0.1348,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.2844,
+"y": 0.6242,
+"w": 0.0744,
+"h": 0.1106
+},
+{
+"soort": "kloon",
+"x": 0.1378,
+"y": 0.7697,
+"w": 0.0744,
+"h": 0.1106,
+"dx": -0.0867,
+"dy": -0.1273
+},
+{
+"soort": "tint",
+"x": 0.1622,
+"y": 0.5879,
+"w": 0.0744,
+"h": 0.1106,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.6606,
+"w": 0.0744,
+"h": 0.1106,
+"dx": 0.0,
+"dy": -0.1273
+}
+]
+},
+{
+"id": "20026251",
+"beeld": "oXbog",
+"rand": [
+480,
+80,
+6670,
+5177
+],
+"titel": "Riviergezicht in een bergachtige streek",
+"maker": "",
+"jaar": "1667",
+"verhouding": 1.2876,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.1022,
+"y": 0.319,
+"w": 0.0944,
+"h": 0.1216
+},
+{
+"soort": "tint",
+"x": 0.1022,
+"y": 0.1187,
+"w": 0.0944,
+"h": 0.1216,
+"graden": 25
+},
+{
+"soort": "tint",
+"x": 0.4756,
+"y": 0.6795,
+"w": 0.0944,
+"h": 0.1216,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.6967,
+"w": 0.0744,
+"h": 0.1044,
+"dx": -0.0867,
+"dy": -0.1202
+},
+{
+"soort": "kloon",
+"x": 0.1133,
+"y": 0.6624,
+"w": 0.0744,
+"h": 0.1044,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026796",
+"beeld": "oMsTb",
+"rand": null,
+"titel": "Riviergezicht met rotsen",
+"maker": "",
+"jaar": "1601",
+"verhouding": 1.2912,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.6471,
+"w": 0.0744,
+"h": 0.0803,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.4405,
+"w": 0.0744,
+"h": 0.0803,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5533,
+"y": 0.8537,
+"w": 0.0744,
+"h": 0.0803
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.6944,
+"w": 0.1144,
+"h": 0.142,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.7244,
+"y": 0.802,
+"w": 0.0744,
+"h": 0.0803,
+"graden": 55
+}
+]
+},
+{
+"id": "20027085",
+"beeld": "XuXJk",
+"rand": null,
+"titel": "Riviergezicht met aanlegplaats",
+"maker": "",
+"jaar": "1678",
+"verhouding": 1.3575,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.6953,
+"w": 0.0944,
+"h": 0.1116,
+"dx": 0.0,
+"dy": -0.1297
+},
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.5445,
+"w": 0.0744,
+"h": 0.1026
+},
+{
+"soort": "tint",
+"x": 0.3089,
+"y": 0.81,
+"w": 0.0744,
+"h": 0.1026,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.1956,
+"y": 0.6229,
+"w": 0.0944,
+"h": 0.1116,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.5533,
+"y": 0.8431,
+"w": 0.0744,
+"h": 0.1026,
+"graden": 55
+}
+]
+},
+{
+"id": "20027736",
+"beeld": "qDYwz",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "Albertus Brondgeest",
+"jaar": "1815-1849",
+"verhouding": 1.2676,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.8178,
+"y": 0.6676,
+"w": 0.0944,
+"h": 0.0958,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.8535,
+"w": 0.0944,
+"h": 0.0958,
+"dx": -0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.7915,
+"w": 0.0944,
+"h": 0.0958,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.4556,
+"y": 0.7268,
+"w": 0.0744,
+"h": 0.0859
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.5296,
+"w": 0.0744,
+"h": 0.0859,
+"dx": 0.0,
+"dy": 0.0986
+}
+]
+},
+{
+"id": "20027773",
+"beeld": "hDTSV",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "Jeronymus van Diest (II)",
+"jaar": "1650-1675",
+"verhouding": 1.1858,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.8327,
+"w": 0.0744,
+"h": 0.0896,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3511,
+"y": 0.6719,
+"w": 0.0944,
+"h": 0.1014,
+"graden": 45
+},
+{
+"soort": "tint",
+"x": 0.04,
+"y": 0.8037,
+"w": 0.0944,
+"h": 0.1014,
+"graden": 35
+},
+{
+"soort": "spiegel",
+"x": 0.4556,
+"y": 0.5138,
+"w": 0.0744,
+"h": 0.0896
+},
+{
+"soort": "kloon",
+"x": 0.5067,
+"y": 0.6719,
+"w": 0.0944,
+"h": 0.1014,
+"dx": 0.0,
+"dy": -0.1173
+}
+]
+},
+{
+"id": "20027810",
+"beeld": "ksjyx",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "",
+"jaar": "1650",
+"verhouding": 1.505,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.7324,
+"w": 0.0744,
+"h": 0.1187,
+"dx": -0.0867,
+"dy": -0.1371
+},
+{
+"soort": "spiegel",
+"x": 0.26,
+"y": 0.5401,
+"w": 0.0744,
+"h": 0.1187
+},
+{
+"soort": "tint",
+"x": 0.0778,
+"y": 0.2692,
+"w": 0.1144,
+"h": 0.1923,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.694,
+"w": 0.0744,
+"h": 0.1187,
+"dx": 0.0,
+"dy": -0.1371
+},
+{
+"soort": "spiegel",
+"x": 0.4756,
+"y": 0.6221,
+"w": 0.0944,
+"h": 0.1271
+}
+]
+},
+{
+"id": "20027971",
+"beeld": "HlDOb",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "Jan Griffier (I)",
+"jaar": "1680-1700",
+"verhouding": 1.312,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6933,
+"y": 0.4461,
+"w": 0.0944,
+"h": 0.1254
+},
+{
+"soort": "kloon",
+"x": 0.5689,
+"y": 0.8134,
+"w": 0.0944,
+"h": 0.1254,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.0711,
+"y": 0.6501,
+"w": 0.0944,
+"h": 0.1254
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.656,
+"w": 0.0744,
+"h": 0.0977,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.691,
+"w": 0.0944,
+"h": 0.1254,
+"graden": 50
+}
+]
+},
+{
+"id": "20028055",
+"beeld": "Uqmvf",
+"rand": null,
+"titel": "Riviergezicht",
+"maker": "",
+"jaar": "1630",
+"verhouding": 1.5598,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.2444,
+"w": 0.0744,
+"h": 0.1005,
+"dx": 0.0,
+"dy": 0.1144
+},
+{
+"soort": "spiegel",
+"x": 0.1022,
+"y": 0.7574,
+"w": 0.0944,
+"h": 0.1213
+},
+{
+"soort": "tint",
+"x": 0.0889,
+"y": 0.4749,
+"w": 0.0744,
+"h": 0.1005,
+"graden": 40
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.7712,
+"w": 0.0744,
+"h": 0.1005,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.4756,
+"y": 0.7574,
+"w": 0.0944,
+"h": 0.1213,
+"dx": -0.1089,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20028159",
+"beeld": "qEnFL",
+"rand": null,
+"titel": "Riviergezicht in Frankrijk, mogelijk nabij Pontoise",
+"maker": "Johan Barthold Jongkind",
+"jaar": "1855",
+"verhouding": 1.3473,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5289,
+"y": 0.741,
+"w": 0.0744,
+"h": 0.1183,
+"dx": -0.0867,
+"dy": -0.1362
+},
+{
+"soort": "tint",
+"x": 0.7978,
+"y": 0.7799,
+"w": 0.0744,
+"h": 0.1183,
+"graden": 30
+},
+{
+"soort": "spiegel",
+"x": 0.1022,
+"y": 0.1213,
+"w": 0.0944,
+"h": 0.1272
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.3907,
+"w": 0.0744,
+"h": 0.1183,
+"dx": 0.0,
+"dy": 0.1347
+},
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.5075,
+"w": 0.0744,
+"h": 0.1183,
+"graden": 35
+}
+]
+},
+{
+"id": "20028691",
+"beeld": "wnWcm",
+"rand": null,
+"titel": "Riviergezicht met een waltoren geïnspireerd op de Camperveerse toren te Veere",
+"maker": "",
+"jaar": "1855",
+"verhouding": 1.3595,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.1956,
+"y": 0.568,
+"w": 0.0944,
+"h": 0.1224,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.6767,
+"w": 0.0744,
+"h": 0.0846,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.2578,
+"y": 0.3233,
+"w": 0.0944,
+"h": 0.1224
+},
+{
+"soort": "tint",
+"x": 0.5778,
+"y": 0.6224,
+"w": 0.0744,
+"h": 0.0846,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.7855,
+"w": 0.0744,
+"h": 0.0846,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026238",
+"beeld": "xuvNa",
+"rand": null,
+"titel": "Village View with Romani and Other Figures",
+"maker": "",
+"jaar": "1663",
+"verhouding": 1.4331,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2267,
+"y": 0.6401,
+"w": 0.0944,
+"h": 0.1545,
+"dx": 0.0,
+"dy": 0.1768
+},
+{
+"soort": "tint",
+"x": 0.8467,
+"y": 0.3981,
+"w": 0.0744,
+"h": 0.0955,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.4556,
+"y": 0.5573,
+"w": 0.0744,
+"h": 0.0955,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.4936,
+"w": 0.0744,
+"h": 0.0955,
+"dx": 0.0,
+"dy": -0.1099
+},
+{
+"soort": "spiegel",
+"x": 0.5289,
+"y": 0.3981,
+"w": 0.0744,
+"h": 0.0955
+}
+]
+},
+{
+"id": "20026168",
+"beeld": "mEwas",
+"rand": null,
+"titel": "Schepen in de haven bij kalm weer",
+"maker": "Jan Claesz. Rietschoof",
+"jaar": "1675-1719",
+"verhouding": 1.3575,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8333,
+"y": 0.5777,
+"w": 0.1144,
+"h": 0.1493,
+"dx": -0.2522,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.4781,
+"w": 0.0744,
+"h": 0.1101,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.4133,
+"y": 0.629,
+"w": 0.0944,
+"h": 0.1282,
+"graden": 30
+},
+{
+"soort": "tint",
+"x": 0.4311,
+"y": 0.3695,
+"w": 0.0744,
+"h": 0.1101,
+"graden": 30
+},
+{
+"soort": "spiegel",
+"x": 0.5533,
+"y": 0.6953,
+"w": 0.0744,
+"h": 0.1101
+}
+]
+},
+{
+"id": "20026588",
+"beeld": "fKYAt",
+"rand": null,
+"titel": "Hollandse schepen in een vreemde haven",
+"maker": "Jan Abrahamsz. Beerstraten",
+"jaar": "1658",
+"verhouding": 1.4587,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.7569,
+"w": 0.0744,
+"h": 0.094,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.6904,
+"w": 0.1144,
+"h": 0.141,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.7877,
+"w": 0.0744,
+"h": 0.094,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.7978,
+"y": 0.6029,
+"w": 0.0744,
+"h": 0.094
+},
+{
+"soort": "tint",
+"x": 0.1622,
+"y": 0.6029,
+"w": 0.0744,
+"h": 0.094,
+"graden": 55
+}
+]
+},
+{
+"id": "20026983",
+"beeld": "gOtGv",
+"rand": null,
+"titel": "Haven bij zonsondergang",
+"maker": "",
+"jaar": "1675-1699",
+"verhouding": 1.5517,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6267,
+"y": 0.6586,
+"w": 0.0744,
+"h": 0.1121
+},
+{
+"soort": "spiegel",
+"x": 0.1156,
+"y": 0.5379,
+"w": 0.1144,
+"h": 0.1983
+},
+{
+"soort": "tint",
+"x": 0.6511,
+"y": 0.4414,
+"w": 0.0744,
+"h": 0.1121,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.7489,
+"y": 0.7672,
+"w": 0.0744,
+"h": 0.1121,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.6948,
+"w": 0.0744,
+"h": 0.1121,
+"dx": -0.1644,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20028470",
+"beeld": "nwCzN",
+"rand": null,
+"titel": "Schepen in de haven van Dordrecht",
+"maker": "Jacob Maris",
+"jaar": "1880-1899",
+"verhouding": 1.7647,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.7922,
+"w": 0.0944,
+"h": 0.1529,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.6933,
+"y": 0.4863,
+"w": 0.0944,
+"h": 0.1529
+},
+{
+"soort": "spiegel",
+"x": 0.3089,
+"y": 0.7412,
+"w": 0.0744,
+"h": 0.1529
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.0784,
+"w": 0.0744,
+"h": 0.1529,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.2314,
+"w": 0.0944,
+"h": 0.1529,
+"dx": -0.1089,
+"dy": -0.1765
+}
+]
+},
+{
+"id": "200106038",
+"beeld": "hodeb",
+"rand": null,
+"titel": "Landschap met stenen brug",
+"maker": "Rembrandt van Rijn",
+"jaar": "1638",
+"verhouding": 1.4196,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.1167,
+"w": 0.0744,
+"h": 0.1167,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7867,
+"y": 0.3691,
+"w": 0.0944,
+"h": 0.1088,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.1924,
+"w": 0.0744,
+"h": 0.1167,
+"dx": 0.0856,
+"dy": 0.1341
+},
+{
+"soort": "spiegel",
+"x": 0.4556,
+"y": 0.6467,
+"w": 0.0744,
+"h": 0.1167
+},
+{
+"soort": "tint",
+"x": 0.2889,
+"y": 0.7681,
+"w": 0.0944,
+"h": 0.1088,
+"graden": 35
+}
+]
+},
+{
+"id": "200107886",
+"beeld": "nykBz",
+"rand": null,
+"titel": "Braziliaans landschap",
+"maker": "",
+"jaar": "1670-1680",
+"verhouding": 1.2448,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7867,
+"y": 0.7427,
+"w": 0.0944,
+"h": 0.1024,
+"dx": 0.1078,
+"dy": 0.1176
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.527,
+"w": 0.0744,
+"h": 0.0761,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.5519,
+"w": 0.0744,
+"h": 0.0761,
+"dx": -0.0867,
+"dy": -0.0885
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.8008,
+"w": 0.0744,
+"h": 0.0761,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.2448,
+"w": 0.0944,
+"h": 0.1024
+}
+]
+},
+{
+"id": "200107974",
+"beeld": "gjksg",
+"rand": null,
+"titel": "Landschap met de geschiedenis van de dochter van Jefta",
+"maker": "",
+"jaar": "1580-1589",
+"verhouding": 1.7143,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.8222,
+"y": 0.72,
+"w": 0.0744,
+"h": 0.1238
+},
+{
+"soort": "tint",
+"x": 0.1378,
+"y": 0.44,
+"w": 0.0744,
+"h": 0.1238,
+"graden": -55
+},
+{
+"soort": "kloon",
+"x": 0.3578,
+"y": 0.6,
+"w": 0.0744,
+"h": 0.1238,
+"dx": 0.0,
+"dy": 0.141
+},
+{
+"soort": "kloon",
+"x": 0.1867,
+"y": 0.8,
+"w": 0.0744,
+"h": 0.1238,
+"dx": 0.0,
+"dy": -0.1429
+},
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.6,
+"w": 0.0744,
+"h": 0.1238,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108000",
+"beeld": "Kmqnt",
+"rand": null,
+"titel": "Landschap met veedrijver en schaapherder",
+"maker": "Jacob van Strij",
+"jaar": "1780-1785",
+"verhouding": 1.495,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2267,
+"y": 0.0797,
+"w": 0.0944,
+"h": 0.1645,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.4983,
+"w": 0.0744,
+"h": 0.093,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.0711,
+"y": 0.4086,
+"w": 0.0944,
+"h": 0.1645
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.7375,
+"w": 0.0744,
+"h": 0.093,
+"dx": 0.0856,
+"dy": 0.1063
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.6478,
+"w": 0.0744,
+"h": 0.093,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108292",
+"beeld": "rjPSU",
+"rand": null,
+"titel": "Italiaans landschap met muilezeldrijver",
+"maker": "",
+"jaar": "1645-1650",
+"verhouding": 1.3158,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.4488,
+"w": 0.0744,
+"h": 0.1038,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7578,
+"y": 0.133,
+"w": 0.1144,
+"h": 0.1623,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5044,
+"y": 0.2807,
+"w": 0.0744,
+"h": 0.1038
+},
+{
+"soort": "spiegel",
+"x": 0.8333,
+"y": 0.4035,
+"w": 0.1144,
+"h": 0.1623
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.0789,
+"w": 0.0744,
+"h": 0.1038,
+"graden": 55
+}
+]
+},
+{
+"id": "200108293",
+"beeld": "PpsTW",
+"rand": null,
+"titel": "Italiaans landschap met tekenaar",
+"maker": "",
+"jaar": "1650-1652",
+"verhouding": 1.264,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.2978,
+"w": 0.0744,
+"h": 0.1096,
+"dx": 0.0,
+"dy": 0.125
+},
+{
+"soort": "tint",
+"x": 0.4178,
+"y": 0.2051,
+"w": 0.1144,
+"h": 0.1292,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.4803,
+"w": 0.0744,
+"h": 0.1096,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.4444,
+"y": 0.6966,
+"w": 0.0944,
+"h": 0.0955
+},
+{
+"soort": "kloon",
+"x": 0.7978,
+"y": 0.5899,
+"w": 0.0744,
+"h": 0.1096,
+"dx": -0.1644,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108365",
+"beeld": "fGLky",
+"rand": null,
+"titel": "Dorpskermis",
+"maker": "Adriaen Pietersz van de Venne",
+"jaar": "1615",
+"verhouding": 1.6981,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.3089,
+"y": 0.0792,
+"w": 0.0744,
+"h": 0.1283,
+"graden": 25
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.0792,
+"w": 0.1144,
+"h": 0.1943,
+"dx": 0.1311,
+"dy": 0.2226
+},
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.3509,
+"w": 0.0944,
+"h": 0.1358,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.7489,
+"y": 0.6604,
+"w": 0.0744,
+"h": 0.1283
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.4943,
+"w": 0.0744,
+"h": 0.1283,
+"dx": 0.0,
+"dy": 0.1472
+}
+]
+},
+{
+"id": "200108410",
+"beeld": "RLTtp",
+"rand": null,
+"titel": "Landschap met zandweg",
+"maker": "",
+"jaar": "1655",
+"verhouding": 1.3158,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.4933,
+"y": 0.3494,
+"w": 0.1144,
+"h": 0.1623
+},
+{
+"soort": "kloon",
+"x": 0.7489,
+"y": 0.8158,
+"w": 0.0744,
+"h": 0.0936,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.2844,
+"y": 0.8465,
+"w": 0.0744,
+"h": 0.0936,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.6623,
+"w": 0.0744,
+"h": 0.0936,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1378,
+"y": 0.693,
+"w": 0.0744,
+"h": 0.0936,
+"dx": -0.0867,
+"dy": -0.1082
+}
+]
+},
+{
+"id": "200108416",
+"beeld": "orstL",
+"rand": null,
+"titel": "Landschap met baders",
+"maker": "Joris van der Haagen",
+"jaar": "1660",
+"verhouding": 1.2262,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4756,
+"y": 0.267,
+"w": 0.0944,
+"h": 0.0967,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5067,
+"y": 0.079,
+"w": 0.0944,
+"h": 0.0967
+},
+{
+"soort": "kloon",
+"x": 0.1133,
+"y": 0.2752,
+"w": 0.0744,
+"h": 0.0763,
+"dx": 0.0,
+"dy": 0.0872
+},
+{
+"soort": "tint",
+"x": 0.5689,
+"y": 0.4864,
+"w": 0.0944,
+"h": 0.0967,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.3243,
+"w": 0.0744,
+"h": 0.0763,
+"dx": 0.0,
+"dy": 0.0872
+}
+]
+},
+{
+"id": "200108432",
+"beeld": "TLbzE",
+"rand": null,
+"titel": "Italiaans landschap bij zonsondergang",
+"maker": "Willem de Heusch",
+"jaar": "1660-1692",
+"verhouding": 1.3274,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.48,
+"y": 0.3481,
+"w": 0.0744,
+"h": 0.1165
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.6932,
+"w": 0.0744,
+"h": 0.1165,
+"dx": 0.0,
+"dy": 0.1327
+},
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.7212,
+"w": 0.0944,
+"h": 0.1283,
+"graden": 50
+},
+{
+"soort": "tint",
+"x": 0.4067,
+"y": 0.7699,
+"w": 0.0744,
+"h": 0.1165,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.1563,
+"w": 0.0744,
+"h": 0.1165,
+"dx": -0.0867,
+"dy": -0.1342
+}
+]
+},
+{
+"id": "200108442",
+"beeld": "zcDAe",
+"rand": null,
+"titel": "Arcadisch landschap met vissers",
+"maker": "Jan van Huysum",
+"jaar": "1700-1749",
+"verhouding": 1.2064,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.1378,
+"y": 0.508,
+"w": 0.0744,
+"h": 0.0818,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.1622,
+"w": 0.0944,
+"h": 0.1273
+},
+{
+"soort": "kloon",
+"x": 0.7578,
+"y": 0.8083,
+"w": 0.1144,
+"h": 0.1394,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.3578,
+"y": 0.3204,
+"w": 0.0744,
+"h": 0.0818,
+"dx": -0.0867,
+"dy": -0.0952
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.8566,
+"w": 0.0744,
+"h": 0.0818,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108443",
+"beeld": "fkDMc",
+"rand": null,
+"titel": "Arcadisch landschap met een offerfeest",
+"maker": "Jan van Huysum",
+"jaar": "1700-1749",
+"verhouding": 1.2048,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.3422,
+"y": 0.6386,
+"w": 0.1144,
+"h": 0.1553
+},
+{
+"soort": "spiegel",
+"x": 0.6511,
+"y": 0.4859,
+"w": 0.0744,
+"h": 0.079
+},
+{
+"soort": "kloon",
+"x": 0.4133,
+"y": 0.3039,
+"w": 0.0944,
+"h": 0.1151,
+"dx": -0.2089,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1867,
+"y": 0.8166,
+"w": 0.0744,
+"h": 0.079,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.48,
+"y": 0.8675,
+"w": 0.0744,
+"h": 0.079,
+"graden": 30
+}
+]
+},
+{
+"id": "200108476",
+"beeld": "iKeIl",
+"rand": null,
+"titel": "Landschap",
+"maker": "Joos de Momper (II)",
+"jaar": "1590-1635",
+"verhouding": 1.6245,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.2111,
+"y": 0.3285,
+"w": 0.0744,
+"h": 0.1245
+},
+{
+"soort": "kloon",
+"x": 0.1133,
+"y": 0.0794,
+"w": 0.0744,
+"h": 0.1245,
+"dx": 0.0,
+"dy": 0.1426
+},
+{
+"soort": "tint",
+"x": 0.7578,
+"y": 0.5993,
+"w": 0.1144,
+"h": 0.1769,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.6191,
+"w": 0.0744,
+"h": 0.1245,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.8267,
+"w": 0.0744,
+"h": 0.1245,
+"dx": -0.0867,
+"dy": -0.1444
+}
+]
+},
+{
+"id": "200108609",
+"beeld": "gHCwG",
+"rand": null,
+"titel": "Boomrijk landschap",
+"maker": "Anthonie Waterloo",
+"jaar": "1640-1690",
+"verhouding": 1.178,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.4921,
+"w": 0.0744,
+"h": 0.0825,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.6267,
+"y": 0.1623,
+"w": 0.0744,
+"h": 0.0825,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.7081,
+"w": 0.0944,
+"h": 0.0942,
+"dx": -0.1089,
+"dy": -0.1086
+},
+{
+"soort": "spiegel",
+"x": 0.5689,
+"y": 0.2997,
+"w": 0.0944,
+"h": 0.0942
+},
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.2723,
+"w": 0.0744,
+"h": 0.0825,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108671",
+"beeld": "SQGQD",
+"rand": null,
+"titel": "Landschap met vee",
+"maker": "Pieter Gerardus van Os",
+"jaar": "1816",
+"verhouding": 1.3846,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2289,
+"y": 0.2708,
+"w": 0.1144,
+"h": 0.1462,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.0889,
+"y": 0.1862,
+"w": 0.0744,
+"h": 0.1092
+},
+{
+"soort": "tint",
+"x": 0.0889,
+"y": 0.4338,
+"w": 0.0744,
+"h": 0.1092,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.6108,
+"w": 0.0744,
+"h": 0.1092,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.4067,
+"y": 0.6815,
+"w": 0.0744,
+"h": 0.1092,
+"graden": 50
+}
+]
+},
+{
+"id": "200108672",
+"beeld": "svswq",
+"rand": null,
+"titel": "Landschap met herder, bulleman en vee",
+"maker": "Pieter Gerardus van Os",
+"jaar": "1815-1839",
+"verhouding": 1.1905,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.2667,
+"y": 0.7275,
+"w": 0.1144,
+"h": 0.1389
+},
+{
+"soort": "kloon",
+"x": 0.3578,
+"y": 0.3889,
+"w": 0.0744,
+"h": 0.0728,
+"dx": 0.0,
+"dy": -0.0847
+},
+{
+"soort": "spiegel",
+"x": 0.1644,
+"y": 0.3532,
+"w": 0.0944,
+"h": 0.0939
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.4365,
+"w": 0.0744,
+"h": 0.0728,
+"dx": 0.0,
+"dy": 0.0833
+},
+{
+"soort": "tint",
+"x": 0.2356,
+"y": 0.127,
+"w": 0.0744,
+"h": 0.0728,
+"graden": -30
+}
+]
+},
+{
+"id": "200108675",
+"beeld": "JzgHg",
+"rand": null,
+"titel": "Landschap in de omgeving van Hilversum",
+"maker": "George Jacobus Johannes van Os",
+"jaar": "1820-1839",
+"verhouding": 1.2363,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.48,
+"y": 0.2005,
+"w": 0.0744,
+"h": 0.092
+},
+{
+"soort": "spiegel",
+"x": 0.6022,
+"y": 0.3819,
+"w": 0.0744,
+"h": 0.092
+},
+{
+"soort": "tint",
+"x": 0.7578,
+"y": 0.3516,
+"w": 0.1144,
+"h": 0.1374,
+"graden": 30
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.5632,
+"w": 0.0744,
+"h": 0.092,
+"dx": 0.0,
+"dy": -0.1071
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.2308,
+"w": 0.0744,
+"h": 0.092,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200108872",
+"beeld": "WaLfS",
+"rand": null,
+"titel": "Landschap met rotsen en waterval",
+"maker": "Gustave Courbet",
+"jaar": "1872",
+"verhouding": 1.2363,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.38,
+"y": 0.2074,
+"w": 0.1144,
+"h": 0.1277
+},
+{
+"soort": "tint",
+"x": 0.6,
+"y": 0.2225,
+"w": 0.0944,
+"h": 0.1085,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.2889,
+"y": 0.5082,
+"w": 0.0944,
+"h": 0.1085,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1378,
+"y": 0.0797,
+"w": 0.0744,
+"h": 0.103
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.6511,
+"w": 0.0944,
+"h": 0.1085,
+"dx": 0.0,
+"dy": -0.125
+}
+]
+},
+{
+"id": "200108954",
+"beeld": "FXPHv",
+"rand": null,
+"titel": "Landschap met boerderij",
+"maker": "Jan Vermeer van Haarlem (I)",
+"jaar": "1648",
+"verhouding": 1.3216,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3822,
+"y": 0.5022,
+"w": 0.0944,
+"h": 0.1072,
+"dx": 0.1078,
+"dy": 0.1219
+},
+{
+"soort": "spiegel",
+"x": 0.0644,
+"y": 0.4611,
+"w": 0.0744,
+"h": 0.116
+},
+{
+"soort": "tint",
+"x": 0.6,
+"y": 0.6432,
+"w": 0.0944,
+"h": 0.1072,
+"graden": 40
+},
+{
+"soort": "tint",
+"x": 0.26,
+"y": 0.3847,
+"w": 0.0744,
+"h": 0.116,
+"graden": 25
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.8429,
+"w": 0.0744,
+"h": 0.116,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200109267",
+"beeld": "dwpOP",
+"rand": null,
+"titel": "Italiaans landschap met geitenmelkster",
+"maker": "Karel du Jardin",
+"jaar": "1652",
+"verhouding": 1.3846,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.6338,
+"w": 0.0744,
+"h": 0.1108,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.5067,
+"y": 0.7,
+"w": 0.0944,
+"h": 0.1431
+},
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.8185,
+"w": 0.0744,
+"h": 0.1108,
+"dx": 0.0,
+"dy": -0.1277
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.6708,
+"w": 0.0744,
+"h": 0.1108,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1133,
+"y": 0.8185,
+"w": 0.0744,
+"h": 0.1108,
+"graden": 45
+}
+]
+},
+{
+"id": "200109269",
+"beeld": "YsWxT",
+"rand": null,
+"titel": "Landschap met twee ezels, geitjes en varkens",
+"maker": "Karel du Jardin",
+"jaar": "1655",
+"verhouding": 1.3235,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.8559,
+"w": 0.0744,
+"h": 0.1,
+"graden": -30
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.4353,
+"w": 0.0744,
+"h": 0.1,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3422,
+"y": 0.2441,
+"w": 0.1144,
+"h": 0.125
+},
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.2735,
+"w": 0.0744,
+"h": 0.1,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.8235,
+"w": 0.0744,
+"h": 0.1,
+"graden": -30
+}
+]
+},
+{
+"id": "200109336",
+"beeld": "Hhojx",
+"rand": null,
+"titel": "Landschap met twee eiken",
+"maker": "",
+"jaar": "1641",
+"verhouding": 1.2431,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8178,
+"y": 0.2942,
+"w": 0.0944,
+"h": 0.1077,
+"dx": 0.0,
+"dy": -0.1243
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.4378,
+"w": 0.0744,
+"h": 0.0829,
+"dx": -0.0867,
+"dy": -0.0953
+},
+{
+"soort": "spiegel",
+"x": 0.6267,
+"y": 0.6865,
+"w": 0.0744,
+"h": 0.0829
+},
+{
+"soort": "tint",
+"x": 0.7489,
+"y": 0.6036,
+"w": 0.0744,
+"h": 0.0829,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.2445,
+"w": 0.0744,
+"h": 0.0829,
+"dx": 0.0,
+"dy": 0.0953
+}
+]
+},
+{
+"id": "200109791",
+"beeld": "aUBzW",
+"rand": null,
+"titel": "Galant gezelschap in een landschap",
+"maker": "Jean Baptiste François Pater",
+"jaar": "1730-1735",
+"verhouding": 1.1968,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.7394,
+"w": 0.0944,
+"h": 0.1237,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3578,
+"y": 0.4628,
+"w": 0.0744,
+"h": 0.0971
+},
+{
+"soort": "tint",
+"x": 0.2289,
+"y": 0.1569,
+"w": 0.1144,
+"h": 0.1157,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.75,
+"w": 0.0744,
+"h": 0.0971,
+"dx": 0.0856,
+"dy": 0.1104
+},
+{
+"soort": "tint",
+"x": 0.4556,
+"y": 0.6543,
+"w": 0.0744,
+"h": 0.0971,
+"graden": 45
+}
+]
+},
+{
+"id": "20015859",
+"beeld": "PDbGh",
+"rand": null,
+"titel": "Landschap met waterval",
+"maker": "Jacob Isaacksz van Ruisdael",
+"jaar": "1668",
+"verhouding": 1.3867,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4444,
+"y": 0.1988,
+"w": 0.0944,
+"h": 0.1233,
+"dx": 0.1078,
+"dy": 0.1418
+},
+{
+"soort": "kloon",
+"x": 0.7489,
+"y": 0.4391,
+"w": 0.0744,
+"h": 0.0847,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.8489,
+"y": 0.7196,
+"w": 0.0944,
+"h": 0.1233,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.3089,
+"y": 0.3837,
+"w": 0.0744,
+"h": 0.0847
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.2727,
+"w": 0.0744,
+"h": 0.0847,
+"graden": 45
+}
+]
+},
+{
+"id": "20015883",
+"beeld": "OddZD",
+"rand": null,
+"titel": "Italiaans landschap",
+"maker": "",
+"jaar": "1650-1683",
+"verhouding": 1.2097,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5311,
+"y": 0.3145,
+"w": 0.1144,
+"h": 0.1425,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3511,
+"y": 0.2944,
+"w": 0.0944,
+"h": 0.129,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.7177,
+"w": 0.0744,
+"h": 0.0766,
+"dx": 0.0856,
+"dy": 0.0874
+},
+{
+"soort": "spiegel",
+"x": 0.1622,
+"y": 0.871,
+"w": 0.0744,
+"h": 0.0766
+},
+{
+"soort": "kloon",
+"x": 0.3333,
+"y": 0.871,
+"w": 0.0744,
+"h": 0.0766,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20015913",
+"beeld": "DEFoh",
+"rand": null,
+"titel": "Landschap in Brazilië",
+"maker": "Frans Jansz. Post",
+"jaar": "1665-1669",
+"verhouding": 1.3616,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.26,
+"y": 0.5144,
+"w": 0.0744,
+"h": 0.0832,
+"dx": 0.0,
+"dy": -0.0968
+},
+{
+"soort": "spiegel",
+"x": 0.7489,
+"y": 0.6778,
+"w": 0.0744,
+"h": 0.0832
+},
+{
+"soort": "tint",
+"x": 0.7,
+"y": 0.5416,
+"w": 0.0744,
+"h": 0.0832,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.1867,
+"y": 0.351,
+"w": 0.0744,
+"h": 0.0832,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.0889,
+"y": 0.0787,
+"w": 0.0744,
+"h": 0.0832
+}
+]
+},
+{
+"id": "20025773",
+"beeld": "XzWHU",
+"rand": null,
+"titel": "Italiaans landschap met ronde toren",
+"maker": "Frederik de Moucheron",
+"jaar": "1667",
+"verhouding": 1.2245,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.3822,
+"y": 0.4463,
+"w": 0.0944,
+"h": 0.1252
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.2286,
+"w": 0.0744,
+"h": 0.0898,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.3822,
+"y": 0.8272,
+"w": 0.0744,
+"h": 0.0898,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.3184,
+"w": 0.0744,
+"h": 0.0898,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1133,
+"y": 0.5878,
+"w": 0.0744,
+"h": 0.0898,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20025811",
+"beeld": "bNmrq",
+"rand": null,
+"titel": "Landschap met herberg",
+"maker": "",
+"jaar": "1639",
+"verhouding": 1.4308,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.4933,
+"y": 0.1844,
+"w": 0.1144,
+"h": 0.1606,
+"dx": 0.0,
+"dy": 0.1844
+},
+{
+"soort": "tint",
+"x": 0.1133,
+"y": 0.4293,
+"w": 0.0744,
+"h": 0.1081,
+"graden": 40
+},
+{
+"soort": "spiegel",
+"x": 0.5533,
+"y": 0.5692,
+"w": 0.0744,
+"h": 0.1081
+},
+{
+"soort": "kloon",
+"x": 0.0711,
+"y": 0.628,
+"w": 0.0944,
+"h": 0.1129,
+"dx": 0.1078,
+"dy": 0.1288
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.3243,
+"w": 0.0744,
+"h": 0.1081,
+"graden": 50
+}
+]
+},
+{
+"id": "20025887",
+"beeld": "uHtxM",
+"rand": null,
+"titel": "Landschap met overtoom",
+"maker": "anoniem",
+"jaar": "1660",
+"verhouding": 1.44,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6756,
+"y": 0.464,
+"w": 0.0744,
+"h": 0.1168
+},
+{
+"soort": "kloon",
+"x": 0.2289,
+"y": 0.4448,
+"w": 0.1144,
+"h": 0.1824,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.0644,
+"y": 0.3488,
+"w": 0.0744,
+"h": 0.1168,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.5289,
+"y": 0.3872,
+"w": 0.0744,
+"h": 0.1168,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8711,
+"y": 0.8096,
+"w": 0.0744,
+"h": 0.1168,
+"dx": -0.1644,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20025952",
+"beeld": "GNKum",
+"rand": null,
+"titel": "Landschap met herderspaar en vee",
+"maker": "",
+"jaar": "1632",
+"verhouding": 1.3534,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.5044,
+"y": 0.391,
+"w": 0.0744,
+"h": 0.1053,
+"graden": 35
+},
+{
+"soort": "tint",
+"x": 0.1333,
+"y": 0.2105,
+"w": 0.0944,
+"h": 0.1323,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.1644,
+"y": 0.5158,
+"w": 0.0944,
+"h": 0.1323
+},
+{
+"soort": "kloon",
+"x": 0.5378,
+"y": 0.6902,
+"w": 0.0944,
+"h": 0.1323,
+"dx": -0.1089,
+"dy": -0.1534
+},
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.1489,
+"w": 0.0744,
+"h": 0.1053,
+"dx": -0.0867,
+"dy": -0.1218
+}
+]
+},
+{
+"id": "20025953",
+"beeld": "JRUtK",
+"rand": null,
+"titel": "Landschap met oude eik",
+"maker": "",
+"jaar": "1639-1641",
+"verhouding": 1.4331,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3044,
+"y": 0.4236,
+"w": 0.1144,
+"h": 0.172,
+"dx": 0.0,
+"dy": -0.199
+},
+{
+"soort": "spiegel",
+"x": 0.8467,
+"y": 0.6481,
+"w": 0.0744,
+"h": 0.1003
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.7484,
+"w": 0.0744,
+"h": 0.1003,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3333,
+"y": 0.6815,
+"w": 0.0744,
+"h": 0.1003
+},
+{
+"soort": "tint",
+"x": 0.5533,
+"y": 0.7818,
+"w": 0.0744,
+"h": 0.1003,
+"graden": 25
+}
+]
+},
+{
+"id": "20026025",
+"beeld": "WkNwM",
+"rand": [
+90,
+73,
+5562,
+4554
+],
+"titel": "Arcadisch landschap",
+"maker": "Jan Willem Pieneman",
+"jaar": "1813",
+"verhouding": 1.2212,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.5289,
+"y": 0.5265,
+"w": 0.0744,
+"h": 0.0909
+},
+{
+"soort": "kloon",
+"x": 0.2111,
+"y": 0.3175,
+"w": 0.0744,
+"h": 0.0909,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.1085,
+"w": 0.0744,
+"h": 0.0909,
+"dx": 0.0856,
+"dy": 0.1045
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.5129,
+"w": 0.0944,
+"h": 0.133
+},
+{
+"soort": "tint",
+"x": 0.5289,
+"y": 0.3175,
+"w": 0.0744,
+"h": 0.0909,
+"graden": 45
+}
+]
+},
+{
+"id": "20026042",
+"beeld": "tXCGt",
+"rand": null,
+"titel": "Landschap met vee",
+"maker": "Adam Pijnacker",
+"jaar": "1649-1653",
+"verhouding": 1.3393,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.5595,
+"w": 0.0744,
+"h": 0.0848,
+"dx": 0.0856,
+"dy": 0.0967
+},
+{
+"soort": "tint",
+"x": 0.2844,
+"y": 0.3899,
+"w": 0.0744,
+"h": 0.0848,
+"graden": 30
+},
+{
+"soort": "tint",
+"x": 0.2267,
+"y": 0.1562,
+"w": 0.0944,
+"h": 0.119,
+"graden": 45
+},
+{
+"soort": "spiegel",
+"x": 0.1156,
+"y": 0.4405,
+"w": 0.1144,
+"h": 0.1235
+},
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.1071,
+"w": 0.0744,
+"h": 0.0848,
+"dx": 0.0,
+"dy": -0.0982
+}
+]
+},
+{
+"id": "20026051",
+"beeld": "TPEVM",
+"rand": null,
+"titel": "Italianiserend landschap met een oudtestamentisch onderwerp",
+"maker": "",
+"jaar": "1620-1627",
+"verhouding": 1.5358,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.8222,
+"y": 0.744,
+"w": 0.0744,
+"h": 0.1331
+},
+{
+"soort": "tint",
+"x": 0.48,
+"y": 0.744,
+"w": 0.0744,
+"h": 0.1331,
+"graden": 35
+},
+{
+"soort": "spiegel",
+"x": 0.2889,
+"y": 0.6997,
+"w": 0.0944,
+"h": 0.1348
+},
+{
+"soort": "kloon",
+"x": 0.0711,
+"y": 0.744,
+"w": 0.0944,
+"h": 0.1348,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.6553,
+"w": 0.0744,
+"h": 0.1331,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026069",
+"beeld": "AhZmY",
+"rand": null,
+"titel": "Braziliaans landschap met het dorp Igaraçú. Links de Cosmas en Damianuskerk",
+"maker": "Frans Jansz. Post",
+"jaar": "1659",
+"verhouding": 1.5358,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.48,
+"y": 0.6621,
+"w": 0.0744,
+"h": 0.1007,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.6267,
+"y": 0.727,
+"w": 0.0744,
+"h": 0.1007,
+"dx": 0.0,
+"dy": 0.1143
+},
+{
+"soort": "spiegel",
+"x": 0.8467,
+"y": 0.5648,
+"w": 0.0744,
+"h": 0.1007
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.8242,
+"w": 0.0744,
+"h": 0.1007,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.2267,
+"y": 0.5392,
+"w": 0.0944,
+"h": 0.1399
+}
+]
+},
+{
+"id": "20026186",
+"beeld": "jUVqK",
+"rand": null,
+"titel": "Landschap bij naderend onweer",
+"maker": "Willem Roelofs (I)",
+"jaar": "1850",
+"verhouding": 1.5789,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6933,
+"y": 0.7175,
+"w": 0.0944,
+"h": 0.1491
+},
+{
+"soort": "kloon",
+"x": 0.6067,
+"y": 0.3175,
+"w": 0.1144,
+"h": 0.1789,
+"dx": 0.1311,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.8333,
+"y": 0.2579,
+"w": 0.1144,
+"h": 0.1789,
+"dx": -0.1322,
+"dy": -0.207
+},
+{
+"soort": "tint",
+"x": 0.3333,
+"y": 0.693,
+"w": 0.0744,
+"h": 0.1333,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.4556,
+"y": 0.7807,
+"w": 0.0744,
+"h": 0.1333,
+"graden": 55
+}
+]
+},
+{
+"id": "20026190",
+"beeld": "jPtkw",
+"rand": null,
+"titel": "Bergachtig landschap met visser",
+"maker": "Roelant Roghman",
+"jaar": "1650-1692",
+"verhouding": 1.2676,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.6873,
+"w": 0.0744,
+"h": 0.0761,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.8467,
+"y": 0.8141,
+"w": 0.0744,
+"h": 0.0761,
+"dx": -0.0867,
+"dy": -0.0887
+},
+{
+"soort": "spiegel",
+"x": 0.7733,
+"y": 0.3324,
+"w": 0.0744,
+"h": 0.0761
+},
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.7887,
+"w": 0.0744,
+"h": 0.0761,
+"dx": 0.0,
+"dy": 0.0873
+},
+{
+"soort": "spiegel",
+"x": 0.6067,
+"y": 0.2268,
+"w": 0.1144,
+"h": 0.1507
+}
+]
+},
+{
+"id": "20026232",
+"beeld": "zLXtD",
+"rand": null,
+"titel": "Landschap met watermolen",
+"maker": "Jacob Isaacksz van Ruisdael",
+"jaar": "1661",
+"verhouding": 1.2712,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3822,
+"y": 0.0791,
+"w": 0.0744,
+"h": 0.0989,
+"dx": 0.0856,
+"dy": 0.113
+},
+{
+"soort": "spiegel",
+"x": 0.3422,
+"y": 0.298,
+"w": 0.1144,
+"h": 0.1314
+},
+{
+"soort": "tint",
+"x": 0.7244,
+"y": 0.2486,
+"w": 0.0944,
+"h": 0.1045,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.6444,
+"y": 0.6045,
+"w": 0.1144,
+"h": 0.1314,
+"dx": -0.1322,
+"dy": -0.1511
+},
+{
+"soort": "kloon",
+"x": 0.1378,
+"y": 0.5664,
+"w": 0.0744,
+"h": 0.0989,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026233",
+"beeld": "WSjZP",
+"rand": null,
+"titel": "Rotsachtig landschap",
+"maker": "Jacob Isaacksz van Ruisdael",
+"jaar": "1650-1682",
+"verhouding": 1.2587,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.8222,
+"y": 0.5413,
+"w": 0.0744,
+"h": 0.0937
+},
+{
+"soort": "kloon",
+"x": 0.2111,
+"y": 0.2643,
+"w": 0.0744,
+"h": 0.0937,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.449,
+"w": 0.0744,
+"h": 0.0937,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.3259,
+"w": 0.0744,
+"h": 0.0937,
+"graden": 40
+},
+{
+"soort": "spiegel",
+"x": 0.3578,
+"y": 0.2336,
+"w": 0.0744,
+"h": 0.0937
+}
+]
+},
+{
+"id": "20026236",
+"beeld": "zhUvq",
+"rand": null,
+"titel": "Landschap met herder en vee",
+"maker": "Jacob Salomonsz. van Ruysdael",
+"jaar": "1665",
+"verhouding": 1.3373,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2844,
+"y": 0.266,
+"w": 0.0744,
+"h": 0.0832,
+"dx": 0.0,
+"dy": -0.0966
+},
+{
+"soort": "spiegel",
+"x": 0.0644,
+"y": 0.4799,
+"w": 0.0744,
+"h": 0.0832
+},
+{
+"soort": "spiegel",
+"x": 0.48,
+"y": 0.2125,
+"w": 0.0744,
+"h": 0.0832
+},
+{
+"soort": "tint",
+"x": 0.4067,
+"y": 0.5869,
+"w": 0.0744,
+"h": 0.0832,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.1956,
+"y": 0.5245,
+"w": 0.0944,
+"h": 0.1352,
+"dx": 0.0,
+"dy": -0.156
+}
+]
+},
+{
+"id": "20026240",
+"beeld": "efmgv",
+"rand": null,
+"titel": "Landschap met reizigers bij een herberg nabij een pleisterplaats",
+"maker": "",
+"jaar": "1660",
+"verhouding": 1.4241,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2111,
+"y": 0.2595,
+"w": 0.0744,
+"h": 0.0934,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.5,
+"w": 0.0744,
+"h": 0.0934,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.3196,
+"w": 0.0744,
+"h": 0.0934,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.8178,
+"y": 0.1313,
+"w": 0.0944,
+"h": 0.1582
+},
+{
+"soort": "tint",
+"x": 0.3333,
+"y": 0.5902,
+"w": 0.0744,
+"h": 0.0934,
+"graden": 55
+}
+]
+},
+{
+"id": "20026248",
+"beeld": "mYXJL",
+"rand": null,
+"titel": "Landschap met een herder, vee en pluimvee",
+"maker": "Cornelis Saftleven",
+"jaar": "1652",
+"verhouding": 1.2676,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.7733,
+"y": 0.662,
+"w": 0.0744,
+"h": 0.0986
+},
+{
+"soort": "tint",
+"x": 0.5689,
+"y": 0.5014,
+"w": 0.0944,
+"h": 0.107,
+"graden": 45
+},
+{
+"soort": "tint",
+"x": 0.3422,
+"y": 0.4056,
+"w": 0.1144,
+"h": 0.1254,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.8489,
+"y": 0.8183,
+"w": 0.0944,
+"h": 0.107,
+"dx": -0.1089,
+"dy": -0.1239
+},
+{
+"soort": "kloon",
+"x": 0.6511,
+"y": 0.8563,
+"w": 0.0744,
+"h": 0.0986,
+"dx": -0.1644,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026267",
+"beeld": "nQFdE",
+"rand": null,
+"titel": "Landschap met korenvelden",
+"maker": "",
+"jaar": "1602-1630",
+"verhouding": 1.5,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6622,
+"y": 0.485,
+"w": 0.0944,
+"h": 0.1383,
+"dx": 0.0,
+"dy": 0.1583
+},
+{
+"soort": "spiegel",
+"x": 0.3578,
+"y": 0.62,
+"w": 0.0744,
+"h": 0.0933
+},
+{
+"soort": "kloon",
+"x": 0.8711,
+"y": 0.41,
+"w": 0.0744,
+"h": 0.0933,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.5067,
+"y": 0.8,
+"w": 0.0944,
+"h": 0.1383,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.77,
+"w": 0.0744,
+"h": 0.0933,
+"dx": 0.1633,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200109402",
+"beeld": "bTTgH",
+"rand": null,
+"titel": "Ezeltje rijden langs het strand",
+"maker": "",
+"jaar": "1890-1901",
+"verhouding": 1.3997,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.2815,
+"w": 0.0744,
+"h": 0.1229,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1533,
+"y": 0.6656,
+"w": 0.1144,
+"h": 0.1369
+},
+{
+"soort": "kloon",
+"x": 0.4133,
+"y": 0.182,
+"w": 0.0944,
+"h": 0.1058,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.4133,
+"y": 0.4215,
+"w": 0.0944,
+"h": 0.1058
+},
+{
+"soort": "tint",
+"x": 0.6311,
+"y": 0.4899,
+"w": 0.0944,
+"h": 0.1058,
+"graden": 35
+}
+]
+},
+{
+"id": "200109454",
+"beeld": "eVjnU",
+"rand": null,
+"titel": "Morgenrit langs het strand",
+"maker": "",
+"jaar": "1876",
+"verhouding": 1.5437,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.7993,
+"w": 0.0744,
+"h": 0.1081,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3822,
+"y": 0.5111,
+"w": 0.0744,
+"h": 0.1081,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.7,
+"y": 0.223,
+"w": 0.0744,
+"h": 0.1081
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.6552,
+"w": 0.0744,
+"h": 0.1081,
+"dx": 0.0,
+"dy": 0.1235
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.6913,
+"w": 0.0744,
+"h": 0.1081,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026266",
+"beeld": "LcEsd",
+"rand": null,
+"titel": "Een aangespoelde potvis op het strand bij Noordwijk, 28 december 1614",
+"maker": "",
+"jaar": "1614-1626",
+"verhouding": 1.6216,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6822,
+"y": 0.5658,
+"w": 0.1144,
+"h": 0.1622
+},
+{
+"soort": "spiegel",
+"x": 0.4311,
+"y": 0.7982,
+"w": 0.0744,
+"h": 0.1135
+},
+{
+"soort": "tint",
+"x": 0.2578,
+"y": 0.7135,
+"w": 0.0944,
+"h": 0.1748,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.7,
+"y": 0.836,
+"w": 0.0744,
+"h": 0.1135,
+"dx": -0.0867,
+"dy": -0.1315
+},
+{
+"soort": "kloon",
+"x": 0.1378,
+"y": 0.7982,
+"w": 0.0744,
+"h": 0.1135,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20026840",
+"beeld": "bATHW",
+"rand": null,
+"titel": "Vissersschepen aan het strand",
+"maker": "Willem van de Velde (II)",
+"jaar": "1650-1707",
+"verhouding": 1.2658,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.5778,
+"y": 0.7201,
+"w": 0.0744,
+"h": 0.0802,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.3422,
+"y": 0.6512,
+"w": 0.1144,
+"h": 0.1575,
+"dx": 0.2511,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.7578,
+"y": 0.7032,
+"w": 0.1144,
+"h": 0.1575,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1378,
+"y": 0.827,
+"w": 0.0744,
+"h": 0.0802
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.346,
+"w": 0.0744,
+"h": 0.0802,
+"graden": 50
+}
+]
+},
+{
+"id": "20027414",
+"beeld": "nVZHq",
+"rand": null,
+"titel": "Strand met vissers",
+"maker": "",
+"jaar": "1635-1640",
+"verhouding": 1.6917,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.8308,
+"w": 0.0744,
+"h": 0.1147,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.7932,
+"w": 0.0744,
+"h": 0.1147,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.718,
+"w": 0.0744,
+"h": 0.1147,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.2356,
+"y": 0.7556,
+"w": 0.0744,
+"h": 0.1147,
+"graden": 30
+},
+{
+"soort": "spiegel",
+"x": 0.5533,
+"y": 0.6805,
+"w": 0.0744,
+"h": 0.1147
+}
+]
+},
+{
+"id": "20027774",
+"beeld": "gNcsO",
+"rand": null,
+"titel": "Zeegezicht aan het strand te Scheveningen",
+"maker": "Willem van Diest",
+"jaar": "1629",
+"verhouding": 2.0316,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.0644,
+"y": 0.5508,
+"w": 0.0744,
+"h": 0.1309,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.6795,
+"w": 0.0744,
+"h": 0.1309,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.2267,
+"y": 0.6208,
+"w": 0.0944,
+"h": 0.2054
+},
+{
+"soort": "tint",
+"x": 0.8711,
+"y": 0.7652,
+"w": 0.0744,
+"h": 0.1309,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.4067,
+"y": 0.6795,
+"w": 0.0744,
+"h": 0.1309,
+"dx": -0.0867,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20028168",
+"beeld": "RhVCa",
+"rand": null,
+"titel": "Strand te Katwijk",
+"maker": "",
+"jaar": "1650-1670",
+"verhouding": 1.5707,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.5311,
+"y": 0.6021,
+"w": 0.1144,
+"h": 0.1588,
+"dx": 0.2511,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1022,
+"y": 0.3613,
+"w": 0.0944,
+"h": 0.1414
+},
+{
+"soort": "kloon",
+"x": 0.0711,
+"y": 0.7382,
+"w": 0.0944,
+"h": 0.1414,
+"dx": 0.0,
+"dy": -0.164
+},
+{
+"soort": "tint",
+"x": 0.7,
+"y": 0.7382,
+"w": 0.0744,
+"h": 0.096,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.26,
+"y": 0.5183,
+"w": 0.0744,
+"h": 0.096
+}
+]
+},
+{
+"id": "200108667",
+"beeld": "DMhmu",
+"rand": [
+83,
+495,
+4876,
+3867
+],
+"titel": "Twee dronkaards op de markt bij de Westerkerk te Amsterdam",
+"maker": "Peter Paul Joseph Noël",
+"jaar": "1821",
+"verhouding": 1.2605,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.48,
+"y": 0.3824,
+"w": 0.0744,
+"h": 0.077,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.3089,
+"y": 0.5588,
+"w": 0.0744,
+"h": 0.077,
+"graden": 50
+},
+{
+"soort": "tint",
+"x": 0.8489,
+"y": 0.6849,
+"w": 0.0944,
+"h": 0.1134,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.5044,
+"y": 0.5084,
+"w": 0.0744,
+"h": 0.077,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.6849,
+"w": 0.0744,
+"h": 0.077
+}
+]
+},
+{
+"id": "200108010",
+"beeld": "YsYEw",
+"rand": null,
+"titel": "Boerenkermis",
+"maker": "David Teniers (II)",
+"jaar": "1665",
+"verhouding": 1.3616,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.1644,
+"y": 0.711,
+"w": 0.0944,
+"h": 0.1029,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.6112,
+"w": 0.1144,
+"h": 0.1483,
+"dx": -0.1322,
+"dy": -0.171
+},
+{
+"soort": "kloon",
+"x": 0.6756,
+"y": 0.711,
+"w": 0.0744,
+"h": 0.1014,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.1622,
+"y": 0.4115,
+"w": 0.0744,
+"h": 0.1014,
+"dx": 0.1633,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.8467,
+"y": 0.7776,
+"w": 0.0744,
+"h": 0.1014
+}
+]
+},
+{
+"id": "200108184",
+"beeld": "bZgzm",
+"rand": null,
+"titel": "Sint Maartenskermis",
+"maker": "Peeter Baltens",
+"jaar": "1540-1598",
+"verhouding": 1.3473,
+"verschillen": [
+{
+"soort": "tint",
+"x": 0.6622,
+"y": 0.1751,
+"w": 0.0944,
+"h": 0.1452,
+"graden": 30
+},
+{
+"soort": "kloon",
+"x": 0.1867,
+"y": 0.5105,
+"w": 0.0744,
+"h": 0.1108,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.4178,
+"y": 0.1317,
+"w": 0.1144,
+"h": 0.1587
+},
+{
+"soort": "kloon",
+"x": 0.4133,
+"y": 0.4626,
+"w": 0.0944,
+"h": 0.1452,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.8711,
+"y": 0.2231,
+"w": 0.0744,
+"h": 0.1108
+}
+]
+},
+{
+"id": "200108185",
+"beeld": "aMdtQ",
+"rand": null,
+"titel": "Boerenkermis met een opvoering van de klucht ‘Een cluyte van Plaeyerwater’",
+"maker": "Peeter Baltens",
+"jaar": "1570",
+"verhouding": 1.4241,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1644,
+"y": 0.6108,
+"w": 0.0944,
+"h": 0.1345,
+"dx": 0.0,
+"dy": -0.1551
+},
+{
+"soort": "kloon",
+"x": 0.3822,
+"y": 0.7627,
+"w": 0.0744,
+"h": 0.0854,
+"dx": -0.0867,
+"dy": -0.0997
+},
+{
+"soort": "spiegel",
+"x": 0.4178,
+"y": 0.3165,
+"w": 0.1144,
+"h": 0.1424
+},
+{
+"soort": "tint",
+"x": 0.72,
+"y": 0.6487,
+"w": 0.1144,
+"h": 0.1424,
+"graden": 40
+},
+{
+"soort": "tint",
+"x": 0.6756,
+"y": 0.0791,
+"w": 0.0744,
+"h": 0.0854,
+"graden": 45
+}
+]
+},
+{
+"id": "200108239",
+"beeld": "ZtjNL",
+"rand": null,
+"titel": "Boerenkermis",
+"maker": "Pieter de Bloot",
+"jaar": "1639",
+"verhouding": 1.4019,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.4556,
+"y": 0.6355,
+"w": 0.0744,
+"h": 0.1012
+},
+{
+"soort": "tint",
+"x": 0.1867,
+"y": 0.2757,
+"w": 0.0744,
+"h": 0.1012,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.6022,
+"y": 0.4065,
+"w": 0.0744,
+"h": 0.1012,
+"dx": 0.0,
+"dy": -0.1168
+},
+{
+"soort": "tint",
+"x": 0.3511,
+"y": 0.4174,
+"w": 0.0944,
+"h": 0.148,
+"graden": 35
+},
+{
+"soort": "kloon",
+"x": 0.2356,
+"y": 0.1121,
+"w": 0.0744,
+"h": 0.1012,
+"dx": 0.0856,
+"dy": 0.0
+}
+]
+},
+{
+"id": "200830028",
+"beeld": "jSnAY",
+"rand": null,
+"titel": "Stadsplein met een kermis",
+"maker": "",
+"jaar": "1820",
+"verhouding": 1.2766,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.5044,
+"y": 0.7262,
+"w": 0.0744,
+"h": 0.1021
+},
+{
+"soort": "kloon",
+"x": 0.7244,
+"y": 0.556,
+"w": 0.0744,
+"h": 0.1021,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.2356,
+"y": 0.556,
+"w": 0.0744,
+"h": 0.1021,
+"graden": 45
+},
+{
+"soort": "kloon",
+"x": 0.8222,
+"y": 0.7943,
+"w": 0.0744,
+"h": 0.1021,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.3422,
+"y": 0.7617,
+"w": 0.1144,
+"h": 0.1574
+}
+]
+},
+{
+"id": "200107889",
+"beeld": "ynTUE",
+"rand": null,
+"titel": "Koeien in de wei bij een boerderij",
+"maker": "Paulus Potter",
+"jaar": "1653",
+"verhouding": 1.1583,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.3089,
+"y": 0.323,
+"w": 0.0744,
+"h": 0.0824,
+"dx": 0.0856,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4556,
+"y": 0.3655,
+"w": 0.1144,
+"h": 0.1429,
+"dx": -0.1322,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.1622,
+"y": 0.4852,
+"w": 0.0744,
+"h": 0.0824,
+"graden": 50
+},
+{
+"soort": "spiegel",
+"x": 0.1133,
+"y": 0.2149,
+"w": 0.0744,
+"h": 0.0824
+},
+{
+"soort": "kloon",
+"x": 0.04,
+"y": 0.4041,
+"w": 0.0744,
+"h": 0.0824,
+"dx": 0.0,
+"dy": 0.094
+}
+]
+},
+{
+"id": "200108608",
+"beeld": "UyTsy",
+"rand": null,
+"titel": "Berglandschap met boerderij",
+"maker": "",
+"jaar": "1663",
+"verhouding": 1.3575,
+"verschillen": [
+{
+"soort": "spiegel",
+"x": 0.6822,
+"y": 0.2383,
+"w": 0.1144,
+"h": 0.1614
+},
+{
+"soort": "tint",
+"x": 0.6022,
+"y": 0.8431,
+"w": 0.0744,
+"h": 0.1026,
+"graden": 25
+},
+{
+"soort": "kloon",
+"x": 0.7489,
+"y": 0.4781,
+"w": 0.0744,
+"h": 0.1026,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.26,
+"y": 0.81,
+"w": 0.0744,
+"h": 0.1026,
+"graden": 40
+},
+{
+"soort": "kloon",
+"x": 0.5378,
+"y": 0.6501,
+"w": 0.0944,
+"h": 0.1222,
+"dx": -0.2078,
+"dy": 0.0
+}
+]
+},
+{
+"id": "20025778",
+"beeld": "FURft",
+"rand": null,
+"titel": "Vervallen boerderij",
+"maker": "Emanuel Murant",
+"jaar": "1650-1700",
+"verhouding": 1.2363,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.1644,
+"y": 0.739,
+"w": 0.0944,
+"h": 0.1236,
+"dx": 0.1078,
+"dy": 0.0
+},
+{
+"soort": "kloon",
+"x": 0.4444,
+"y": 0.8214,
+"w": 0.0944,
+"h": 0.1236,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.1911,
+"y": 0.4505,
+"w": 0.1144,
+"h": 0.1264
+},
+{
+"soort": "tint",
+"x": 0.6311,
+"y": 0.7802,
+"w": 0.0944,
+"h": 0.1236,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.3578,
+"y": 0.4423,
+"w": 0.0744,
+"h": 0.1003,
+"graden": 55
+}
+]
+},
+{
+"id": "20026399",
+"beeld": "EXwWm",
+"rand": null,
+"titel": "Man en vrouw met een kind voor een boerderij",
+"maker": "David Teniers (II)",
+"jaar": "1650-1655",
+"verhouding": 1.4901,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.2267,
+"y": 0.7748,
+"w": 0.0944,
+"h": 0.1424,
+"dx": 0.2078,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.0889,
+"y": 0.6391,
+"w": 0.0744,
+"h": 0.1308,
+"graden": 55
+},
+{
+"soort": "kloon",
+"x": 0.6,
+"y": 0.2185,
+"w": 0.0944,
+"h": 0.1424,
+"dx": -0.1089,
+"dy": 0.0
+},
+{
+"soort": "spiegel",
+"x": 0.6511,
+"y": 0.4669,
+"w": 0.0744,
+"h": 0.1308
+},
+{
+"soort": "spiegel",
+"x": 0.7489,
+"y": 0.2086,
+"w": 0.0744,
+"h": 0.1308
+}
+]
+},
+{
+"id": "20027673",
+"beeld": "fpvyu",
+"rand": [
+398,
+237,
+6193,
+4081
+],
+"titel": "Varkens bij een boerderij",
+"maker": "",
+"jaar": "1860-1891",
+"verhouding": 1.5177,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7489,
+"y": 0.8212,
+"w": 0.0744,
+"h": 0.1012,
+"dx": -0.0867,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.7244,
+"y": 0.3153,
+"w": 0.0744,
+"h": 0.1012,
+"graden": 50
+},
+{
+"soort": "kloon",
+"x": 0.5533,
+"y": 0.2479,
+"w": 0.0744,
+"h": 0.1012,
+"dx": 0.0,
+"dy": -0.1164
+},
+{
+"soort": "spiegel",
+"x": 0.7244,
+"y": 0.484,
+"w": 0.0744,
+"h": 0.1012
+},
+{
+"soort": "kloon",
+"x": 0.4311,
+"y": 0.3153,
+"w": 0.0744,
+"h": 0.1012,
+"dx": 0.0856,
+"dy": 0.1164
+}
+]
+},
+{
+"id": "20027896",
+"beeld": "ZJFZw",
+"rand": null,
+"titel": "Boerderij in open veld",
+"maker": "Paul Joseph Constantin Gabriël",
+"jaar": "1860-1903",
+"verhouding": 1.6334,
+"verschillen": [
+{
+"soort": "kloon",
+"x": 0.7733,
+"y": 0.4428,
+"w": 0.0744,
+"h": 0.1361,
+"dx": -0.1644,
+"dy": 0.0
+},
+{
+"soort": "tint",
+"x": 0.32,
+"y": 0.6897,
+"w": 0.0944,
+"h": 0.1561,
+"graden": 55
+},
+{
+"soort": "tint",
+"x": 0.5689,
+"y": 0.3612,
+"w": 0.1144,
+"h": 0.1724,
+"graden": 55
+},
+{
+"soort": "spiegel",
+"x": 0.04,
+"y": 0.7604,
+"w": 0.0744,
+"h": 0.1361
+},
+{
+"soort": "kloon",
+"x": 0.1644,
+"y": 0.7913,
+"w": 0.0944,
+"h": 0.1561,
+"dx": 0.2078,
+"dy": 0.0
+}
+]
+}
+]

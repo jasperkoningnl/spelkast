@@ -18,6 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,6 +41,7 @@ import nl.jasperkoning.spelkast.*
 
 @Composable
 fun DagScherm(staat: Staat, t: Thuis, id: String) {
+    Beelden.basis = staat.api.basis
     val info = t.dagspellen.first { it.id == id }
     var stand by remember { mutableStateOf<DagStand?>(null) }
     var zetten by remember { mutableStateOf<List<JsonElement>>(emptyList()) }
@@ -97,10 +101,21 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
             else -> Schuif(naarBoven = s.klaar && !wacht) {
                 if (s.klaar && !wacht) Uitslag(staat, t, info, s)
                 Spelregister.ToonDag(id, DagSpel(s.puzzel, zetten, s.klaar, { if (!s.klaar) zetten = zetten + it }, { staat.melding = it }, { wacht = it }))
+                if (id in MELDBAAR) Meld(staat, id, s.dag)
                 Tussen(24)
             }
         }
     }
+}
+
+// Beelden en geluiden komen uit grote collecties en zijn niet vooraf nagekeken. Wie iets ziet dat niet klopt, meldt het.
+private val MELDBAAR = setOf("verschillen", "jaartal", "geluid")
+
+@Composable
+private fun Meld(staat: Staat, id: String, dag: String) {
+    var klaar by remember(id, dag) { mutableStateOf(false) }
+    if (klaar) Klein("Gemeld, dank je. Na drie meldingen komt deze puzzel niet meer terug.", Modifier.padding(top = 16.dp))
+    else Text("Klopt er iets niet? Meld deze puzzel", Modifier.fillMaxWidth().padding(top = 16.dp).clickable { staat.doe { staat.api.stuur("dag/$id/meld") { put("dag", dag) }; klaar = true } }.padding(8.dp), color = K.zacht, fontSize = 14.sp, textAlign = TextAlign.Center, textDecoration = TextDecoration.Underline)
 }
 
 @Composable
@@ -122,7 +137,7 @@ private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
 private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
     Kaart(kleur = spelKleur(info.id)) {
-        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
+        Kop(if (info.id == "prikker" || info.id == "jaartal") (if (s.gewonnen) (if (info.id == "jaartal") "Goed geschat" else "Goed geprikt") else "Ver ernaast") else if (info.id == "verschillen") (if (s.gewonnen) "Alles gevonden" else "Niet alles gevonden") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
         Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten} punten.", color = Color.White)
         if (info.uitslagen.size > 1) {
             Tussen(12)

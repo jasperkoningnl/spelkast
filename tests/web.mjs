@@ -41,7 +41,7 @@ const terug = () => knop("Terug").click();
 await knop("Woordje", false).click(); await kiek("10-voorkant");
 await knop("Begin").click(); await knop("Raad").waitFor();
 const pz = {}, M = await inlog("daan@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Sam onaangeroerd
-for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader", "lijntje"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
+for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader", "lijntje", "verschillen"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
 const typ = async (w) => { for (const l of w) await knop(l).click(); await knop("Raad").click(); };
 await typ("qqqqq"); await p.getByText("QQQQQ staat niet").waitFor();
 for (let i = 0; i < 5; i++) await knop("Wis letter").click();
@@ -90,12 +90,12 @@ await knop("Controleer (4 over)").click(); await p.getByText("Opgelost").waitFor
 
 // Prikker: tikken, vergroten, schuiven
 await knop("Prikker", false).click(); await kiek("42-prik-voor"); await knop("Begin").click();
-const kaart = p.locator("[data-kaart]"); await kaart.waitFor(); await kaart.locator("svg").waitFor();
+const kaart = p.locator("[data-kaart]"); await kaart.waitFor(); await kaart.locator("svg[role=img]").waitFor();
 for (let i = 0; i < 5; i++) {
   await p.getByText(`${i + 1} van 5`).waitFor(); await p.waitForTimeout(150);
   const q = await kaart.boundingBox();
-  if (i === 1) { await knop("Vergroot").click(); await p.mouse.move(q.x + 150, q.y + 150); await p.mouse.down(); await p.mouse.move(q.x + 90, q.y + 190, { steps: 5 }); await p.mouse.up(); assert(await knop("Kies een plek").isDisabled(), "schuiven prikt niet"); }
-  await p.mouse.click(q.x + q.width * (0.4 + i * 0.05), q.y + q.height * 0.5); if (i < 2) await kiek(`43-prik${i}`);
+  if (i === 1) { await knop("Vergroot").click(); await p.mouse.move(q.x + 150, q.y + 150); await p.mouse.down(); await p.mouse.move(q.x + 90, q.y + 190, { steps: 5 }); await p.mouse.up(); assert(!(await knop("Prik hier").isDisabled()), "het vizier kan altijd prikken"); }
+  await p.mouse.click(q.x + q.width * (0.4 + i * 0.05), q.y + q.height * 0.5); await p.waitForTimeout(350); if (i < 2) await kiek(`43-prik${i}`);
   await knop("Prik hier").click(); await p.getByText(/van 100\./).waitFor(); if (i < 2) await kiek(`44-prikna${i}`);
   await knop(i < 4 ? "Volgende plaats" : "Bekijk je resultaat").click();
 }
@@ -297,6 +297,26 @@ for (const [spel, naam, zet, zetKnop] of [["negenbord", "Negenbord", ".negenbord
   await knop("Ik ben klaar").click(); await p.getByText("Jouw ronde is klaar").waitFor(); await kiek("99-letterbak-wacht");
   await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "start" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "woord", w: te[1][0] } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "klaar" } });
   await terug(); await knop("Letterbak met Noor", false).first().click(); await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
+// Zoek de verschillen: een raak, een mis, een hint, dan de rest
+{ await knop("Vandaag").click(); await knop("Zoek de verschillen", false).first().click(); await kiek("99-zv-voor"); await knop("Begin").click();
+  const b = p.locator('[data-beeld="1"]'); await b.waitFor(); await p.waitForFunction(() => [...document.querySelectorAll(".verschilbeeld img")].every((i) => i.complete && i.naturalWidth > 0));
+  const pl = pz.verschillen.plekken, op = async (x, y) => { const vak = await b.boundingBox(); await p.mouse.click(vak.x + x * vak.width, vak.y + y * vak.height); };
+  await op(pl[0].x + pl[0].w / 2, pl[0].y + pl[0].h / 2); await p.locator(".verschilring.goed").first().waitFor();
+  const vrij = [[0.02, 0.02], [0.98, 0.02], [0.02, 0.98], [0.98, 0.98]].find(([x, y]) => !pl.some((q) => x >= q.x - 0.03 && x <= q.x + q.w + 0.03 && y >= q.y - 0.03 && y <= q.y + q.h + 0.03));
+  await op(...vrij); await p.locator(".levens .vol").nth(1).waitFor(); assert.equal(await p.locator(".levens .vol").count(), 2, "een leven kwijt");
+  await knop(/^Hint/).click(); await p.locator(".verschilring.hint").first().waitFor(); await kiek("99-zv-bezig");
+  for (const q of pl.slice(1)) await op(q.x + q.w / 2, q.y + q.h / 2);
+  await p.getByText("Alles gevonden").first().waitFor(); await kiek("99-zv-af");
+  await knop("Klopt er iets niet? Meld deze puzzel").click(); await p.getByText(/Gemeld, dank je/).waitFor(); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
+// Wanneer was dit?: vijf keer raden
+{ await knop("Vandaag").click(); await knop("Wanneer was dit?", false).first().click(); await knop("Begin").click();
+  await p.locator(".jaarfoto img").waitFor(); await p.waitForFunction(() => { const i = document.querySelector(".jaarfoto img"); return i && i.complete && i.naturalWidth > 0; }); await kiek("99-jaar-voor");
+  for (let i = 0; i < 5; i++) {
+    await p.locator(".jaarschuif").fill(String(1880 + i * 15)); await knop("+10").click(); await knop("−1").click();
+    await knop(`Raad ${1889 + i * 15}`).click(); await p.getByText(/van 100\./).waitFor(); if (!i) await kiek("99-jaar-na");
+    await knop(i < 4 ? "Volgende foto" : "Bekijk je resultaat").click();
+  }
+  await p.getByText(/Goed geschat|Ver ernaast/).first().waitFor(); await kiek("99-jaar-af"); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
 // Vlaggenroof: opstellen, zetten en een botsing
 { await knop("Daag uit").click(); await p.getByRole("radio", { name: "Vlaggenroof" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Vlaggenroof").click();
   await p.locator(".vlagbord").waitFor(); id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "vlaggenroof" && !x.klaar).id;

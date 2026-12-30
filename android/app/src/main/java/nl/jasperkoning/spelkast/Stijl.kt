@@ -109,6 +109,9 @@ fun spelKleur(id: String) = when (id) {
     "kamertje" -> Color(0xFF3F6F3A)
     "letterbak" -> Color(0xFF2F7F9F)
     "vlaggenroof" -> Color(0xFF8C3B2E)
+    "verschillen" -> Color(0xFFA0522D)
+    "jaartal" -> Color(0xFF86630A)
+    "geluid" -> Color(0xFF7446BA)
     else -> Color(0xFF56696D)
 }
 
@@ -264,7 +267,7 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
         // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
-        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "negenbord", "kamertje", "letterbak", "vlaggenroof", "verschillen", "jaartal", "geluid" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
             val y = h / w * 100
             fun pad(d: String) = PathParser().parsePathString(d).toPath()
             fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -323,6 +326,21 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
                     drawRect(a(0.45f), q(1, 1), Size(s, s)); drawRect(a(0.25f), q(2, 1), Size(s, s))
                     listOf(listOf(1, 1, 3, 1), listOf(1, 2, 3, 2), listOf(1, 1, 1, 2), listOf(2, 1, 2, 2), listOf(3, 1, 3, 2), listOf(0, 3, 2, 3), listOf(4, 0, 4, 2)).forEach { (x1, r1, x2, r2) -> drawLine(a(0.95f), q(x1, r1), q(x2, r2), 3f, StrokeCap.Round) }
                     for (r in 0..4) for (x in 0..5) drawCircle(licht, 2.2f, q(x, r))
+                }
+                "verschillen" -> {
+                    for ((y, al) in listOf(-4f to 0.22f, 44f to 0.36f)) drawRoundRect(a(al), Offset(6f, y), Size(88f, 42f), CornerRadius(6f))
+                    for (dy in listOf(0f, 48f)) drawPath(Path().apply { moveTo(14f, 34f + dy); lineTo(34f, 16f + dy); lineTo(48f, 28f + dy); lineTo(62f, 10f + dy); lineTo(86f, 34f + dy); close() }, a(0.55f))
+                    drawCircle(licht, 11f, Offset(62f, 58f), style = Stroke(3.5f)); drawCircle(a(0.5f), 11f, Offset(62f, 10f), style = Stroke(2.5f))
+                }
+                "jaartal" -> {
+                    drawRoundRect(a(0.3f), Offset(10f, -6f), Size(80f, 56f), CornerRadius(4f))
+                    drawPath(Path().apply { moveTo(18f, 42f); lineTo(38f, 18f); lineTo(52f, 32f); lineTo(64f, 22f); lineTo(82f, 42f); close() }, a(0.7f))
+                    drawCircle(a(0.85f), 6f, Offset(70f, 8f))
+                    drawLine(a(0.5f), Offset(8f, 72f), Offset(92f, 72f), 4f, StrokeCap.Round); drawLine(licht, Offset(8f, 72f), Offset(56f, 72f), 4f, StrokeCap.Round); drawCircle(licht, 7f, Offset(56f, 72f))
+                }
+                "geluid" -> {
+                    drawPath(Path().apply { moveTo(14f, 30f); lineTo(28f, 30f); lineTo(46f, 14f); lineTo(46f, 74f); lineTo(28f, 58f); lineTo(14f, 58f); close() }, licht)
+                    for ((r, al) in listOf(14f to 1f, 26f to 0.7f, 38f to 0.4f)) drawArc(a(al), -60f, 120f, false, Offset(50f + r * 0.5f - r, 44f - r), Size(2 * r, 2 * r), style = Stroke(4f, cap = StrokeCap.Round))
                 }
                 "vlaggenroof" -> {
                     val s = 20f
