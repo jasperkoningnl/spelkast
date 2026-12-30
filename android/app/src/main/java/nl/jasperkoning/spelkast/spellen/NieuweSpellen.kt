@@ -174,7 +174,8 @@ fun Kamertje(s: DuelSpel) {
     val ik = b.ik.coerceAtLeast(0)
     val hij = s.staat.lid(b.spelers[1 - ik])
     val mijn = !klaar && b.beurt == ik && !bezig
-    val kleur = { i: Int -> LidKleuren[s.staat.lid(b.spelers[i]).kleur.mod(LidKleuren.size)] }
+    // Vaste kleuren: avatarkleuren lijken soms te veel op elkaar.
+    val kleur = { i: Int -> if (i == ik) Color(0xFF2472BE) else Color(0xFFD9701A) }
     val inkt = K.inkt; val lijn = K.lijn
     val meter = rememberTextMeasurer()
     val letter = { i: Int -> s.staat.lid(b.spelers[i]).naam.take(1).uppercase() }

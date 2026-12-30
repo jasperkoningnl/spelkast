@@ -10,8 +10,7 @@ import { EindUitslag } from "./eind";
 const opgegeven = (ik: number, wie: number, naam: string) => (wie === ik ? "Je hebt opgegeven." : `${naam} heeft opgegeven.`);
 import type { Duel } from "./partij";
 import { isWoord, mv, opslag, useStaat } from "./staat";
-import { Blad, Gezicht, IcoonKnop, Kaart, Klein, Knop, Kop, LID, Schuif, spelKleur, Venster } from "./ui";
-const LID_KLEUR = (k: number) => LID[k % LID.length];
+import { Blad, Gezicht, IcoonKnop, Kaart, Klein, Knop, Kop, Schuif, spelKleur, Venster } from "./ui";
 
 /** Opgeven, voor alle partijen hier hetzelfde. */
 function useOpgeven(hij: string, stuur: (z: object) => void) {
@@ -83,7 +82,8 @@ export function Kamertje({ t, p, zet }: Duel) {
   const [bezig, zetBezig] = useState(false);
   const ik = b.ik < 0 ? 0 : b.ik, hij = st.lid(b.spelers[1 - ik]);
   const mijn = !p.klaar && b.beurt === ik && !bezig;
-  const kleur = (i: number) => LID_KLEUR(st.lid(b.spelers[i]).kleur);
+  // Vaste kleuren: avatarkleuren lijken soms te veel op elkaar.
+  const kleur = (i: number) => (i === ik ? "#2472BE" : "#D9701A");
   const stuur = async (z: object) => { zetBezig(true); const n = await zet(z); zetBezig(false); zetKeus(null); if (n) st.ververs(); };
   const { knop, venster } = useOpgeven(hij.naam, stuur);
   const M = 0.5;

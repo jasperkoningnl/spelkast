@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 19, naam: "1.7.0", pad: "/spelkamer.apk", nieuw: "Vier nieuwe spellen: Lijntje elke dag, en Negenbord, Kamertje verhuren en Letterbak om samen te spelen" };
+export const APP = { code: 20, naam: "1.7.1", pad: "/spelkamer.apk", nieuw: "Vier nieuwe spellen: Lijntje elke dag, en Negenbord, Kamertje verhuren en Letterbak om samen te spelen" };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.7.1", datum: "30 december 2026", punten: ["Kamertje verhuren: jij bent altijd blauw en de ander oranje, zodat je de kamertjes goed uit elkaar houdt."] },
   { versie: "1.7.0", datum: "29 december 2026", punten: ["Nieuw elke dag: Lijntje. Trek één lijn door alle vakken, langs de cijfers op volgorde.", "Nieuw samen: Negenbord, boter, kaas en eieren op negen borden. Waar jij zet, bepaalt waar de ander verder moet.", "Nieuw samen: Kamertje verhuren. Wie een kamertje dichtmaakt, mag nog een keer.", "Nieuw samen: Letterbak. Drie minuten woorden zoeken in zestien letters; woorden die jullie allebei vinden, tellen niet."] },
   { versie: "1.6.0", datum: "29 december 2026", punten: ["Je Spelkamer staat bovenaan Vandaag, Samen en Stand. Tik op de naam om te wisselen.", "Kies je thuiskamer: die opent als eerste.", "Nieuwe spelers openen eerst hun eigen Spelkamer en nodigen mensen uit.", "Wie met een uitnodigingslink komt, zit na het inloggen meteen in de kamer.", "Samen-spellen gaan open zodra er drie spelers in de kamer zitten."] },
   { versie: "1.5.2", datum: "29 december 2026", punten: ["Je profiel toont eerst je naam en plaatje; aanpassen doe je met Bewerk.", "Bij je profiel zie je in welke spelkamers je zit, en open je een nieuwe spelkamer."] },
