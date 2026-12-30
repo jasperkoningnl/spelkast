@@ -182,7 +182,7 @@ class RondgangTest {
             veeg(o.drop(8)); wacht("Opgelost"); foto("74-lijntje-klaar"); r.onNodeWithContentDescription("Terug").performClick()
         }
         // Raad het geluid: overslaan, een poging, typen en kiezen uit de lijst
-        tik("Raad het geluid"); wacht("Begin"); tik("Begin"); wacht("1 seconde, poging 1 van 4"); foto("77-geluid")
+        tik("Geluid"); wacht("Begin"); tik("Begin"); wacht("1 seconde, poging 1 van 4"); foto("77-geluid")
         val gp = runBlocking { staat.api.stuur("dag/geluid/begin").jsonObject["puzzel"]!!.jsonObject }
         val glijst = gp["lijst"]!!.jsonArray.map { it.jsonPrimitive.content }
         fun raad(a: String) {
@@ -443,6 +443,8 @@ class RondgangTest {
             r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
         foto("86-samen")
+        runCatching { r.onNodeWithText("Dammen").performScrollTo() }; foto("86-samen-tegels")
+        runCatching { r.onAllNodesWithText("Toon alles", true).onFirst().performScrollTo() }.onFailure { r.onNodeWithText("Afgelopen").performScrollTo() }; foto("86-samen-af")
         // Uitgedaagd worden en weigeren
         runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }
         staat.doe { staat.ververs() }; r.waitForIdle()

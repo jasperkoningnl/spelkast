@@ -37,7 +37,7 @@ export const geluidPunten = (x: { pogingen: string[]; goed: boolean }) => (x.goe
 
 export const geluid: Dagspel<GeluidPuzzel, string> = {
   id: "geluid",
-  naam: "Raad het geluid",
+  naam: "Geluid",
   voorraad: () => GELUIDSETS.map((s) => ({ id: s.id })),
   maak: (bron) => {
     const s = GELUIDSETS.find((x) => x.id === bron) ?? GELUIDSETS[0];

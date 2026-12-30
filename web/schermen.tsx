@@ -187,6 +187,7 @@ export function Vandaag({ t }: { t: Thuis }) {
 const kort = (n: string[]) => (n.length > 3 ? `${n.slice(0, 2).join(", ")} en ${n.length - 2} anderen` : opsomming(n));
 
 // Bij schaken en dammen zegt een score niets.
+const rijtjes = <T,>(l: T[]) => l.reduce<T[][]>((r, x, i) => (i % 2 ? r[r.length - 1].push(x) : r.push([x]), r), []);
 const uitslagTekst = (t: Thuis, p: PartijInfo, ander: string) => (!["schaken", "dammen"].includes(p.spel) ? null : p.spelers.every((s) => s.plek === 1) ? "Remise" : p.spelers.find((s) => s.plek === 1)?.id === t.ik.id ? "Jij hebt gewonnen" : `${ander} heeft gewonnen`);
 
 function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
@@ -207,15 +208,30 @@ function PartijRegel({ t, p }: { t: Thuis; p: PartijInfo }) {
       </Kaart>
     );
   }
+  const naam = t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel;
+  if (p.klaar) {
+    const ik = p.spelers.find((s) => s.id === t.ik.id);
+    const tekst = uitslagTekst(t, p, st.lid(anderen[0].id).naam) ?? (p.spelers.length === 2 ? `${ik?.score ?? 0} tegen ${anderen[0].score}` : `${ik?.score ?? 0} punten, ${ik?.plek ?? p.spelers.length}e van ${p.spelers.length}`);
+    return (
+      <Kaart op={open} stijl={{ padding: 10 }}>
+        <span className="rij midden">
+          <DoosTegel id={p.spel} maat={44} />
+          <span style={{ flex: 1, minWidth: 0 }}><b className="eenregel">{naam}</b><Klein>{tekst}</Klein></span>
+          <span className="gezichten" role="img" aria-label={`met ${kort(anderen.map((s) => st.lid(s.id).naam))}`}>{anderen.slice(0, anderen.length > 3 ? 2 : 3).map((s) => <Gezicht key={s.id} lid={st.lid(s.id)} maat={26} rand />)}{anderen.length > 3 && <span className="gezicht rand meer" role="img" aria-label={`en ${anderen.length - 2} anderen`}>+{anderen.length - 2}</span>}</span>
+          {eerste && <Pil achter="var(--goed)" voor="#fff">{p.spelers.filter((s) => s.plek === 1).length > 1 ? "Gelijk" : "Gewonnen"}</Pil>}
+        </span>
+      </Kaart>
+    );
+  }
   return (
     <Kaart op={open} stijl={{ padding: 12 }}>
       <span className="rij midden">
         <DoosTegel id={p.spel} maat={52} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b>{t.duels.find((d) => d.id === p.spel)?.naam ?? p.spel} met {kort(anderen.map((s) => st.lid(s.id).naam))}</b>
-          <Klein>{p.klaar ? uitslagTekst(t, p, st.lid(anderen[0].id).naam) ?? p.spelers.map((s) => `${s.id === t.ik.id ? "jij" : st.lid(s.id).naam} ${s.score}`).join(", ") : (mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`) + nogTijd(p.spelers.filter((s) => s.aanZet && (s.id === t.ik.id || !mijnBeurt(t, p))).flatMap((s) => (s.tot ? [s.tot] : [])))}</Klein>
+          <b>{naam} met {kort(anderen.map((s) => st.lid(s.id).naam))}</b>
+          <Klein>{(mijnBeurt(t, p) ? "Jij bent aan de beurt" : `Wacht op ${kort(anderen.filter((s) => s.aanZet).map((s) => st.lid(s.id).naam))}`) + nogTijd(p.spelers.filter((s) => s.aanZet && (s.id === t.ik.id || !mijnBeurt(t, p))).flatMap((s) => (s.tot ? [s.tot] : [])))}</Klein>
         </span>
-        {eerste ? <Pil achter="var(--goed)" voor="#fff">{p.spelers.filter((s) => s.plek === 1).length > 1 ? "Gelijk" : "Gewonnen"}</Pil> : mijnBeurt(t, p) && <span className="stip" style={{ background: spelKleur(p.spel) }} />}
+        {mijnBeurt(t, p) && <span className="stip" style={{ background: spelKleur(p.spel) }} />}
       </span>
     </Kaart>
   );
@@ -226,8 +242,9 @@ export function Samen({ t }: { t: Thuis }) {
   const daagt = t.partijen.filter((p) => p.uitdaging);
   const mijn = t.partijen.filter((p) => !p.uitdaging && mijnBeurt(t, p));
   const wacht = t.partijen.filter((p) => !p.klaar && !p.uitdaging && !mijn.includes(p));
-  const groepen: [string, PartijInfo[]][] = [["Wachten op de ander", wacht], ["Afgelopen", t.partijen.filter((p) => p.klaar)]];
-  const groep = ([kop, l]: [string, PartijInfo[]]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div></div>;
+  const af = t.partijen.filter((p) => p.klaar);
+  const [alles, zetAlles] = useState(false);
+  const groep = ([kop, l, meer]: [string, PartijInfo[], React.ReactNode?]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div>{meer}</div>;
   // De Samen-spellen gaan open zodra de kamer drie spelers heeft.
   const k = st.kamer(t), open = !!k?.gestart;
   return (
@@ -237,10 +254,30 @@ export function Samen({ t }: { t: Thuis }) {
       {groep(["Je bent uitgedaagd", daagt])}
       {groep(["Jij bent aan de beurt", mijn])}
       <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten", soort: "samen" })}>Kies je favorieten</button>}</div>
-      <div className="uitdagen">{t.duels.filter((d) => kent(d.id)).map((d) => (
-        <button type="button" key={d.id} className={open ? "" : "dicht"} disabled={!open} aria-label={open ? undefined : `${d.naam}, gaat open bij ${k?.min ?? 3} spelers`} style={{ background: spelKleur(d.id) }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><Patroon id={d.id} h={62} /><b style={{ background: spelKleur(d.id) }}>{d.naam}</b>{!open && k && <span className="slotje">{k.leden.length} van {k.min}</span>}</button>
-      ))}</div>
-      {groepen.map(groep)}
+      {rijtjes(t.duels.filter((d) => kent(d.id))).map((rij, i) => (
+        <div key={i} className="kastplank">
+          <div>{rij.map((d) => {
+            const lopend = t.partijen.filter((p) => p.spel === d.id && !p.klaar && !p.uitdaging), beurt = lopend.filter((p) => mijnBeurt(t, p)).length;
+            const kleur = open ? spelKleur(d.id) : "var(--zacht)";
+            return (
+              <button type="button" key={d.id} className={`doos${open ? "" : " dicht"}`} disabled={!open} aria-label={open ? undefined : `${d.naam}, gaat open bij ${k?.min ?? 3} spelers`} style={{ background: kleur }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}>
+                <Patroon id={d.id} h={116} />
+                {!open && k && <span className="slotje">{k.leden.length} van {k.min}</span>}
+                <span className="doos-onder" style={{ background: kleur }}>
+                  <span className="kop eenregel past" style={{ ["--n" as string]: d.naam.length }}>{d.naam}</span>
+                  <span className="doos-rij">
+                    {open ? <Pil achter="#fff" voor="#12282D">{lopend.length ? `${lopend.length} lopend` : "Daag uit"}</Pil> : <span />}
+                    {beurt > 0 && <span className="beurtstip" role="img" aria-label={beurt > 1 ? `Jij bent ${beurt} keer aan de beurt` : "Jij bent aan de beurt"}><i style={{ background: spelKleur(d.id) }} />{beurt > 1 && beurt}</span>}
+                  </span>
+                </span>
+              </button>
+            );
+          })}</div>
+          <b />
+        </div>
+      ))}
+      {groep(["Wachten op de ander", wacht])}
+      {groep(["Afgelopen", alles ? af : af.slice(0, 3), af.length > 3 && <button type="button" className="pil" style={{ marginTop: 10 }} onClick={() => zetAlles(!alles)}>{alles ? "Toon minder" : `Toon alles (${af.length})`}</button>])}
       {!t.partijen.length && <Klein stijl={{ marginTop: 24 }}>Je lopende partijen komen hier te staan.</Klein>}
     </Schuif>
   );
@@ -403,7 +440,7 @@ export function Over() {
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
       <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
-      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
+      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>
       <Klein stijl={{ marginBottom: 24 }}>Spelkamer is vrije software onder de GNU GPL, versie 3.</Klein>
     </Schuif></Blad>

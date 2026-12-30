@@ -21,6 +21,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -83,6 +86,7 @@ fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
     val naam = t.duels.find { it.id == p.spel }?.naam ?: p.spel
     val anderen = p.spelers.filter { it.id != t.ik.id }
     if (p.uitdaging) return Uitdaging(staat, t, p, naam, anderen)
+    if (p.klaar) return AfgelopenRegel(staat, t, p, naam, anderen)
     Kaart(op = { staat.naar(Scherm.Partij(p.id, p.spel)) }, vulling = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DoosTegel(p.spel, Modifier.size(52.dp))
@@ -91,16 +95,36 @@ fun PartijRegel(staat: Staat, t: Thuis, p: PartijInfo) {
                 val ikZet = p.spelers.any { it.id == t.ik.id && it.aanZet }
                 Klein(
                     when {
-                        p.klaar && p.spel in ZONDER_SCORE -> p.spelers.filter { it.plek == 1 }.let { w -> if (w.size > 1) "Remise" else if (w.first().id == t.ik.id) "Jij hebt gewonnen" else "${staat.lid(w.first().id).naam} heeft gewonnen" }
-                        p.klaar -> p.spelers.joinToString(", ") { "${if (it.id == t.ik.id) "jij" else staat.lid(it.id).naam} ${it.score}" }
                         ikZet -> "Jij bent aan de beurt" + nogTijd(p.spelers.filter { it.id == t.ik.id })
                         else -> "Wacht op ${kort(anderen.filter { it.aanZet }.map { staat.lid(it.id).naam })}" + nogTijd(anderen)
                     },
                 )
             }
-            if (p.klaar && p.spelers.find { it.id == t.ik.id }?.plek == 1) Pil(if (p.spelers.count { it.plek == 1 } > 1) "Gelijk" else "Gewonnen", K.goed, Color.White)
-            else if (!p.klaar && p.spelers.any { it.id == t.ik.id && it.aanZet }) Box(Modifier.size(11.dp).clip(CircleShape).background(spelKleur(p.spel)))
+            if (p.spelers.any { it.id == t.ik.id && it.aanZet }) Box(Modifier.size(11.dp).clip(CircleShape).background(spelKleur(p.spel)))
         }
+    }
+}
+
+/** Een afgelopen partij op een regel: spel, je uitslag en de gezichtjes van de anderen. */
+@Composable
+private fun AfgelopenRegel(staat: Staat, t: Thuis, p: PartijInfo, naam: String, anderen: List<PartijSpeler>) = Kaart(op = { staat.naar(Scherm.Partij(p.id, p.spel)) }, vulling = 10.dp) {
+    val ik = p.spelers.find { it.id == t.ik.id }
+    val tekst = when {
+        p.spel in ZONDER_SCORE -> p.spelers.filter { it.plek == 1 }.let { w -> if (w.size > 1) "Remise" else if (w.first().id == t.ik.id) "Jij hebt gewonnen" else "${staat.lid(w.first().id).naam} heeft gewonnen" }
+        p.spelers.size == 2 -> "${ik?.score ?: 0} tegen ${anderen.first().score}"
+        else -> "${ik?.score ?: 0} punten, ${ik?.plek ?: p.spelers.size}e van ${p.spelers.size}"
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DoosTegel(p.spel, Modifier.size(44.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(naam, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Klein(tekst)
+        }
+        Row(Modifier.padding(end = 8.dp).clearAndSetSemantics { contentDescription = "met ${kort(anderen.map { staat.lid(it.id).naam })}" }, horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
+            anderen.take(if (anderen.size > 3) 2 else 3).forEach { Gezicht(staat.lid(it.id), 26.dp, Modifier.randje(CircleShape, K.kaart, 2.dp)) }
+            if (anderen.size > 3) Box(Modifier.size(26.dp).clip(CircleShape).background(K.vak), Alignment.Center) { Text("+${anderen.size - 2}", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        }
+        if (ik?.plek == 1) Pil(if (p.spelers.count { it.plek == 1 } > 1) "Gelijk" else "Gewonnen", K.goed, Color.White)
     }
 }
 
@@ -124,23 +148,46 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
         Kop(if (kamerOpen) "Daag iemand uit" else "Samen-spellen", Modifier.weight(1f), 20)
         if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten("samen")) }
     }
-    t.duels.filter { Spelregister.kent(it.id) }.chunked(3).forEach { rij ->
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+    Tussen(8)
+    t.duels.filter { Spelregister.kent(it.id) }.chunked(2).forEach { rij ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(12.dp)) {
             rij.forEach { d ->
-                Box(Modifier.weight(1f).aspectRatio(1.16f).clip(RoundedCornerShape(13.dp)).alpha(if (kamerOpen) 1f else 0.45f).background(if (kamerOpen) spelKleur(d.id) else K.zacht)
-                    .clickable(enabled = kamerOpen, role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }
-                    .semantics { if (!kamerOpen) contentDescription = "${d.naam}, gaat open bij ${kamer?.min ?: 3} spelers" }) {
+                val kleur = if (kamerOpen) spelKleur(d.id) else K.zacht
+                val loopt = open.filter { it.spel == d.id }
+                val beurt = loopt.count { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
+                Box(
+                    Modifier.weight(1f).aspectRatio(0.86f).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)).alpha(if (kamerOpen) 1f else 0.45f).background(kleur)
+                        .clickable(enabled = kamerOpen, role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }
+                        .semantics { if (!kamerOpen) contentDescription = "${d.naam}, gaat open bij ${kamer?.min ?: 3} spelers" },
+                ) {
                     Canvas(Modifier.fillMaxSize()) { doosPatroon(d.id) }
-                    if (!kamerOpen && kamer != null) Pil("${kamer.leden.size} van ${kamer.min}", Color.Black.copy(alpha = 0.55f), Color.White, Modifier.align(Alignment.TopEnd).padding(6.dp))
-                    // Lange namen als Woordbouwer krimpen tot ze passen, ook bij grote letters in de telefooninstellingen.
-                    BasicText(d.naam, Modifier.align(Alignment.BottomStart).fillMaxWidth().background(if (kamerOpen) spelKleur(d.id) else K.zacht).padding(start = 9.dp, end = 6.dp, top = 3.dp, bottom = 6.dp), style = TextStyle(fontFamily = TekstLetter, color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 15.sp, 0.5.sp))
+                    if (!kamerOpen && kamer != null) Pil("${kamer.leden.size} van ${kamer.min}", Color.Black.copy(alpha = 0.55f), Color.White, Modifier.align(Alignment.TopEnd).padding(8.dp))
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(kleur).padding(start = 13.dp, end = 13.dp, bottom = 11.dp, top = 6.dp)) {
+                        // Lange namen als Kamertje verhuren krimpen tot ze passen.
+                        BasicText(d.naam, style = TextStyle(fontFamily = KopLetter, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp), maxLines = 1, autoSize = TextAutoSize.StepBased(13.sp, 23.sp, 0.5.sp))
+                        Row(Modifier.fillMaxWidth().padding(top = 5.dp).height(26.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                            if (kamerOpen) Pil(if (loopt.isNotEmpty()) "${loopt.size} lopend" else "Daag uit", Color.White, Color(0xFF12282D)) else Box(Modifier)
+                            if (beurt > 0) Row(
+                                Modifier.height(26.dp).clip(CircleShape).background(Color.White).padding(horizontal = 7.dp)
+                                    .clearAndSetSemantics { contentDescription = if (beurt > 1) "Jij bent $beurt keer aan de beurt" else "Jij bent aan de beurt" },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(11.dp).clip(CircleShape).background(spelKleur(d.id)))
+                                if (beurt > 1) Text(" $beurt", color = Color(0xFF12282D), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
                 }
             }
-            repeat(3 - rij.size) { Box(Modifier.weight(1f)) }
+            if (rij.size == 1) Box(Modifier.weight(1f))
         }
+        Plankje()
+        Tussen(6)
     }
     Groep(staat, t, "Wachten op de ander", open - mijn.toSet())
-    Groep(staat, t, "Afgelopen", af)
+    var alles by remember { mutableStateOf(false) }
+    Groep(staat, t, "Afgelopen", if (alles) af else af.take(3))
+    if (af.size > 3) { Tussen(10); Pilknop(if (alles) "Toon minder" else "Toon alles (${af.size})") { alles = !alles } }
     if (t.partijen.isEmpty()) { Tussen(24); Klein("Je lopende partijen komen hier te staan.") }
 }
 

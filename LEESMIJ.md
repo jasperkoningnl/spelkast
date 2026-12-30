@@ -1,6 +1,6 @@
 # Spelkamer
 
-Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag tien puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje, Raad het geluid) en acht spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Kamertje verhuren, Letterbak). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag tien puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje, Geluid) en acht spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Kamertje verhuren, Letterbak). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
@@ -115,7 +115,7 @@ Eruit gehaald in 1.11.0: Zoek de verschillen, Wanneer was dit? (te moeilijk of o
 
 ## Geluiden
 
-Raad het geluid gebruikt geluiden van SoundBible (alleen publiek domein en CC BY 3.0; de maker staat bij elk geluid in het spel) en van de geluidengalerij van de Amerikaanse National Park Service (publiek domein). De lijst is met de hand gekozen en van een Nederlands antwoord voorzien. Je hoort eerst 1 seconde, na een fout of overslaan 2, 4 en 8, en je kiest je antwoord uit de lijst met alle antwoorden. Een fout antwoord uit hetzelfde groepje (twee vliegtuigen, twee klokken) heet "in de buurt". `tools/geluiden/gekozen.json` is die lijst, met bron, maker en licentie per geluid. `tools/geluiden/maak.py` knipt elk geluid tot hooguit acht seconden, maakt het even hard en mono, en bouwt sets van vijf. De bestanden staan in `public/geluiden/`.
+Geluid gebruikt geluiden van SoundBible (alleen publiek domein en CC BY 3.0; de maker staat bij elk geluid in het spel) en van de geluidengalerij van de Amerikaanse National Park Service (publiek domein). De lijst is met de hand gekozen en van een Nederlands antwoord voorzien. Je hoort eerst 1 seconde, na een fout of overslaan 2, 4 en 8, en je kiest je antwoord uit de lijst met alle antwoorden. Een fout antwoord uit hetzelfde groepje (twee vliegtuigen, twee klokken) heet "in de buurt". `tools/geluiden/gekozen.json` is die lijst, met bron, maker en licentie per geluid. `tools/geluiden/maak.py` knipt elk geluid tot hooguit acht seconden, maakt het even hard en mono, en bouwt sets van vijf. De bestanden staan in `public/geluiden/`.
 
 ## Licentie
 
