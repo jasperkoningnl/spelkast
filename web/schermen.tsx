@@ -21,6 +21,7 @@ export const UITLEG: Record<string, string> = {
   dammen: "Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.",
   verschillen: "Twee keer hetzelfde beeld, maar op vijf plekken is het andere anders. Tik ze aan. Drie keer mis en je ronde is voorbij.",
   jaartal: "Vijf oude foto's. Raad bij elke in welk jaar hij gemaakt is. Hoe dichterbij, hoe meer punten.",
+  geluid: "Vijf geluiden. Speel ze zo vaak af als je wilt en kies wat je hoort. Wie sneller kiest, krijgt een paar punten extra.",
   lijntje: "Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.",
   vlaggenroof: "Stel je twaalf stukken op en verover de vlag van de ander. Het hoogste getal wint een gevecht. Een bom verslaat iedereen behalve een mineur, en de spion wint als hij de maarschalk aanvalt.",
   negenbord: "Boter, kaas en eieren op negen borden. Waar jij zet, bepaalt op welk bord de ander verder moet. Drie gewonnen borden op een rij wint.",
@@ -406,7 +407,7 @@ export function Over() {
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
       <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
-      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schilderijen en foto's voor Zoek de verschillen en Wanneer was dit? komen uit de collectie van het Rijksmuseum (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
+      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Schilderijen en foto's voor Zoek de verschillen en Wanneer was dit? komen uit de collectie van het Rijksmuseum (publiek domein). Geluiden voor Raad het geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>
       <Klein stijl={{ marginBottom: 24 }}>Spelkamer is vrije software onder de GNU GPL, versie 3.</Klein>
     </Schuif></Blad>

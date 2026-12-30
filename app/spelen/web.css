@@ -229,3 +229,21 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .jaarschuif { width: 100%; accent-color: var(--kleur); height: 34px; }
 .jaarregel { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .jaarregel img { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; } .jaarregel > div { flex: 1; }
 .sk .meldknop { display: block; margin: 18px auto 0; color: var(--zacht); font-size: 14px; text-decoration: underline; background: none; padding: 8px; }
+.geluidvak { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 8px; }
+.sk .geluidknop { position: relative; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: var(--kleur); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--kleur) 40%, transparent); transition: transform .15s; }
+.sk .geluidknop:active { transform: scale(.95); }
+.sk .geluidknop svg { width: 46px; height: 46px; position: relative; z-index: 1; }
+.sk .geluidknop.klein { width: 44px; height: 44px; flex: none; box-shadow: none; }
+.sk .geluidknop.klein svg { width: 20px; height: 20px; }
+.geluidknop .golfjes { position: absolute; inset: 0; border-radius: 50%; }
+.geluidknop .golfjes i { display: none; }
+.geluidknop.speelt::before, .geluidknop.speelt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--kleur); animation: golf 1.6s ease-out infinite; }
+.geluidknop.speelt::after { animation-delay: .8s; }
+@keyframes golf { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .geluidknop.speelt::before, .geluidknop.speelt::after { animation: none; opacity: .5; transform: scale(1.15); } }
+.geluidopties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sk .geluidoptie { min-height: 64px; padding: 10px 12px; border-radius: 14px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); font-weight: 700; text-align: center; transition: background .2s, opacity .2s; }
+.sk .geluidoptie:disabled { opacity: .55; }
+.sk .geluidoptie.goed { background: #23875a; color: #fff; box-shadow: none; opacity: 1; }
+.sk .geluidoptie.fout { background: #c93a33; color: #fff; box-shadow: none; opacity: 1; }
+.geluidregel { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .geluidregel > div { flex: 1; }

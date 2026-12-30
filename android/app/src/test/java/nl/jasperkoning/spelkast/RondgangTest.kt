@@ -200,6 +200,16 @@ class RondgangTest {
         r.waitUntil(20000) { r.onAllNodesWithText("Beeld laden…").fetchSemanticsNodes().isEmpty() }; foto("76-jaartal")
         repeat(5) { i -> tik("+10"); tik("Raad 19", true); wacht("van 100."); if (i == 0) foto("76-jaartal-na"); tik(if (i < 4) "Volgende foto" else "Bekijk je resultaat") }
         wacht("jaar ernaast"); foto("76-jaartal-klaar"); r.onNodeWithContentDescription("Terug").performClick()
+        // Raad het geluid: luisteren, kiezen, vijf keer
+        tik("Raad het geluid"); wacht("Begin"); tik("Begin"); wacht("Tik om het geluid te horen."); foto("77-geluid")
+        val gp = runBlocking { staat.api.stuur("dag/geluid/begin").jsonObject["puzzel"]!!.jsonObject["geluiden"]!!.jsonArray }
+        repeat(5) { i ->
+            val gv = gp[i].jsonObject; val opt = gv["opties"]!!.jsonArray.map { it.jsonPrimitive.content }; val gd = gv["goed"]!!.jsonPrimitive.int
+            r.onNodeWithTag("geluidknop").performScrollTo().performClick(); wacht("Speel zo vaak af als je wilt.")
+            tik(opt[if (i == 1) (gd + 1) % 4 else gd]); wacht(if (i == 1) "Helaas, het was" else " punten.", true)
+            if (i < 2) foto("77-geluid-na$i"); tik(if (i < 4) "Volgend geluid" else "Bekijk je resultaat")
+        }
+        wacht("Jij: "); foto("77-geluid-klaar"); r.onNodeWithContentDescription("Terug").performClick()
 
         // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
         tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")

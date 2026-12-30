@@ -47,6 +47,7 @@ object Spelregister {
         "sudoku" to Dag("Vul het bord zo dat elk cijfer van 1 tot en met 9 een keer voorkomt in elke rij, elke kolom en elk blok. Door de week is hij makkelijker dan in het weekend.") { Sudoku(it) },
         "verschillen" to Dag("Twee keer hetzelfde beeld, maar op vijf plekken is het andere anders. Tik ze aan. Drie keer mis en je ronde is voorbij.") { Verschillen(it) },
         "jaartal" to Dag("Vijf oude foto's. Raad bij elke in welk jaar hij gemaakt is. Hoe dichterbij, hoe meer punten.") { Jaartal(it) },
+        "geluid" to Dag("Vijf geluiden. Speel ze zo vaak af als je wilt en kies wat je hoort. Wie sneller kiest, krijgt een paar punten extra.") { Geluid(it) },
         "lijntje" to Dag("Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.") { Lijntje(it) },
         "dader" to Dag("Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.") { Dader(it) },
     )

@@ -5,6 +5,7 @@ import { Kroontjes } from "./kroontjes";
 import { Lijntje } from "./nieuwespellen";
 import { Prikker } from "./prikker";
 import { Jaartal, Verschillen } from "./beeldspellen";
+import { Geluid } from "./geluidspel";
 import { Dader } from "./dader";
 import { Sudoku } from "./sudoku";
 import { UITLEG } from "./schermen";
@@ -12,9 +13,9 @@ import { ApiFout, DagInfo, DagStand, deel, duur, isWoord, Los, mv, schudden, Thu
 import { Blad, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Patroon, Pil, Schuif, spelKleur } from "./ui";
 
 export type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void; wacht: (ja: boolean) => void }; // wacht houdt de uitslag nog even achter
-const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader, verschillen: Verschillen, jaartal: Jaartal };
+const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader, verschillen: Verschillen, jaartal: Jaartal, geluid: Geluid };
 const MELDBAAR = ["verschillen", "jaartal", "geluid"];
-const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"], verschillen: ["Alles gevonden", "Niet alles gevonden"], jaartal: ["Goed geschat", "Ver ernaast"] };
+const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"], verschillen: ["Alles gevonden", "Niet alles gevonden"], jaartal: ["Goed geschat", "Ver ernaast"], geluid: ["Goed geluisterd", "Niet goed gehoord"] };
 
 export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   const st = useStaat();

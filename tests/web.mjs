@@ -317,6 +317,17 @@ for (const [spel, naam, zet, zetKnop] of [["negenbord", "Negenbord", ".negenbord
     await knop(i < 4 ? "Volgende foto" : "Bekijk je resultaat").click();
   }
   await p.getByText(/Goed geschat|Ver ernaast/).first().waitFor(); await kiek("99-jaar-af"); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
+// Raad het geluid: afspelen, kiezen, door naar de volgende
+{ await knop("Vandaag").click(); await knop("Raad het geluid", false).first().click(); await knop("Begin").click();
+  await p.locator(".geluidknop").first().waitFor(); assert.ok(await p.locator(".geluidoptie").first().isDisabled(), "eerst luisteren"); await kiek("99-geluid-voor");
+  const g = (await api(A, "POST", "dag/geluid/begin")).puzzel.geluiden;
+  for (let i = 0; i < 5; i++) {
+    await p.locator(".geluidknop").first().click(); await p.getByText("Speel zo vaak af als je wilt.").waitFor();
+    await p.locator(".geluidoptie").nth(i === 1 ? (g[i].goed + 1) % 4 : g[i].goed).click();
+    await p.getByText(i === 1 ? /Helaas, het was/ : /Goed, \d+ punten\./).waitFor(); if (i < 2) await kiek(`99-geluid-na${i}`);
+    await knop(i < 4 ? "Volgend geluid" : "Bekijk je resultaat").click();
+  }
+  await p.getByText(/Goed geluisterd|Niet goed gehoord/).first().waitFor(); await kiek("99-geluid-af"); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
 // Vlaggenroof: opstellen, zetten en een botsing
 { await knop("Daag uit").click(); await p.getByRole("radio", { name: "Vlaggenroof" }).click(); await p.getByRole("radio", { name: "Noor" }).click(); await knop("Start Vlaggenroof").click();
   await p.locator(".vlagbord").waitFor(); id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "vlaggenroof" && !x.klaar).id;

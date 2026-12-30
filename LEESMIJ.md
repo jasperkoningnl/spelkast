@@ -1,6 +1,6 @@
 # Spelkamer
 
-Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag elf puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje, Zoek de verschillen, Wanneer was dit?) en tien spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Negenbord, Kamertje verhuren, Letterbak, Vlaggenroof). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
+Spellenapp voor familie en vrienden (voorheen De Spelkast): elke dag twaalf puzzels (Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje, Zoek de verschillen, Wanneer was dit?, Raad het geluid) en tien spellen tegen elkaar (Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Negenbord, Kamertje verhuren, Letterbak, Vlaggenroof). Met inlog per e-mail, ranglijst, reeksen, een tussenstand voor WhatsApp en een ideeënbus.
 
 - `android/` is de app: Kotlin met Jetpack Compose.
 - `web/` en `app/spelen` zijn de webversie voor iPhone en computer, op `/spelen`. Zelfde server en spellen als de Android-app.
@@ -108,7 +108,6 @@ Een idee komt in de database en als issue in een privé GitHub-repo, met het soo
 Besproken en nog te bouwen:
 
 - Wanneer was dit?: persfoto's van Anefo (Nationaal Archief, 1945 tot 1989) erbij, zodat de foto's verder lopen dan 1950.
-- Raad het geluid (dagelijks): vijf geluiden met elk vier keuzes, uit vrije geluidsbanken, met een meldknop.
 - Later: gebeurtenissen op volgorde zetten, Syllo, en titels per spel.
 - Fase B, voor F-Droid: een tegenstander zoeken buiten je kamer, melden en blokkeren.
 - Fase C, voor F-Droid: landelijk "beter dan x procent" en een maandbeker per dagspel (goud, zilver en brons voor het hoogste gemiddelde, minstens tien dagen gespeeld).
@@ -116,6 +115,10 @@ Besproken en nog te bouwen:
 ## Beelden
 
 Zoek de verschillen en Wanneer was dit? gebruiken beelden uit de collectie van het Rijksmuseum die het museum als vrij te gebruiken aanmerkt (publiek domein). `tools/beelden/rijks.py` zoekt kandidaten, `verschillen.py` kiest per schilderij vijf plekken, `jaartallen.py` maakt sets van vijf foto's. Alles is daarna met de hand nagelopen op overzichtsbladen. De app haalt de beelden via `/beeld/...` op spelkamer.eu, zodat spelers niet zelf bij een ander bedrijf aankloppen; de bewerkte versie maakt de server met sharp. Een puzzel die drie spelers melden, of de beheerder, komt niet meer terug.
+
+## Geluiden
+
+Raad het geluid gebruikt geluiden van SoundBible (alleen publiek domein en CC BY 3.0; de maker staat bij elk geluid in het spel) en van de geluidengalerij van de Amerikaanse National Park Service (publiek domein). De lijst is met de hand gekozen en van een Nederlands antwoord voorzien. `tools/geluiden/gekozen.json` is die lijst, met bron, maker en licentie per geluid. `tools/geluiden/maak.py` knipt elk geluid tot hooguit acht seconden, maakt het even hard en mono, en bouwt sets van vijf. De drie foute keuzes komen uit dezelfde soort, maar nooit uit een groep die er te veel op lijkt (twee vliegtuigen, twee klokken). De bestanden staan in `public/geluiden/`.
 
 ## Licentie
 

@@ -66,7 +66,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 }
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
-assert.equal(th.dagspellen.length, 11);
+assert.equal(th.dagspellen.length, 12);
 assert.equal(th.favorieten.dag.length, 6);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
@@ -354,6 +354,13 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.match((await roep("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: [1700] })).j.fout, /tussen 1850 en 2000/);
   const r = await ok("POST", "dag/jaartal/zetten", A, { dag: d.dag, zetten: f.map((x, i) => x.jaar + (i ? 12 : 0)) });
   assert.deepEqual([r.klaar, r.gewonnen, r.punten], [true, true, Math.round((100 + 4 * Math.round(100 * Math.exp(-1))) / 5)]); }
+// Raad het geluid: vijf geluiden, vier keuzes, snelheid telt een beetje mee
+{ const d = await ok("POST", "dag/geluid/begin", A), g = d.puzzel.geluiden;
+  assert.equal(g.length, 5); assert.ok(g.every((x) => x.opties.length === 4 && x.opties.includes(x.opties[x.goed]) && new Set(x.opties).size === 4));
+  assert.match(g[0].bestand, /^\/geluiden\/[a-z0-9-]+\.mp3$/);
+  assert.match((await roep("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: [{ keuze: 7, ms: 100 }] })).j.fout, /vier antwoorden/);
+  const r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: g.map((x, i) => ({ keuze: i === 4 ? (x.goed + 1) % 4 : x.goed, ms: [1000, 12000, 30000, 2000, 500][i] })) });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 20 + 18 + 15 + 20, "4 van 5 goed"]); }
 // Vlaggenroof: opstellen, verborgen stukken, gevechten en de vlag
 { let v = await ok("POST", "partijen", A, { spel: "vlaggenroof", spelers: [ids.Noor] });
   const sp = (await ok("GET", `partijen/${v.id}`, A)).beeld.spelers, tok = (zij) => (sp[zij] === ids.Noor ? H : A);
