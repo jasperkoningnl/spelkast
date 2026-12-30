@@ -71,6 +71,9 @@ create index if not exists partij_spelers_lid on partij_spelers (lid_id);
 create index if not exists dagspellen_dag on dagspellen (dag);
 -- Negenbord en Vlaggenroof zijn eruit gehaald (1.11.0): lopende partijen vervallen.
 update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now() where spel in ('negenbord', 'vlaggenroof') and status = 'bezig';
+-- Raad het geluid had in 1.10.0 vier keuzes. Die puzzels en zetten passen niet meer; wie toen speelde, mag het nieuwe spel spelen.
+delete from puzzels where spel = 'geluid' and not (data ? 'lijst');
+delete from dagspellen where spel = 'geluid' and jsonb_typeof(zetten -> 0) = 'object';
 do $$ declare t text; k int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bevestigd') then
     alter table leden add column bevestigd boolean not null default true;
