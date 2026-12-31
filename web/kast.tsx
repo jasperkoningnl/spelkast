@@ -43,11 +43,12 @@ function weekNr(maandag: string) {
   return Math.floor((do_ - Date.UTC(jaar, 0, 1)) / 864e5 / 7) + 1;
 }
 
-const MAX = 6;
+const MAX = { dag: 6, samen: 4 };
+const TAL = { 4: "vier", 6: "zes" } as Record<number, string>;
 export function Favorieten({ t, soort }: { t: Thuis; soort?: "dag" | "samen" }) {
   const st = useStaat();
   const [dag, zetDag] = useState(t.favorieten.dag), [samen, zetSamen] = useState(t.favorieten.samen);
-  const deel = (kop: string, uitleg: string, alle: { id: string; naam: string }[], fav: string[], zet: (l: string[]) => void) => {
+  const deel = (kop: string, uitleg: string, alle: { id: string; naam: string }[], fav: string[], zet: (l: string[]) => void, max: number) => {
     const ruil = (i: number, j: number) => { const l = [...fav]; [l[i], l[j]] = [l[j], l[i]]; zet(l); };
     const rest = alle.filter((s) => !fav.includes(s.id));
     const naam = (id: string) => alle.find((s) => s.id === id)?.naam ?? id;
@@ -60,15 +61,15 @@ export function Favorieten({ t, soort }: { t: Thuis; soort?: "dag" | "samen" }) 
             <IcoonKnop n="kruis" naam={`${naam(id)} weghalen`} aan={fav.length > 1} op={() => zet(fav.filter((x) => x !== id))} smal /></div>
         ))}</div>
         {rest.length > 0 && <><Klein stijl={{ margin: "12px 0 0" }}>Niet bij je favorieten</Klein><div className="lijst">{rest.map((s) => (
-          <button type="button" key={s.id} className="favoriet los" aria-label={`${s.naam} toevoegen`} onClick={() => (fav.length >= MAX ? st.zeg("Je hebt al zes favorieten. Haal er eerst een weg.") : zet([...fav, s.id]))}><DoosTegel id={s.id} maat={40} /><b>{s.naam}</b><Icoon n="plus" /></button>
+          <button type="button" key={s.id} className="favoriet los" aria-label={`${s.naam} toevoegen`} onClick={() => (fav.length >= max ? st.zeg(`Je hebt al ${TAL[max]} favorieten. Haal er eerst een weg.`) : zet([...fav, s.id]))}><DoosTegel id={s.id} maat={40} /><b>{s.naam}</b><Icoon n="plus" /></button>
         ))}</div></>}
       </div>
     );
   };
   return (
     <Blad titel={soort === "dag" ? "Favoriete puzzels" : soort === "samen" ? "Favoriete Samen-spellen" : "Favorieten"}><Schuif>
-      {soort !== "samen" && deel("Vandaag", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen, dag, zetDag)}
-      {soort !== "dag" && deel("Samen", "Deze spellen staan vooraan bij Samen, in deze volgorde. De rest staat erachter.", t.duels, samen, zetSamen)}
+      {soort !== "samen" && deel("Vandaag", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen, dag, zetDag, MAX.dag)}
+      {soort !== "dag" && deel("Samen", "Hoogstens vier. Deze spellen staan groot bovenaan bij Samen, in deze volgorde. De rest staat eronder.", t.duels, samen, zetSamen, MAX.samen)}
     </Schuif><div className="voet"><Knop op={() => st.doe(async () => { st.thuis = await st.stuur<Thuis>("favorieten", { dag, samen }); st.zeg("Bewaard"); st.terug(); })}>Bewaar</Knop></div></Blad>
   );
 }

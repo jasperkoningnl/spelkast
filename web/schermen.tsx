@@ -243,6 +243,8 @@ export function Samen({ t }: { t: Thuis }) {
   const mijn = t.partijen.filter((p) => !p.uitdaging && mijnBeurt(t, p));
   const wacht = t.partijen.filter((p) => !p.klaar && !p.uitdaging && !mijn.includes(p));
   const af = t.partijen.filter((p) => p.klaar);
+  const alleDuels = t.duels.filter((d) => kent(d.id)), favs = alleDuels.filter((d) => t.favorieten.samen.includes(d.id)), meer = alleDuels.filter((d) => !t.favorieten.samen.includes(d.id));
+  const telling = (id: string) => { const lopend = t.partijen.filter((p) => p.spel === id && !p.klaar && !p.uitdaging); return { lopend, beurt: lopend.filter((p) => mijnBeurt(t, p)).length }; };
   const [alles, zetAlles] = useState(false);
   const groep = ([kop, l, meer]: [string, PartijInfo[], React.ReactNode?]) => l.length > 0 && <div key={kop} style={{ marginTop: 22 }}><Kop maat={20}>{kop}</Kop><div className="lijst">{l.map((p) => <PartijRegel key={p.id} t={t} p={p} />)}</div>{meer}</div>;
   // De Samen-spellen gaan open zodra de kamer drie spelers heeft.
@@ -253,11 +255,11 @@ export function Samen({ t }: { t: Thuis }) {
       {open ? <Klein stijl={{ marginTop: 8 }}>Speel om de beurt. Laat je je beurt 72 uur liggen, dan verlies je.</Klein> : <UitnodigKaart t={t} waar="samen" />}
       {groep(["Je bent uitgedaagd", daagt])}
       {groep(["Jij bent aan de beurt", mijn])}
-      <div className="rij midden" style={{ margin: "22px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten", soort: "samen" })}>Kies je favorieten</button>}</div>
-      {rijtjes(t.duels.filter((d) => kent(d.id))).map((rij, i) => (
+      <Kop maat={20} stijl={{ margin: "22px 0 8px" }}>{open ? "Daag iemand uit" : "Samen-spellen"}</Kop>
+      {rijtjes(favs).map((rij, i) => (
         <div key={i} className="kastplank">
           <div>{rij.map((d) => {
-            const lopend = t.partijen.filter((p) => p.spel === d.id && !p.klaar && !p.uitdaging), beurt = lopend.filter((p) => mijnBeurt(t, p)).length;
+            const { lopend, beurt } = telling(d.id);
             const kleur = open ? spelKleur(d.id) : "var(--zacht)";
             return (
               <button type="button" key={d.id} className={`doos${open ? "" : " dicht"}`} disabled={!open} aria-label={open ? undefined : `${d.naam}, gaat open bij ${k?.min ?? 3} spelers`} style={{ background: kleur }} onClick={() => st.naar({ s: "nieuw", spel: d.id })}>
@@ -276,6 +278,11 @@ export function Samen({ t }: { t: Thuis }) {
           <b />
         </div>
       ))}
+      <div className="rij midden" style={{ margin: "4px 0 8px" }}><Kop maat={20} stijl={{ flex: 1 }}>{meer.length ? "Meer spellen" : ""}</Kop>{open && <button type="button" className="pil" onClick={() => st.naar({ s: "favorieten", soort: "samen" })}>Kies je favorieten</button>}</div>
+      <div className="meerspellen">{meer.map((d) => {
+        const { lopend, beurt } = telling(d.id);
+        return <button type="button" key={d.id} disabled={!open} className={open ? "" : "dicht"} onClick={() => st.naar({ s: "nieuw", spel: d.id })}><DoosTegel id={d.id} maat={48} /><span><b>{d.naam}</b><Klein>{!open ? "Nog op slot" : lopend.length ? `${lopend.length} lopend` : "Daag uit"}</Klein></span>{beurt > 0 && <span className="stip" role="img" aria-label="Jij bent aan de beurt" style={{ background: spelKleur(d.id) }} />}</button>;
+      })}</div>
       {groep(["Wachten op de ander", wacht])}
       {groep(["Afgelopen", alles ? af : af.slice(0, 3), af.length > 3 && <button type="button" className="pil" style={{ marginTop: 10 }} onClick={() => zetAlles(!alles)}>{alles ? "Toon minder" : `Toon alles (${af.length})`}</button>])}
       {!t.partijen.length && <Klein stijl={{ marginTop: 24 }}>Je lopende partijen komen hier te staan.</Klein>}

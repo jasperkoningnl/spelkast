@@ -144,12 +144,12 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     val mijn = open.filter { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
     Groep(staat, t, "Jij bent aan de beurt", mijn)
     Tussen(22)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Kop(if (kamerOpen) "Daag iemand uit" else "Samen-spellen", Modifier.weight(1f), 20)
-        if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten("samen")) }
-    }
+    Kop(if (kamerOpen) "Daag iemand uit" else "Samen-spellen", maat = 20)
     Tussen(8)
-    t.duels.filter { Spelregister.kent(it.id) }.chunked(2).forEach { rij ->
+    val alleDuels = t.duels.filter { Spelregister.kent(it.id) }
+    val favs = alleDuels.filter { it.id in t.favorieten.samen }
+    val meer = alleDuels.filter { it.id !in t.favorieten.samen }
+    favs.chunked(2).forEach { rij ->
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(12.dp)) {
             rij.forEach { d ->
                 val kleur = if (kamerOpen) spelKleur(d.id) else K.zacht
@@ -184,6 +184,32 @@ fun SamenScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
         Plankje()
         Tussen(6)
     }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Kop(if (meer.isEmpty()) "" else "Meer spellen", Modifier.weight(1f), 20)
+        if (kamerOpen) Pilknop("Kies je favorieten") { staat.naar(Scherm.Favorieten("samen")) }
+    }
+    meer.chunked(2).forEach { rij ->
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(10.dp)) {
+            rij.forEach { d ->
+                val loopt = open.filter { it.spel == d.id }
+                val beurt = loopt.any { p -> p.spelers.any { it.id == t.ik.id && it.aanZet } }
+                Row(
+                    Modifier.weight(1f).alpha(if (kamerOpen) 1f else 0.45f).clip(RoundedCornerShape(14.dp)).background(K.kaart).randje()
+                        .clickable(enabled = kamerOpen, role = Role.Button) { staat.naar(Scherm.NieuwePartij(d.id)) }.padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DoosTegel(d.id, Modifier.size(48.dp))
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text(d.naam, fontWeight = FontWeight.Bold, maxLines = 2, lineHeight = 19.sp, overflow = TextOverflow.Ellipsis)
+                        Klein(if (!kamerOpen) "Nog op slot" else if (loopt.isNotEmpty()) "${loopt.size} lopend" else "Daag uit")
+                    }
+                    if (beurt) Box(Modifier.size(10.dp).clip(CircleShape).background(spelKleur(d.id)).semantics { contentDescription = "Jij bent aan de beurt" })
+                }
+            }
+            if (rij.size == 1) Box(Modifier.weight(1f))
+        }
+    }
+    Tussen(4)
     Groep(staat, t, "Wachten op de ander", open - mijn.toSet())
     var alles by remember { mutableStateOf(false) }
     Groep(staat, t, "Afgelopen", if (alles) af else af.take(3))

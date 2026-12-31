@@ -443,7 +443,7 @@ class RondgangTest {
             r.onNodeWithContentDescription("Terug").performClick(); wacht("Speel om de beurt")
         }
         foto("86-samen")
-        runCatching { r.onNodeWithText("Dammen").performScrollTo() }; foto("86-samen-tegels")
+        runCatching { r.onNodeWithText("Wachten op de ander").performScrollTo() }; foto("86-samen-tegels")
         runCatching { r.onAllNodesWithText("Toon alles", true).onFirst().performScrollTo() }.onFailure { r.onNodeWithText("Afgelopen").performScrollTo() }; foto("86-samen-af")
         // Uitgedaagd worden en weigeren
         runBlocking { h.stuur("partijen") { put("spel", "quiz"); putJsonArray("spelers") { add(JsonPrimitive(1)) } } }

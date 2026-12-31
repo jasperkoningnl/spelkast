@@ -67,7 +67,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
 assert.equal(th.dagspellen.length, 10); assert.equal(th.duels.length, 8);
-assert.equal(th.favorieten.dag.length, 6);
+assert.equal(th.favorieten.dag.length, 6); assert.equal(th.favorieten.samen.length, 4);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
 
@@ -128,6 +128,7 @@ for (let n = 0; !dm.klaar && n < 400; n++) {
 assert(dm.klaar, "dammen eindigt"); console.log("dammen:", dm.beeld.lijst.length, "zetten,", dm.beeld.einde.hoe);
 { const f = await ok("POST", "favorieten", A, { dag: ["sudoku", "onzin", "dader", "sudoku"], samen: ["schaken"] });
   assert.deepEqual(f.favorieten, { dag: ["sudoku", "dader"], samen: ["schaken"] });
+  assert.equal((await ok("POST", "favorieten", A, { dag: [], samen: ["schaken", "dammen", "quiz", "zeeslag", "krabbel", "letterbak"] })).favorieten.samen.join(), "schaken,dammen,quiz,zeeslag");
   assert.deepEqual(f.dagspellen.map((x) => x.id).slice(0, 3), ["sudoku", "dader", "woordle"]);
   assert.equal((await ok("GET", "thuis", A)).duels[0].id, "schaken"); }
 { const kl = await ok("GET", "klassement?spel=schaken&periode=week", A); assert.equal(kl.soort, "samen"); assert.equal(kl.rang.reduce((t, x) => t + x.gewonnen, 0), 1);

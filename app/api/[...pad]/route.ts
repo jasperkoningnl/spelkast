@@ -27,11 +27,11 @@ function schoonNaam(n: unknown): string {
   return naam;
 }
 
-// Hoogstens zes favorieten per scherm. Wie niets koos, krijgt de eerste zes.
-const VAST = 6;
-const orde = (alle: { id: string }[], gekozen?: string[]) => {
+// Hoogstens zes favoriete puzzels en vier favoriete Samen-spellen. Wie niets koos, krijgt de eerste.
+const VAST = { dag: 6, samen: 4 };
+const orde = (alle: { id: string }[], gekozen: string[] | undefined, max: number) => {
   const er = (gekozen ?? []).filter((id) => alle.some((s) => s.id === id));
-  return (er.length ? er : alle.map((s) => s.id)).slice(0, VAST);
+  return (er.length ? er : alle.map((s) => s.id)).slice(0, max);
 };
 const opVolgorde = <T extends { id: string }>(l: T[], eerst: string[]) => [...eerst.map((id) => l.find((s) => s.id === id)!), ...l.filter((s) => !eerst.includes(s.id))];
 
@@ -49,7 +49,7 @@ async function thuis(lid: Lid) {
   // Je ziet de spelers uit je kamers, en wie verder nog in je partijen zit.
   const zichtbaar = new Set([...wij, ...partijen.flatMap((p) => p.spelers.map((s) => s.id))]);
   const vandaag = alle.filter((r) => r.dag === dag);
-  const favorieten = { dag: orde(DAGSPELLEN, lid.favorieten?.dag), samen: orde(DUELS, lid.favorieten?.samen) };
+  const favorieten = { dag: orde(DAGSPELLEN, lid.favorieten?.dag, VAST.dag), samen: orde(DUELS, lid.favorieten?.samen, VAST.samen) };
   const r = reeksen(alle, lid.id, dag);
   return {
     ik: { id: lid.id, naam: lid.naam, kleur: lid.kleur, avatar: lid.avatar, beheerder: lid.beheerder, email: lid.email },
@@ -229,8 +229,8 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "GET kast/#":
       return oudeKast(nr, kies(await kamersVan(nr), null));
     case "POST favorieten": {
-      const lijst = (x: unknown, alle: { id: string }[]) => orde(alle, Array.isArray(x) ? [...new Set(x.map(String))] : []);
-      const favorieten = { dag: lijst(l.dag, DAGSPELLEN), samen: lijst(l.samen, DUELS) };
+      const lijst = (x: unknown, alle: { id: string }[], max: number) => orde(alle, Array.isArray(x) ? [...new Set(x.map(String))] : [], max);
+      const favorieten = { dag: lijst(l.dag, DAGSPELLEN, VAST.dag), samen: lijst(l.samen, DUELS, VAST.samen) };
       await sql("update leden set favorieten = $2 where id = $1", [lid.id, JSON.stringify(favorieten)]);
       return thuis({ ...lid, favorieten });
     }

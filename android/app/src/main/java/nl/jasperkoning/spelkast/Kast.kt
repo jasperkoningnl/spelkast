@@ -148,7 +148,7 @@ fun Plankje() {
     Tussen(12)
 }
 
-private const val MAX = 6
+private val TAL = mapOf(4 to "vier", 6 to "zes")
 
 @Composable
 fun FavorietenScherm(staat: Staat, t: Thuis, soort: String? = null) {
@@ -156,9 +156,9 @@ fun FavorietenScherm(staat: Staat, t: Thuis, soort: String? = null) {
     var samen by remember { mutableStateOf(t.favorieten.samen) }
     Blad(staat, when (soort) { "dag" -> "Favoriete puzzels"; "samen" -> "Favoriete Samen-spellen"; else -> "Favorieten" }) {
         Schuif(Modifier.weight(1f)) {
-            if (soort != "samen") Deel(staat, if (soort == null) "Vandaag" else "", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen.map { it.id to it.naam }, dag) { dag = it }
+            if (soort != "samen") Deel(staat, if (soort == null) "Vandaag" else "", "Deze puzzels staan bovenaan je beginscherm, in deze volgorde. De rest vind je eronder.", t.dagspellen.map { it.id to it.naam }, dag, 6) { dag = it }
             if (soort == null) Tussen(26)
-            if (soort != "dag") Deel(staat, if (soort == null) "Samen" else "", "Deze spellen staan vooraan bij Samen, in deze volgorde. De rest staat erachter.", t.duels.map { it.id to it.naam }, samen) { samen = it }
+            if (soort != "dag") Deel(staat, if (soort == null) "Samen" else "", "Hoogstens vier. Deze spellen staan groot bovenaan bij Samen, in deze volgorde. De rest staat eronder.", t.duels.map { it.id to it.naam }, samen, 4) { samen = it }
         }
         Box(Modifier.padding(horizontal = 18.dp, vertical = 12.dp).navPad()) {
             Knop("Bewaar", {
@@ -174,7 +174,7 @@ fun FavorietenScherm(staat: Staat, t: Thuis, soort: String? = null) {
 }
 
 @Composable
-private fun Deel(staat: Staat, kop: String, uitleg: String, alle: List<Pair<String, String>>, fav: List<String>, zet: (List<String>) -> Unit) {
+private fun Deel(staat: Staat, kop: String, uitleg: String, alle: List<Pair<String, String>>, fav: List<String>, max: Int, zet: (List<String>) -> Unit) {
     val namen = alle.toMap()
     fun ruil(i: Int, j: Int) = zet(fav.toMutableList().also { it[i] = fav[j]; it[j] = fav[i] })
     if (kop.isNotEmpty()) Kop(kop, maat = 21)
@@ -196,7 +196,7 @@ private fun Deel(staat: Staat, kop: String, uitleg: String, alle: List<Pair<Stri
     rest.forEach { (id, naam) ->
         Row(
             Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(K.kaart).randje()
-                .clickable(role = Role.Button) { if (fav.size >= MAX) staat.melding = "Je hebt al zes favorieten. Haal er eerst een weg." else zet(fav + id) }
+                .clickable(role = Role.Button) { if (fav.size >= max) staat.melding = "Je hebt al ${TAL[max]} favorieten. Haal er eerst een weg." else zet(fav + id) }
                 .clearAndSetSemantics { contentDescription = "$naam toevoegen" }.padding(start = 10.dp, top = 6.dp, bottom = 6.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

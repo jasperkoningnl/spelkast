@@ -219,3 +219,4 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .sk .doos.dicht { filter: grayscale(1); opacity: .45; cursor: default; } .doos .slotje { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.55); border-radius: 99px; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; }
 .beurtstip { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; background: #fff; color: #12282d; font-size: 13px; font-weight: 800; } .beurtstip i { width: 11px; height: 11px; border-radius: 50%; }
 .sk .doos { container-type: inline-size; } .doos .kop.past { font-size: clamp(14px, calc((100cqw - 26px) / (var(--n) * 0.64)), 23px); }
+.sk .meerspellen button.dicht { opacity: .45; filter: grayscale(1); }
