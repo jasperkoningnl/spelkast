@@ -1,4 +1,7 @@
 import { Uitnodiging } from "./uitnodiging";
+
+// Uitnodigingen en inloglinks horen niet in zoekmachines.
+export const metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 // Een uitnodiging voor een kamer. Op Android opent de link normaal direct in de app; deze pagina is er voor de rest.

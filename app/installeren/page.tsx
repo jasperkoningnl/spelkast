@@ -1,7 +1,7 @@
 import { APP } from "@/lib/versie";
 import { Voorbeeld } from "./voorbeeld";
 
-export const metadata = { title: "Spelkamer installeren op Android" };
+export const metadata = { title: "Spelkamer installeren op Android", alternates: { canonical: "/installeren" } };
 
 type Stap = { titel: string; tekst: string; beeld: Parameters<typeof Voorbeeld>[0]["soort"]; soms?: string };
 

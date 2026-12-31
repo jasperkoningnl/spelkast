@@ -2,6 +2,8 @@ import { APP } from "@/lib/versie";
 import { ProefWoordje } from "@/web/proefwoordje";
 import { Tegels } from "@/web/voortegels";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 const RUGGEN = [["#2E9E6B", 78], ["#7A4FBF", 100], ["#2F7FD1", 64], ["#F08A24", 88], ["#D6453D", 108], ["#EDB51C", 72]] as const;
 const PUZZELS: [string, string][] = [["woordle", "Woordje"], ["verbanden", "Verbanden"], ["strengen", "Strengen"], ["top5", "Top 5"], ["prikker", "Prikker"], ["kroontjes", "Kroontjes"], ["sudoku", "Sudoku"], ["dader", "De Dader"], ["lijntje", "Lijntje"], ["geluid", "Geluid"]];
 const SPELLEN: [string, string][] = [["scrabble", "Woordbouwer"], ["quiz", "Quiz"], ["krabbel", "Krabbel"], ["zeeslag", "Zeeslag"], ["schaken", "Schaken"], ["dammen", "Dammen"], ["kamertje", "Kamertje"], ["letterbak", "Letterbak"]];
