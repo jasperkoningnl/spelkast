@@ -14,12 +14,12 @@ Repo: https://github.com/jasperkoningnl/spelkast.git
 Builds:
   - versionName: 1.11.2
     versionCode: 26
-    commit: v1.11.2
+    commit: f891212addce16abedb3e5f3d6c75850cfc94801
     subdir: android/app
     gradle:
       - winkel
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
+UpdateCheckMode: RepoManifest
 CurrentVersion: 1.11.2
 CurrentVersionCode: 26
