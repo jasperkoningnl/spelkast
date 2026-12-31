@@ -1,5 +1,5 @@
 import "./stijl.css";
-export const metadata = { title: "Spelkamer", description: "Dagelijkse puzzels en spellen met familie en vrienden", metadataBase: new URL("https://spelkamer.eu") };
+export const metadata = { title: "Spelkamer", description: "Dagelijkse puzzels en spellen met familie en vrienden", metadataBase: new URL("https://spelkamer.eu"), icons: { icon: [{ url: "/icoon-192.png", type: "image/png" }], apple: "/icoon-180.png" } };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0E4A52" };
 export default function Basis({ children }: { children: React.ReactNode }) {
   return (
