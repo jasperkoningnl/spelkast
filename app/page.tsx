@@ -8,7 +8,7 @@ const SPELLEN: [string, string][] = [["scrabble", "Woordbouwer"], ["quiz", "Quiz
 const SCHERMEN = [["1", "Vandaag, met de puzzels van de dag"], ["2", "Woordje, klaar in drie beurten"], ["3", "Samen, iemand uitdagen"], ["5", "Geluid, eerst 1 seconde"], ["6", "Kroontjes"]] as const;
 // De Google-groep waarmee testers zich aanmelden voor de Play-versie.
 // Link naar de Google-groep voor testers. Leeg zolang de groep nog niet bestaat.
-const TESTGROEP: string = "";
+const TESTGROEP: string = "https://groups.google.com/g/testers-spelkamer";
 
 export default function Voorpagina() {
   return (
