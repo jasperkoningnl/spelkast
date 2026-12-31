@@ -22,6 +22,6 @@ Builds:
       - winkel
 
 AutoUpdateMode: Version
-UpdateCheckMode: RepoManifest
+UpdateCheckMode: Tags
 CurrentVersion: 1.11.2
 CurrentVersionCode: 26

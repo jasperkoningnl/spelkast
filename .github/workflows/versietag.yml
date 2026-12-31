@@ -1,0 +1,23 @@
+# Zet bij elke nieuwe versionCode op main automatisch een tag v<versionName>.
+# F-Droid ziet aan die tag dat er een nieuwe versie is.
+name: Versietag
+on:
+  push:
+    branches: [main]
+    paths: [android/app/build.gradle.kts]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag zetten als die nog niet bestaat
+        run: |
+          naam=$(grep -o 'versionName = "[^"]*"' android/app/build.gradle.kts | cut -d'"' -f2)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$naam" >/dev/null; then
+            echo "v$naam bestaat al"
+          else
+            git tag "v$naam" && git push origin "v$naam"
+          fi
