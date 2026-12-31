@@ -1,0 +1,7 @@
+Spelkamer is a small games app for family and friends. Everyone in your room plays the same daily puzzles, and you challenge each other to turn-based games.
+
+<b>The app is in Dutch only.</b>
+
+Ten daily puzzles (word, logic, map and sound puzzles) and eight turn-based games, including a word game, a quiz, drawing, battleships, chess and draughts. Weekly, monthly and yearly standings with cups.
+
+No ads and no tracking. You sign in with a code sent by email. The app works with the spelkamer.eu server; the code of both app and server is open source (GPL-3.0).

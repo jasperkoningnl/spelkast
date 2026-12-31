@@ -1,0 +1,25 @@
+Categories:
+  - Games
+License: GPL-3.0-only
+AuthorName: Jasper Koning
+WebSite: https://spelkamer.eu
+SourceCode: https://github.com/jasperkoningnl/spelkast
+IssueTracker: https://github.com/jasperkoningnl/spelkast/issues
+
+AutoName: Spelkamer
+
+RepoType: git
+Repo: https://github.com/jasperkoningnl/spelkast.git
+
+Builds:
+  - versionName: 1.11.2
+    versionCode: 26
+    commit: v1.11.2
+    subdir: android/app
+    gradle:
+      - winkel
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.11.2
+CurrentVersionCode: 26

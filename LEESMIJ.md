@@ -78,7 +78,7 @@ De plaatjes staan in `data/avatars.json` als paden op een veld van 24 bij 24. Ko
 3. `cd android && ./gradlew assembleLosRelease`
 4. Kopieer `app/build/outputs/apk/los/release/app-los-release.apk` naar `public/spelkamer.apk` (en voor oude installaties ook naar `public/spelkast.apk`) en push.
 
-Er zijn twee varianten. `los` is de apk van de eigen site en wijst zelf op nieuwe versies. `winkel` is voor F-Droid en de Play Store, die zelf voor updates zorgen; die variant heeft geen updateknop. De app-ID is `eu.spelkamer.app`. Tot versie 1.3.0 was dat `nl.jasperkoning.spelkast`, een andere app.
+Er zijn twee varianten. `los` is de apk van de eigen site en wijst zelf op nieuwe versies. `winkel` is voor F-Droid en de Play Store, die zelf voor updates zorgen; die variant heeft geen updateknop. Hoe een versie naar F-Droid gaat, staat in `tools/fdroid/LEESMIJ.md`. De app-ID is `eu.spelkamer.app`. Tot versie 1.3.0 was dat `nl.jasperkoning.spelkast`, een andere app.
 
 ## Testen
 
