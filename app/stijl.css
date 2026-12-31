@@ -11,3 +11,63 @@ h2 { font-size: 20px; margin: 32px 0 8px; }
 li { margin: 6px 0; }
 .ok { color: #1d7a4f; font-weight: 700; } .mis { color: #b3261e; font-weight: 700; }
 .kamercode { font-size: 34px; letter-spacing: 6px; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; }
+main.voor { max-width: 640px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+.intro { font-size: 19px; }
+.knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; } .knoppen .knop { margin: 0; }
+.knop.licht { background: #fff; color: var(--petrol); box-shadow: inset 0 0 0 2px var(--petrol); }
+.schermen { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -22px 0; padding: 4px 22px 12px; }
+.schermen figure { flex: 0 0 46%; max-width: 230px; margin: 0; scroll-snap-align: start; }
+.schermen img { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 4px 16px rgba(14, 74, 82, .18); display: block; }
+.schermen figcaption { font-size: 13px; color: var(--zacht); margin-top: 6px; }
+.lijstje { margin: 0; }
+footer { margin-top: 40px; border-top: 1px solid #d5dfdd; padding-top: 12px; }
+a { color: var(--petrol); }
+@media (max-width: 420px) { .knoppen { grid-template-columns: 1fr; } }
+@font-face { font-family: Kop; src: url(/letters/kop.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
+:root { --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --geluid: #7446ba; }
+h1, h2 { font-family: Kop, system-ui, sans-serif; letter-spacing: -.015em; }
+.voortegels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.voortegel { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; color: #fff; container-type: inline-size; }
+.voortegel .patroon { position: absolute; inset: 0; width: 100%; height: 100%; }
+.voortegel .naam { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; background: linear-gradient(transparent, rgba(0,0,0,.35)); font: 800 clamp(8px, calc(88cqw / (var(--n) * 0.7)), 15px)/1.1 Kop, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .voortegels { grid-template-columns: repeat(4, 1fr); } }
+.blok { background: #fff; border-radius: 20px; padding: 4px 18px 18px; margin: 28px 0; box-shadow: 0 2px 14px rgba(14, 74, 82, .08); }
+.proef { --goed: #23875a; --plek: #c9741a; --fout: #6b7a7d; }
+.proefraster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 260px; margin: 12px auto 4px; }
+.pvak { aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; box-shadow: inset 0 0 0 2px #d5dfdd; font: 800 26px/1 Kop, sans-serif; text-transform: uppercase; }
+.pvak.vol { box-shadow: inset 0 0 0 2px var(--zacht); }
+.pvak.goed, .pvak.plek, .pvak.fout { color: #fff; box-shadow: none; } .pvak.goed { background: var(--goed); } .pvak.plek { background: var(--plek); } .pvak.fout { background: var(--fout); }
+.pvak.om { animation: pom .35s both; } @keyframes pom { from { transform: rotateX(90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pvak.om { animation: none; } }
+.proefmelding { text-align: center; font-weight: 700; min-height: 1.6em; margin: 4px 0 8px; }
+.ptoetsen { display: grid; gap: 6px; } .ptoetsen > div { display: flex; gap: 4px; justify-content: center; }
+.ptoetsen button { flex: 1; max-width: 40px; height: 48px; border: 0; border-radius: 7px; background: #e3ebe9; color: var(--inkt); font: 700 16px system-ui, sans-serif; text-transform: uppercase; cursor: pointer; }
+.ptoetsen button.breed { max-width: 62px; flex: 1.5; font-size: 13px; text-transform: none; }
+.ptoetsen button.goed { background: var(--goed); color: #fff; } .ptoetsen button.plek { background: var(--plek); color: #fff; } .ptoetsen button.fout { background: var(--fout); color: #fff; }
+.proefaf .knop { margin: 6px 0 10px; }
+.stappen { list-style: none; padding: 0; } .stappen li, .stappen.los { display: grid; grid-template-columns: 1fr 220px; gap: 20px; align-items: start; margin: 0 0 32px; }
+@media (max-width: 560px) { .stappen li, .stappen.los { grid-template-columns: 1fr; gap: 12px; } .vtel { width: 230px; justify-self: center; } }
+.staptekst p { margin: 6px 0 0; } .soms { display: inline-block; font-size: 13px; font-weight: 700; color: var(--petrol); background: #e2efed; border-radius: 99px; padding: 2px 10px; margin-top: 6px; }
+.stappen h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.stapnr { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--petrol); color: #fff; font-size: 16px; flex: none; }
+
+.vtel { margin: 0; aspect-ratio: 9 / 14; border: 5px solid #1d2a2c; border-radius: 22px; background: #5c6668; overflow: hidden; display: flex; flex-direction: column; font: 12px/1.4 system-ui, sans-serif; color: #1f1f1f; box-shadow: 0 6px 18px rgba(14,74,82,.2); }
+.vstatus { display: flex; justify-content: space-between; padding: 4px 10px; color: #fff; font-size: 9px; }
+.vbeeld { flex: 1; display: grid; align-items: center; padding: 8px; }
+.vbeeld.onder { align-items: end; padding: 0; } .vbeeld.vlak { background: #f6f8f8; align-items: start; padding: 0; }
+.vvenster { background: #fff; border-radius: 16px; padding: 12px 11px 9px; } .vvenster b { display: block; font-size: 12.5px; margin: 2px 0 4px; } .vvenster p { margin: 0 0 8px; color: #444; }
+.vicoon { display: grid; place-items: center; margin-bottom: 4px; }
+.vknoppen { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; } .vstapel { display: grid; gap: 5px; width: 100%; }
+.vk { font-weight: 600; color: #1a73e8; padding: 5px 8px; border-radius: 99px; text-align: center; } .vk.vol { background: #1a73e8; color: #fff; }
+.vonder { background: #fff; border-radius: 14px 14px 0 0; padding: 12px 11px 14px; } .vonder p { margin: 0 0 8px; }
+.vinst { padding: 10px; } .vkop { font-size: 12.5px; font-weight: 600; margin-bottom: 12px; } .vapp { display: flex; gap: 7px; align-items: center; font-weight: 600; margin-bottom: 10px; }
+.vchrome { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(#ea4335 0 33%, #fbbc04 0 66%, #34a853 0); box-shadow: inset 0 0 0 4px #fff0, 0 0 0 0; position: relative; }
+.vrij { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 9px; font-weight: 600; }
+.vschak { width: 30px; height: 17px; border-radius: 99px; background: #1a73e8; position: relative; flex: none; } .vschak::after { content: ""; position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+.vschak:not(.aan) { background: #9aa3a5; } .vschak:not(.aan)::after { right: auto; left: 2px; }
+.vschak { outline: 3px solid #f4b400; outline-offset: 2px; }
+.vklein { font-size: 9.5px; color: #555; margin: 8px 2px 0; }
+.vapp-scherm { display: grid; gap: 7px; justify-items: center; padding: 18px 10px; } .vapp-scherm b { font-size: 14px; }
+.vveld { width: 100%; border: 1.5px solid #c9d3d1; border-radius: 9px; padding: 6px 7px; color: #888; background: #fff; } .vapp-scherm .vk { width: 100%; background: #0e4a52; }
+.knop.uit { background: #dfe7e5; color: var(--zacht); cursor: default; text-align: center; }
