@@ -16,7 +16,7 @@ Repo: https://github.com/jasperkoningnl/spelkast.git
 Builds:
   - versionName: 1.11.2
     versionCode: 26
-    commit: f891212addce16abedb3e5f3d6c75850cfc94801
+    commit: d0138c59b570d948610d1431170194247aac1c9a
     subdir: android/app
     gradle:
       - winkel
