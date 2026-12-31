@@ -1,4 +1,4 @@
-Eerste versie op F-Droid.
+Eerste openbare versie.
 • Tien dagelijkse puzzels, waaronder Geluid: je hoort eerst 1 seconde, en steeds iets meer.
 • Acht spellen om de beurt.
 • Bij Vandaag en Samen staan je favorieten groot bovenaan.

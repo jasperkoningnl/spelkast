@@ -1,1 +1,1 @@
-First release on F-Droid: ten daily puzzles, eight turn-based games, favourites on top. The app is in Dutch.
+First public release: ten daily puzzles, eight turn-based games, favourites on top. The app is in Dutch.
