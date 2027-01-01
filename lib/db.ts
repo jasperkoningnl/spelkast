@@ -74,7 +74,7 @@ update partijen set status = 'vervallen', versie = versie + 1, bijgewerkt = now(
 -- Raad het geluid had in 1.10.0 vier keuzes. Die puzzels en zetten passen niet meer; wie toen speelde, mag het nieuwe spel spelen.
 delete from puzzels where spel = 'geluid' and not (data ? 'lijst');
 delete from dagspellen where spel = 'geluid' and jsonb_typeof(zetten -> 0) = 'object';
-do $$ declare t text; k int; begin
+do $$ declare t text; k int; d int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bevestigd') then
     alter table leden add column bevestigd boolean not null default true;
   end if;
@@ -126,6 +126,22 @@ do $$ declare t text; k int; begin
       update leden set gezien = coalesce((select jsonb_agg(k || ':' || x) from jsonb_array_elements_text(gezien) x), '[]'::jsonb);
     end if;
     insert into instellingen (naam, waarde) values ('kamers_ingericht', 'true');
+  end if;
+  -- Eenmalig (1 januari 2027): een nieuwe speler maakte per ongeluk een eigen kamer "Koninklijke loge" in plaats van mee te doen
+  -- met de Koninklijke Loge. Wie daarin zit, komt in de Koninklijke Loge; de lege kamer verdwijnt. Alleen als er hoogstens één lid in zit.
+  if not exists (select 1 from instellingen where naam = 'loge_samengevoegd') then
+    select id into k from kamers where naam = 'Koninklijke Loge' order by id limit 1;
+    if k is not null then
+      for d in select x.id from kamers x where x.naam = 'Koninklijke loge' and x.id <> k and x.gemaakt >= '2027-01-01'
+        and (select count(*) from kamerleden m where m.kamer_id = x.id and m.tot is null) <= 1 loop
+        insert into kamerleden (kamer_id, lid_id, sinds, beheerder)
+          select k, m.lid_id, m.sinds, false from kamerleden m where m.kamer_id = d and m.tot is null
+            and not exists (select 1 from kamerleden y where y.kamer_id = k and y.lid_id = m.lid_id and y.tot is null);
+        update leden set thuiskamer = k where thuiskamer = d;
+        delete from kamers where id = d;
+      end loop;
+    end if;
+    insert into instellingen (naam, waarde) values ('loge_samengevoegd', 'true');
   end if;
   -- Alleen als het nog niet aan staat, want alter table zet een slot op de hele tabel.
   for t in select c.relname from pg_class c where c.relnamespace = current_schema()::regnamespace and c.relkind = 'r' and not c.relrowsecurity
