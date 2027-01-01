@@ -297,10 +297,36 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   await knop("Ik ben klaar").click(); await p.getByText("Jouw ronde is klaar").waitFor(); await kiek("99-letterbak-wacht");
   await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "start" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "woord", w: te[1][0] } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "klaar" } });
   await terug(); await knop(/^Letterbak.*met Noor/).first().click(); await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
+// Tijdlijn: kaarten naar het jaartal slepen, een met tikken leggen, bijstellen en controleren
+{ await knop("Vandaag").click(); await knop(/^Tijdlijn\b/).first().click(); await kiek("99-tijdlijn-voorkant"); await knop("Begin").click();
+  await p.locator(".tlkaartje").first().waitFor(); await kiek("99-tijdlijn-leeg");
+  const d = (await api(A, "POST", "dag/tijdlijn/begin")).puzzel; let as;
+  const y = (j) => as.y + 14 + ((j - d.van) / (d.tot - d.van)) * (as.height - 28);
+  const afwijking = [6, -12, 3, -8, 0];
+  for (let i = 0; i < 4; i++) {
+    as = await p.locator(".tlas").boundingBox();
+    const k = d.kaarten[i], b = await p.locator(".tlkaartje", { hasText: k.titel }).boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
+    await p.mouse.move(as.x + 200, y(k.jaar + afwijking[i]), { steps: 8 });
+    if (i === 3) await kiek("99-tijdlijn-slepen");
+    await p.mouse.up();
+  }
+  await knop("Leg eerst alle kaarten").waitFor(); await kiek("99-tijdlijn-half");
+  const laatste = d.kaarten[4]; as = await p.locator(".tlas").boundingBox();
+  await p.locator(".tlkaartje", { hasText: laatste.titel }).click(); await p.getByText("Tik op de lijn waar deze kaart hoort").waitFor();
+  await p.mouse.click(as.x + 30, y(laatste.jaar + 2)); await p.locator(".tlkaart", { hasText: laatste.titel }).waitFor();
+  await p.locator(".tlkaart", { hasText: laatste.titel }).click(); await knop("Een jaar eerder").click(); await knop("Een jaar eerder").click(); await kiek("99-tijdlijn-vol");
+  const gelegd = await p.locator(".tlkaart .tlgok").allTextContents();
+  assert.equal(gelegd.length, 5); assert.ok(gelegd.some((j) => Math.abs(j - laatste.jaar) <= 4), "bijgesteld: " + gelegd);
+  await knop("Controleer").click(); await p.getByText(/Goed getimed|Mis in de tijd/).first().waitFor(); await p.locator(".tluit").first().waitFor(); await kiek("99-tijdlijn-af");
+  await p.evaluate(() => window.scrollTo(0, 500)); await kiek("99-tijdlijn-af2"); await terug(); }
 // Raad het geluid: luisteren, typen, kiezen uit de lijst, overslaan en in de buurt
 { await knop("Vandaag").click(); await knop(/^Geluid\b/).first().click(); await knop("Begin").click();
   await p.locator(".geluidknop").first().waitFor(); await p.getByText("1 seconde, poging 1 van 4").waitFor(); await kiek("99-geluid-voor");
   const d = (await api(A, "POST", "dag/geluid/begin")).puzzel, g = d.geluiden, veld = p.getByLabel("Wat hoor je?");
+  // Zoekwoorden: wie "bijl" typt, vindt hout hakken; "hond blaft" vindt de blaffende hond.
+  await veld.fill("bijl"); await p.locator(".geluidtips button", { hasText: /^Hout hakken$/ }).waitFor();
+  await veld.fill("hond blaft"); await p.locator(".geluidtips button").first().filter({ hasText: /^Een blaffende hond$/ }).waitFor(); await kiek("99-geluid-zoek"); await veld.fill("");
   const typ = async (a) => { await veld.fill(a.replace(/^(Een|De|Het) /, "")); await p.locator(".geluidtips button", { hasText: new RegExp(`^${a}$`) }).click(); await knop("Raad").click(); };
   for (let i = 0; i < 5; i++) {
     await p.locator(".geluidknop").first().click();

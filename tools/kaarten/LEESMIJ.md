@@ -18,3 +18,14 @@ Met deze scripts zijn `public/kaarten.json` (en de kopie in `android/app/src/mai
 `ruw.json` bevat de ruwe vormen van de drie kaarten, gemaakt uit `world-atlas` en `prov.json`. Het kleine script dat dat bestand schreef, is niet bewaard. Wie de kaarten opnieuw wil maken, haalt de vormen per kaart uit die twee bronnen en zet ze als GeoJSON-geometrie onder de sleutels `nl`, `europa` en `wereld`.
 
 `foto.mjs` maakt een plaatje van een kaart om te controleren of hij goed is.
+
+## Lagen en kleuren (sinds 1.11.4)
+
+De kaarten hebben een speelbordstijl: gekleurde landen of provincies, rivieren, meren en bij Nederland de buurlanden.
+
+5. Haal de GeoJSON-bestanden van Natural Earth op uit `github.com/nvkelso/natural-earth-vector` (map `geojson/`): `ne_10m_admin_0_countries`, `ne_10m_admin_1_states_provinces`, `ne_10m_rivers_europe`, `ne_10m_rivers_lake_centerlines`, `ne_50m_admin_0_countries`, `ne_50m_lakes` en `ne_50m_rivers_lake_centerlines`.
+6. `python3 lagen.py <map met geojson> kaarten.json` zet er `buren`, `meer` en `rivier` bij.
+7. `python3 kleuren.py <map met geojson> kaarten.json` zet er `vlakken` bij: per land (Europa, wereld) of provincie (Nederland) een pad met een kleurnummer, zo dat buren verschillen. De wereld en Europa worden daarbij vereenvoudigd, anders wordt het bestand te groot.
+8. Haal `grens` uit het bestand (de randen van de vlakken zijn nu de grenzen) en kopieer het naar `public/` en `android/app/src/main/assets/`.
+
+De plaatsen op de wereldkaart hebben een zesde veld met het werelddeel (`afrika`, `amerika`, `azie` of `europa`), ingedeeld met het dichtstbijzijnde land in `ne_50m_admin_0_countries` (Rusland ten oosten van 60° telt als Azië). Prikker gebruikt dat op de dagen dat de wereldkaart op een werelddeel begint.

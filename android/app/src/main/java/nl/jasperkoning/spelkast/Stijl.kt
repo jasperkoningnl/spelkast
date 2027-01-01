@@ -108,6 +108,7 @@ fun spelKleur(id: String) = when (id) {
     "kamertje" -> Color(0xFF3F6F3A)
     "letterbak" -> Color(0xFF2F7F9F)
     "geluid" -> Color(0xFF7446BA)
+    "tijdlijn" -> Color(0xFF3D5A80)
     else -> Color(0xFF56696D)
 }
 
@@ -263,7 +264,7 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
             drawCircle(a(1f), s * 0.22f, m + Offset(0f, s * 1.1f))
         }
         // De nieuwere patronen zijn getekend op een vlak van 100 breed, net als in web/ui.tsx.
-        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "kamertje", "letterbak", "geluid" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
+        "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "kamertje", "letterbak", "geluid", "tijdlijn" -> withTransform({ scale(w / 100, w / 100, Offset.Zero) }) {
             val y = h / w * 100
             fun pad(d: String) = PathParser().parsePathString(d).toPath()
             fun lijn(x: Float, d: Float) = a(x) to Stroke(d, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -317,6 +318,15 @@ fun DrawScope.doosPatroon(id: String, licht: Color = Color.White) {
                 "geluid" -> {
                     drawPath(Path().apply { moveTo(14f, 30f); lineTo(28f, 30f); lineTo(46f, 14f); lineTo(46f, 74f); lineTo(28f, 58f); lineTo(14f, 58f); close() }, licht)
                     for ((r, al) in listOf(14f to 1f, 26f to 0.7f, 38f to 0.4f)) drawArc(a(al), -60f, 120f, false, Offset(50f + r * 0.5f - r, 44f - r), Size(2 * r, 2 * r), style = Stroke(4f, cap = StrokeCap.Round))
+                }
+                "tijdlijn" -> {
+                    val q = y * 0.38f
+                    drawLine(a(0.5f), Offset(4f, q), Offset(96f, q), 4f, StrokeCap.Round)
+                    for ((x, d, al) in listOf(Triple(16f, -22f, 0.45f), Triple(44f, 14f, 1f), Triple(74f, -18f, 0.7f))) {
+                        drawLine(a(al), Offset(x, q), Offset(x, q + d * 0.55f), 2.4f)
+                        drawRoundRect(a(al), Offset(x - 13f, if (d < 0) q + d - 7f else q + d * 0.55f), Size(26f, 13f), CornerRadius(3.5f))
+                        drawCircle(a(al), 4.6f, Offset(x, q))
+                    }
                 }
                 "letterbak" -> {
                     val s = 100f / 4.4f

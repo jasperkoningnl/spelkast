@@ -58,10 +58,49 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import nl.jasperkoning.spelkast.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.isActive
 
-object Geluiden { var basis = "" }
+object Geluiden {
+    var basis = ""
+    /** Extra zoekwoorden per antwoord, van de server. Leeg als ze (nog) niet binnen zijn. */
+    var zoek: Map<String, List<String>> = emptyMap()
+    suspend fun haalZoek() {
+        if (zoek.isNotEmpty() || basis.isEmpty()) return
+        zoek = withContext(Dispatchers.IO) {
+            runCatching {
+                val tekst = (java.net.URL(basis.trimEnd('/') + "/geluiden/zoek.json").openConnection() as java.net.HttpURLConnection)
+                    .apply { connectTimeout = 8_000; readTimeout = 10_000 }.inputStream.bufferedReader().use { it.readText() }
+                json.decodeFromString<Map<String, List<String>>>(tekst)
+            }.getOrDefault(emptyMap())
+        }
+    }
+}
+
+private val LOS = setOf("een", "de", "het", "in", "op", "van", "die", "dat", "met", "bij", "en")
+/** Losse woorden zonder accenten en lidwoorden. */
+internal fun woordjes(t: String): List<String> =
+    java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").split(Regex("[^a-z]+")).filter { it.isNotEmpty() && it !in LOS }
+
+/** Zoek antwoorden bij wat iemand typt, op de woorden van het antwoord en op zoekwoorden. Zelfde regels als op de server. */
+internal fun zoekGeluid(tekst: String, lijst: List<String>, zoek: Map<String, List<String>>, max: Int = 6): List<String> {
+    val vraag = woordjes(tekst)
+    if (vraag.isEmpty()) return emptyList()
+    fun score(a: String): Double {
+        val eigen = woordjes(a); val extra = (zoek[a] ?: emptyList()).flatMap { woordjes(it) }
+        var t = 0.0
+        for (q in vraag) {
+            fun pas(w: String) = if (w == q) 4.0 else if (w.startsWith(q)) 3.0 else if (q.length >= 3 && w.contains(q)) 1.0 else 0.0
+            // Een woord uit het antwoord zelf telt zwaarder dan een zoekwoord.
+            val best = maxOf(0.0, eigen.maxOfOrNull { pas(it).let { p -> if (p > 0) p + 1 else 0.0 } } ?: 0.0, extra.maxOfOrNull { pas(it).let { p -> if (p > 0) p - 0.5 else 0.0 } } ?: 0.0)
+            t += if (best == 0.0) -1.0 else best // een woord dat nergens past, kost iets maar sluit niet uit
+        }
+        return t
+    }
+    return lijst.map { it to score(it) }.filter { it.second > 0.0 }.sortedWith(compareBy({ -it.second }, { it.first.length })).take(max).map { it.first }
+}
 
 // Raad het geluid: eerst 1 seconde, na een fout of overslaan 2, 4 en 8. Typ en kies uit de lijst.
 private val STAPPEN = listOf(1, 2, 4, 8)
@@ -70,7 +109,6 @@ private val STAPPUNTEN = listOf(20, 14, 9, 5)
 @Serializable data class GeluidPuzzel(val id: String, val lijst: List<String>, val geluiden: List<GeluidVraag>)
 private data class Verloop(val pogingen: List<String>, val goed: Boolean, val klaar: Boolean)
 
-private fun kaal(t: String) = t.lowercase().replace(Regex("^(een|de|het) "), "").trim()
 private fun verloop(p: GeluidPuzzel, zetten: List<String>): List<Verloop> {
     val uit = mutableListOf<Verloop>(); var i = 0
     for (g in p.geluiden) {
@@ -164,6 +202,8 @@ fun Geluid(s: DagSpel) {
     val kleur = spelKleur("geluid")
     var toon by remember { mutableStateOf(false) }
     var tekst by remember { mutableStateOf("") }
+    var zoek by remember { mutableStateOf(Geluiden.zoek) }
+    LaunchedEffect(Unit) { Geluiden.haalZoek(); zoek = Geluiden.zoek }
     val per = verloop(p, zetten)
     val af = s.klaar || (per.size == p.geluiden.size && per.all { it.klaar })
     if (af && !toon) {
@@ -222,10 +262,9 @@ fun Geluid(s: DagSpel) {
         Tussen(12)
         Knop(if (nr >= p.geluiden.size - 1) "Bekijk je resultaat" else "Volgend geluid", { toon = false; s.wacht(false) }, Modifier.fillMaxWidth(), kleur = kleur)
     } else {
-        val k = kaal(tekst)
         val gekozen = p.lijst.firstOrNull { it == tekst }
-        val tips = if (k.isEmpty() || gekozen != null) emptyList() else (p.lijst.filter { kaal(it).startsWith(k) } + p.lijst.filter { !kaal(it).startsWith(k) && kaal(it).contains(k) }).take(6)
-        nl.jasperkoning.spelkast.Veld(tekst, { tekst = it }, "Wat hoor je?", Modifier.testTag("geluidveld"), klaar = { if (gekozen != null) zet(gekozen) else if (tips.size == 1) tekst = tips[0] })
+        val tips = if (gekozen != null) emptyList() else zoekGeluid(tekst, p.lijst, zoek)
+        nl.jasperkoning.spelkast.Veld(tekst, { tekst = it }, "Wat hoor je?", Modifier.testTag("geluidveld"), klaar = { if (gekozen != null) zet(gekozen) else if (tips.isNotEmpty()) tekst = tips[0] })
         if (tips.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(K.kaart).border(1.dp, K.lijn, RoundedCornerShape(14.dp))) {
             tips.forEachIndexed { i, a ->
                 if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(K.lijn))

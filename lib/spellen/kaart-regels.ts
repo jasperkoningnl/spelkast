@@ -1,5 +1,8 @@
 // Rekenwerk voor Prikker, zonder server, zodat ook de webversie het gebruikt.
-export type KaartVorm = { h: number; west: number; noord: number; sx: number; sy: number; mercator: boolean; land: string; grens: string }; // breedte is altijd 1000
+// Breedte is altijd 1000. "vlakken" zijn landen of provincies met een kleurnummer, zo dat buren verschillen.
+export type KaartVorm = { h: number; west: number; noord: number; sx: number; sy: number; mercator: boolean; land: string; rivier?: string; meer?: string; buren?: string; vlakken?: [number, string][] };
+// Werelddelen waarop de wereldkaart begint: west, zuid, oost, noord.
+export type Regio = { naam: string; vak: [number, number, number, number] };
 
 const merc = (lat: number) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
 const terug = (m: number) => ((Math.atan(Math.exp((m * Math.PI) / 180)) - Math.PI / 4) * 360) / Math.PI;

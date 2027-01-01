@@ -1,6 +1,6 @@
 "use client";
 import { PointerEvent as Wijs, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { afstand, GEWICHT, KaartVorm, kmTekst, naarKaart, prikPunten, vanKaart } from "@/lib/spellen/kaart-regels";
+import { afstand, GEWICHT, KaartVorm, kmTekst, naarKaart, prikPunten, type Regio, vanKaart } from "@/lib/spellen/kaart-regels";
 import type { Spel } from "./dag";
 import { IcoonKnop, Klein, Knop, Kop, Laden, Pil, spelKleur } from "./ui";
 
@@ -13,7 +13,7 @@ const DIEP: Record<string, number> = { nl: 9, europa: 14, wereld: 24 };
 const WAAR: Record<string, string> = { nl: "Nederland", europa: "Europa", wereld: "De wereld" };
 
 export function Prikker(s: Spel) {
-  const p: { kaart: string; plaatsen: Plek[] } = s.puzzel;
+  const p: { kaart: string; regio?: Regio; plaatsen: Plek[] } = s.puzzel;
   const zetten: Punt[] = s.zetten;
   const [k, zetK] = useState<KaartVorm | null>(null);
   const [fout, zetFout] = useState<string | null>(null);
@@ -32,12 +32,12 @@ export function Prikker(s: Spel) {
     <>
       {af && !toon ? <Klein stijl={{ marginBottom: 8 }}>De open rondjes zijn jouw prikken, de volle de echte plekken.</Klein> : (
         <div className="prikvraag">
-          <div className="rij midden"><Pil achter={spelKleur("prikker")} voor="#fff">{WAAR[p.kaart]}</Pil><Klein stijl={{ marginLeft: "auto" }}>{nr + 1} van {p.plaatsen.length}{GEWICHT[nr] > 1 && `, telt ${GEWICHT[nr] === 2 ? "dubbel" : "driedubbel"}`}</Klein></div>
+          <div className="rij midden"><Pil achter={spelKleur("prikker")} voor="#fff">{p.regio?.naam ?? WAAR[p.kaart]}</Pil><Klein stijl={{ marginLeft: "auto" }}>{nr + 1} van {p.plaatsen.length}{GEWICHT[nr] > 1 && `, telt ${GEWICHT[nr] === 2 ? "dubbel" : "driedubbel"}`}</Klein></div>
           <Kop maat={27}>{toon ? plek.naam : `Waar ligt ${plek.naam}?`}</Kop>
           <div className="prikantwoord" aria-live="polite">{toon ? <><b>{los[nr].km < 1 ? "Precies raak" : `${kmTekst(los[nr].km)} ernaast`}, {los[nr].punten} van 100.</b> {plek.wat}</> : "Schuif de kaart tot het kruisje op de plek staat. Tikken brengt je er ook heen."}</div>
         </div>
       )}
-      <Landkaart k={k} diep={DIEP[p.kaart]} vizier={toon || af ? undefined : zetMidden} paren={paren} />
+      <Landkaart k={k} diep={DIEP[p.kaart]} vizier={toon || af ? undefined : zetMidden} paren={paren} start={p.regio && ([[p.regio.vak[3], p.regio.vak[0]], [p.regio.vak[1], p.regio.vak[2]]] as const).map(([la, lo]) => naarKaart(k, la, lo)) as [Punt, Punt] | undefined} />
       {toon ? <Knop kleur={spelKleur("prikker")} op={() => { zetToon(false); s.wacht(false); }}>{af ? "Bekijk je resultaat" : "Volgende plaats"}</Knop>
         : !af ? <Knop kleur={spelKleur("prikker")} aan={!!midden} op={() => { const [lat, lon] = vanKaart(k, ...midden!); zetToon(true); s.wacht(true); s.doe([Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4]); }}>Prik hier</Knop>
           : <div className="lijst">{p.plaatsen.map((x, i) => los[i] && (
@@ -49,7 +49,7 @@ export function Prikker(s: Spel) {
 }
 
 type Paar = { nr: number; van: Punt; naar: Punt; naam: string };
-function Landkaart({ k, diep, vizier, paren }: { k: KaartVorm; diep: number; vizier?: (p: Punt) => void; paren: Paar[] }) {
+function Landkaart({ k, diep, vizier, paren, start }: { k: KaartVorm; diep: number; vizier?: (p: Punt) => void; paren: Paar[]; start?: [Punt, Punt] }) {
   const doos = useRef<HTMLDivElement>(null);
   const [m, zetM] = useState<{ b: number; h: number } | null>(null);
   const [v, zetV] = useState<Zicht>({ x: 500, y: k.h / 2, z: 1 });
@@ -74,7 +74,9 @@ function Landkaart({ k, diep, vizier, paren }: { k: KaartVorm; diep: number; viz
   useEffect(() => {
     if (!m) return;
     const alle = paren.flatMap((q) => [q.van, q.naar]);
-    if (!alle.length) return zetV(binnen({ x: 500, y: k.h / 2, z: 1 }));
+    // Begin op het werelddeel, of met de kaart schermvullend: liever wat schuiven dan een smalle strook met veel zee.
+    if (!alle.length && start) { const [[x0, y0], [x1, y1]] = start; return zetV(binnen({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: breed / Math.max(x1 - x0, ((y1 - y0) * m.b) / m.h) })); }
+    if (!alle.length) return zetV(binnen({ x: 500, y: k.h / 2, z: breed / Math.min(1000, (k.h * m.b) / m.h) }));
     const [xs, ys] = [alle.map((a) => a[0]), alle.map((a) => a[1])];
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const w = Math.max((x1 - x0) * 1.7, ((y1 - y0) * 1.7 * m.b) / m.h, breed / (diep / 3));
@@ -135,7 +137,7 @@ function Landkaart({ k, diep, vizier, paren }: { k: KaartVorm; diep: number; viz
     <div className="landkaart">
       <div ref={doos} data-kaart className="zee" onPointerDown={neer} onPointerMove={beweeg} onPointerUp={los} onPointerCancel={(g) => { vingers.current.delete(g.pointerId); gebaar.current.ver = true; }}>
         {m && <svg viewBox={`${v.x - w / 2} ${v.y - h / 2} ${w} ${h}`} role="img" aria-label="Kaart zonder namen">
-          <Land k={k} />
+          <Land k={k} e={e} />
           {paren.map((q) => <g key={q.nr}>
             <line x1={q.van[0]} y1={q.van[1]} x2={q.naar[0]} y2={q.naar[1]} stroke="#12282d" strokeWidth={2.5 * e} strokeDasharray={`${5 * e} ${4 * e}`} />
             <circle cx={q.van[0]} cy={q.van[1]} r={7 * e} fill="#fff" stroke="#c93a33" strokeWidth={3 * e} />
@@ -151,6 +153,36 @@ function Landkaart({ k, diep, vizier, paren }: { k: KaartVorm; diep: number; viz
   );
 }
 const vast = { vectorEffect: "non-scaling-stroke" as const };
-let bewaard: { k: KaartVorm; el: React.ReactNode } | null = null;
-// Dezelfde elementen teruggeven, dan hoeft React die lange paden bij het schuiven niet te vergelijken.
-const Land = ({ k }: { k: KaartVorm }) => (bewaard?.k === k ? bewaard : (bewaard = { k, el: <><path d={k.land} className="ondiep" fillRule="evenodd" style={vast} /><path d={k.land} className="land" fillRule="evenodd" style={vast} /><path d={k.grens} className="grens" style={vast} /></> })).el;
+// Speelbordstijl: blauwe zee met golfjes, schuimranden langs de kust, land dat iets boven het water ligt.
+export const STIJL = { zee: ["#4cb8e6", "#1f7fc0"], golf: "rgba(255,255,255,.16)", ringen: ["rgba(255,255,255,.55)", "rgba(255,255,255,.28)", "rgba(255,255,255,.12)"],
+  kleuren: ["#ffd166", "#8ed88f", "#ff9b7a", "#b6a4ff", "#6fdccd", "#ffb0cf", "#f4e06d"], rand: "#1d3b4a", sokkel: "#1d5a6e", grens: "rgba(29,59,74,.45)", buren: "#e8dcc0", rivier: "#3da7dd" };
+let bewaard: { k: KaartVorm; ringen: React.ReactNode; buren: React.ReactNode; land: React.ReactNode } | null = null;
+// De lange paden één keer maken; bij het schuiven veranderen alleen de schaduw onder het land en de golfjes.
+function Land({ k, e }: { k: KaartVorm; e: number }) {
+  if (bewaard?.k !== k) bewaard = {
+    k,
+    ringen: STIJL.ringen.map((c, i) => <path key={i} d={k.land} fill="none" stroke={c} strokeWidth={6 + i * 9} strokeLinejoin="round" style={vast} />).reverse(),
+    buren: k.buren ? <path d={k.buren} fill={STIJL.buren} stroke={STIJL.rand} strokeWidth={1.2} style={vast} /> : null,
+    land: <>
+      {k.vlakken ? k.vlakken.map(([c, d], i) => <path key={i} d={d} fill={STIJL.kleuren[c % 7]} fillRule="evenodd" />) : <path d={k.land} fill={STIJL.kleuren[0]} fillRule="evenodd" />}
+      {k.vlakken?.map(([, d], i) => <path key={`g${i}`} d={d} fill="none" stroke={STIJL.grens} strokeWidth={1} strokeLinejoin="round" style={vast} />)}
+      <path d={k.land} fill="none" stroke={STIJL.rand} strokeWidth={1.6} strokeLinejoin="round" style={vast} />
+      {k.meer && <path d={k.meer} fill={STIJL.zee[0]} stroke={STIJL.rand} strokeWidth={0.8} fillRule="evenodd" style={vast} />}
+      {k.rivier && <path d={k.rivier} fill="none" stroke={STIJL.rivier} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={vast} />}
+    </>,
+  };
+  const b = bewaard;
+  return <>
+    <defs>
+      <linearGradient id="zeekleur" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor={STIJL.zee[0]} /><stop offset="1" stopColor={STIJL.zee[1]} /></linearGradient>
+      <pattern id="golfjes" width={26} height={14} patternUnits="userSpaceOnUse" patternTransform={`scale(${e})`}><path d="M0 7q3.25 -4 6.5 0t6.5 0" fill="none" stroke={STIJL.golf} strokeWidth={1.2} /></pattern>
+    </defs>
+    <rect x={-2000} y={-2000} width={5000} height={k.h + 4000} fill="url(#zeekleur)" />
+    <rect x={-2000} y={-2000} width={5000} height={k.h + 4000} fill="url(#golfjes)" />
+    {b.ringen}
+    {k.buren && <path d={k.buren} fill={STIJL.sokkel} transform={`translate(0 ${3 * e})`} />}
+    {b.buren}
+    <path d={k.land} fill={STIJL.sokkel} fillRule="evenodd" transform={`translate(0 ${3.5 * e})`} />
+    {b.land}
+  </>;
+}

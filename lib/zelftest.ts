@@ -17,7 +17,7 @@ import { maakSudoku, sudoku } from "./spellen/sudoku";
 import { dader, maakDader } from "./spellen/dader";
 import { keurVloot, willekeurigeVloot } from "./spellen/zeeslag-regels";
 
-const KAART_NL: KaartVorm = { h: 1156, west: 3.2, noord: 53.62, sx: 240.96, sy: 393.1, mercator: false, land: "", grens: "" };
+const KAART_NL: KaartVorm = { h: 1156, west: 3.2, noord: 53.62, sx: 240.96, sy: 393.1, mercator: false, land: "" };
 
 const leg = (woord: string, i: number, d = 1): Tegel[] => [...woord].map((letter, k) => ({ i: i + k * d, letter, blanco: false }));
 

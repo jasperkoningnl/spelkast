@@ -203,6 +203,34 @@ class RondgangTest {
         }
         wacht("Niet geraden"); foto("77-geluid-klaar"); r.onNodeWithContentDescription("Terug").performClick()
 
+        // Tijdlijn: vier kaarten met tikken leggen, een slepen, bijstellen en controleren
+        tik("Tijdlijn"); wacht("Begin"); foto("78-tijdlijn-voor"); tik("Begin"); wacht("Sleep elke kaart")
+        run {
+            val tp = runBlocking { staat.api.stuur("dag/tijdlijn/begin").jsonObject["puzzel"]!!.jsonObject }
+            val van = tp["van"]!!.jsonPrimitive.int; val tot = tp["tot"]!!.jsonPrimitive.int
+            val kaarten = tp["kaarten"]!!.jsonArray.map { it.jsonObject["titel"]!!.jsonPrimitive.content to it.jsonObject["jaar"]!!.jsonPrimitive.int }
+            fun yVan(j: Int, h: Float) = h * (14f + (j - van).toFloat() / (tot - van) * (h / r.density.density - 28f)) / (h / r.density.density)
+            kaarten.take(4).forEachIndexed { k, (titel, jaar) ->
+                r.onNodeWithText(titel).performScrollTo().performClick(); r.waitForIdle()
+                r.onNodeWithTag("tlas").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(30f, yVan(jaar + if (k == 0) 1 else 0, height.toFloat()))) }; r.waitForIdle()
+            }
+            foto("78-tijdlijn-half")
+            val (titel, jaar) = kaarten[4]
+            val kaartje = r.onNodeWithText(titel).performScrollTo().fetchSemanticsNode().boundsInRoot
+            val as_ = r.onNodeWithTag("tlas").fetchSemanticsNode().boundsInRoot
+            r.onNodeWithText(titel).performTouchInput {
+                down(center)
+                val doel = androidx.compose.ui.geometry.Offset(as_.left + 200f - kaartje.left, as_.top + yVan(jaar, as_.height) - kaartje.top)
+                for (t in 1..8) moveTo(center + (doel - center) * (t / 8f))
+                up()
+            }
+            r.waitForIdle()
+            r.onNodeWithText(kaarten[0].first).performClick(); r.waitForIdle()
+            r.onNodeWithContentDescription("Een jaar eerder").performClick(); r.waitForIdle(); foto("78-tijdlijn-vol")
+            tik("Controleer"); wacht("Goed getimed"); r.waitForIdle(); foto("78-tijdlijn-klaar")
+        }
+        r.onNodeWithContentDescription("Terug").performClick()
+
         // De Dader: neerzetten, een valse beschuldiging, een hint en oplossen
         tik("De Dader"); wacht("Begin"); foto("74-dader-voor"); tik("Begin"); wacht("is vermoord"); foto("75-dader")
         val dp = runBlocking { staat.api.stuur("dag/dader/begin").jsonObject["puzzel"]!!.jsonObject }

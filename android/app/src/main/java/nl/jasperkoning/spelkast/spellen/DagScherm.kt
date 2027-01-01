@@ -137,7 +137,7 @@ private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
 private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
     Kaart(kleur = spelKleur(info.id)) {
-        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (info.id == "geluid") (if (s.gewonnen) "Goed geluisterd" else "Niet goed gehoord") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
+        Kop(if (info.id == "prikker") (if (s.gewonnen) "Goed geprikt" else "Ver ernaast") else if (info.id == "geluid") (if (s.gewonnen) "Goed geluisterd" else "Niet goed gehoord") else if (info.id == "tijdlijn") (if (s.gewonnen) "Goed getimed" else "Mis in de tijd") else if (info.id == "dader") "Zaak opgelost" else if (s.gewonnen) "Opgelost" else "Niet gelukt", maat = 26, kleur = Color.White)
         Text("${s.samenvatting}, in ${duur(s.ms)}. ${s.punten} punten.", color = Color.White)
         if (info.uitslagen.size > 1) {
             Tussen(12)

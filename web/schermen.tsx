@@ -19,6 +19,7 @@ export const UITLEG: Record<string, string> = {
   dader: "Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.",
   schaken: "Zet de koning van de ander schaakmat. Tik een stuk aan en daarna het veld. Je hebt voor elke zet alle tijd.",
   dammen: "Dammen op het grote bord van tien bij tien. Slaan is verplicht, en altijd zo veel mogelijk stenen.",
+  tijdlijn: "Sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden. Hoe dichter bij het goede jaar, hoe meer punten, en je krijgt extra punten voor elke kaart die op de goede plek in de volgorde ligt. Op zondag is er een thema.",
   geluid: "Vijf geluiden. Je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.",
   lijntje: "Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.",
   kamertje: "Zet om de beurt een lijn tussen twee stippen. Wie een kamertje dichtmaakt, krijgt het en mag nog een keer. De meeste kamertjes wint.",
@@ -447,7 +448,7 @@ export function Over() {
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
       <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
-      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
+      <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 en de jaartallen van Tijdlijn zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>
       <Klein stijl={{ marginBottom: 24 }}>Spelkamer is vrije software onder de GNU GPL, versie 3.</Klein>
     </Schuif></Blad>

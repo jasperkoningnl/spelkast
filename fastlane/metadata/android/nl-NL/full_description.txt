@@ -1,7 +1,7 @@
 Spelkamer is een kleine spelletjesapp voor familie en vrienden. Je speelt elke dag dezelfde puzzels als de rest van je kamer en daagt elkaar uit voor spellen om de beurt.
 
-<b>Elke dag tien puzzels</b>
-Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje en Geluid. Iedereen krijgt dezelfde puzzel en ziet daarna hoe de anderen het deden.
+<b>Elke dag elf puzzels</b>
+Woordje, Verbanden, Strengen, Top 5, Prikker, Kroontjes, Sudoku, De Dader, Lijntje, Geluid en Tijdlijn. Iedereen krijgt dezelfde puzzel en ziet daarna hoe de anderen het deden.
 
 <b>Samen, om de beurt</b>
 Woordbouwer, Quiz, Krabbel, Zeeslag, Schaken, Dammen, Kamertje verhuren en Letterbak. Je hebt 72 uur voor je beurt.

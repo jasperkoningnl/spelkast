@@ -21,7 +21,7 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfdd; padding-top: 12px; }
 a { color: var(--petrol); }
 @media (max-width: 420px) { .knoppen { grid-template-columns: 1fr; } }
 @font-face { font-family: Kop; src: url(/letters/kop.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
-:root { --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --geluid: #7446ba; }
+:root { --woordle: #23875a; --verbanden: #7446ba; --strengen: #2472be; --top5: #c96310; --scrabble: #c93a33; --quiz: #b9357f; --prikker: #0b757c; --kroontjes: #86630a; --krabbel: #4c55b5; --zeeslag: #27496d; --sudoku: #5a6b1f; --dader: #64294f; --schaken: #4d3d34; --dammen: #9a4a30; --lijntje: #0b8a6f; --kamertje: #3f6f3a; --letterbak: #2f7f9f; --geluid: #7446ba; --tijdlijn: #3d5a80; }
 h1, h2 { font-family: Kop, system-ui, sans-serif; letter-spacing: -.015em; }
 .voortegels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .voortegel { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; color: #fff; container-type: inline-size; }

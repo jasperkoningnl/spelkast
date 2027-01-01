@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 27, naam: "1.11.3", pad: "/spelkamer.apk", nieuw: "Bij Stand kijk je terug op eerdere weken, maanden en jaren." };
+export const APP = { code: 28, naam: "1.11.4", pad: "/spelkamer.apk", nieuw: "Nieuw elke dag: Tijdlijn. En Prikker heeft een kleurige kaart en begint soms op een werelddeel." };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.11.4", datum: "1 januari 2027", punten: ["Nieuw elke dag: Tijdlijn. Sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden. Punten voor hoe dichtbij je zit en voor de goede volgorde. Op zondag is er een thema.", "Prikker heeft een nieuwe kaart: landen en provincies in kleur, met rivieren en een zee met golfjes.", "De wereldkaart van Prikker begint om de beurt op de hele wereld, Afrika, Amerika of Azië en Oceanië, met plaatsen uit dat werelddeel.", "Bij Geluid vind je sneller het goede antwoord als je typt, ook met andere woorden dan in de lijst staan."] },
   { versie: "1.11.3", datum: "1 januari 2027", punten: ["Bij Stand kijk je terug: met de pijltjes ga je naar een eerdere week, maand of jaar.", "Ook de bekers bekijk je per jaar, zodat je de bekers van 2026 nog ziet."] },
   { versie: "1.11.2", datum: "31 december 2026", punten: ["Bij Samen staan je favorieten groot bovenaan, net als bij Vandaag. De andere spellen staan klein onder Meer spellen.", "Je kiest bij Samen hoogstens vier favorieten."] },
   { versie: "1.11.1", datum: "30 december 2026", punten: ["Samen heeft grote tegels zoals Vandaag. Op een tegel zie je hoeveel partijen er lopen, en een stip als jij aan de beurt bent.", "Afgelopen partijen staan op één regel, met alleen de laatste drie; de rest zit achter Toon alles.", "Raad het geluid heet nu Geluid, zodat de naam op de tegel past."] },

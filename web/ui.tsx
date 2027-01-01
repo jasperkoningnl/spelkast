@@ -4,7 +4,7 @@ import TEKENING from "@/data/tekeningen.json";
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 import { Lid, useStaat } from "./staat";
 
-export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "kamertje", "letterbak", "geluid"].includes(id) ? id : "zacht"})`;
+export const spelKleur = (id: string) => `var(--${["woordle", "verbanden", "strengen", "top5", "scrabble", "quiz", "prikker", "kroontjes", "krabbel", "zeeslag", "sudoku", "dader", "schaken", "dammen", "lijntje", "kamertje", "letterbak", "geluid", "tijdlijn"].includes(id) ? id : "zacht"})`;
 export const LID = ["#0E7C86", "#C93A33", "#7446BA", "#D9701A", "#2472BE", "#23875A", "#B9357F", "#8A6414", "#4A5A9E", "#5B7F1E", "#9C4A2F", "#3F5F66"];
 
 const PAD = {
@@ -167,6 +167,10 @@ export function Patroon({ id, h = 100 }: { id: string; h?: number }) {
   } else if (id === "geluid") {
     v.push(<path key="sp" d="M14 30H28L46 14V74L28 58H14Z" fill="#fff" />);
     for (const [r, a] of [[14, 1], [26, 0.7], [38, 0.4]] as const) v.push(<path key={`g${r}`} d={`M${50 + r * 0.5} ${44 - r}A${r} ${r} 0 0 1 ${50 + r * 0.5} ${44 + r}`} {...lijn(a, 4)} />);
+  } else if (id === "tijdlijn") {
+    const y = h * 0.38;
+    v.push(<path key="l" d={`M4 ${y}H${w - 4}`} {...lijn(0.5, 4)} />);
+    [[16, -22, 0.45], [44, 14, 1], [74, -18, 0.7]].forEach(([x, d, a]) => v.push(<g key={x} opacity={a}><path d={`M${x} ${y}V${y + d * 0.55}`} stroke="#fff" strokeWidth={2.4} /><rect x={x - 13} y={d < 0 ? y + d - 7 : y + d * 0.55} width={26} height={13} rx={3.5} fill="#fff" /><circle cx={x} cy={y} r={4.6} fill="#fff" /></g>));
   } else if (id === "letterbak") {
     const s = w / 4.4, L = ["D", "R", "O", "P", "E", "A", "S", "T", "N", "K", "L", "I"];
     L.forEach((l, i) => { const x = (i % 4) * (s * 1.1) + s * 0.05, y = Math.floor(i / 4) * (s * 1.1) + 1; const aan = [1, 2, 6, 7].includes(i); v.push(<g key={i}><rect x={x} y={y} width={s} height={s} rx={4} fill="#fff" opacity={aan ? 1 : 0.22} /><text x={x + s / 2} y={y + s * 0.7} textAnchor="middle" fontSize={s * 0.58} fontWeight={800} fill={aan ? "var(--letterbak)" : "#fff"} style={{ fontFamily: "Kop, sans-serif" }}>{l}</text></g>); });

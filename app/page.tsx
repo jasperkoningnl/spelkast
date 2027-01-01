@@ -6,7 +6,7 @@ import { SchermSlider } from "@/web/schermslider";
 export const metadata = { alternates: { canonical: "/" } };
 
 const RUGGEN = [["#2E9E6B", 78], ["#7A4FBF", 100], ["#2F7FD1", 64], ["#F08A24", 88], ["#D6453D", 108], ["#EDB51C", 72]] as const;
-const PUZZELS: [string, string][] = [["woordle", "Woordje"], ["verbanden", "Verbanden"], ["strengen", "Strengen"], ["top5", "Top 5"], ["prikker", "Prikker"], ["kroontjes", "Kroontjes"], ["sudoku", "Sudoku"], ["dader", "De Dader"], ["lijntje", "Lijntje"], ["geluid", "Geluid"]];
+const PUZZELS: [string, string][] = [["woordle", "Woordje"], ["verbanden", "Verbanden"], ["strengen", "Strengen"], ["top5", "Top 5"], ["prikker", "Prikker"], ["kroontjes", "Kroontjes"], ["sudoku", "Sudoku"], ["dader", "De Dader"], ["lijntje", "Lijntje"], ["geluid", "Geluid"], ["tijdlijn", "Tijdlijn"]];
 const SPELLEN: [string, string][] = [["scrabble", "Woordbouwer"], ["quiz", "Quiz"], ["krabbel", "Krabbel"], ["zeeslag", "Zeeslag"], ["schaken", "Schaken"], ["dammen", "Dammen"], ["kamertje", "Kamertje"], ["letterbak", "Letterbak"]];
 const SCHERMEN = [["1", "Vandaag, met de puzzels van de dag"], ["2", "Woordje, klaar in drie beurten"], ["3", "Samen, iemand uitdagen"], ["4", "Woordbouwer tegen Noor"], ["5", "Geluid, eerst 1 seconde"], ["6", "Kroontjes"], ["7", "Zeeslag"]] as const;
 // De Google-groep waarmee testers zich aanmelden voor de Play-versie.
@@ -38,7 +38,7 @@ export default function Voorpagina() {
 
       <SchermSlider schermen={SCHERMEN} />
 
-      <h2>Elke dag tien puzzels</h2>
+      <h2>Elke dag elf puzzels</h2>
       <p>Iedereen in je kamer krijgt dezelfde puzzels. Daarna zie je wie het snelst was en wie de minste beurten nodig had.</p>
       <Tegels spellen={PUZZELS} />
 

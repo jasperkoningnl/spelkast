@@ -66,7 +66,7 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
 }
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
-assert.equal(th.dagspellen.length, 10); assert.equal(th.duels.length, 8);
+assert.equal(th.dagspellen.length, 11); assert.equal(th.duels.length, 8);
 assert.equal(th.favorieten.dag.length, 6); assert.equal(th.favorieten.samen.length, 4);
 assert.equal((await ok("GET", "thuis", M)).dagspellen[0].uitslagen.length, 0, "niet spieken");
 const ids = Object.fromEntries(th.leden.map((l) => [l.naam, l.id]));
@@ -347,6 +347,17 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(r.klaar, false);
   r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten });
   assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 48, "4 van 5 goed"]); }
+// Tijdlijn: vijf kaarten op een jaartallenas, punten voor afstand en volgorde
+{ const d = await ok("POST", "dag/tijdlijn/begin", A), p = d.puzzel, k = p.kaarten;
+  assert.equal(k.length, 5); assert.equal(p.tot, 2030); assert.ok(k.every((x) => x.jaar >= p.van && x.jaar <= p.tot && x.titel));
+  const jaren = k.map((x) => x.jaar).sort((a, b) => a - b); assert.ok(jaren.every((j, i) => !i || j - jaren[i - 1] >= 3), "duidelijke volgorde");
+  assert.match((await roep("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [k.slice(0, 4).map((x) => x.jaar)] })).j.fout, /alle kaarten/);
+  assert.match((await roep("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [k.map(() => p.van - 1)] })).j.fout, /alle kaarten/);
+  // De oudste kaart een jaar te laat, de rest precies
+  const gok = k.map((x) => x.jaar); gok[k.findIndex((x) => x.jaar === jaren[0])] += 1;
+  const r = await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [gok] });
+  assert.deepEqual([r.klaar, r.gewonnen], [true, true]); assert.ok(r.punten >= 98 && r.punten <= 100, String(r.punten)); assert.match(r.samenvatting, /^5 van 5 op volgorde, gemiddeld 0 jaar ernaast$/);
+  assert.equal((await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [] })).punten, r.punten, "uitslag blijft staan"); }
 
 // Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();

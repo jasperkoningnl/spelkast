@@ -16,6 +16,27 @@ export type GeluidPuzzel = { id: string; lijst: string[]; geluiden: GeluidVraag[
 /** Zonder lidwoord en hoofdletters, om op te zoeken en te vergelijken. */
 export const kaal = (t: string) => t.toLowerCase().replace(/^(een|de|het) /, "").trim();
 
+const LOS = new Set(["een", "de", "het", "in", "op", "van", "die", "dat", "met", "bij", "en"]);
+/** Losse woorden zonder accenten en lidwoorden. */
+export const woordjes = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z]+/).filter((w) => w && !LOS.has(w));
+/** Zoek antwoorden bij wat iemand typt: op de woorden van het antwoord en op zoekwoorden ("boor" vindt de accuboormachine, "bijl" hout hakken). */
+export function zoekGeluid(tekst: string, lijst: string[], zoek: Record<string, string[]> = {}, max = 6): string[] {
+  const vraag = woordjes(tekst);
+  if (!vraag.length) return [];
+  const score = (a: string) => {
+    const eigen = woordjes(a), extra = (zoek[a] ?? []).flatMap(woordjes);
+    let t = 0;
+    for (const q of vraag) {
+      const pas = (w: string) => (w === q ? 4 : w.startsWith(q) ? 3 : q.length >= 3 && w.includes(q) ? 1 : 0);
+      // Een woord uit het antwoord zelf telt zwaarder dan een zoekwoord.
+      const best = Math.max(0, ...eigen.map((w) => (pas(w) ? pas(w) + 1 : 0)), ...extra.map((w) => (pas(w) ? pas(w) - 0.5 : 0)));
+      t += best || -1; // een woord dat nergens past, kost iets maar sluit niet uit ("hond blaft")
+    }
+    return t;
+  };
+  return lijst.map((a) => [a, score(a)] as const).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1] || x[0].length - y[0].length).slice(0, max).map(([a]) => a);
+}
+
 /** Wat de zetten per geluid betekenen. Een zet is een antwoord uit de lijst, of leeg om over te slaan. */
 export function verloop(p: GeluidPuzzel, zetten: string[]) {
   const per: { pogingen: string[]; goed: boolean; klaar: boolean }[] = [];

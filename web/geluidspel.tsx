@@ -1,7 +1,10 @@
 "use client";
 // Raad het geluid: eerst 1 seconde, na een fout of overslaan 2, 4 en 8. Typ en kies uit de lijst.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { geluidPunten, kaal, STAPPEN, verloop, type GeluidPuzzel } from "@/lib/spellen/geluid";
+import { geluidPunten, STAPPEN, verloop, zoekGeluid, type GeluidPuzzel } from "@/lib/spellen/geluid";
+
+let zoekwoorden: Promise<Record<string, string[]>> | null = null;
+const haalZoekwoorden = () => (zoekwoorden ??= fetch("/geluiden/zoek.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 import type { Spel } from "./dag";
 import { Klein, Knop, Pil, spelKleur } from "./ui";
 
@@ -56,12 +59,9 @@ export function Geluid(s: Spel) {
   const nr = Math.min(p.geluiden.length - 1, toon ? Math.max(0, bij - 1) : bij);
   const g = p.geluiden[nr];
   const nu = per[nr] ?? { pogingen: [], goed: false, klaar: false };
-  const tips = useMemo(() => {
-    const k = kaal(tekst);
-    if (!k) return [];
-    const begin = p.lijst.filter((a) => kaal(a).startsWith(k)), rest = p.lijst.filter((a) => !kaal(a).startsWith(k) && kaal(a).includes(k));
-    return [...begin, ...rest].slice(0, 6);
-  }, [tekst, p.lijst]);
+  const [zoek, zetZoek] = useState<Record<string, string[]>>({});
+  useEffect(() => { let weg = false; haalZoekwoorden().then((z) => { if (!weg) zetZoek(z); }); return () => void (weg = true); }, []);
+  const tips = useMemo(() => zoekGeluid(tekst, p.lijst, zoek), [tekst, p.lijst, zoek]);
   const gekozen = p.lijst.find((a) => a === tekst);
   const zet = (z: string) => { const na = verloop(p, [...zetten, z]).per[nr]; zetTekst(""); if (na?.klaar) { zetToon(true); s.wacht(true); } s.doe(z); };
 
@@ -98,7 +98,7 @@ export function Geluid(s: Spel) {
         </div>
       ) : (
         <div style={{ marginTop: 12 }}>
-          <label className="veld" style={{ marginBottom: 0 }}><input value={tekst} onChange={(e) => zetTekst(e.target.value)} placeholder="Wat hoor je?" aria-label="Wat hoor je?" autoComplete="off" autoCapitalize="off" enterKeyHint="go" onKeyDown={(e) => { if (e.key === "Enter") { if (gekozen) zet(gekozen); else if (tips.length === 1) zetTekst(tips[0]); } }} /></label>
+          <label className="veld" style={{ marginBottom: 0 }}><input value={tekst} onChange={(e) => zetTekst(e.target.value)} placeholder="Wat hoor je?" aria-label="Wat hoor je?" autoComplete="off" autoCapitalize="off" enterKeyHint="go" onKeyDown={(e) => { if (e.key === "Enter") { if (gekozen) zet(gekozen); else if (tips.length) zetTekst(tips[0]); } }} /></label>
           {tips.length > 0 && !gekozen && <div className="geluidtips">{tips.map((a) => <button type="button" key={a} onClick={() => zetTekst(a)}>{a}</button>)}</div>}
           <div className="rij" style={{ gap: 8, marginTop: 10 }}>
             <Knop vol={false} op={() => zet("")}>{stap < STAPPEN.length - 1 ? `Sla over (+${STAPPEN[stap + 1] - STAPPEN[stap]} s)` : "Geef op"}</Knop>
