@@ -347,6 +347,8 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(r.klaar, false);
   r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten });
   assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 48, "4 van 5 goed"]); }
+// Telling voor de beheerder: zonder de juiste sleutel niets
+assert.equal((await roep("GET", "telling", null)).s, 401); assert.equal((await roep("GET", "telling", A)).s, 401, "ook een ingelogde speler niet");
 // Tijdlijn: vijf kaarten op een jaartallenas, punten voor afstand en volgorde
 { const d = await ok("POST", "dag/tijdlijn/begin", A), p = d.puzzel, k = p.kaarten;
   assert.equal(k.length, 5); assert.equal(p.tot, 2030); assert.ok(k.every((x) => x.jaar >= p.van && x.jaar <= p.tot && x.titel));

@@ -1,7 +1,8 @@
 import { naamProbleem } from "@/lib/namen";
 import { BEWAARDAGEN, naarGitHub, ruimIdeeenOp, SOORTEN } from "@/lib/ideeen";
 import { after } from "next/server";
-import { datumSleutel } from "@/lib/datum";
+import { timingSafeEqual } from "node:crypto";
+import { datumSleutel, plusDagen } from "@/lib/datum";
 import { begin, maakKlaar, meld, speel, voorraad } from "@/lib/dag";
 import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
@@ -150,6 +151,14 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await sql("delete from uitnodigpogingen where gemaakt < now() - interval '2 days'");
     await stuurMeldingen();
     return { ok: true };
+  }
+
+  if (route === "GET telling") {
+    // Aantallen voor de beheerder, zonder e-mailadressen of namen van spelers. Alleen met de sleutel SPELKAST_TELSLEUTEL.
+    const sleutel = process.env.SPELKAST_TELSLEUTEL, mee = req.headers.get("authorization") ?? "";
+    const [a, b] = [Buffer.from(mee), Buffer.from(`Bearer ${sleutel}`)];
+    if (!sleutel || a.length !== b.length || !timingSafeEqual(a, b)) throw new Spelfout("Niet toegestaan.", 401);
+    return telling();
   }
 
   const lid = await wieIsDit(req);
@@ -345,3 +354,12 @@ async function antwoord(req: Request, ctx: { params: Promise<{ pad: string[] }> 
 }
 
 export { antwoord as GET, antwoord as POST };
+
+// Hoeveel spelers en kamers er zijn, en wat er de laatste dagen bij kwam.
+async function telling() {
+  const vandaag = datumSleutel();
+  const [spelers] = await sql("select count(*) filter (where bevestigd and actief)::int as spelers, count(*) filter (where bevestigd and gemaakt > now() - interval '3 days')::int as nieuw3, count(*) filter (where bevestigd and gemaakt > now() - interval '7 days')::int as nieuw7 from leden");
+  const [spel] = await sql("select count(distinct lid_id) filter (where dag = $1)::int as vandaag, count(distinct lid_id) filter (where dag >= $2)::int as week from dagspellen", [vandaag, plusDagen(vandaag, -6)]);
+  const kamers = await sql("select k.naam, k.gemaakt, (select count(*)::int from kamerleden m where m.kamer_id = k.id and m.tot is null) as leden from kamers k order by k.gemaakt");
+  return { dag: vandaag, ...spelers, speeldenVandaag: spel.vandaag, speeldenDezeWeek: spel.week, kamers: kamers.map((k) => ({ naam: k.naam, leden: k.leden, gemaakt: new Date(k.gemaakt).toISOString().slice(0, 10) })) };
+}
