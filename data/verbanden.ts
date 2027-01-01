@@ -1,6 +1,7 @@
 // Handgemaakte puzzels. De vier groepen staan van makkelijk naar lastig.
 // "ook" noemt woorden uit andere groepen die er ook in lijken te passen; de
 // controle rekent daarmee na dat er precies één oplossing is.
+// Zie LEESMIJ.md (Verbanden maken) voor koppelwoorden en anagrammen als dwaalspoor.
 export type VerbandenGroep = { titel: string; woorden: string[]; ook?: string[] };
 export type VerbandenBron = { id: string; valkuil: string; datums?: string[]; groepen: VerbandenGroep[] };
 

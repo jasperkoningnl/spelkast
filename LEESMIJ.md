@@ -22,6 +22,12 @@ Op `/test-results` staat of alles klopt: puzzels, spelregels, database en e-mail
 
 Zet ze in `data/`. Een puzzel die verschenen is, staat vast in de database en verandert nooit meer; toevoegen kan dus altijd en op elke plek. Weghalen uit de lijst mag ook. De controle op `/test-results` telt onder meer na dat elke Verbanden-puzzel precies één oplossing heeft. `npx tsx tests/bronnen.ts` zoekt alle antwoorden van de quiz en Top 5 op in Wikipedia.
 
+### Verbanden maken
+
+- Vier groepen van vier, van makkelijk (eerste groep) naar lastig (laatste groep). Elke puzzel heeft precies één oplossing; zet woorden die ook in een andere groep lijken te passen bij `ook` en leg de valkuil uit in `valkuil`.
+- Leg koppelwoorden over groepen heen als extra dwaalspoor: twee woorden uit verschillende groepen die samen een bekend woord of een vaste uitdrukking vormen (ROOD bij kleuren en KAPJE bij hoofddeksels, SCHOOL bij gebouwen en BORD bij servies). Ze horen niet in dezelfde groep, dus `ook` is niet nodig; noem het koppel wel in `valkuil`.
+- Een groep anagrammen is een goede moeilijkste groep. Het Nederlands heeft er weinig sets van vier gangbare woorden, dus gebruik ze spaarzaam. Bruikbaar: ANGEL, NAGEL, LAGEN, ALGEN; AREND, NADER, RADEN, ANDER; DRONE, RONDE, ONDER, RODEN; GEEL, LEEG, GELE, LEGE. Het sterkst is een anagram dat met een woord uit een andere groep ook een koppel vormt.
+
 ## Een nieuw spel toevoegen
 
 1. Server: maak een module in `lib/spellen/` volgens `soorten.ts` en zet hem in `register.ts`.
