@@ -220,3 +220,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .beurtstip { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; background: #fff; color: #12282d; font-size: 13px; font-weight: 800; } .beurtstip i { width: 11px; height: 11px; border-radius: 50%; }
 .sk .doos { container-type: inline-size; } .doos .kop.past { font-size: clamp(14px, calc((100cqw - 26px) / (var(--n) * 0.64)), 23px); }
 .sk .meerspellen button.dicht { opacity: .45; filter: grayscale(1); }
+.sk .bladeren { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sk .bladeren > b, .sk .bladeren > .kop { flex: 1; text-align: center; }
+.sk .bladpijl { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--kaart); color: var(--inkt); font: 700 24px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.sk .bladpijl:disabled { opacity: .25; cursor: default; }
+.sk .linkje { border: 0; background: none; padding: 0; font: inherit; color: var(--inkt); text-decoration: underline; cursor: pointer; }

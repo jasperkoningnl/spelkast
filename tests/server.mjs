@@ -210,7 +210,14 @@ assert.deepEqual((await ok("GET", "thuis", H)).nieuweBekers, []);
 await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] }); await ok("POST", "bekers/gezien", A, { ids: [nb[0].id] });
 assert.deepEqual((await ok("GET", "thuis", A)).nieuweBekers.map((b) => b.id), [nb[1].id]);
 assert.deepEqual((await ok("GET", `prijzenkast/${wieA}`, H)).bekers.map((b) => b.metaal), ["zilver", "brons"]);
-assert.equal((await ok("GET", "medailles", A)).rang.find((x) => x.id === wieA).zilver, 1);
+{ const md = await ok("GET", "medailles?jaar=2026", A); assert.equal(md.jaar, 2026); assert(md.jaren.includes(2026) && md.jaren.includes(Number(new Date().getFullYear())));
+  assert.equal(md.rang.find((x) => x.id === wieA).zilver, 1);
+  // Terugkijken: november 2026 staat nog in de stand, met pijltjes naar eerder en later.
+  const maanden = (new Date().getFullYear() - 2026) * 12 + new Date().getMonth() - 10;
+  const nov = await ok("GET", `klassement?spel=woordle&periode=maand&terug=${maanden}`, A);
+  assert.equal(nov.naam, "november 2026"); assert.equal(nov.terug, maanden); assert.equal(nov.eerder, true); assert.equal(nov.rang[0].id, wieA);
+  assert.equal((await ok("GET", "klassement?spel=woordle&periode=week&terug=-3", A)).terug, 0);
+  assert.equal((await ok("GET", "klassement?spel=woordle&periode=jaar&terug=9999", A)).terug, new Date().getFullYear() - 2000, "niet verder dan het begin van de kamer"); }
 const st = await ok("GET", "stand?periode=week", A);
 assert(st.rang.length > 0);
 // Kamers: een tweede kamer, grenzen, beheerders en vertrekken

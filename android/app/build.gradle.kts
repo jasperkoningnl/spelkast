@@ -20,8 +20,8 @@ android {
         applicationId = "eu.spelkamer.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.11.2"
+        versionCode = 27
+        versionName = "1.11.3"
         val server = providers.gradleProperty("spelkastServer").getOrElse("https://spelkamer.eu")
         buildConfigField("String", "SERVER", "\"$server\"")
         // Alleen een testserver op je eigen computer mag zonder https.

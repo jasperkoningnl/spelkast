@@ -90,9 +90,9 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
     val naam: String, val waarde: Double, val eenheid: String, val met: List<Int> = emptyList(),
 )
 @Serializable data class MedailleRij(val id: Int, val goud: Int = 0, val zilver: Int = 0, val brons: Int = 0)
-@Serializable data class Medailles(val jaar: Int, val rang: List<MedailleRij>, val kamer: Int? = null)
+@Serializable data class Medailles(val jaar: Int, val rang: List<MedailleRij>, val kamer: Int? = null, val jaren: List<Int> = emptyList())
 @Serializable data class KlassPlek(val id: Int, val punten: Double, val reeks: Int = 0, val keer: Int = 0, val gewonnen: Int = 0, val gelijk: Int = 0, val verloren: Int = 0)
-@Serializable data class Klassement(val spel: String, val periode: String, val kamer: Int? = null, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>)
+@Serializable data class Klassement(val spel: String, val periode: String, val kamer: Int? = null, val naam: String, val soort: String, val vanaf: Int, val rang: List<KlassPlek>, val terug: Int = 0, val eerder: Boolean = false)
 @Serializable data class Prijzenkast(val lid: Int, val bekers: List<BekerInfo>)
 
 @Serializable data class Suggestie(val id: Int, val lid: Int, val tekst: String, val soort: String = "overig", val spel: String? = null, val status: String, val stemmen: Int, val ikStem: Boolean)

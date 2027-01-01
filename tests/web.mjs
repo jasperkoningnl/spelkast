@@ -319,7 +319,8 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   await veeg(".lijnbord", n, o.slice(8)); await p.getByText("Gelukt!").waitFor(); await kiek("99-lijntje-af"); await terug(); await p.locator(".tabs").getByText("Samen").click(); }
 await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").evaluate((e) => e.scrollTo(0, 0)); await kiek("69-samen");
 await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor(); await p.locator(".lijst .kaart").first().waitFor(); await kiek("70-stand");
-await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");
+await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await knop("Vorige maand").click(); await p.getByText("Afgelopen").waitFor(); await kiek("70-stand-vorige"); await knop("naar nu").click(); await p.getByText("Afgelopen").waitFor({ state: "detached" });
+ if (await knop("Vorige jaar").isEnabled()) { await knop("Vorige jaar").click(); await p.getByText(/^Bekers 20/).waitFor(); await kiek("70-bekers-vorig-jaar"); await knop("Volgende jaar").click(); } await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");
 await knop("Prijzenkast").click(); await p.locator(".bekerplank").first().waitFor(); await kiek("77-kast"); await p.locator(".bekerplank button").first().click(); await kiek("77-beker"); await knop("Sluiten").click(); await terug();
 // Op 1 januari is de medaillespiegel van het nieuwe jaar nog leeg.
 if (await p.locator(".medaille").count()) { await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug(); }

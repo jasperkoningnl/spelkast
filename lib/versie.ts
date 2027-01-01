@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 26, naam: "1.11.2", pad: "/spelkamer.apk", nieuw: "Bij Samen staan je vier favorieten groot, de rest eronder." };
+export const APP = { code: 27, naam: "1.11.3", pad: "/spelkamer.apk", nieuw: "Bij Stand kijk je terug op eerdere weken, maanden en jaren." };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.11.3", datum: "1 januari 2027", punten: ["Bij Stand kijk je terug: met de pijltjes ga je naar een eerdere week, maand of jaar.", "Ook de bekers bekijk je per jaar, zodat je de bekers van 2026 nog ziet."] },
   { versie: "1.11.2", datum: "31 december 2026", punten: ["Bij Samen staan je favorieten groot bovenaan, net als bij Vandaag. De andere spellen staan klein onder Meer spellen.", "Je kiest bij Samen hoogstens vier favorieten."] },
   { versie: "1.11.1", datum: "30 december 2026", punten: ["Samen heeft grote tegels zoals Vandaag. Op een tegel zie je hoeveel partijen er lopen, en een stip als jij aan de beurt bent.", "Afgelopen partijen staan op één regel, met alleen de laatste drie; de rest zit achter Toon alles.", "Raad het geluid heet nu Geluid, zodat de naam op de tegel past."] },
   { versie: "1.11.0", datum: "30 december 2026", punten: ["Raad het geluid werkt anders: je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.", "Zoek de verschillen, Wanneer was dit?, Negenbord en Vlaggenroof zijn eruit. Lopende partijen Negenbord en Vlaggenroof tellen niet mee.", "Bij Samen zie je weer alle spellen, je favorieten vooraan.", "Kies je favorieten bij Vandaag voor de puzzels en bij Samen voor de Samen-spellen."] },

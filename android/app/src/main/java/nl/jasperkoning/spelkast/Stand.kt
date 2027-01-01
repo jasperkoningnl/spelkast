@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -69,22 +70,49 @@ fun Keuze(opties: List<Pair<String, String>>, nu: String, op: (String) -> Unit) 
 
 private fun half(n: Double) = if (n % 1.0 == 0.0) "${n.toInt()}" else "${n.toInt()}½"
 
+/** Pijltjes om naar een eerdere of latere periode te gaan. */
+@Composable
+private fun Bladeren(naam: String, label: String, kop: Boolean = false, terug: (() -> Unit)?, verder: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        BladKnop("‹", "Vorige $label", terug)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (kop) Kop(naam, maat = 20) else Text(naam, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+        BladKnop("›", "Volgende $label", verder)
+    }
+}
+
+@Composable
+private fun BladKnop(teken: String, uitleg: String, doe: (() -> Unit)?) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(K.kaart).alpha(if (doe == null) 0.3f else 1f)
+            .then(if (doe != null) Modifier.clickable(role = Role.Button, onClick = doe) else Modifier)
+            .semantics { contentDescription = uitleg; if (doe == null) disabled() },
+        contentAlignment = Alignment.Center,
+    ) { Text(teken, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+}
+
 @Composable
 fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
     val alle = t.dagspellen.map { it.id to it.naam } + t.duels.map { it.id to it.naam }
     var spel by remember { mutableStateOf(alle[0].first) }
     var periode by remember { mutableStateOf("week") }
     var m by remember { mutableStateOf<Medailles?>(null) }
+    var jaar by remember { mutableStateOf<Int?>(null) }
+    var terug by remember { mutableStateOf(0) }
     var k by remember { mutableStateOf<Klassement?>(null) }
     val kamer = staat.kamer(t)
     val kid = kamer?.takeIf { it.gestart }?.id
-    LaunchedEffect(t, kid) { if (kid != null) try { m = staat.api.haal("medailles?kamer=$kid").als<Medailles>() } catch (e: ApiFout) { staat.fout(e) } }
-    LaunchedEffect(spel, periode, t, kid) { if (kid != null) try { k = staat.api.haal("klassement?spel=$spel&periode=$periode&kamer=$kid").als<Klassement>() } catch (e: ApiFout) { staat.fout(e) } }
+    LaunchedEffect(t, kid, jaar) { if (kid != null) try { m = staat.api.haal("medailles?kamer=$kid" + (jaar?.let { "&jaar=$it" } ?: "")).als<Medailles>() } catch (e: ApiFout) { staat.fout(e) } }
+    LaunchedEffect(spel, periode, terug, t, kid) { if (kid != null) try { k = staat.api.haal("klassement?spel=$spel&periode=$periode&kamer=$kid&terug=$terug").als<Klassement>() } catch (e: ApiFout) { staat.fout(e) } }
     KamerKop(staat, t, titel = "Stand") { if (kid != null) Pilknop("Prijzenkast") { staat.naar(Scherm.Kast(t.ik.id, kid)) } }
     if (kid == null) { GeenStand(staat, kamer); return@Schuif }
     m?.takeIf { it.kamer == kid }?.let { med ->
         Tussen(16)
-        Kop("Bekers ${med.jaar}", maat = 20)
+        val ji = med.jaren.indexOf(med.jaar)
+        Bladeren("Bekers ${med.jaar}", "jaar", kop = true,
+            terug = if (ji > 0) ({ jaar = med.jaren[ji - 1] }) else null,
+            verder = if (ji >= 0 && ji < med.jaren.size - 1) ({ jaar = med.jaren[ji + 1] }) else null)
         Tussen(8)
         if (med.rang.isEmpty()) Klein("Nog geen bekers.")
         else Kaart(vulling = 6.dp) {
@@ -124,10 +152,13 @@ fun StandScherm(staat: Staat, t: Thuis) = Schuif(boven = true) {
         }
     }
     Tussen(12)
-    Keuze(listOf("week" to "Week", "maand" to "Maand", "jaar" to "Jaar"), periode) { periode = it }
+    Keuze(listOf("week" to "Week", "maand" to "Maand", "jaar" to "Jaar"), periode) { periode = it; terug = 0 }
     val l = k?.takeIf { it.spel == spel && it.periode == periode && it.kamer == kid } ?: return@Schuif
-    Klein(l.naam, Modifier.padding(top = 10.dp, bottom = 8.dp))
-    if (l.rang.isEmpty()) Klein("Nog niet gespeeld.")
+    Tussen(8)
+    Bladeren(l.naam, periode, terug = if (l.eerder) ({ terug = l.terug + 1 }) else null, verder = if (l.terug > 0) ({ terug = l.terug - 1 }) else null)
+    if (l.terug > 0) Text("Afgelopen · naar nu", Modifier.fillMaxWidth().clickable(role = Role.Button) { terug = 0 }.padding(vertical = 4.dp), color = K.zacht, fontSize = 14.sp, textAlign = TextAlign.Center)
+    Tussen(8)
+    if (l.rang.isEmpty()) Klein(if (l.terug > 0) "Toen niet gespeeld." else "Nog niet gespeeld.")
     l.rang.forEach { r ->
         val telt = r.keer >= l.vanaf
         Kaart(Modifier.padding(bottom = 8.dp), vulling = 12.dp) {

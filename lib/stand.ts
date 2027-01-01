@@ -24,6 +24,15 @@ export function eindVan(dag: string, p: Periode) {
   const [j, m] = dag.split("-").map(Number);
   return new Date(Date.UTC(j, m, 0)).toISOString().slice(0, 10);
 }
+/** Een dag in de periode die `terug` periodes voor de periode van `dag` ligt. */
+export function dagTerug(dag: string, p: Periode, terug: number): string {
+  if (terug <= 0) return dag;
+  if (p === "week") return plusDagen(maandagVan(dag), -7 * terug);
+  const [j, m] = dag.split("-").map(Number);
+  if (p === "jaar") return `${j - terug}-01-01`;
+  const t = j * 12 + (m - 1) - terug;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}-01`;
+}
 const KORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const LANG = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 const kortDag = (d: string) => `${Number(d.slice(8))} ${KORT[Number(d.slice(5, 7)) - 1]}`;
@@ -193,21 +202,29 @@ export async function prijzenkast(lid: number, k: KamerInfo | null) {
   return { lid, kamer: k?.id ?? null, bekers: mijn };
 }
 
-/** Medaillespiegel van een jaar: goud telt eerst, dan zilver, dan brons. Een beker hoort bij het jaar waarin zijn periode eindigt. */
-export async function medailles(k: KamerInfo | null) {
-  const jaar = datumSleutel().slice(0, 4);
+/** Medaillespiegel van een jaar: goud telt eerst, dan zilver, dan brons. Een beker hoort bij het jaar waarin zijn periode eindigt.
+ *  Zonder jaar het lopende jaar; `jaren` zegt welke jaren er te bekijken zijn. */
+export async function medailles(k: KamerInfo | null, gevraagd?: number) {
+  const nu = datumSleutel().slice(0, 4);
   const leden = k ? ledenNu(k) : [];
-  const b = (k ? await bekersVan([k]) : []).filter((x) => x.tot.startsWith(jaar));
+  const alle = k ? await bekersVan([k]) : [];
+  const jaren = [...new Set([...alle.map((x) => Number(x.tot.slice(0, 4))), Number(nu)])].sort((a, c) => a - c);
+  const jaar = String(gevraagd && jaren.includes(gevraagd) ? gevraagd : nu);
+  const b = alle.filter((x) => x.tot.startsWith(jaar));
   const rang = leden
     .map((l) => ({ id: l.id, goud: 0, zilver: 0, brons: 0, ...Object.fromEntries((["goud", "zilver", "brons"] as const).map((m) => [m, b.filter((x) => x.lid === l.id && x.metaal === m).length])) }))
     .filter((r) => r.goud + r.zilver + r.brons > 0)
     .sort((a, c) => c.goud - a.goud || c.zilver - a.zilver || c.brons - a.brons);
-  return { jaar: Number(jaar), kamer: k?.id ?? null, rang };
+  return { jaar: Number(jaar), jaren, kamer: k?.id ?? null, rang };
 }
 
-/** De lopende stand van een spel in deze week, maand of dit jaar. */
-export async function klassement(spel: string, p: Periode, k: KamerInfo | null) {
-  const vandaag = datumSleutel(), van = beginVan(vandaag, p), tot = eindVan(vandaag, p);
+/** De stand van een spel in deze week, maand of dit jaar, of `terug` periodes eerder. */
+export async function klassement(spel: string, p: Periode, k: KamerInfo | null, terug = 0) {
+  const nu = datumSleutel(), gestart = k?.gestart ?? null;
+  // Niet verder terug dan de periode waarin de kamer begon.
+  let t = Math.max(0, Math.min(Math.floor(terug) || 0, 600));
+  while (t > 0 && gestart && eindVan(dagTerug(nu, p, t), p) < gestart) t--;
+  const dag0 = dagTerug(nu, p, t), van = beginVan(dag0, p), tot = eindVan(dag0, p);
   const dag = isDag(spel), ids = new Set(k ? ledenNu(k).map((l) => l.id) : []);
   let rang: (DagPlek | SamenPlek)[] = [];
   if (k) {
@@ -215,7 +232,7 @@ export async function klassement(spel: string, p: Periode, k: KamerInfo | null) 
     const hier = inKamer(k, dag ? await leesDagen(alle) : [], dag ? [] : await leesPartijen(alle));
     rang = (dag ? dagStand(hier.rijen, spel, van, tot) : samenStand(hier.partijen, spel, van, tot)).filter((r) => ids.has(r.id));
   }
-  return { spel, periode: p, kamer: k?.id ?? null, naam: periodeNaam(van, p), soort: dag ? "dag" : "samen", vanaf: dag ? 1 : MIN_PARTIJEN, rang };
+  return { spel, periode: p, kamer: k?.id ?? null, naam: periodeNaam(van, p), terug: t, eerder: !!gestart && van > gestart, soort: dag ? "dag" : "samen", vanaf: dag ? 1 : MIN_PARTIJEN, rang };
 }
 
 export const opsomming = (n: string[]) => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} en ${n[n.length - 1]}`);

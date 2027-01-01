@@ -169,12 +169,12 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "GET meldingen":
       return { meldingen: await meldingenVoor(lid), app: APP };
     case "GET medailles":
-      return medailles(kies(await kamersVan(lid.id), url.searchParams.get("kamer")));
+      return medailles(kies(await kamersVan(lid.id), url.searchParams.get("kamer")), Number(url.searchParams.get("jaar")) || undefined);
     case "GET klassement": {
       const spel = url.searchParams.get("spel") ?? "";
       const p = url.searchParams.get("periode") as Periode;
       if (![...DAGSPELLEN, ...DUELS].some((s) => s.id === spel)) throw new Spelfout("Dit spel bestaat niet.", 404);
-      return klassement(spel, PERIODES.includes(p) ? p : "week", kies(await kamersVan(lid.id), url.searchParams.get("kamer")));
+      return klassement(spel, PERIODES.includes(p) ? p : "week", kies(await kamersVan(lid.id), url.searchParams.get("kamer")), Number(url.searchParams.get("terug")) || 0);
     }
     case "GET prijzenkast/#": {
       // Alleen de kast van iemand uit dezelfde kamer.
