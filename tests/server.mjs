@@ -347,6 +347,8 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.equal(r.klaar, false);
   r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten });
   assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 48, "4 van 5 goed"]); }
+// Beheerpaneel: zonder ingesteld wachtwoord dicht
+assert.equal((await roep("POST", "paneel/in", null, { wachtwoord: "iets" })).s, 403); assert.equal((await roep("GET", "paneel", A)).s, 401);
 // Telling voor de beheerder: zonder de juiste sleutel niets
 assert.equal((await roep("GET", "telling", null)).s, 401); assert.equal((await roep("GET", "telling", A)).s, 401, "ook een ingelogde speler niet");
 // Tijdlijn: vijf kaarten op een jaartallenas, punten voor afstand en volgorde

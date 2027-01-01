@@ -46,7 +46,7 @@ export function KamerKop({ t, titel, onder, rechts }: { t: Thuis; titel?: string
           </button>
           <span className="rij midden kamerleden">
             <span className="gezichten">{leden.slice(0, 5).map((l) => <Gezicht key={l.id} lid={l} maat={26} rand />)}</span>
-            <Klein>{titel ? `${titel} · ` : ""}{leden.length === 1 ? "Alleen jij" : mv(leden.length, "speler", "spelers")}</Klein>
+            <Klein>{leden.length === 1 ? "Alleen jij" : mv(leden.length, "speler", "spelers")}</Klein>
           </span>
         </div>
         {rechts}

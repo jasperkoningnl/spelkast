@@ -94,7 +94,7 @@ fun KamerKop(staat: Staat, t: Thuis, titel: String? = null, onder: String? = nul
                 val leden = ledenVan(staat, k, t.ik.id)
                 Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Gezichten(leden.take(5))
-                    Klein((titel?.let { "$it · " } ?: "") + if (leden.size == 1) "Alleen jij" else mv(leden.size, "speler", "spelers"), Modifier.padding(start = 4.dp))
+                    Klein(if (leden.size == 1) "Alleen jij" else mv(leden.size, "speler", "spelers"), Modifier.padding(start = 4.dp))
                 }
             }
         }

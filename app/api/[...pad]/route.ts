@@ -14,6 +14,7 @@ import { bekersVan, klassement, leesDagen, ledenNu, medailles, oudeKast, oudeSta
 import { bekijkCode, dagenAlleen, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, maakThuis, startKamer, uitAlleKamers, uitnodigingInfo, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
+import { paneel, paneelActie, paneelIn, paneelToegang } from "@/lib/paneel";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -151,6 +152,14 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     await sql("delete from uitnodigpogingen where gemaakt < now() - interval '2 days'");
     await stuurMeldingen();
     return { ok: true };
+  }
+
+  // Het losse beheerpaneel op /beheer, met een eigen wachtwoord.
+  if (route === "POST paneel/in") return paneelIn(l.wachtwoord, ipVan(req));
+  if (pad[0] === "paneel") {
+    paneelToegang(req);
+    if (route === "GET paneel") return paneel();
+    if (methode === "POST" && pad.length === 2) return paneelActie(pad[1], l);
   }
 
   if (route === "GET telling") {
