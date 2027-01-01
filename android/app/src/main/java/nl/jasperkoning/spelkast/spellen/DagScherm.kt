@@ -133,6 +133,9 @@ private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
     Knop("Begin", start, Modifier.fillMaxWidth(), kleur = spelKleur(id))
 }
 
+// Spellen met een score in plaats van gelukt of niet: daar staat in de uitslag altijd de tijd.
+private val MET_SCORE = setOf("prikker", "geluid", "tijdlijn", "top5")
+
 @Composable
 private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
     val context = LocalContext.current
@@ -146,7 +149,7 @@ private fun Uitslag(staat: Staat, t: Thuis, info: DagInfo, s: DagStand) {
                     Text("${i + 1}", Modifier.padding(end = 10.dp), color = Color.White, fontWeight = FontWeight.Bold)
                     Gezicht(staat.lid(u.lid), 28.dp, Modifier.randje(androidx.compose.foundation.shape.CircleShape, Color.White, 2.dp))
                     Text(if (u.lid == t.ik.id) "Jij" else staat.lid(u.lid).naam, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text(if (u.gewonnen || info.id == "prikker") duur(u.ms) else "niet gelukt", color = Color.White)
+                    Text(if (u.gewonnen || info.id in MET_SCORE) duur(u.ms) else "niet gelukt", color = Color.White)
                     Text("${u.punten}", Modifier.padding(start = 14.dp), color = Color.White, fontWeight = FontWeight.ExtraBold)
                 }
             }

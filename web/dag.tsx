@@ -12,6 +12,9 @@ import { UITLEG } from "./schermen";
 import { ApiFout, DagInfo, DagStand, deel, duur, isWoord, Los, mv, schudden, Thuis, useStaat } from "./staat";
 import { Blad, Gezicht, Icoon, IcoonKnop, Kaart, Klein, Knop, Kop, Laden, Patroon, Pil, Schuif, spelKleur } from "./ui";
 
+// Spellen met een score in plaats van gelukt of niet: daar staat in de uitslag altijd de tijd.
+const MET_SCORE = ["prikker", "geluid", "tijdlijn", "top5"];
+
 export type Spel = { puzzel: Los; zetten: Los[]; klaar: boolean; doe: (z: Los) => void; zeg: (s: string) => void; wacht: (ja: boolean) => void }; // wacht houdt de uitslag nog even achter
 const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle, verbanden: Verbanden, strengen: Strengen, top5: Top5, prikker: Prikker, kroontjes: Kroontjes, lijntje: Lijntje, sudoku: Sudoku, dader: Dader, geluid: Geluid, tijdlijn: Tijdlijn };
 const MELDBAAR = ["geluid"];
@@ -117,7 +120,7 @@ function Uitslag({ t, info, s }: { t: Thuis; info: DagInfo; s: DagStand }) {
       <Kop maat={26}>{(TITEL[info.id] ?? ["Opgelost", "Niet gelukt"])[s.gewonnen ? 0 : 1]}</Kop>
       <div>{s.samenvatting}, in {duur(s.ms)}. {s.punten} punten.</div>
       {info.uitslagen.length > 1 && <div style={{ marginTop: 12 }}>{info.uitslagen.map((u, i) => (
-        <div key={u.lid} className="rij midden regel"><b>{i + 1}</b><Gezicht lid={st.lid(u.lid)} maat={28} rand /><b style={{ flex: 1 }}>{u.lid === t.ik.id ? "Jij" : st.lid(u.lid).naam}</b><span>{u.gewonnen || info.id === "prikker" ? duur(u.ms) : "niet gelukt"}</span><b style={{ minWidth: 30, textAlign: "right" }}>{u.punten}</b></div>
+        <div key={u.lid} className="rij midden regel"><b>{i + 1}</b><Gezicht lid={st.lid(u.lid)} maat={28} rand /><b style={{ flex: 1 }}>{u.lid === t.ik.id ? "Jij" : st.lid(u.lid).naam}</b><span>{u.gewonnen || MET_SCORE.includes(info.id) ? duur(u.ms) : "niet gelukt"}</span><b style={{ minWidth: 30, textAlign: "right" }}>{u.punten}</b></div>
       ))}</div>}
       <Knop icoon="deel" kleur="rgba(0,0,0,.24)" stijl={{ marginTop: 12 }} op={() => deel(st, `${info.naam} van ${Number(s.dag.slice(8))}-${Number(s.dag.slice(5, 7))}: ${s.samenvatting}, ${duur(s.ms)}\n${s.emoji}`)}>Deel zonder te verklappen</Knop>
     </Kaart>
