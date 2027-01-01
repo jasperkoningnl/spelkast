@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 28, naam: "1.11.4", pad: "/spelkamer.apk", nieuw: "Nieuw elke dag: Tijdlijn. En Prikker heeft een kleurige kaart en begint soms op een werelddeel." };
+export const APP = { code: 29, naam: "1.11.5", pad: "/spelkamer.apk", nieuw: "In de uitslag zie je bij spellen met een score altijd ieders tijd." };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.11.5", datum: "1 januari 2027", punten: ["Bij Geluid, Top 5, Tijdlijn en Prikker staat in de uitslag van je kamer altijd ieders tijd, ook als niet alles goed was.", "Boven in Samen en Stand staat alleen nog het aantal spelers."] },
   { versie: "1.11.4", datum: "1 januari 2027", punten: ["Nieuw elke dag: Tijdlijn. Sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden. Punten voor hoe dichtbij je zit en voor de goede volgorde. Op zondag is er een thema.", "Prikker heeft een nieuwe kaart: landen en provincies in kleur, met rivieren en een zee met golfjes.", "De wereldkaart van Prikker begint om de beurt op de hele wereld, Afrika, Amerika of Azië en Oceanië, met plaatsen uit dat werelddeel.", "Bij Geluid vind je sneller het goede antwoord als je typt, ook met andere woorden dan in de lijst staan."] },
   { versie: "1.11.3", datum: "1 januari 2027", punten: ["Bij Stand kijk je terug: met de pijltjes ga je naar een eerdere week, maand of jaar.", "Ook de bekers bekijk je per jaar, zodat je de bekers van 2026 nog ziet."] },
   { versie: "1.11.2", datum: "31 december 2026", punten: ["Bij Samen staan je favorieten groot bovenaan, net als bij Vandaag. De andere spellen staan klein onder Meer spellen.", "Je kiest bij Samen hoogstens vier favorieten."] },

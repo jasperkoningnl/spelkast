@@ -1,0 +1,1 @@
+Results for Geluid, Top 5, Tijdlijn and Prikker always show everyone's time. The header in Samen and Stand only shows the number of players.
