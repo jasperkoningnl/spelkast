@@ -321,7 +321,8 @@ await p.getByText("Speel om de beurt").waitFor(); await p.locator(".schuif").eva
 await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor(); await p.locator(".lijst .kaart").first().waitFor(); await kiek("70-stand");
 await p.getByRole("tab", { name: "Maand" }).click(); await kiek("70-stand-maand"); await p.getByRole("tab", { name: "Schaken" }).click(); await p.getByText("gewonnen").first().waitFor(); await kiek("70-stand-schaken");
 await knop("Prijzenkast").click(); await p.locator(".bekerplank").first().waitFor(); await kiek("77-kast"); await p.locator(".bekerplank button").first().click(); await kiek("77-beker"); await knop("Sluiten").click(); await terug();
-await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug();
+// Op 1 januari is de medaillespiegel van het nieuwe jaar nog leeg.
+if (await p.locator(".medaille").count()) { await p.locator(".medaille").first().click(); await p.locator(".bekerplank").first().waitFor(); await terug(); }
 // Kamers: de Loge bekijken, een tweede kamer starten en wisselen bij Stand
 await api(A, "POST", "kamers/1/leden/3/beheerder"); await p.reload(); await knop("Stand").click(); await p.getByText(/^Bekers 20/).waitFor();
 await knop("Koninklijke Loge, kies een andere kamer").click(); await kiek("79-paneel-een"); await knop("Naar Koninklijke Loge").click(); await p.getByText("LOGE23").waitFor(); await kiek("79-kamer"); await terug();
