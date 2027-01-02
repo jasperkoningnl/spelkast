@@ -369,6 +369,11 @@ async function telling() {
   const vandaag = datumSleutel();
   const [spelers] = await sql("select count(*) filter (where bevestigd and actief)::int as spelers, count(*) filter (where bevestigd and gemaakt > now() - interval '3 days')::int as nieuw3, count(*) filter (where bevestigd and gemaakt > now() - interval '7 days')::int as nieuw7 from leden");
   const [spel] = await sql("select count(distinct lid_id) filter (where dag = $1)::int as vandaag, count(distinct lid_id) filter (where dag >= $2)::int as week from dagspellen", [vandaag, plusDagen(vandaag, -6)]);
+  // Per dagspel: hoe vaak begonnen en uitgespeeld, door hoeveel spelers, in totaal en de laatste zeven dagen.
+  const perSpel = await sql(`select spel, count(*)::int as keer, count(*) filter (where klaar)::int as klaar, count(distinct lid_id)::int as spelers,
+      count(*) filter (where dag >= $1)::int as week from dagspellen group by spel order by count(*) desc`, [plusDagen(vandaag, -6)]);
+  const samen = await sql(`select p.spel, count(distinct p.id)::int as partijen, count(distinct p.id) filter (where p.gemaakt > now() - interval '7 days')::int as week,
+      count(distinct s.lid_id)::int as spelers from partijen p join partij_spelers s on s.partij_id = p.id group by p.spel order by count(distinct p.id) desc`);
   const kamers = await sql("select k.naam, k.gemaakt, (select count(*)::int from kamerleden m where m.kamer_id = k.id and m.tot is null) as leden from kamers k order by k.gemaakt");
-  return { dag: vandaag, ...spelers, speeldenVandaag: spel.vandaag, speeldenDezeWeek: spel.week, kamers: kamers.map((k) => ({ naam: k.naam, leden: k.leden, gemaakt: new Date(k.gemaakt).toISOString().slice(0, 10) })) };
+  return { dag: vandaag, ...spelers, speeldenVandaag: spel.vandaag, speeldenDezeWeek: spel.week, perSpel, samen, kamers: kamers.map((k) => ({ naam: k.naam, leden: k.leden, gemaakt: new Date(k.gemaakt).toISOString().slice(0, 10) })) };
 }
