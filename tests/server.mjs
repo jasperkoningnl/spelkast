@@ -422,6 +422,15 @@ assert.equal((await roep("GET", "telling", null)).s, 401); assert.equal((await r
   assert.equal(await vraag("vijf@test.nl", "10.0.0.3"), 429, "hooguit vier per uur");
   assert.equal(await vraag("sam@test.nl", "10.0.0.1"), 200, "bestaande spelers hebben er geen last van");
   await c.end(); }
+// Testaccount voor Google Play: vaste code, geen mail, verkeerde code telt als poging
+{ const post = async (pad, l) => { const r = await fetch(`${B}/api/${pad}`, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.9.9.9" }, body: JSON.stringify(l) }); return { s: r.status, j: await r.json() }; };
+  assert.equal((await post("inlog/vraag", { email: "Google@test.nl" })).s, 200, "review: code vragen");
+  assert.ok(!readFileSync(LOG, "utf8").includes("TESTMAIL google@test.nl"), "review: geen mail");
+  assert.equal((await post("inlog/code", { email: "google@test.nl", code: "111111" })).s, 401, "review: verkeerde code");
+  const r = await post("inlog/code", { email: "google@test.nl", code: "246810" });
+  assert.equal(r.s, 200, "review: vaste code werkt"); assert.ok(r.j.token, "review: token");
+  assert.equal((await roep("GET", "thuis", r.j.token)).j.ik.naam, "Google-test", "review: naam");
+  assert.equal((await post("inlog/code", { email: "ander@test.nl", code: "246810" })).s, 401, "review: code geldt alleen voor het testadres"); }
 // De avondronde zonder de geheime sleutel doet niets
 assert.equal((await fetch(`${B}/api/avond`)).status, 401, "avond zonder sleutel");
 assert.equal((await fetch(`${B}/api/avond`, { headers: { authorization: "Bearer testgeheim" } })).status, 200, "avond met sleutel");

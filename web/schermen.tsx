@@ -446,7 +446,7 @@ export function Over() {
     <Blad titel="Over Spelkamer"><Schuif>
       <p>Spelkamer is gemaakt door Jasper Koning, voor familie en vrienden die elke dag een paar puzzels doen en elkaar uitdagen. Er is geen reclame en er wordt niets gevolgd.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Je gegevens</Kop>
-      <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.</p>
+      <p>Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen. Alles staat op <a href="https://spelkamer.eu/privacy" target="_blank" rel="noopener">spelkamer.eu/privacy</a>.</p>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Bronnen</Kop>
       <Klein>Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 en de jaartallen van Tijdlijn zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).</Klein>
       <Kop maat={20} stijl={{ margin: "20px 0 6px" }}>Broncode</Kop>

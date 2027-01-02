@@ -6,6 +6,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -247,6 +248,10 @@ fun OverScherm(staat: Staat) = Blad(staat, "Over Spelkamer") {
         Text("Spelkamer is gemaakt door Jasper Koning, voor familie en vrienden die elke dag een paar puzzels doen en elkaar uitdagen. Er is geen reclame en er wordt niets gevolgd.")
         Tussen(20); Kop("Je gegevens", maat = 20); Tussen(6)
         Text("Je mailadres wordt alleen gebruikt om in te loggen. Andere spelers zien je naam, je plaatje en je uitslagen, nooit je mailadres. Bij je profiel kun je je account verwijderen.")
+        val context = LocalContext.current
+        Text("Alles over je gegevens op spelkamer.eu/privacy", Modifier.padding(top = 6.dp).clickable(role = Role.Button) {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.SERVER + "/privacy")))
+        }.padding(vertical = 6.dp), color = spelKleur("scrabble"), fontWeight = FontWeight.SemiBold)
         Tussen(20); Kop("Bronnen", maat = 20); Tussen(6)
         Klein("Woordenlijst van OpenTaal (BSD en CC BY 3.0). Antwoorden van de quiz en Top 5 en de jaartallen van Tijdlijn zijn nagezocht op Wikipedia (CC BY-SA). Plaatsen voor Prikker komen van Wikipedia (CC BY-SA) en GeoNames (CC BY 4.0), kaarten van Natural Earth (publiek domein) en de provinciegrenzen van CBS en Kadaster via PDOK (CC BY 4.0). Geluiden voor Geluid komen van SoundBible (publiek domein en CC BY 3.0, de maker staat bij elk geluid) en de Amerikaanse National Park Service (publiek domein). Schaakregels van chess.js (BSD). Lettertypen Bricolage Grotesque en Figtree (OFL).")
         Tussen(20); Kop("Broncode", maat = 20); Tussen(6)

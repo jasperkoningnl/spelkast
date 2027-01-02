@@ -1,5 +1,5 @@
 import { naamProbleem } from "./namen";
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { sql, transactie } from "./db";
 import { Spelfout } from "./fout";
@@ -72,9 +72,23 @@ async function stuurMail(lid: Lid, code: string, link: string) {
   await postbode(van!, wachtwoord!).sendMail({ from: `"Spelkamer" <${van}>`, ...bericht });
 }
 
+// Testaccount voor de controleurs van Google Play, die geen mail kunnen ontvangen. Op Vercel staat dan
+// SPELKAMER_REVIEW="adres code", bijvoorbeeld "test@spelkamer.eu 123456". Zonder die instelling bestaat het niet.
+function reviewAccount(): { email: string; code: string } | null {
+  const [adres, code] = String(process.env.SPELKAMER_REVIEW ?? "").trim().split(/\s+/);
+  const email = schoonEmail(adres);
+  return geldigEmail(email) && /^\d{6}$/.test(code ?? "") ? { email, code } : null;
+}
+
 export async function vraagCode(emailRuw: unknown, basisUrl: string, ip = "onbekend") {
   const email = schoonEmail(emailRuw);
   if (!geldigEmail(email)) throw new Spelfout("Dat is geen geldig e-mailadres.");
+  const review = reviewAccount();
+  if (review && email === review.email) {
+    // Geen mail: de code staat vast. Het lid bestaat vanaf de eerste keer, met een herkenbare naam.
+    await sql("insert into leden (naam, email, kleur, bevestigd) values ('Google-test', $1, 0, false) on conflict (email) do nothing", [email]);
+    return;
+  }
   const beheerder = schoonEmail(process.env.SPELKAST_BEHEERDER_EMAIL);
   if (beheerder && email === beheerder) {
     await sql("insert into leden (naam, email, beheerder) values ($1, $2, true) on conflict (email) do update set beheerder = true, actief = true", [
@@ -140,6 +154,13 @@ export async function metCode(emailRuw: unknown, codeRuw: unknown, ip = "onbeken
   );
   if (adres >= FOUT_PER_ADRES || vanHier >= FOUT_PER_IP)
     throw new Spelfout("Er is te vaak een verkeerde code geprobeerd. Gebruik de knop in de mail, of probeer het morgen opnieuw.", 429);
+  const review = reviewAccount();
+  if (review && email === review.email) {
+    const [lid] = await sql<{ id: number }>("select id from leden where email = $1 and actief", [email]);
+    if (lid && code.length === 6 && timingSafeEqual(Buffer.from(code), Buffer.from(review.code))) return maakSessie(lid.id);
+    await sql("insert into codepogingen (email, ip) values ($1, $2)", [email, ip]);
+    throw fout;
+  }
   const lidId = await transactie(async (c) => {
     const { rows } = await c.query(
       `select i.*, l.id as lid from inlogcodes i join leden l on l.id = i.lid_id

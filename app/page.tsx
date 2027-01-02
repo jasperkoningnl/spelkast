@@ -90,7 +90,7 @@ export default function Voorpagina() {
 
       <footer>
         <p className="zacht">
-          Spelkamer is open source (GPL-3.0). De code staat op <a href="https://github.com/jasperkoningnl/spelkast">GitHub</a>. Ideeën en fouten kun je kwijt in de Ideeënbus in de app.
+          Spelkamer is open source (GPL-3.0). De code staat op <a href="https://github.com/jasperkoningnl/spelkast">GitHub</a>. Ideeën en fouten kun je kwijt in de Ideeënbus in de app. <a href="/privacy">Privacy</a>
         </p>
       </footer>
     </main>
