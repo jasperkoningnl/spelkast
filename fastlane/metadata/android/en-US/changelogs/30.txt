@@ -1,0 +1,1 @@
+You can skip a game's explanation and read it again via the question mark. The game name on the explanation screen is always readable.

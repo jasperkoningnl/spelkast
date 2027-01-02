@@ -78,7 +78,11 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .sk .stem { display: grid; justify-items: center; min-width: 46px; padding: 6px 12px; border-radius: 12px; background: var(--vak); font-weight: 700; } .sk .stem.aan { background: var(--petrol); color: #fff; }
 .kleuren { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; gap: 8px 0; margin: 14px 0; } .sk .kleuren button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; } .kleuren i { width: 38px; height: 38px; border-radius: 50%; } .kleuren [aria-checked=true] i { box-shadow: 0 0 0 3px var(--papier), 0 0 0 6px var(--inkt); }
 
-.voorkant { position: relative; aspect-ratio: 100/86; border-radius: 22px; overflow: hidden; } .voorkant > .kop { position: absolute; left: 18px; bottom: 16px; } .voorkant .doostegel { position: absolute; inset: 0; height: 100%; }
+/* De plaat staat boven, de naam eronder op een effen band: zo valt de naam nooit weg tegen een wit vlak. */
+.voorkant { position: relative; border-radius: 22px; overflow: hidden; }
+.voorkant .plaat { position: relative; aspect-ratio: 100/62; overflow: hidden; } .voorkant .plaat .doostegel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.voorkant .plaat .patroon { position: absolute; inset: 0; width: 100%; height: 100%; }
+.voorkant .naamband { padding: 12px 18px 14px; background: rgb(0 0 0 / .22); }
 .goed { --k: var(--goed); } .plek { --k: var(--plek); } .fout { --k: var(--fout); }
 .woordraster, .toetsen, .poging, .plekken { --plek: #c9741a; }
 .woordraster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: min(330px, 46dvh); margin: 0 auto 16px; }
@@ -232,7 +236,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .tltik { position: absolute; left: 0; width: 50px; transform: translateY(-50%); text-align: right; font-size: 12px; font-weight: 700; color: var(--zacht); }
 .tltik::after { content: ""; position: absolute; right: -14px; top: 50%; width: 10px; height: 2px; background: var(--lijn); }
 .tlkaart { position: absolute; left: 80px; right: 0; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 12px; border-radius: 14px; background: var(--kaart); box-shadow: 0 1px 3px rgb(0 0 0 / .12), inset 0 0 0 1px var(--lijn); touch-action: none; cursor: grab; transition: top .12s; }
-.tlkaart.keus { box-shadow: 0 2px 10px rgb(0 0 0 / .14), inset 0 0 0 2px var(--tijdlijn); }
+.tlkaart.tlkeus { box-shadow: 0 2px 10px rgb(0 0 0 / .14), inset 0 0 0 2px var(--tijdlijn); }
 .tlkaart.sleept { transition: none; z-index: 2; cursor: grabbing; box-shadow: 0 8px 22px rgb(0 0 0 / .2), inset 0 0 0 2px var(--tijdlijn); }
 .tlstip { position: absolute; left: -27px; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--tijdlijn); box-shadow: 0 0 0 3px var(--papier); }
 .tlstip::after { content: ""; position: absolute; left: 14px; top: 6px; width: 13px; height: 2px; background: var(--tijdlijn); }
@@ -248,5 +252,12 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .tlbak { padding: 4px 0 0; min-height: 30px; }
 .tlopen { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .sk .tlkaartje { padding: 8px 11px; border-radius: 11px; background: var(--tijdlijn); color: #fff; font-weight: 700; font-size: 13px; line-height: 1.2; text-align: left; touch-action: none; }
-.sk .tlkaartje.keus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tijdlijn) 35%, transparent); }
+.sk .tlkaartje.tlkeus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tijdlijn) 35%, transparent); }
 .sk .tlkaartje.sleept { opacity: .4; }
+
+/* Uitleg overslaan en later terugzien via het vraagteken */
+.overslaan { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; color: var(--zacht); cursor: pointer; }
+.overslaan input { width: 20px; height: 20px; accent-color: var(--inkt); }
+.sk .hulpknop { width: 34px; height: 34px; border-radius: 50%; background: var(--vak); font-weight: 800; font-size: 17px; margin-right: 8px; flex: none; }
+.hulpdim { position: fixed; inset: 0; z-index: 30; background: rgb(8 20 23 / .45); display: flex; align-items: flex-end; justify-content: center; }
+.hulpvel { width: 100%; max-width: 560px; background: var(--papier); border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto; }

@@ -20,12 +20,24 @@ const SPELLEN: Record<string, (s: Spel) => React.ReactNode> = { woordle: Woordle
 const MELDBAAR = ["geluid"];
 const TITEL: Record<string, [string, string]> = { prikker: ["Goed geprikt", "Ver ernaast"], dader: ["Zaak opgelost", "Zaak gesloten"], geluid: ["Goed geluisterd", "Niet goed gehoord"], tijdlijn: ["Goed getimed", "Mis in de tijd"] };
 
+// Per spel kun je de uitleg overslaan; die keuze blijft op dit toestel.
+const UITLEG_WEG = "sk-uitleg-weg";
+const wegLijst = (): string[] => { try { return JSON.parse(localStorage.getItem(UITLEG_WEG) ?? "[]"); } catch { return []; } };
+const uitlegWeg = (id: string) => wegLijst().includes(id);
+const zetUitlegWeg = (id: string, weg: boolean) => { try { localStorage.setItem(UITLEG_WEG, JSON.stringify([...wegLijst().filter((x) => x !== id), ...(weg ? [id] : [])])); } catch { /* geen opslag: dan blijft de uitleg */ } };
+
+function Overslaan({ id }: { id: string }) {
+  const [weg, zetWeg] = useState(() => uitlegWeg(id));
+  return <label className="overslaan"><input type="checkbox" checked={weg} onChange={(e) => { zetWeg(e.target.checked); zetUitlegWeg(id, e.target.checked); }} /> Sla deze uitleg voortaan over</label>;
+}
+
 export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   const st = useStaat();
   const info = t.dagspellen.find((d) => d.id === id)!;
   const [stand, zetStand] = useState<DagStand | null>(null);
   const [zetten, zetZetten] = useState<Los[]>([]);
-  const [gestart, zetGestart] = useState(info.status !== "open");
+  const [gestart, zetGestart] = useState(() => info.status !== "open" || uitlegWeg(info.id));
+  const [hulp, zetHulp] = useState(false);
   const [fout, zetFout] = useState<string | null>(null);
   const [poging, zetPoging] = useState(0);
   const [ijk, zetIjk] = useState(0); // klok van dit toestel toen de server zijn tijd gaf
@@ -83,7 +95,15 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   }, [af, st]);
   const Toon = SPELLEN[id];
   return (
-    <Blad titel={info.naam} rechts={stand && <span className="klok">{duur(stand.klaar ? stand.ms : stand.ms + nu - ijk)}</span>}>
+    <Blad titel={info.naam} rechts={<>{gestart && <button type="button" className="hulpknop" aria-label="Uitleg" onClick={() => zetHulp(true)}>?</button>}{stand && <span className="klok">{duur(stand.klaar ? stand.ms : stand.ms + nu - ijk)}</span>}</>}>
+      {hulp && <div className="hulpdim" onClick={() => zetHulp(false)}><div className="hulpvel" role="dialog" aria-label={`Zo speel je ${info.naam}`} onClick={(e) => e.stopPropagation()}>
+        <Kop maat={24}>Zo speel je {info.naam}</Kop>
+        <p style={{ fontSize: 16.5, lineHeight: 1.48, margin: "10px 0" }}>{UITLEG[info.id]}</p>
+        <Klein>De klok loopt zodra je begint en stopt pas als je klaar bent, ook als je de app sluit.</Klein>
+        {info.reeks > 0 && <Klein stijl={{ marginTop: 6 }}>Je hebt dit spel {mv(info.reeks, "dag", "dagen op rij")} opgelost.</Klein>}
+        <Overslaan id={info.id} />
+        <Knop op={() => zetHulp(false)} kleur={spelKleur(info.id)} stijl={{ marginTop: 14 }}>Verder spelen</Knop>
+      </div></div>}
       {!gestart ? <Voorkant info={info} start={() => zetGestart(true)} /> : !stand ? <Laden fout={fout} opnieuw={() => zetPoging(poging + 1)} /> : (
         <Schuif>
           {af && <Uitslag t={t} info={info} s={stand} />}
@@ -105,11 +125,12 @@ function Meld({ id, dag }: { id: string; dag: string }) {
 
 const Voorkant = ({ info, start }: { info: DagInfo; start: () => void }) => (
   <Schuif>
-    <div className="voorkant" style={{ background: spelKleur(info.id) }}><Patroon id={info.id} h={86} /><Kop maat={38} kleur="#fff">{info.naam}</Kop></div>
+    <div className="voorkant" style={{ background: spelKleur(info.id) }}><div className="plaat"><Patroon id={info.id} h={62} /></div><div className="naamband"><Kop maat={34} kleur="#fff">{info.naam}</Kop></div></div>
     <p style={{ fontSize: 17, lineHeight: 1.48, margin: "18px 0 12px" }}>{UITLEG[info.id]}</p>
     <Klein>De klok loopt zodra je begint en stopt pas als je klaar bent, ook als je de app sluit.</Klein>
     {info.reeks > 0 && <Klein stijl={{ marginTop: 6 }}>Je hebt dit spel {mv(info.reeks, "dag", "dagen op rij")} opgelost.</Klein>}
     <Knop op={start} kleur={spelKleur(info.id)} stijl={{ marginTop: 20 }}>Begin</Knop>
+    <Overslaan id={info.id} />
   </Schuif>
 );
 

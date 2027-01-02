@@ -313,11 +313,11 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   }
   await knop("Leg eerst alle kaarten").waitFor(); await kiek("99-tijdlijn-half");
   const laatste = d.kaarten[4]; as = await p.locator(".tlas").boundingBox();
-  await p.locator(".tlkaartje", { hasText: laatste.titel }).click(); await p.getByText("Tik op de lijn waar deze kaart hoort").waitFor();
+  await p.locator(".tlkaartje", { hasText: laatste.titel }).click(); await p.locator(".tlkaartje.tlkeus").waitFor();
   await p.mouse.click(as.x + 30, y(laatste.jaar + 2)); await p.locator(".tlkaart", { hasText: laatste.titel }).waitFor();
   await p.locator(".tlkaart", { hasText: laatste.titel }).click(); await knop("Een jaar eerder").click(); await knop("Een jaar eerder").click(); await kiek("99-tijdlijn-vol");
   const gelegd = await p.locator(".tlkaart .tlgok").allTextContents();
-  assert.equal(gelegd.length, 5); assert.ok(gelegd.some((j) => Math.abs(j - laatste.jaar) <= 4), "bijgesteld: " + gelegd);
+  assert.equal(gelegd.length, 5); assert.ok(gelegd.some((j) => Math.abs(j - laatste.jaar) <= 2), "bijgesteld: " + gelegd);
   await knop("Controleer").click(); await p.getByText(/Goed getimed|Mis in de tijd/).first().waitFor(); await p.locator(".tluit").first().waitFor(); await kiek("99-tijdlijn-af");
   await p.evaluate(() => window.scrollTo(0, 500)); await kiek("99-tijdlijn-af2"); await terug(); }
 // Raad het geluid: luisteren, typen, kiezen uit de lijst, overslaan en in de buurt
@@ -327,7 +327,8 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   // Zoekwoorden: wie "bijl" typt, vindt hout hakken; "hond blaft" vindt de blaffende hond.
   await veld.fill("bijl"); await p.locator(".geluidtips button", { hasText: /^Hout hakken$/ }).waitFor();
   await veld.fill("hond blaft"); await p.locator(".geluidtips button").first().filter({ hasText: /^Een blaffende hond$/ }).waitFor(); await kiek("99-geluid-zoek"); await veld.fill("");
-  const typ = async (a) => { await veld.fill(a.replace(/^(Een|De|Het) /, "")); await p.locator(".geluidtips button", { hasText: new RegExp(`^${a}$`) }).click(); await knop("Raad").click(); };
+  // Typ je precies het antwoord, dan is het meteen gekozen en verschijnt er geen lijstje.
+  const typ = async (a) => { const los = a.replace(/^(Een|De|Het) /, ""); await veld.fill(los); if (los !== a) await p.locator(".geluidtips button", { hasText: new RegExp(`^${a}$`) }).click(); await knop("Raad").click(); };
   for (let i = 0; i < 5; i++) {
     await p.locator(".geluidknop").first().click();
     if (i === 0) { await knop(/^Sla over/).click(); await p.getByText("2 seconden, poging 2 van 4").waitFor(); }

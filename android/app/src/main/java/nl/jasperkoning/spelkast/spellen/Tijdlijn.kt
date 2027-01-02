@@ -130,7 +130,7 @@ fun Tijdlijn(s: DagSpel) {
 
     p.thema?.let { Pil("Thema: $it", kleur, Color.White); Tussen(8) }
     if (!af) {
-        Klein(if (keus != null && gok[keus!!] == null) "Tik op de lijn waar deze kaart hoort, of sleep hem erheen." else "Sleep elke kaart naar het jaar waarin je denkt dat het gebeurde.", Modifier.heightIn(min = 44.dp))
+        Klein("Sleep elke kaart naar het jaar waarin je denkt dat het gebeurde, of tik een kaart aan en dan op de lijn.", Modifier.heightIn(min = 44.dp)) // vaste tekst, anders verschuift de lijn onder je vinger
         val open = p.kaarten.indices.filter { gok[it] == null } // blijft staan tijdens het slepen, anders raakt de vinger de kaart kwijt
         if (open.isNotEmpty()) Klein("NOG TE LEGGEN", Modifier.padding(top = 2.dp, bottom = 6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

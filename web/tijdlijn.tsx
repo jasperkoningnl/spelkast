@@ -84,11 +84,11 @@ export function Tijdlijn(s: Spel) {
   return (
     <div className="tl" style={{ ["--kleur" as string]: kleur }}>
       {p.thema && <Pil achter={kleur} voor="#fff">Thema: {p.thema}</Pil>}
-      {!af && <Klein stijl={{ margin: "8px 0 4px", minHeight: 44 }}>{keus != null && gok[keus] == null ? "Tik op de lijn waar deze kaart hoort, of sleep hem erheen." : "Sleep elke kaart naar het jaar waarin je denkt dat het gebeurde."}</Klein>}
+      {!af && <Klein stijl={{ margin: "8px 0 4px", minHeight: 44 }}>Sleep elke kaart naar het jaar waarin je denkt dat het gebeurde, of tik een kaart aan en dan op de lijn.</Klein>}
       {!af && <div className="tlbak">
         {open.length > 0 && <Klein stijl={{ fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", fontSize: 12 }}>Nog te leggen</Klein>}
         <div className="tlopen">
-          {open.map((i) => <button type="button" key={i} className={`tlkaartje${keus === i ? " keus" : ""}${sleep?.i === i ? " sleept" : ""}`} onPointerDown={neer(i)} onPointerMove={beweeg(i)} onPointerUp={los(i)} onPointerCancel={() => { start.current = null; zetSleep(null); }}>{p.kaarten[i].titel}</button>)}
+          {open.map((i) => <button type="button" key={i} className={`tlkaartje${keus === i ? " tlkeus" : ""}${sleep?.i === i ? " sleept" : ""}`} onPointerDown={neer(i)} onPointerMove={beweeg(i)} onPointerUp={los(i)} onPointerCancel={() => { start.current = null; zetSleep(null); }}>{p.kaarten[i].titel}</button>)}
         </div>
       </div>}
       <div className="tlas" ref={as} style={{ height: HOOG }} onClick={tikAs}>
@@ -99,7 +99,7 @@ export function Tijdlijn(s: Spel) {
           return <div key={`e${i}`}><div className="tlverbind" style={{ top: Math.min(y, c), height: Math.abs(c - y) }} /><span className="tlecht" style={{ top: y, background: puntKleur(punten![i]) }} /></div>;
         })}
         {liggen.map(([j, i]) => (
-          <div key={i} className={`tlkaart${keus === i ? " keus" : ""}${sleep?.i === i ? " sleept" : ""}`} style={{ top: posVan[i] }}
+          <div key={i} className={`tlkaart${keus === i ? " tlkeus" : ""}${sleep?.i === i ? " sleept" : ""}`} style={{ top: posVan[i] }}
             onPointerDown={neer(i)} onPointerMove={beweeg(i)} onPointerUp={los(i)} onPointerCancel={() => { start.current = null; zetSleep(null); }}>
             <span className="tlstip" style={{ top: naarY(j) - posVan[i] }} />
             <b className="tlgok">{j}</b>

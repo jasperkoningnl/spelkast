@@ -13,6 +13,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +57,10 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
     val info = t.dagspellen.first { it.id == id }
     var stand by remember { mutableStateOf<DagStand?>(null) }
     var zetten by remember { mutableStateOf<List<JsonElement>>(emptyList()) }
-    var gestart by remember { mutableStateOf(info.status != "open") }
+    val context = LocalContext.current
+    val opslag = remember { Opslag(context) }
+    var gestart by remember { mutableStateOf(info.status != "open" || opslag.uitlegWeg(id)) }
+    var hulp by remember { mutableStateOf(false) }
     var ijk by remember { mutableLongStateOf(0L) } // klok van de telefoon toen de server zijn tijd gaf
     var nu by remember { mutableLongStateOf(0L) }
     var fout by remember { mutableStateOf<String?>(null) }
@@ -90,13 +105,17 @@ fun DagScherm(staat: Staat, t: Thuis, id: String) {
     val leven = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(stand?.klaar) { while (stand?.klaar == true) { if (leven.currentState.isAtLeast(Lifecycle.State.RESUMED)) staat.ververs(); delay(30000) } }
 
+    if (hulp) Hulp(id, info, opslag) { hulp = false }
     Blad(staat, info.naam, rechts = {
+        if (gestart) Box(Modifier.padding(end = 8.dp).size(36.dp).clip(CircleShape).background(K.vak).clickable { hulp = true }.semantics { contentDescription = "Uitleg" }, Alignment.Center) {
+            Text("?", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+        }
         stand?.let { s -> Text(duur(if (s.klaar) s.ms else s.ms + nu - ijk), Modifier.padding(end = 18.dp), fontWeight = FontWeight.Bold, fontSize = 17.sp, color = K.zacht) }
     }) {
         val s = stand
         when {
             Spelregister.dagUitleg(id) == null -> Laden("Dit spel is nieuw. Installeer de nieuwste versie van de app om het te spelen.") { staat.terug() }
-            !gestart -> Voorkant(id, info) { gestart = true }
+            !gestart -> Voorkant(id, info, opslag) { gestart = true }
             s == null -> Laden(fout) { poging++ }
             else -> Schuif(naarBoven = s.klaar && !wacht) {
                 if (s.klaar && !wacht) Uitslag(staat, t, info, s)
@@ -119,10 +138,11 @@ private fun Meld(staat: Staat, id: String, dag: String) {
 }
 
 @Composable
-private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
-    Box(Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(22.dp)).background(spelKleur(id))) {
-        Canvas(Modifier.fillMaxSize()) { doosPatroon(id) }
-        Kop(info.naam, Modifier.align(Alignment.BottomStart).padding(18.dp), 38, Color.White)
+private fun Voorkant(id: String, info: DagInfo, opslag: Opslag, start: () -> Unit) = Schuif {
+    // De plaat staat boven, de naam eronder op een effen band: zo valt de naam nooit weg tegen een wit vlak.
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(spelKleur(id))) {
+        Canvas(Modifier.fillMaxWidth().aspectRatio(100f / 62f).clip(RectangleShape)) { doosPatroon(id) }
+        Box(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 18.dp, vertical = 12.dp)) { Kop(info.naam, maat = 34, kleur = Color.White) }
     }
     Tussen(18)
     Text(Spelregister.dagUitleg(id) ?: "", fontSize = 17.sp, lineHeight = 25.sp)
@@ -131,6 +151,32 @@ private fun Voorkant(id: String, info: DagInfo, start: () -> Unit) = Schuif {
     if (info.reeks > 0) Klein("Je hebt dit spel ${info.reeks} ${if (info.reeks == 1) "dag" else "dagen op rij"} opgelost.", Modifier.padding(top = 6.dp))
     Tussen(20)
     Knop("Begin", start, Modifier.fillMaxWidth(), kleur = spelKleur(id))
+    Overslaan(id, opslag)
+}
+
+@Composable
+private fun Overslaan(id: String, opslag: Opslag) {
+    var weg by remember { mutableStateOf(opslag.uitlegWeg(id)) }
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp).toggleable(weg, role = Role.Checkbox) { weg = it; opslag.zetUitlegWeg(id, it) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(weg, null, colors = CheckboxDefaults.colors(checkedColor = K.inkt, checkmarkColor = K.papier))
+        Text("Sla deze uitleg voortaan over", color = K.zacht, fontSize = 15.sp)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Hulp(id: String, info: DagInfo, opslag: Opslag, dicht: () -> Unit) = ModalBottomSheet(dicht, containerColor = K.papier) {
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+        Kop("Zo speel je ${info.naam}", maat = 24)
+        Tussen(10)
+        Text(Spelregister.dagUitleg(id) ?: "", fontSize = 16.5.sp, lineHeight = 24.sp)
+        Tussen(10)
+        Klein("De klok loopt zodra je begint en stopt pas als je klaar bent, ook als je de app sluit.")
+        if (info.reeks > 0) Klein("Je hebt dit spel ${info.reeks} ${if (info.reeks == 1) "dag" else "dagen op rij"} opgelost.", Modifier.padding(top = 6.dp))
+        Overslaan(id, opslag)
+        Tussen(12)
+        Knop("Verder spelen", dicht, Modifier.fillMaxWidth(), kleur = spelKleur(id))
+    }
 }
 
 // Spellen met een score in plaats van gelukt of niet: daar staat in de uitslag altijd de tijd.

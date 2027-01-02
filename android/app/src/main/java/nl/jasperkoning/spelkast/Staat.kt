@@ -28,6 +28,9 @@ class Opslag(context: Context) {
         set(v) = p.edit().putStringSet("gemeld", v).apply()
     fun lees(k: String): String? = p.getString(k, null)
     fun bewaar(k: String, v: String?) = p.edit().putString(k, v).apply()
+    /** Spellen waarvan je de uitleg overslaat. */
+    fun uitlegWeg(id: String) = p.getStringSet("uitlegWeg", emptySet())!!.contains(id)
+    fun zetUitlegWeg(id: String, weg: Boolean) = p.edit().putStringSet("uitlegWeg", p.getStringSet("uitlegWeg", emptySet())!!.toMutableSet().apply { if (weg) add(id) else remove(id) }).apply()
     var meldingGevraagd: Boolean
         get() = p.getBoolean("meldingGevraagd", false)
         set(v) = p.edit().putBoolean("meldingGevraagd", v).apply()
