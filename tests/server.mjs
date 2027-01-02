@@ -328,6 +328,11 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   l = await ok("POST", `partijen/${l.id}/zet`, H, { zet: { soort: "klaar" } });
   assert(l.klaar); const waarde = (w) => (w.length <= 4 ? 1 : w.length === 5 ? 2 : w.length === 6 ? 3 : 5);
   assert.deepEqual(Object.fromEntries(l.uitslag.map((x) => [x.speler, x.score])), { [wieA]: waarde(gevonden[1]), [ids.Noor]: 0 });
+  // De einduitslag: wie de laatste zet deed, zag hem al; de ander krijgt hem bij het openen van de app.
+  { const nieuw = async (tok) => (await ok("GET", "thuis", tok)).partijen.find((p) => p.id === l.id).nieuweUitslag;
+    assert.deepEqual([await nieuw(A), await nieuw(H)], [true, false]);
+    await ok("POST", "partijen/gezien", A, { ids: [l.id, "x", -1] }); assert.equal(await nieuw(A), false);
+    await ok("GET", `partijen/${k.id}`, A); assert.equal((await ok("GET", "thuis", A)).partijen.find((p) => p.id === k.id).nieuweUitslag, false, "partij geopend"); }
   // Lijntje: een lijn door alle vakken
   const d = await ok("POST", "dag/lijntje/begin", A);
   const p = d.puzzel; assert.equal(p.oplossing.length, p.n * p.n);
@@ -335,33 +340,42 @@ assert.equal((await roep("POST", "profiel", H, { naam: "www.ik.nl", kleur: 1 }))
   assert.match((await roep("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "p", pad: [...p.oplossing].reverse() }] })).j.fout, /begint bij 1/);
   const af = await ok("POST", "dag/lijntje/zetten", A, { dag: d.dag, zetten: [{ t: "h" }, { t: "p", pad: p.oplossing }] });
   assert.deepEqual([af.klaar, af.punten, af.samenvatting], [true, 85, "1 hint"]); }
-// Raad het geluid: eerst 1 seconde, langer na fout of overslaan; kiezen uit de lijst
+// Raad het geluid: het hele geluid, drie pogingen, tips na een fout; kiezen uit de lijst
 { const d = await ok("POST", "dag/geluid/begin", A), g = d.puzzel.geluiden, lijst = d.puzzel.lijst;
   assert.equal(g.length, 5); assert.ok(lijst.length >= 150 && g.every((x) => lijst.includes(x.antwoord) && !x.buren.includes(x.antwoord)));
   assert.match(g[0].bestand, /^\/geluiden\/[a-z0-9-]+\.mp3$/); assert.equal("opties" in g[0], false);
+  assert.equal(d.puzzel.regels, 2); assert(g.every((x) => x.tips.length === 2 && x.tips[1] === `het begint met de letter ${x.antwoord.replace(/^(een|de|het) /i, "")[0].toUpperCase()}`), JSON.stringify(g[0].tips));
   assert.match((await roep("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: ["een geluid dat niet bestaat"] })).j.fout, /uit de lijst/);
   const fout = (x) => lijst.find((a) => a !== x.antwoord);
-  // 1: meteen goed (20), 2: na een fout (14), 3: twee keer overslaan (9), 4: niet geraden (0), 5: na drie fouten (5)
-  const zetten = [g[0].antwoord, fout(g[1]), g[1].antwoord, "", "", g[2].antwoord, fout(g[3]), "", fout(g[3]), "", fout(g[4]), fout(g[4]), fout(g[4]), g[4].antwoord];
-  let r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: zetten.slice(0, 6) });
+  // 1: meteen goed (20), 2: na een fout (12), 3: opgegeven (0), 4: drie keer fout (0), 5: na twee fouten (6)
+  const zetten = [g[0].antwoord, fout(g[1]), g[1].antwoord, "", fout(g[3]), fout(g[3]), fout(g[3]), fout(g[4]), fout(g[4]), g[4].antwoord];
+  let r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: zetten.slice(0, 4) });
   assert.equal(r.klaar, false);
+  assert.match((await roep("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten: [...zetten, g[0].antwoord] })).j.fout, /al klaar/);
   r = await ok("POST", "dag/geluid/zetten", A, { dag: d.dag, zetten });
-  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 48, "4 van 5 goed"]); }
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 38, "3 van 5 goed"]); }
 // Beheerpaneel: zonder ingesteld wachtwoord dicht
 assert.equal((await roep("POST", "paneel/in", null, { wachtwoord: "iets" })).s, 403); assert.equal((await roep("GET", "paneel", A)).s, 401);
 // Telling voor de beheerder: zonder de juiste sleutel niets
 assert.equal((await roep("GET", "telling", null)).s, 401); assert.equal((await roep("GET", "telling", A)).s, 401, "ook een ingelogde speler niet");
-// Tijdlijn: vijf kaarten op een jaartallenas, punten voor afstand en volgorde
+// Tijdlijn: zeven kaarten met een afbeelding op volgorde leggen, drie levens
 { const d = await ok("POST", "dag/tijdlijn/begin", A), p = d.puzzel, k = p.kaarten;
-  assert.equal(k.length, 5); assert.equal(p.tot, 2030); assert.ok(k.every((x) => x.jaar >= p.van && x.jaar <= p.tot && x.titel));
+  assert.equal(p.regels, 2); assert.equal(k.length, 7); assert.ok(k.every((x) => x.titel && /^\/tijdlijn\/\d+\.jpg$/.test(x.beeld) && /Wikimedia Commons/.test(x.bron)));
   const jaren = k.map((x) => x.jaar).sort((a, b) => a - b); assert.ok(jaren.every((j, i) => !i || j - jaren[i - 1] >= 3), "duidelijke volgorde");
-  assert.match((await roep("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [k.slice(0, 4).map((x) => x.jaar)] })).j.fout, /alle kaarten/);
-  assert.match((await roep("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [k.map(() => p.van - 1)] })).j.fout, /alle kaarten/);
-  // De oudste kaart een jaar te laat, de rest precies
-  const gok = k.map((x) => x.jaar); gok[k.findIndex((x) => x.jaar === jaren[0])] += 1;
-  const r = await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [gok] });
-  assert.deepEqual([r.klaar, r.gewonnen], [true, true]); assert.ok(r.punten >= 98 && r.punten <= 100, String(r.punten)); assert.match(r.samenvatting, /^5 van 5 op volgorde, gemiddeld 0 jaar ernaast$/);
-  assert.equal((await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [] })).punten, r.punten, "uitslag blijft staan"); }
+  // De plek van de volgende kaart tussen wat er al ligt
+  const lijn = [0], plek = (i) => lijn.filter((x) => k[x].jaar < k[i].jaar).length, zetten = [];
+  for (let i = 1; i < 7; i++) { const z = plek(i); zetten.push(i === 2 ? (z === 0 ? 1 : 0) : z); lijn.splice(z, 0, i); }
+  assert.match((await roep("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [9] })).j.fout, /plek/);
+  let r = await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: zetten.slice(0, 3) });
+  assert.equal(r.klaar, false);
+  r = await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, true, 75, "5 van 6 goed gelegd"]);
+  assert.equal((await ok("POST", "dag/tijdlijn/zetten", A, { dag: d.dag, zetten: [] })).punten, 75, "uitslag blijft staan");
+  // Drie fouten: dan is het op
+  const H2 = M, d2 = await ok("POST", "dag/tijdlijn/begin", H2), k2 = d2.puzzel.kaarten, l2 = [0], fout = [];
+  for (let i = 1; i <= 3; i++) { const z = l2.filter((x) => k2[x].jaar < k2[i].jaar).length; fout.push(z === 0 ? l2.length : 0); l2.splice(z, 0, i); }
+  r = await ok("POST", "dag/tijdlijn/zetten", H2, { dag: d2.dag, zetten: fout });
+  assert.deepEqual([r.klaar, r.gewonnen, r.punten, r.samenvatting], [true, false, 5, "0 van 6 goed gelegd"]); }
 
 // Nieuwe spelers: eerst de kennismaking, en na een maand alleen tellen de puzzels niet meer mee voor de reeks
 { const { createRequire } = await import("node:module"), pg = createRequire(import.meta.url)("pg"), c = new pg.Client(process.env.SPELKAST_DATABASE_URL ?? "postgres://sk:sk@localhost:5432/sktest"); await c.connect();

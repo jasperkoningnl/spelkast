@@ -103,6 +103,11 @@ do $$ declare t text; k int; d int; begin
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'suggesties' and column_name = 'spel') then
     alter table suggesties add column spel text;
   end if;
+  -- Of je de einduitslag van een partij al zag. Wat langer dan twee dagen geleden afliep, geldt als gezien.
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partij_spelers' and column_name = 'gezien') then
+    alter table partij_spelers add column gezien boolean not null default false;
+    update partij_spelers s set gezien = true from partijen p where p.id = s.partij_id and (p.status <> 'klaar' or p.bijgewerkt < now() - interval '2 days');
+  end if;
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'partijen' and column_name = 'weigeraars') then
     alter table partijen add column weigeraars jsonb not null default '[]';
   end if;

@@ -8,7 +8,7 @@ import { sql } from "@/lib/db";
 import { Spelfout } from "@/lib/fout";
 import { geldigEmail, ipVan, Lid, metCode, metLink, schoonEmail, uitloggen, vraagCode, wieIsDit } from "@/lib/inlog";
 import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldingen, tik, vinkAf } from "@/lib/melding";
-import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zetInPartij } from "@/lib/partij";
+import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zagUitslag, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
 import { bekersVan, klassement, leesDagen, ledenNu, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
 import { bekijkCode, dagenAlleen, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, maakThuis, startKamer, uitAlleKamers, uitnodigingInfo, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
@@ -264,6 +264,9 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
       after(() => stuurMeldingen(mee).catch((e) => console.error("Meldingen", e)));
       return thuis(lid);
     }
+    case "POST partijen/gezien":
+      await zagUitslag(lid.id, (Array.isArray(l.ids) ? l.ids : []).map(Number).filter(Number.isInteger).slice(0, 100));
+      return { ok: true };
     case "POST partijen/#/zet":
       return naBeurt(lid.id, nr, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
     case "GET webpush":

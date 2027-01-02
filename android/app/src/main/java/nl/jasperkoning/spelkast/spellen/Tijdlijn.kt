@@ -89,7 +89,7 @@ private fun uitElkaar(ys: List<Float>, min: Float, max: Float, gat: Float): List
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Tijdlijn(s: DagSpel) {
+internal fun TijdlijnOud(s: DagSpel) {
     val p = remember(s.puzzel) { s.puzzel.als<TijdPuzzel>() }
     val kleur = spelKleur("tijdlijn")
     val gedaan = s.zetten.firstOrNull()?.als<List<Int>>()

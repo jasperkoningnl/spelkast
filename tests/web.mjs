@@ -30,12 +30,17 @@ await p.reload(); // iOS sluit de app soms als je naar de mail gaat
 await knop("Liever in de browser spelen").click();
 await p.getByLabel("Code van zes cijfers").pressSequentially(code("sam@test.nl"));
 await knop("Koninklijke Loge, kies een andere kamer").waitFor();
+// Een afgelopen partij waarvan Sam de uitslag nog niet zag
+await p.locator(".uitslagmelding").waitFor(); await kiek("05-uitslag");
+await knop("Oké").click(); await p.locator(".uitslagmelding").waitFor({ state: "detached" });
 // Bekers uit de afgelopen weken: een voor een in de kast
 await p.locator(".bekermelding").waitFor(); await kiek("05-beker");
 for (let n = 0; await p.locator(".bekermelding").count(); n++) { if (n > 30) throw new Error("bekers blijven komen"); await knop("Zet in de kast").click(); await p.waitForTimeout(250); }
 await kiek("04-vandaag");
 const A = await p.evaluate(() => localStorage.getItem("token"));
 const terug = () => knop("Terug").click();
+// Naar een partij in de lijst; een uitslagvenster dat ertussen komt, eerst wegklikken
+const naarPartij = async (naam) => { await p.waitForTimeout(500); for (let n = 0; n < 5 && await p.locator(".uitslagmelding").count(); n++) { await p.locator(".uitslagknoppen button").last().click(); await p.waitForTimeout(300); } await knop(naam).first().click(); };
 
 // Woordle
 await knop("Woordje", false).click(); await kiek("10-voorkant");
@@ -192,7 +197,9 @@ for (let i = 0; i < 10; i++) {
 await p.getByText("Nog niet klaar: Noor").waitFor(); await kiek("63-overzicht");
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "quiz").id;
 for (let nr = 0; nr < 10; nr++) { await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "volgende" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "antwoord", nr, keuze: 0 } }); }
-await terug(); await knop(/^Quiz.*met Noor/).first().click(); await p.getByText(/gewonnen|Gelijkspel/).first().waitFor(); await kiek("64-quiz-af");
+// Noor speelde de quiz af terwijl Sam weg was: terug in de app komt de uitslag in beeld
+await terug(); await p.locator(".uitslagmelding").waitFor(); await kiek("64-uitslag-quiz");
+await knop("Bekijk partij").click(); await p.getByText(/gewonnen|Gelijkspel/).first().waitFor(); await kiek("64-quiz-af");
 await p.goBack(); await p.getByText("Speel om de beurt").waitFor();
 
 // Zeeslag: opstellen, draaien, schieten
@@ -203,12 +210,12 @@ await kiek("82-opstel"); await knop("Klaar").click(); await p.getByText("Wacht t
 id = (await api(A, "GET", "thuis")).partijen.find((x) => x.spel === "zeeslag").id;
 const vloot = [[0, 1, 2, 3, 4], [10, 11, 12, 13], [20, 21, 22], [30, 31, 32], [98, 99]], vl = [98, 99, ...vloot.flat().slice(0, 15), 60, 61, 62];
 let zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vloot", schepen: vloot } }), hs = 0, js = 0;
-await terug(); await knop(/^Zeeslag.*met Noor/).first().click(); await p.locator("[data-zee=ander]").waitFor();
+await terug(); await naarPartij(/^Zeeslag.*met Noor/); await p.locator("[data-zee=ander]").waitFor();
 for (let q = 0; !zs.klaar; q++) {
   zs = await api(H, "GET", `partijen/${id}`);
   if (zs.klaar) break;
   const n = zs.beeld.schoten;
-  if (zs.aanZet[0] !== zs.beeld.ander) { zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vuur", cellen: Array.from({ length: n }, () => hs++) } }); await terug(); await knop(/^Zeeslag.*met Noor/).first().click(); }
+  if (zs.aanZet[0] !== zs.beeld.ander) { zs = await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "vuur", cellen: Array.from({ length: n }, () => hs++) } }); await terug(); await naarPartij(/^Zeeslag.*met Noor/); }
   else {
     for (const i of vl.slice(js, js + n)) await p.locator(".zeevakken button").nth(i).click();
     js += n; if (js === 5 || js === 6) await kiek("83-richten");
@@ -296,33 +303,26 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   await knop("Voeg toe").click(); await p.locator(".bakwoorden span", { hasText: new RegExp(`^${te[1][0]}$`) }).waitFor();
   await knop("Ik ben klaar").click(); await p.getByText("Jouw ronde is klaar").waitFor(); await kiek("99-letterbak-wacht");
   await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "start" } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "woord", w: te[1][0] } }); await api(H, "POST", `partijen/${id}/zet`, { zet: { soort: "klaar" } });
-  await terug(); await knop(/^Letterbak.*met Noor/).first().click(); await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
-// Tijdlijn: kaarten naar het jaartal slepen, een met tikken leggen, bijstellen en controleren
+  // Zag Sam het einde niet meer op het scherm, dan komt de uitslag in beeld bij terugkomst
+  await terug(); await p.waitForTimeout(700);
+  if (await p.locator(".uitslagmelding").count()) await knop("Bekijk partij").click(); else await knop(/^Letterbak.*met Noor/).first().click();
+  await p.locator(".bakwoorden .dubbel").first().waitFor(); await kiek("99-letterbak-af"); await terug(); }
+// Tijdlijn: zeven kaarten met een afbeelding op volgorde leggen; een fout kost een leven
 { await knop("Vandaag").click(); await knop(/^Tijdlijn\b/).first().click(); await kiek("99-tijdlijn-voorkant"); await knop("Begin").click();
-  await p.locator(".tlkaartje").first().waitFor(); await kiek("99-tijdlijn-leeg");
-  const d = (await api(A, "POST", "dag/tijdlijn/begin")).puzzel; let as;
-  const y = (j) => as.y + 14 + ((j - d.van) / (d.tot - d.van)) * (as.height - 28);
-  const afwijking = [6, -12, 3, -8, 0];
-  for (let i = 0; i < 4; i++) {
-    as = await p.locator(".tlas").boundingBox();
-    const k = d.kaarten[i], b = await p.locator(".tlkaartje", { hasText: k.titel }).boundingBox();
-    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
-    await p.mouse.move(as.x + 200, y(k.jaar + afwijking[i]), { steps: 8 });
-    if (i === 3) await kiek("99-tijdlijn-slepen");
-    await p.mouse.up();
+  await p.locator(".tl2nu").waitFor(); await p.waitForTimeout(400); await kiek("99-tijdlijn-leeg");
+  const d = (await api(A, "POST", "dag/tijdlijn/begin")).puzzel, k = d.kaarten, lijn = [0];
+  for (let i = 1; i < 7; i++) {
+    const juist = lijn.filter((x) => k[x].jaar < k[i].jaar).length, z = i === 3 ? (juist === 0 ? 1 : 0) : juist;
+    await p.locator(".tl2gat").nth(z).click(); if (i === 2) await kiek("99-tijdlijn-kies");
+    await knop("Leg hier").click(); lijn.splice(juist, 0, i);
+    await p.locator(".tl2melding").waitFor(); if (i === 3) { await p.getByText("Helaas, die hoort ergens anders.").waitFor(); await kiek("99-tijdlijn-fout"); }
+    await knop(i < 6 ? "Volgende kaart" : "Bekijk de uitslag").click();
   }
-  await knop("Leg eerst alle kaarten").waitFor(); await kiek("99-tijdlijn-half");
-  const laatste = d.kaarten[4]; as = await p.locator(".tlas").boundingBox();
-  await p.locator(".tlkaartje", { hasText: laatste.titel }).click(); await p.locator(".tlkaartje.tlkeus").waitFor();
-  await p.mouse.click(as.x + 30, y(laatste.jaar + 2)); await p.locator(".tlkaart", { hasText: laatste.titel }).waitFor();
-  await p.locator(".tlkaart", { hasText: laatste.titel }).click(); await knop("Een jaar eerder").click(); await knop("Een jaar eerder").click(); await kiek("99-tijdlijn-vol");
-  const gelegd = await p.locator(".tlkaart .tlgok").allTextContents();
-  assert.equal(gelegd.length, 5); assert.ok(gelegd.some((j) => Math.abs(j - laatste.jaar) <= 2), "bijgesteld: " + gelegd);
-  await knop("Controleer").click(); await p.getByText(/Goed getimed|Mis in de tijd/).first().waitFor(); await p.locator(".tluit").first().waitFor(); await kiek("99-tijdlijn-af");
-  await p.evaluate(() => window.scrollTo(0, 500)); await kiek("99-tijdlijn-af2"); await terug(); }
-// Raad het geluid: luisteren, typen, kiezen uit de lijst, overslaan en in de buurt
+  await p.getByText(/Goed getimed|Mis in de tijd/).first().waitFor(); await p.locator(".tl2jaar").first().waitFor(); await kiek("99-tijdlijn-af");
+  assert.equal(await p.locator(".tl2kaart.mis").count(), 1); await terug(); }
+// Raad het geluid: luisteren, typen, kiezen uit de lijst, tips na een fout, opgeven en in de buurt
 { await knop("Vandaag").click(); await knop(/^Geluid\b/).first().click(); await knop("Begin").click();
-  await p.locator(".geluidknop").first().waitFor(); await p.getByText("1 seconde, poging 1 van 4").waitFor(); await kiek("99-geluid-voor");
+  await p.locator(".geluidknop").first().waitFor(); await p.getByText("Poging 1 van 3").waitFor(); await kiek("99-geluid-voor");
   const d = (await api(A, "POST", "dag/geluid/begin")).puzzel, g = d.geluiden, veld = p.getByLabel("Wat hoor je?");
   // Zoekwoorden: wie "bijl" typt, vindt hout hakken; "hond blaft" vindt de blaffende hond.
   await veld.fill("bijl"); await p.locator(".geluidtips button", { hasText: /^Hout hakken$/ }).waitFor();
@@ -331,9 +331,9 @@ for (const [spel, naam, zet, zetKnop] of [["kamertje", "Kamertje verhuren", ".ka
   const typ = async (a) => { const los = a.replace(/^(Een|De|Het) /, ""); await veld.fill(los); if (los !== a) await p.locator(".geluidtips button", { hasText: new RegExp(`^${a}$`) }).click(); await knop("Raad").click(); };
   for (let i = 0; i < 5; i++) {
     await p.locator(".geluidknop").first().click();
-    if (i === 0) { await knop(/^Sla over/).click(); await p.getByText("2 seconden, poging 2 van 4").waitFor(); }
+    if (i === 0) { await typ(d.lijst.find((a) => a !== g[0].antwoord && !g[0].buren.includes(a))); await p.locator(".geluidtip").waitFor(); await p.getByText("Poging 2 van 3").waitFor(); await kiek("99-geluid-tip"); }
     if (i === 1) { const b = g[1].buren[0] ?? d.lijst.find((a) => a !== g[1].antwoord); await typ(b); await p.locator(".geluidpoging").first().waitFor(); await kiek("99-geluid-poging"); }
-    if (i === 2) { for (let k = 0; k < 4; k++) await knop(/^Sla over|^Geef op/).click(); await p.getByText(/Helaas, het was/).waitFor(); }
+    if (i === 2) { await knop("Geef op").click(); await p.getByText(/Helaas, het was/).waitFor(); }
     else { await typ(g[i].antwoord); await p.getByText(/Goed, \d+ punten\./).waitFor(); }
     if (i < 2) await kiek(`99-geluid-na${i}`);
     await knop(i < 4 ? "Volgend geluid" : "Bekijk je resultaat").click();

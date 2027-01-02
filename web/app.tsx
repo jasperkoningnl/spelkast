@@ -8,6 +8,7 @@ import { StandScherm } from "./stand";
 import { Favorieten, KastScherm } from "./kast";
 import { KamerScherm, KamersScherm, Meedoen } from "./kamers";
 import { BekerMelding } from "./beker";
+import { nieuweUitslagen, UitslagMelding } from "./uitslag";
 import { Welkom } from "./welkom";
 import { laadWoorden, opslag, Scherm, Staat, Thuis, useStaat, Verband } from "./staat";
 import { Icoon, IcoonNaam, Laden } from "./ui";
@@ -58,7 +59,7 @@ function Binnen() {
   return (
     <>
       <div className="inhoud" key={sleutel}><Inhoud s={s} t={t} /></div>
-      <BekerMelding t={t} />
+      {nieuweUitslagen(t, s.s === "partij" ? s.id : undefined).length ? <UitslagMelding t={t} open={s.s === "partij" ? s.id : undefined} /> : <BekerMelding t={t} />}
       {TABS.some(([id]) => id === s.s) && <nav className="tabs">{TABS.map(([id, naam, icoon]) => (
         <button type="button" key={id} aria-label={id === "samen" && beurten ? `${naam}, ${beurten} keer aan de beurt` : naam} aria-current={id === s.s ? "page" : undefined} onClick={() => st.tab({ s: id } as Scherm)}>
           <span><Icoon n={icoon} maat={25} />{id === "samen" && beurten > 0 && <i>{beurten}</i>}</span>{naam}

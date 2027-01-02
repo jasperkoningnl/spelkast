@@ -50,6 +50,10 @@ fun PartijScherm(staat: Staat, t: Thuis, id: Int, spel: String) {
             delay(7000)
         }
     }
+    // Wie het einde hier ziet, hoeft de uitslag niet nog eens in een venster te krijgen (de server weet het al).
+    LaunchedEffect(partij?.klaar) {
+        if (partij?.klaar == true) staat.thuis = staat.thuis?.let { th -> if (th.partijen.any { it.id == id && it.nieuweUitslag }) th.copy(partijen = th.partijen.map { if (it.id == id) it.copy(nieuweUitslag = false) else it }) else th }
+    }
     val p = partij
     val naam = t.duels.find { it.id == spel }?.naam ?: spel
     when {

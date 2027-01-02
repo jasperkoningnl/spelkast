@@ -45,8 +45,8 @@ object Spelregister {
         "prikker" to Dag("Prik vijf plaatsen op een kaart zonder namen, van makkelijk naar lastig. Hoe dichterbij, hoe meer punten. De laatste twee tellen driedubbel.") { Prikker(it) },
         "kroontjes" to Dag("Zet in elke rij, elke kolom en elke kleur precies één kroon. Kronen mogen elkaar niet raken, ook niet schuin. Gokken is nooit nodig.") { Kroontjes(it) },
         "sudoku" to Dag("Vul het bord zo dat elk cijfer van 1 tot en met 9 een keer voorkomt in elke rij, elke kolom en elk blok. Door de week is hij makkelijker dan in het weekend.") { Sudoku(it) },
-        "geluid" to Dag("Vijf geluiden. Je hoort eerst 1 seconde. Typ wat je hoort en kies uit de lijst. Fout of overslaan geeft 2, dan 4, dan 8 seconden. Hoe minder je nodig hebt, hoe meer punten.") { Geluid(it) },
-        "tijdlijn" to Dag("Sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden. Hoe dichter bij het goede jaar, hoe meer punten, en je krijgt extra punten voor elke kaart die op de goede plek in de volgorde ligt. Op zondag is er een thema.") { Tijdlijn(it) },
+        "geluid" to Dag("Vijf geluiden. Je hoort meteen het hele geluid en mag drie keer raden. Typ wat je hoort en kies uit de lijst. Na een fout krijg je een tip. Hoe eerder goed, hoe meer punten.") { Geluid(it) },
+        "tijdlijn" to Dag("Zeven kaarten met een afbeelding, zonder jaartallen. De eerste ligt al op de lijn. Leg de andere een voor een op de goede plek: eerder of later dan wat er al ligt. Je hebt drie levens.") { Tijdlijn(it) },
         "lijntje" to Dag("Trek één lijn door alle vakken, langs de cijfers op volgorde. De lijn gaat recht, niet schuin, en komt nergens twee keer.") { Lijntje(it) },
         "dader" to Dag("Er is een moord gepleegd. Zet alle verdachten met hun aanwijzingen op de plattegrond. In elke rij en elke kolom staat precies een persoon. Wie met het slachtoffer in de kamer was, heeft het gedaan.") { Dader(it) },
     )

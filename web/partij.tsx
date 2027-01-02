@@ -18,6 +18,13 @@ export function PartijScherm({ t, id, spel }: { t: Thuis; id: number; spel: stri
   const [poging, zetPoging] = useState(0);
   const nu = useRef<Partij | null>(null);
   const neem = (n: Partij) => { if (n.versie >= (nu.current?.versie ?? 0)) { nu.current = n; zetP(n); } };
+  // Wie het einde hier ziet, hoeft de uitslag niet nog eens in een venster te krijgen (de server weet het al).
+  useEffect(() => {
+    if (p?.klaar && st.thuis?.partijen.some((x) => x.id === id && x.nieuweUitslag)) {
+      st.thuis = { ...st.thuis, partijen: st.thuis.partijen.map((x) => (x.id === id ? { ...x, nieuweUitslag: false } : x)) };
+      st.meld();
+    }
+  }, [p?.klaar, t, id, st]);
   // Zolang je op de ander wacht, kijken we af en toe of er iets veranderd is.
   useEffect(() => {
     let weg = false;

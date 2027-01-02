@@ -1,7 +1,8 @@
 "use client";
-// Tijdlijn: sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden, en controleer dan.
-import { PointerEvent as Wijs, useRef, useState } from "react";
-import { goedInVolgorde, kaartPunten, MAX_KAART, type TijdPuzzel } from "@/lib/spellen/tijdlijn-regels";
+// Tijdlijn: leg zeven kaarten met een afbeelding op volgorde, zonder jaartallen. Drie levens.
+// Puzzels van voor 1.12: sleep vijf gebeurtenissen naar het jaar waarin ze gebeurden (TijdlijnOud).
+import { PointerEvent as Wijs, useLayoutEffect, useRef, useState } from "react";
+import { goedInVolgorde, isLeg, kaartPunten, LEVENS, legVerloop, MAX_KAART, type LegPuzzel, type TijdPuzzel } from "@/lib/spellen/tijdlijn-regels";
 import type { Spel } from "./dag";
 import { Klein, Knop, Pil, spelKleur } from "./ui";
 
@@ -21,6 +22,10 @@ export function uitElkaar(ys: number[], min: number, max: number, gat: number): 
 }
 
 export function Tijdlijn(s: Spel) {
+  return isLeg(s.puzzel) ? <TijdlijnLeg {...s} /> : <TijdlijnOud {...s} />;
+}
+
+function TijdlijnOud(s: Spel) {
   const p: TijdPuzzel = s.puzzel;
   const kleur = spelKleur("tijdlijn");
   const af = s.klaar || s.zetten.length > 0;
@@ -113,6 +118,102 @@ export function Tijdlijn(s: Spel) {
         ))}
       </div>
       {!af && <Knop kleur={kleur} aan={gok.every((j) => j != null)} op={() => s.doe(gok)}>{gok.every((j) => j != null) ? "Controleer" : "Leg eerst alle kaarten"}</Knop>}
+    </div>
+  );
+}
+
+/** De lijn met kaarten om en om boven en onder; met plusjes ertussen zolang je nog legt. */
+function Lijn({ p, lijn, gaten, gekozen, kies, uitslag, fout, breedte }: { p: LegPuzzel; lijn: number[]; gaten: boolean; gekozen?: number | null; kies?: (i: number) => void; uitslag?: Record<number, boolean>; fout?: number | null; breedte: number }) {
+  const punten: ({ soort: "gat"; i: number } | { soort: "kaart"; k: number })[] = [];
+  lijn.forEach((k, i) => { if (gaten) punten.push({ soort: "gat", i }); punten.push({ soort: "kaart", k }); });
+  if (gaten) punten.push({ soort: "gat", i: lijn.length });
+  const boven = Math.ceil(lijn.length / 2);
+  const b = Math.round(Math.max(64, Math.min(gaten ? 112 : 104, (breedte - 8 * boven) / boven)));
+  const rand = gaten ? 16 : b / 2 + 2, stap = punten.length > 1 ? (breedte - 2 * rand) / (punten.length - 1) : 0;
+  const midden = 168, kh = Math.round(b * 0.62) + 52;
+  let ki = 0;
+  return (
+    <div className="tl2lijn" style={{ height: midden * 2 }}>
+      <div className="tl2as" style={{ top: midden - 3 }} />
+      <span className="tl2pijl" style={{ left: 2 }}>← eerder</span><span className="tl2pijl" style={{ right: 2 }}>later →</span>
+      {punten.map((pt, j) => {
+        const x = rand + j * stap;
+        if (pt.soort === "gat") return <button type="button" key={`g${pt.i}`} className={`tl2gat${gekozen === pt.i ? " aan" : ""}`} style={{ left: x - 17, top: midden - 17 }} aria-label={pt.i === 0 ? "Helemaal vooraan" : pt.i === lijn.length ? "Helemaal achteraan" : `Tussen ${p.kaarten[lijn[pt.i - 1]].titel} en ${p.kaarten[lijn[pt.i]].titel}`} aria-pressed={gekozen === pt.i} onClick={() => kies?.(pt.i)}>+</button>;
+        const k = pt.k, op = ki++ % 2 === 0, links = Math.min(Math.max(x - b / 2, 0), breedte - b), top = op ? midden - 16 - kh : midden + 16;
+        const kaart = p.kaarten[k], staat = uitslag ? (uitslag[k] === false ? " mis" : uitslag[k] ? " goed" : "") : fout === k ? " mis" : "";
+        return (
+          <div key={`k${k}`}>
+            <span className="tl2steel" style={{ left: x - 1, top: op ? top + kh : midden + 3, height: op ? midden - 3 - (top + kh) : top - midden - 3 }} />
+            <span className="tl2stip" style={{ left: x - 6, top: midden - 6 }} />
+            <figure className={`tl2kaart${staat}`} style={{ left: links, top, width: b }} title={kaart.bron}>
+              <img src={kaart.beeld} alt="" style={{ height: Math.round(b * 0.62) }} />
+              {uitslag && <i className="tl2jaar">{kaart.jaar}</i>}
+              <figcaption>{kaart.titel}</figcaption>
+            </figure>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TijdlijnLeg(s: Spel) {
+  const p = s.puzzel as LegPuzzel;
+  const kleur = spelKleur("tijdlijn");
+  const zetten = s.zetten as number[];
+  const v = legVerloop(p, zetten);
+  const [gekozen, zetGekozen] = useState<number | null>(null);
+  const [nabeeld, zetNabeeld] = useState<{ kaart: number; goed: boolean } | null>(null);
+  const vak = useRef<HTMLDivElement | null>(null);
+  const [breedte, zetBreedte] = useState(358);
+  useLayoutEffect(() => {
+    const meet = () => vak.current && zetBreedte(vak.current.clientWidth);
+    meet(); window.addEventListener("resize", meet);
+    return () => window.removeEventListener("resize", meet);
+  }, []);
+  const af = s.klaar || v.klaar;
+  const harten = <span className="tl2harten" role="img" aria-label={`${v.levens} van ${LEVENS} levens`}>{Array.from({ length: LEVENS }, (_, i) => <i key={i} className={i < v.levens ? "vol" : ""}>♥</i>)}</span>;
+
+  // Na elke kaart even stilstaan: goed of fout, en waar hij echt hoort.
+  if (nabeeld) {
+    const kaart = p.kaarten[nabeeld.kaart];
+    return (
+      <div className="tl2" ref={vak} style={{ ["--kleur" as string]: kleur }}>
+        <div className="rij midden"><Pil achter={kleur} voor="#fff">Kaart {nabeeld.kaart + 1} van {p.kaarten.length}</Pil><span style={{ flex: 1 }} />{harten}</div>
+        <div className={`tl2melding ${nabeeld.goed ? "goed" : "mis"}`} aria-live="polite"><b>{nabeeld.goed ? "Goed gelegd!" : "Helaas, die hoort ergens anders."}</b>{!nabeeld.goed && <span>{kaart.titel} ligt nu op de goede plek, met een rode rand.</span>}</div>
+        <Lijn p={p} lijn={v.lijn} gaten={false} fout={nabeeld.goed ? null : nabeeld.kaart} breedte={breedte} />
+        <Knop kleur={kleur} op={() => { zetNabeeld(null); if (af) s.wacht(false); }}>{af ? "Bekijk de uitslag" : "Volgende kaart"}</Knop>
+      </div>
+    );
+  }
+  if (af) {
+    const uit = Object.fromEntries(v.uitslag.map((u) => [u.kaart, u.goed]));
+    return (
+      <div className="tl2" ref={vak} style={{ ["--kleur" as string]: kleur }}>
+        {p.thema && <Pil achter={kleur} voor="#fff">Thema: {p.thema}</Pil>}
+        <Klein stijl={{ marginTop: 6 }}>{v.goed} van {p.kaarten.length - 1} goed gelegd{v.fouten >= LEVENS && v.uitslag.length < p.kaarten.length - 1 ? ". Je levens waren op." : "."}</Klein>
+        <Lijn p={p} lijn={v.lijn} gaten={false} uitslag={uit} breedte={breedte} />
+        <details className="tl2bronnen"><summary>Bronnen van de afbeeldingen</summary>{v.lijn.map((k) => <p key={k}><b>{p.kaarten[k].titel}:</b> {p.kaarten[k].bron}</p>)}</details>
+      </div>
+    );
+  }
+  const k = v.volgende!;
+  const kaart = p.kaarten[k];
+  const leg = () => {
+    if (gekozen == null) return;
+    const na = legVerloop(p, [...zetten, gekozen]);
+    const u = na.uitslag[na.uitslag.length - 1];
+    zetNabeeld({ kaart: u.kaart, goed: u.goed });
+    if (na.klaar) s.wacht(true);
+    zetGekozen(null);
+    s.doe(gekozen);
+  };
+  return (
+    <div className="tl2" ref={vak} style={{ ["--kleur" as string]: kleur }}>
+      <div className="rij midden"><Pil achter={kleur} voor="#fff">Kaart {k + 1} van {p.kaarten.length}</Pil>{p.thema && <Klein stijl={{ marginLeft: 8 }}>{p.thema}</Klein>}<span style={{ flex: 1 }} />{harten}</div>
+      <figure className="tl2nu" title={kaart.bron}><img src={kaart.beeld} alt="" /><figcaption><b>{kaart.titel}</b><span>{gekozen == null ? "Tik op de plek waar deze kaart hoort" : "Tik op Leg hier, of kies een andere plek"}</span></figcaption></figure>
+      <Lijn p={p} lijn={v.lijn} gaten gekozen={gekozen} kies={zetGekozen} breedte={breedte} />
+      <Knop kleur={kleur} aan={gekozen != null} op={leg}>{gekozen == null ? "Kies eerst een plek" : "Leg hier"}</Knop>
     </div>
   );
 }

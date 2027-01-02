@@ -2,16 +2,27 @@ import DATA from "@/data/geluiden.json";
 import { Spelfout } from "../fout";
 import type { Dagspel } from "./soorten";
 
-// Raad het geluid. Vijf geluiden per dag. Je hoort eerst 1 seconde; na een fout of overslaan
-// 2, dan 4, dan 8 seconden. Je typt en kiest uit de lijst met alle antwoorden. Minder seconden is meer punten.
+// Raad het geluid. Vijf geluiden per dag. Je hoort meteen het hele geluid en mag drie keer raden.
+// Na een fout krijg je een tip: eerst wat voor geluid het is, dan de eerste letter. Opgeven sluit het geluid af.
+// Puzzels van voor 1.12 (zonder regels: 2) gaan nog volgens de oude regels: 1, 2, 4 en 8 seconden.
 export const STAPPEN = [1, 2, 4, 8];
 export const STAPPUNTEN = [20, 14, 9, 5];
+export const POGINGPUNTEN = [20, 12, 6];
 type Bron = { id: string; antwoord: string; titel: string; maker: string; licentie: string; bron: string };
-const ANTWOORDEN = (DATA.antwoorden as { nl: string; groep: number[] }[]);
+const ANTWOORDEN = (DATA.antwoorden as { nl: string; groep: number[]; soort: string }[]);
+export const SOORTTIP: Record<string, string> = {
+  dier: "het is een dier", vogel: "het is een vogel", vervoer: "het heeft met vervoer te maken", keuken: "je hoort het in de keuken", huis: "je hoort het in huis",
+  natuur: "je hoort het buiten, in de natuur", gereedschap: "het is gereedschap", muziek: "het is muziek of een muziekinstrument", bel: "het is een klok, bel of alarm",
+  mens: "het komt van een mens", techniek: "het is een apparaat", uit: "je hoort het onderweg, in een winkel of op een feest",
+};
 export const GELUIDSETS = DATA.sets as { id: string; geluiden: Bron[] }[];
 
-export type GeluidVraag = Omit<Bron, "id"> & { bestand: string; buren: string[] };
-export type GeluidPuzzel = { id: string; lijst: string[]; geluiden: GeluidVraag[] };
+export type GeluidVraag = Omit<Bron, "id"> & { bestand: string; buren: string[]; tips?: string[] };
+export type GeluidPuzzel = { id: string; lijst: string[]; geluiden: GeluidVraag[]; regels?: number };
+
+/** Nieuwe regels: hele geluid, drie pogingen. */
+export const nieuw = (p: { regels?: number }) => (p.regels ?? 1) >= 2;
+const maxPogingen = (p: GeluidPuzzel) => (nieuw(p) ? POGINGPUNTEN.length : STAPPEN.length);
 
 /** Zonder lidwoord en hoofdletters, om op te zoeken en te vergelijken. */
 export const kaal = (t: string) => t.toLowerCase().replace(/^(een|de|het) /, "").trim();
@@ -37,24 +48,26 @@ export function zoekGeluid(tekst: string, lijst: string[], zoek: Record<string, 
   return lijst.map((a) => [a, score(a)] as const).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1] || x[0].length - y[0].length).slice(0, max).map(([a]) => a);
 }
 
-/** Wat de zetten per geluid betekenen. Een zet is een antwoord uit de lijst, of leeg om over te slaan. */
+/** Wat de zetten per geluid betekenen. Een zet is een antwoord uit de lijst, of leeg: overslaan (oud) of opgeven (nieuw). */
 export function verloop(p: GeluidPuzzel, zetten: string[]) {
   const per: { pogingen: string[]; goed: boolean; klaar: boolean }[] = [];
+  const max = maxPogingen(p);
   let i = 0;
   for (const g of p.geluiden) {
     const pogingen: string[] = [];
-    let goed = false;
-    while (i < zetten.length && pogingen.length < STAPPEN.length && !goed) {
+    let goed = false, op = false;
+    while (i < zetten.length && pogingen.length < max && !goed && !op) {
       pogingen.push(zetten[i]);
       goed = zetten[i] === g.antwoord;
+      op = nieuw(p) && zetten[i] === "";
       i++;
     }
-    per.push({ pogingen, goed, klaar: goed || pogingen.length === STAPPEN.length });
+    per.push({ pogingen, goed, klaar: goed || op || pogingen.length === max });
     if (!per[per.length - 1].klaar) break;
   }
   return { per, over: zetten.length - i };
 }
-export const geluidPunten = (x: { pogingen: string[]; goed: boolean }) => (x.goed ? STAPPUNTEN[x.pogingen.length - 1] : 0);
+export const geluidPunten = (x: { pogingen: string[]; goed: boolean }, regels?: number) => (x.goed ? (nieuw({ regels }) ? POGINGPUNTEN : STAPPUNTEN)[x.pogingen.length - 1] : 0);
 
 export const geluid: Dagspel<GeluidPuzzel, string> = {
   id: "geluid",
@@ -63,12 +76,15 @@ export const geluid: Dagspel<GeluidPuzzel, string> = {
   maak: (bron) => {
     const s = GELUIDSETS.find((x) => x.id === bron) ?? GELUIDSETS[0];
     const groep = new Map(ANTWOORDEN.map((a) => [a.nl, a.groep]));
+    const soort = new Map(ANTWOORDEN.map((a) => [a.nl, a.soort]));
     return {
       id: s.id,
+      regels: 2,
       lijst: ANTWOORDEN.map((a) => a.nl),
       geluiden: s.geluiden.map(({ id, ...g }) => {
         const mijn = groep.get(g.antwoord) ?? [];
-        return { ...g, bestand: `/geluiden/${id}.mp3`, buren: ANTWOORDEN.filter((a) => a.nl !== g.antwoord && a.groep.some((x) => mijn.includes(x))).map((a) => a.nl) };
+        const tips = [SOORTTIP[soort.get(g.antwoord) ?? ""] ?? "het is iets wat je vaker hoort", `het begint met de letter ${kaal(g.antwoord)[0].toUpperCase()}`];
+        return { ...g, bestand: `/geluiden/${id}.mp3`, tips, buren: ANTWOORDEN.filter((a) => a.nl !== g.antwoord && a.groep.some((x) => mijn.includes(x))).map((a) => a.nl) };
       }),
     };
   },
@@ -82,7 +98,7 @@ export const geluid: Dagspel<GeluidPuzzel, string> = {
     return {
       klaar,
       gewonnen: klaar && aantal >= 3,
-      punten: Math.max(5, af.reduce((t, x) => t + geluidPunten(x), 0)),
+      punten: Math.max(5, af.reduce((t, x) => t + geluidPunten(x, p.regels), 0)),
       samenvatting: `${aantal} van ${p.geluiden.length} goed`,
       emoji: af.map((x) => (x.goed ? ["1️⃣", "2️⃣", "3️⃣", "4️⃣"][x.pogingen.length - 1] : "❌")).join(""),
     };

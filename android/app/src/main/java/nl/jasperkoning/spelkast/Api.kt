@@ -64,7 +64,7 @@ inline fun <reified T> JsonElement.als(): T = json.decodeFromJsonElement(kotlinx
 @Serializable data class DagInfo(val id: String, val naam: String, val status: String, val reeks: Int, val gespeeld: List<Int>, val uitslagen: List<DagUitslag>)
 @Serializable data class DuelInfo(val id: String, val naam: String, val min: Int, val max: Int)
 @Serializable data class PartijSpeler(val id: Int, val aanZet: Boolean, val score: Int? = null, val plek: Int? = null, val punten: Int? = null, val tot: Long? = null)
-@Serializable data class PartijInfo(val id: Int, val spel: String, val klaar: Boolean, val door: Int, val bijgewerkt: Long, val spelers: List<PartijSpeler>, val uitdaging: Boolean = false)
+@Serializable data class PartijInfo(val id: Int, val spel: String, val klaar: Boolean, val door: Int, val bijgewerkt: Long, val spelers: List<PartijSpeler>, val uitdaging: Boolean = false, val verlopen: List<Int> = emptyList(), val nieuweUitslag: Boolean = false)
 @Serializable data class AppVersie(val code: Int, val naam: String, val pad: String, val nieuw: String = "")
 @Serializable data class Favorieten(val dag: List<String> = emptyList(), val samen: List<String> = emptyList())
 @Serializable data class Thuis(

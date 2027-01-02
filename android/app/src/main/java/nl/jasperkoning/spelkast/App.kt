@@ -94,7 +94,10 @@ fun App(staat: Staat) {
                 }
                 if (!welkom && staat.scherm in TABS.map { it.first }) Balk(staat, thuis)
             }
-            if (thuis != null) BekerMelding(staat, thuis)
+            if (thuis != null) {
+                val open = (staat.scherm as? Scherm.Partij)?.id
+                if (nieuweUitslagen(thuis, open).isNotEmpty()) UitslagMelding(staat, thuis, open) else BekerMelding(staat, thuis)
+            }
         }
         Toost(staat.melding, Modifier.align(Alignment.BottomCenter)) { staat.melding = null }
     }

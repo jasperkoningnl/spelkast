@@ -4,1147 +4,1348 @@
    "nl": "Een aansteker",
    "groep": [
     23
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een accuboormachine",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een ambulance",
    "groep": [
     14
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Applaus",
-   "groep": []
+   "groep": [],
+   "soort": "mens"
   },
   {
    "nl": "Een aquarium",
    "groep": [
     12
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een auto die op slot gaat",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een autoalarm",
    "groep": [
     7,
     14
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een autotoeter",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Bakken in een koekenpan",
    "groep": [
     19
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een baliebel",
    "groep": [
     3
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een ballon opblazen",
    "groep": [
     9
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een beekje",
    "groep": [
     12
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een beer",
    "groep": [
     18
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Bestek",
    "groep": [
     29
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een bij",
    "groep": [
     17
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Biljarten",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een bizon",
    "groep": [
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een bladzijde omslaan",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Een blaffende hond",
    "groep": [
     4
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een blikje openen",
    "groep": [
     26
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een brandalarm",
    "groep": [
     14
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een brandweerauto",
    "groep": [
     7,
     14
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Brekend glas",
    "groep": [
     30
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Brulapen",
    "groep": [
     13,
     26
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een bultrug",
    "groep": [
     22
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een burlend hert",
-   "groep": []
+   "groep": [],
+   "soort": "dier"
   },
   {
    "nl": "Een bus",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een cavia",
-   "groep": []
+   "groep": [],
+   "soort": "dier"
   },
   {
    "nl": "Een chimpansee",
    "groep": [
     13
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Chips eten",
    "groep": [
     27
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Cicaden",
    "groep": [
     17
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een cirkelzaag",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een computer die opstart",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Douchen",
    "groep": [
     12
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een duif",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een eend",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een elektrische tandenborstel",
    "groep": [
     28
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een espressoapparaat",
-   "groep": []
+   "groep": [],
+   "soort": "keuken"
   },
   {
    "nl": "Een faxapparaat",
    "groep": [
     8,
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Een feesttoeter",
    "groep": [
     7,
     9
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een filmprojector",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Fladderende vleugels",
-   "groep": []
+   "groep": [],
+   "soort": "vogel"
   },
   {
    "nl": "Een fluit",
    "groep": [
     24
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "De fluit van een stoomtrein",
    "groep": [
     1,
     24
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Fluiten",
    "groep": [
     24
-   ]
+   ],
+   "soort": "mens"
   },
   {
    "nl": "Een fluitketel",
    "groep": [
     24
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een fototoestel",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Een galopperend paard",
    "groep": [
     6
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Ganzen",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een geit",
    "groep": [
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een gibbon",
    "groep": [
     13
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een goederentrein",
    "groep": [
     1
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Golven op het strand",
    "groep": [
     12
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een gong",
    "groep": [
     3
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een graafmachine",
    "groep": [
     10
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een haan",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Hagel",
    "groep": [
     11
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Hameren",
-   "groep": []
+   "groep": [],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een hartslag",
-   "groep": []
+   "groep": [],
+   "soort": "mens"
   },
   {
    "nl": "Een helikopter",
    "groep": [
     0
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een hinnikend paard",
    "groep": [
     6
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Hoesten",
-   "groep": []
+   "groep": [],
+   "soort": "mens"
   },
   {
    "nl": "Hout hakken",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Hout zagen",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een huilende baby",
    "groep": [
     16,
     20
-   ]
+   ],
+   "soort": "mens"
   },
   {
    "nl": "Huilende honden",
    "groep": [
     4,
     16
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een hyena",
-   "groep": []
+   "groep": [],
+   "soort": "dier"
   },
   {
    "nl": "IJsblokjes in een glas",
    "groep": [
     29,
     30
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een ijzerzaag",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "In een appel bijten",
    "groep": [
     17,
     27
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een inbelmodem",
    "groep": [
     3,
     8
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "De ingesprektoon",
    "groep": [
     8
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Een kalkoen",
    "groep": [
     15,
     19
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een kassa",
    "groep": [
     25
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een kassascanner",
    "groep": [
     25
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een kerkklok",
    "groep": [
     2,
     3
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een kettingzaag",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Kikkers",
-   "groep": []
+   "groep": [],
+   "soort": "dier"
   },
   {
    "nl": "Een kip",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een klikkende pen",
    "groep": [
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Klittenband",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Een knappend haardvuur",
    "groep": [
     23,
     26
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een knappende ballon",
    "groep": [
     9,
     26
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Knikkers",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Knippende vingers",
    "groep": [
     26
-   ]
+   ],
+   "soort": "mens"
   },
   {
    "nl": "Een koe",
    "groep": [
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een koekoeksklok",
    "groep": [
     2,
     19
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een kookaburra",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een kopieerapparaat",
    "groep": [
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Een kraai",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een kraan die loopt",
    "groep": [
     12
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een krakende deur",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Krekels",
    "groep": [
     17
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een kurk die knalt",
-   "groep": []
+   "groep": [],
+   "soort": "keuken"
   },
   {
    "nl": "Een la opentrekken",
    "groep": [
     26
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een lachend kind",
    "groep": [
     20
-   ]
+   ],
+   "soort": "mens"
   },
   {
    "nl": "Een lawine",
-   "groep": []
+   "groep": [],
+   "soort": "natuur"
   },
   {
    "nl": "Een leeuw",
    "groep": [
     18
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een lepeltje in een kopje",
    "groep": [
     29
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Lopen in de sneeuw",
    "groep": [
     21,
     26
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Lopen op grind",
    "groep": [
     21,
     26
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een luchtalarm",
    "groep": [
     14
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een luchthoorn",
    "groep": [
     9
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een lucifer aansteken",
    "groep": [
     23
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een magnetron",
-   "groep": []
+   "groep": [],
+   "soort": "keuken"
   },
   {
    "nl": "Meeuwen",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een mes slijpen",
    "groep": [
     26
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een metro",
    "groep": [
     1
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een metronoom",
    "groep": [
     1
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een miauwende kat",
    "groep": [
     5
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een misthoorn",
-   "groep": []
+   "groep": [],
+   "soort": "vervoer"
   },
   {
    "nl": "Een mondharmonica",
    "groep": [
     24
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Morsecode",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Een motor",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een motorboot",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een mug",
    "groep": [
     17
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een muziekdoosje",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Een naaimachine",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Een nietmachine",
    "groep": [
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Niezen",
-   "groep": []
+   "groep": [],
+   "soort": "mens"
   },
   {
    "nl": "Een olifant",
-   "groep": []
+   "groep": [],
+   "soort": "dier"
   },
   {
    "nl": "Onweer",
    "groep": [
     11
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een optrekkende auto",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een orka",
    "groep": [
     22
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een oude auto die start",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een oude platenspeler",
-   "groep": []
+   "groep": [],
+   "soort": "muziek"
   },
   {
    "nl": "Een ouderwetse deurbel",
    "groep": [
     3
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een ouderwetse telefoon",
    "groep": [
     8
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Papegaaien",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een pauw",
    "groep": [
     15
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een perforator",
    "groep": [
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Piepende banden",
    "groep": [
     7,
     26
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een politieauto",
    "groep": [
     7,
     14
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Popcorn",
-   "groep": []
+   "groep": [],
+   "soort": "keuken"
   },
   {
    "nl": "Een propellervliegtuig",
    "groep": [
     0,
     17
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een radio afstemmen",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Een rammelaar",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Regen en wind",
    "groep": [
     11
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een regenwoud",
    "groep": [
     11
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een restaurant",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een rolmaat",
-   "groep": []
+   "groep": [],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een roofvogel",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een rookmelder",
    "groep": [
     14
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Ruis op de tv",
-   "groep": []
+   "groep": [],
+   "soort": "techniek"
   },
   {
    "nl": "Een schaap",
    "groep": [
     13,
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Schaatsen op ijs",
-   "groep": []
+   "groep": [],
+   "soort": "natuur"
   },
   {
    "nl": "Een scheepsbel",
    "groep": [
     3
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een scheerapparaat",
    "groep": [
     28
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een schuurmachine",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Een skateboard",
    "groep": [
     5
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Sleebellen",
    "groep": [
     3
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een sneeuwscooter",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Snurken",
-   "groep": []
+   "groep": [],
+   "soort": "mens"
   },
   {
    "nl": "Spelende kinderen",
    "groep": [
     20
-   ]
+   ],
+   "soort": "mens"
   },
   {
    "nl": "Een spinnende kat",
    "groep": [
     5
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een spoorwegovergang",
    "groep": [
     1
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een sportvliegtuigje",
    "groep": [
     0,
     17
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een staande klok die slaat",
    "groep": [
     2
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een steen in het water",
    "groep": [
     12
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een stier",
    "groep": [
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een stoomtrein",
    "groep": [
     1
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een straaljager",
    "groep": [
     0
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een stuiterende bal",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een tandartsboor",
    "groep": [
     10
-   ]
+   ],
+   "soort": "gereedschap"
   },
   {
    "nl": "Telefoontoetsen",
    "groep": [
     8
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Thee inschenken",
    "groep": [
     29
-   ]
+   ],
+   "soort": "keuken"
   },
   {
    "nl": "Een tijger",
    "groep": [
     18
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een tikkende klok",
    "groep": [
     2
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "De toeter van een trein",
    "groep": [
     1,
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Toeterend verkeer",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een triangel",
    "groep": [
     3
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een trillende telefoon",
    "groep": [
     8
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Een trombone",
    "groep": [
     24
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een tromgeroffel",
-   "groep": []
+   "groep": [],
+   "soort": "muziek"
   },
   {
    "nl": "Een trompet",
    "groep": [
     24
-   ]
+   ],
+   "soort": "muziek"
   },
   {
    "nl": "Een typemachine",
    "groep": [
     26
-   ]
+   ],
+   "soort": "techniek"
   },
   {
    "nl": "Een uil",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een vaatwasser",
-   "groep": []
+   "groep": [],
+   "soort": "keuken"
   },
   {
    "nl": "Een vallende munt",
    "groep": [
     25
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een varken",
    "groep": [
     19
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Vegen met een bezem",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Een ventilator",
-   "groep": []
+   "groep": [],
+   "soort": "huis"
   },
   {
    "nl": "Een vlieg",
    "groep": [
     17
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een vliegtuig dat landt",
    "groep": [
     0,
     17
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een vliegtuig dat opstijgt",
    "groep": [
     0,
     17
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Vogels in het bos",
    "groep": [
     16
-   ]
+   ],
+   "soort": "vogel"
   },
   {
    "nl": "Een voorzittershamer",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een vrachtwagen die achteruitrijdt",
    "groep": [
     7
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Een vrachtwagen die voorbijrijdt",
    "groep": [
     7,
     17
-   ]
+   ],
+   "soort": "vervoer"
   },
   {
    "nl": "Vuurwerk",
    "groep": [
     23
-   ]
+   ],
+   "soort": "uit"
   },
   {
    "nl": "Een wasbeer",
    "groep": [
     18
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een waterval",
    "groep": [
     12
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een wc die doortrekt",
    "groep": [
     12
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een wekker",
    "groep": [
     2
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Wind",
    "groep": [
     11
-   ]
+   ],
+   "soort": "natuur"
   },
   {
    "nl": "Een winkelbel",
    "groep": [
     3
-   ]
+   ],
+   "soort": "bel"
   },
   {
    "nl": "Een winkelcentrum",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een wolf",
    "groep": [
     4
-   ]
+   ],
+   "soort": "dier"
   },
   {
    "nl": "Een zoemer bij de deur",
    "groep": [
     3,
     17
-   ]
+   ],
+   "soort": "huis"
   },
   {
    "nl": "Een zweep",
-   "groep": []
+   "groep": [],
+   "soort": "uit"
   },
   {
    "nl": "Een zwembad",
    "groep": [
     12
-   ]
+   ],
+   "soort": "uit"
   }
  ],
  "sets": [

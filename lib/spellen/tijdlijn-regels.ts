@@ -35,3 +35,31 @@ export function tijdUitslag(p: TijdPuzzel, gok: number[]) {
 }
 
 export const jarenTekst = (n: number) => { const r = Math.round(n); return r === 1 ? "1 jaar" : `${r} jaar`; };
+
+// Tijdlijn 2 (vanaf 1.12): zeven kaarten met een afbeelding, zonder jaartallen. De eerste ligt al op de lijn;
+// de andere leg je een voor een op hun plek tussen de kaarten die er al liggen. Drie levens.
+export type LegKaart = { titel: string; jaar: number; beeld: string; bron: string };
+export type LegPuzzel = { regels: 2; thema: string | null; kaarten: LegKaart[] };
+export const LEVENS = 3, PER_GOED = 15, FOUTLOOS = 10;
+
+export const isLeg = (p: unknown): p is LegPuzzel => (p as { regels?: number })?.regels === 2;
+
+/** Wat de zetten betekenen. Een zet is de plek (0 tot en met het aantal gelegde kaarten) waar de volgende kaart komt. */
+export function legVerloop(p: LegPuzzel, zetten: number[]) {
+  const lijn = [0]; // kaartnummers, op volgorde van jaar
+  const uitslag: { kaart: number; goed: boolean; gekozen: number }[] = [];
+  let fouten = 0;
+  for (const z of zetten) {
+    const k = uitslag.length + 1;
+    if (k >= p.kaarten.length || fouten >= LEVENS) throw new Error("klaar");
+    if (!Number.isInteger(z) || z < 0 || z > lijn.length) throw new Error("plek");
+    const juist = lijn.filter((i) => p.kaarten[i].jaar < p.kaarten[k].jaar).length;
+    const goed = z === juist;
+    if (!goed) fouten++;
+    lijn.splice(juist, 0, k);
+    uitslag.push({ kaart: k, goed, gekozen: z });
+  }
+  const klaar = fouten >= LEVENS || uitslag.length === p.kaarten.length - 1;
+  const goed = uitslag.filter((u) => u.goed).length;
+  return { lijn, uitslag, fouten, levens: LEVENS - fouten, klaar, goed, punten: goed * PER_GOED + (klaar && fouten === 0 ? FOUTLOOS : 0), volgende: klaar ? null : uitslag.length + 1 };
+}

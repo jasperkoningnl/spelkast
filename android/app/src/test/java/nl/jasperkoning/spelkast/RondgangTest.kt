@@ -37,7 +37,13 @@ class RondgangTest {
         File(map, "$naam${if (donker) "-donker" else ""}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
     private fun wacht(tekst: String, deel: Boolean = true) = r.waitUntil(15000) { r.onAllNodesWithText(tekst, deel).fetchSemanticsNodes().isNotEmpty() }
-    private fun tik(tekst: String, deel: Boolean = false) = r.onAllNodesWithText(tekst, deel).onLast().performScrollToAls().performClick()
+    private fun tik(tekst: String, deel: Boolean = false): Any {
+        // Een uitslagvenster dat tussendoor opkomt (de ander speelde een partij af), eerst wegklikken.
+        if (tekst !in setOf("Bekijk partij", "Oké", "Volgende") && r.onAllNodesWithText("Bekijk partij").fetchSemanticsNodes().isNotEmpty()) {
+            repeat(5) { if (r.onAllNodesWithText("Bekijk partij").fetchSemanticsNodes().isNotEmpty()) { r.onAllNodesWithText("Oké").fetchSemanticsNodes().let { if (it.isNotEmpty()) r.onAllNodesWithText("Oké").onLast().performClick() else r.onAllNodesWithText("Volgende").onLast().performClick() }; r.waitForIdle() } }
+        }
+        return r.onAllNodesWithText(tekst, deel).onLast().performScrollToAls().performClick()
+    }
     private fun SemanticsNodeInteraction.performScrollToAls() = apply { runCatching { performScrollTo() } }
     private fun code(email: String) = log.readLines().last { it.startsWith("TESTMAIL $email") }.split(" ")[2]
     private fun als(email: String) = runBlocking {
@@ -61,6 +67,8 @@ class RondgangTest {
         foto("02-code")
         r.onNodeWithText("Code van zes cijfers").performTextInput(code("sam@test.nl"))
         wacht("Koninklijke Loge")
+        // Eerst de uitslag van een partij die Sam nog niet zag, dan de bekers
+        wacht("Bekijk partij"); foto("03-uitslag"); tik("Oké"); r.waitForIdle()
         // Bekers uit de afgelopen weken: een voor een in de kast
         wacht("Zet in de kast"); foto("03-beker")
         var n = 0
@@ -181,8 +189,8 @@ class RondgangTest {
             veeg(o.take(9)); wacht("Nog ${n * n - 9} vakken"); tik("Hint"); r.waitForIdle(); foto("74-lijntje")
             veeg(o.drop(8)); wacht("Opgelost"); foto("74-lijntje-klaar"); r.onNodeWithContentDescription("Terug").performClick()
         }
-        // Raad het geluid: overslaan, een poging, typen en kiezen uit de lijst
-        tik("Geluid"); wacht("Begin"); tik("Begin"); wacht("1 seconde, poging 1 van 4"); foto("77-geluid")
+        // Raad het geluid: een fout met tip, een poging, opgeven, typen en kiezen uit de lijst
+        tik("Geluid"); wacht("Begin"); tik("Begin"); wacht("Poging 1 van 3"); foto("77-geluid")
         val gp = runBlocking { staat.api.stuur("dag/geluid/begin").jsonObject["puzzel"]!!.jsonObject }
         val glijst = gp["lijst"]!!.jsonArray.map { it.jsonPrimitive.content }
         fun raad(a: String) {
@@ -193,9 +201,9 @@ class RondgangTest {
             val gv = gp["geluiden"]!!.jsonArray[i].jsonObject; val ant = gv["antwoord"]!!.jsonPrimitive.content
             r.onNodeWithTag("geluidknop").performScrollTo().performClick()
             when (i) {
-                0 -> { tik("Sla over (+1 s)"); wacht("2 seconden, poging 2 van 4"); raad(ant) }
-                1 -> { raad(glijst.first { it != ant }); wacht("2 seconden, poging 2 van 4"); foto("77-geluid-poging"); raad(ant) }
-                2 -> { repeat(3) { r.onAllNodesWithText("Sla over", true).onLast().performScrollTo().performClick(); r.waitForIdle() }; tik("Geef op") }
+                0 -> { val buren = gv["buren"]!!.jsonArray.map { it.jsonPrimitive.content }; raad(glijst.first { it != ant && it !in buren }); wacht("Tip: "); wacht("Poging 2 van 3"); foto("77-geluid-tip"); raad(ant) }
+                1 -> { raad(glijst.first { it != ant }); wacht("Poging 2 van 3"); foto("77-geluid-poging"); raad(ant) }
+                2 -> tik("Geef op")
                 else -> raad(ant)
             }
             wacht(if (i == 2) "Helaas, het was" else " punten.", true)
@@ -203,31 +211,21 @@ class RondgangTest {
         }
         wacht("Niet geraden"); foto("77-geluid-klaar"); r.onNodeWithContentDescription("Terug").performClick()
 
-        // Tijdlijn: vier kaarten met tikken leggen, een slepen, bijstellen en controleren
-        tik("Tijdlijn"); wacht("Begin"); foto("78-tijdlijn-voor"); tik("Begin"); wacht("Sleep elke kaart")
+        // Tijdlijn: zeven kaarten op volgorde leggen, met een fout die een leven kost
+        tik("Tijdlijn"); wacht("Begin"); foto("78-tijdlijn-voor"); tik("Begin"); wacht("Kies eerst een plek")
         run {
             val tp = runBlocking { staat.api.stuur("dag/tijdlijn/begin").jsonObject["puzzel"]!!.jsonObject }
-            val van = tp["van"]!!.jsonPrimitive.int; val tot = tp["tot"]!!.jsonPrimitive.int
-            val kaarten = tp["kaarten"]!!.jsonArray.map { it.jsonObject["titel"]!!.jsonPrimitive.content to it.jsonObject["jaar"]!!.jsonPrimitive.int }
-            fun yVan(j: Int, h: Float) = h * (14f + (j - van).toFloat() / (tot - van) * (h / r.density.density - 28f)) / (h / r.density.density)
-            kaarten.take(4).forEachIndexed { k, (titel, jaar) ->
-                r.onNodeWithText(titel).performScrollTo().performClick(); r.waitForIdle()
-                r.onNodeWithTag("tlas").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(30f, yVan(jaar + if (k == 0) 1 else 0, height.toFloat()))) }; r.waitForIdle()
+            val jaren = tp["kaarten"]!!.jsonArray.map { it.jsonObject["jaar"]!!.jsonPrimitive.int }
+            val lijn = mutableListOf(0)
+            for (i in 1 until 7) {
+                val juist = lijn.count { jaren[it] < jaren[i] }
+                val z = if (i == 3) (if (juist == 0) 1 else 0) else juist
+                r.onNodeWithTag("gat$z").performScrollTo().performClick(); r.waitForIdle(); if (i == 2) foto("78-tijdlijn-kies")
+                tik("Leg hier"); lijn.add(juist, i)
+                wacht(if (i == 3) "Helaas, die hoort ergens anders." else "Goed gelegd!"); if (i == 3) foto("78-tijdlijn-fout")
+                tik(if (i < 6) "Volgende kaart" else "Bekijk de uitslag")
             }
-            foto("78-tijdlijn-half")
-            val (titel, jaar) = kaarten[4]
-            val kaartje = r.onNodeWithText(titel).performScrollTo().fetchSemanticsNode().boundsInRoot
-            val as_ = r.onNodeWithTag("tlas").fetchSemanticsNode().boundsInRoot
-            r.onNodeWithText(titel).performTouchInput {
-                down(center)
-                val doel = androidx.compose.ui.geometry.Offset(as_.left + 200f - kaartje.left, as_.top + yVan(jaar, as_.height) - kaartje.top)
-                for (t in 1..8) moveTo(center + (doel - center) * (t / 8f))
-                up()
-            }
-            r.waitForIdle()
-            r.onNodeWithText(kaarten[0].first).performClick(); r.waitForIdle()
-            r.onNodeWithContentDescription("Een jaar eerder").performClick(); r.waitForIdle(); foto("78-tijdlijn-vol")
-            tik("Controleer"); wacht("Goed getimed"); r.waitForIdle(); foto("78-tijdlijn-klaar")
+            wacht("Goed getimed"); r.waitForIdle(); foto("78-tijdlijn-klaar")
         }
         r.onNodeWithContentDescription("Terug").performClick()
 

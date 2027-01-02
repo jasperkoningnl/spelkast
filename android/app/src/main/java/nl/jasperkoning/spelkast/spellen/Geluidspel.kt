@@ -102,33 +102,38 @@ internal fun zoekGeluid(tekst: String, lijst: List<String>, zoek: Map<String, Li
     return lijst.map { it to score(it) }.filter { it.second > 0.0 }.sortedWith(compareBy({ -it.second }, { it.first.length })).take(max).map { it.first }
 }
 
-// Raad het geluid: eerst 1 seconde, na een fout of overslaan 2, 4 en 8. Typ en kies uit de lijst.
+// Raad het geluid: het hele geluid, drie pogingen, na een fout een tip. Opgeven sluit het geluid af.
+// Puzzels van voor 1.12 (zonder regels = 2): eerst 1 seconde, na een fout of overslaan 2, 4 en 8.
 private val STAPPEN = listOf(1, 2, 4, 8)
 private val STAPPUNTEN = listOf(20, 14, 9, 5)
-@Serializable data class GeluidVraag(val antwoord: String, val titel: String, val maker: String = "", val licentie: String, val bron: String, val bestand: String, val buren: List<String> = emptyList())
-@Serializable data class GeluidPuzzel(val id: String, val lijst: List<String>, val geluiden: List<GeluidVraag>)
+private val POGINGPUNTEN = listOf(20, 12, 6)
+@Serializable data class GeluidVraag(val antwoord: String, val titel: String, val maker: String = "", val licentie: String, val bron: String, val bestand: String, val buren: List<String> = emptyList(), val tips: List<String> = emptyList())
+@Serializable data class GeluidPuzzel(val id: String, val lijst: List<String>, val geluiden: List<GeluidVraag>, val regels: Int = 1) { val nieuw get() = regels >= 2 }
 private data class Verloop(val pogingen: List<String>, val goed: Boolean, val klaar: Boolean)
 
 private fun verloop(p: GeluidPuzzel, zetten: List<String>): List<Verloop> {
     val uit = mutableListOf<Verloop>(); var i = 0
+    val max = if (p.nieuw) POGINGPUNTEN.size else STAPPEN.size
     for (g in p.geluiden) {
-        val pog = mutableListOf<String>(); var goed = false
-        while (i < zetten.size && pog.size < STAPPEN.size && !goed) { pog += zetten[i]; goed = zetten[i] == g.antwoord; i++ }
-        val v = Verloop(pog, goed, goed || pog.size == STAPPEN.size); uit += v
+        val pog = mutableListOf<String>(); var goed = false; var op = false
+        while (i < zetten.size && pog.size < max && !goed && !op) { pog += zetten[i]; goed = zetten[i] == g.antwoord; op = p.nieuw && zetten[i].isEmpty(); i++ }
+        val v = Verloop(pog, goed, goed || op || pog.size == max); uit += v
         if (!v.klaar) break
     }
     return uit
 }
-private fun punten(v: Verloop) = if (v.goed) STAPPUNTEN[v.pogingen.size - 1] else 0
+private fun punten(v: Verloop, nieuw: Boolean) = if (v.goed) (if (nieuw) POGINGPUNTEN else STAPPUNTEN)[v.pogingen.size - 1] else 0
+private fun tel(t: Float) = "0:" + t.toInt().toString().padStart(2, '0')
 private fun seconden(n: Int) = if (n == 1) "1 seconde" else "$n seconden"
 
 private fun geluidBron(g: GeluidVraag) =
     if (g.licentie == "Public Domain") "\"${g.titel}\", ${g.bron}, publiek domein." else "\"${g.titel}\" door ${g.maker.ifEmpty { "onbekend" }}, ${g.bron}, CC BY 3.0."
 
 @Composable
-private fun Afspeler(bestand: String, kleur: Color, maat: Dp = 112.dp, tot: Int? = null) {
+private fun Afspeler(bestand: String, kleur: Color, maat: Dp = 112.dp, tot: Int? = null, balk: Boolean = false) {
     var speelt by remember(bestand, tot) { mutableStateOf(false) }
     var pos by remember(bestand, tot) { mutableFloatStateOf(0f) }
+    var duur by remember(bestand) { mutableFloatStateOf(0f) }
     val speler = remember(bestand) { arrayOfNulls<MediaPlayer>(1) }
     DisposableEffect(bestand) { onDispose { runCatching { speler[0]?.release() }; speler[0] = null } }
     LaunchedEffect(bestand, tot) { runCatching { speler[0]?.let { if (it.isPlaying) it.pause() } } }
@@ -137,6 +142,7 @@ private fun Afspeler(bestand: String, kleur: Color, maat: Dp = 112.dp, tot: Int?
             val m = speler[0]
             val t = runCatching { (m?.currentPosition ?: 0) / 1000f }.getOrDefault(0f)
             pos = t
+            runCatching { m?.duration?.takeIf { it > 0 }?.let { duur = it / 1000f } }
             if (tot != null && t >= tot) { runCatching { m?.pause() }; speelt = false }
             delay(30)
         }
@@ -153,7 +159,7 @@ private fun Afspeler(bestand: String, kleur: Color, maat: Dp = 112.dp, tot: Int?
                 val m = oud ?: MediaPlayer().also { mp ->
                     mp.setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).setUsage(AudioAttributes.USAGE_GAME).build())
                     mp.setDataSource(Geluiden.basis.trimEnd('/') + bestand)
-                    mp.setOnCompletionListener { speelt = false }
+                    mp.setOnCompletionListener { speelt = false; pos = duur }
                     speler[0] = mp
                 }
                 if (oud == null) {
@@ -180,6 +186,16 @@ private fun Afspeler(bestand: String, kleur: Color, maat: Dp = 112.dp, tot: Int?
                     if (speelt) drawRoundRect(Color.White, Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f))
                     else drawPath(Path().apply { moveTo(w * 0.3f, w * 0.18f); lineTo(w * 0.3f, w * 0.82f); lineTo(w * 0.84f, w * 0.5f); close() }, Color.White)
                 }
+            }
+        }
+        if (balk) {
+            Tussen(14)
+            Canvas(Modifier.widthIn(max = 360.dp).fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))) {
+                drawRect(vak)
+                if (duur > 0f) drawRect(kleur, size = androidx.compose.ui.geometry.Size(size.width * minOf(1f, pos / duur), size.height))
+            }
+            Row(Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(top = 4.dp)) {
+                Klein(tel(pos)); Spacer(Modifier.weight(1f)); Klein(if (duur > 0f) "${tel(duur)}, hele geluid" else "hele geluid")
             }
         }
         if (tot != null) {
@@ -213,10 +229,10 @@ fun Geluid(s: DagSpel) {
                 Afspeler(g.bestand, kleur, 44.dp)
                 Column(Modifier.weight(1f)) {
                     Text(g.antwoord, fontWeight = FontWeight.Bold)
-                    Klein(if (v?.goed == true) "Na ${seconden(STAPPEN[v.pogingen.size - 1])}" else "Niet geraden")
+                    Klein(if (v?.goed != true) "Niet geraden" else if (p.nieuw) "Bij poging ${v.pogingen.size}" else "Na ${seconden(STAPPEN[v.pogingen.size - 1])}")
                     Text(geluidBron(g), color = K.zacht, fontSize = 11.sp, lineHeight = 14.sp)
                 }
-                Text("${v?.let(::punten) ?: 0}", fontWeight = FontWeight.Bold)
+                Text("${v?.let { punten(it, p.nieuw) } ?: 0}", fontWeight = FontWeight.Bold)
             }
         }
         return
@@ -225,8 +241,9 @@ fun Geluid(s: DagSpel) {
     val nr = minOf(p.geluiden.size - 1, if (toon) maxOf(0, open - 1) else open)
     val g = p.geluiden[nr]
     val nu = per.getOrNull(nr) ?: Verloop(emptyList(), false, false)
-    val stap = minOf(nu.pogingen.size, STAPPEN.size - 1)
-    val tot = if (nu.klaar) 8 else STAPPEN[stap]
+    val nieuw = p.nieuw
+    val stap = minOf(nu.pogingen.size, (if (nieuw) POGINGPUNTEN.size else STAPPEN.size) - 1)
+    val tot = if (nieuw) null else if (nu.klaar) 8 else STAPPEN[stap]
     fun zet(z: String) {
         val na = verloop(p, zetten + z).getOrNull(nr)
         tekst = ""
@@ -236,10 +253,20 @@ fun Geluid(s: DagSpel) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Pil("Geluid ${nr + 1} van ${p.geluiden.size}", kleur, Color.White)
         Spacer(Modifier.weight(1f))
-        Klein(if (nu.klaar) "Hele geluid" else "${seconden(tot)}, poging ${stap + 1} van ${STAPPEN.size}")
+        Klein(if (nieuw) (if (nu.klaar) "" else "Poging ${stap + 1} van ${POGINGPUNTEN.size}") else if (nu.klaar) "Hele geluid" else "${seconden(tot!!)}, poging ${stap + 1} van ${STAPPEN.size}")
     }
     Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Afspeler(g.bestand, kleur, tot = tot)
+        Afspeler(g.bestand, kleur, tot = tot, balk = nieuw)
+    }
+    if (nieuw && !nu.klaar) Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
+        POGINGPUNTEN.forEachIndexed { i, pt ->
+            Text(
+                if (i == stap) "${i + 1}e: $pt punten" else "${i + 1}e: $pt",
+                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (i == stap) kleur else K.vak).padding(vertical = 6.dp),
+                color = if (i == stap) Color.White else K.zacht, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = if (i == stap) FontWeight.Bold else FontWeight.Normal,
+                textDecoration = if (i < stap) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+            )
+        }
     }
     nu.pogingen.forEach { z ->
         val goed = z == g.antwoord; val buur = !goed && z in g.buren
@@ -249,15 +276,23 @@ fun Geluid(s: DagSpel) {
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(z.ifEmpty { "Overgeslagen" }, Modifier.weight(1f), fontWeight = if (z.isEmpty()) FontWeight.Normal else FontWeight.Bold,
+            Text(z.ifEmpty { if (nieuw) "Opgegeven" else "Overgeslagen" }, Modifier.weight(1f), fontWeight = if (z.isEmpty()) FontWeight.Normal else FontWeight.Bold,
                 color = if (goed) Color.White else if (z.isEmpty() || !buur) K.zacht else K.inkt,
                 textDecoration = if (!goed && z.isNotEmpty()) androidx.compose.ui.text.style.TextDecoration.LineThrough else null)
             if (buur) Text("in de buurt", color = if (K.donker) Color(0xFFF0A050) else Color(0xFFB8650A), fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
+    // Na elke fout een tip erbij: eerst de soort geluid, dan de eerste letter.
+    val tipsNu = if (nieuw && !nu.klaar) g.tips.take(nu.pogingen.size) else emptyList()
+    tipsNu.forEachIndexed { i, t ->
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(kleur.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 11.dp)) {
+            Text(if (tipsNu.size > 1) "Tip ${i + 1}: " else "Tip: ", color = if (K.donker) Color(0xFFB99CF0) else kleur, fontWeight = FontWeight.Bold)
+            Text(t)
+        }
+    }
     Tussen(12)
     if (nu.klaar) {
-        Text(if (nu.goed) "Goed, ${punten(nu)} punten." else "Helaas, het was ${g.antwoord.lowercase()}.", fontWeight = FontWeight.Bold)
+        Text(if (nu.goed) "Goed, ${punten(nu, nieuw)} punten." else "Helaas, het was ${g.antwoord.lowercase()}.", fontWeight = FontWeight.Bold)
         Text(geluidBron(g), Modifier.padding(top = 6.dp), color = K.zacht, fontSize = 12.sp)
         Tussen(12)
         Knop(if (nr >= p.geluiden.size - 1) "Bekijk je resultaat" else "Volgend geluid", { toon = false; s.wacht(false) }, Modifier.fillMaxWidth(), kleur = kleur)
@@ -272,9 +307,9 @@ fun Geluid(s: DagSpel) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(8.dp)) {
-            Knop(if (stap < STAPPEN.size - 1) "Sla over (+${STAPPEN[stap + 1] - STAPPEN[stap]} s)" else "Geef op", { zet("") }, Modifier.weight(1f), vol = false)
+            Knop(if (!nieuw && stap < STAPPEN.size - 1) "Sla over (+${STAPPEN[stap + 1] - STAPPEN[stap]} s)" else "Geef op", { zet("") }, Modifier.weight(1f), vol = false)
             Knop("Raad", { gekozen?.let { zet(it) } }, Modifier.weight(1f), kleur = kleur, aan = gekozen != null)
         }
-        if (tekst.isEmpty()) Klein("Typ een paar letters en kies uit de lijst. Fout of overslaan geeft een langer stuk.", Modifier.padding(top = 8.dp))
+        if (tekst.isEmpty()) Klein(if (nieuw) "Typ een paar letters en kies uit de lijst. Na een fout krijg je een tip." else "Typ een paar letters en kies uit de lijst. Fout of overslaan geeft een langer stuk.", Modifier.padding(top = 8.dp))
     }
 }

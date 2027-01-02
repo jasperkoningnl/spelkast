@@ -127,6 +127,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .favoriet { display: flex; align-items: center; gap: 10px; padding: 6px 4px 6px 10px; border-radius: 14px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); } .favoriet > b:first-child:not(:only-child) { width: 12px; color: var(--zacht); } .favoriet > b:nth-of-type(2), .favoriet.los > b { flex: 1; width: auto; color: inherit; } .sk .favoriet.los { width: 100%; padding: 6px 14px 6px 10px; }
 .bekerplank { margin-bottom: 18px; } .bekerplank > div > div { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 6px; } .sk .bekerplank button { display: grid; justify-items: center; align-content: end; padding: 4px 2px 2px; } .bekerplank hr { border: 0; height: 8px; border-radius: 4px; background: var(--plankkleur); margin: 0 0 6px; }
 .bekermelding { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(6, 18, 21, .6); } .bekermelding > div { width: min(100%, 360px); padding: 22px 20px 20px; border-radius: 24px; background: var(--kaart); text-align: center; display: grid; gap: 6px; animation: bekerin .3s ease-out; } .bekermelding p { margin: 0; font-size: 17px; }
+.uitslagmelding { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(6, 18, 21, .6); }
+.uitslagmelding > div { width: min(100%, 360px); border-radius: 24px; background: var(--kaart); text-align: center; overflow: hidden; animation: bekerin .3s ease-out; }
+.uitslagband { position: relative; color: #fff; padding: 18px 16px 14px; } .uitslagband small { display: block; font-weight: 700; opacity: .88; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; } .uitslagband b { display: block; font: 800 27px/1.1 Kop, var(--f-kop, sans-serif); margin-top: 4px; }
+.uitslagteller { position: absolute; right: 12px; top: 10px; font-size: 12px; font-weight: 700; background: rgb(255 255 255 / .22); border-radius: 99px; padding: 2px 8px; }
+.uitslagrijen { padding-top: 6px; } .uitslagrijen > div { display: flex; align-items: center; gap: 10px; padding: 9px 18px; text-align: left; } .uitslagrijen > div + div { border-top: 1px solid var(--lijn); } .uitslagrijen .uik { background: color-mix(in srgb, var(--kaart) 88%, var(--inkt)); }
+.uitslagrijen .uplek { width: 22px; font: 800 18px Kop, var(--f-kop, sans-serif); color: var(--zacht); } .uitslagrijen .unaam { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .uitslagrijen .uscore { font: 800 20px Kop, var(--f-kop, sans-serif); }
+.uitslagmelding p.klein { margin: 4px 18px 0; } .uitslagknoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 18px 18px; }
+@media (prefers-reduced-motion: reduce) { .uitslagmelding > div { animation: none; } }
 .bekerplek { display: grid; place-items: center; height: 124px; margin-bottom: 6px; }
 @keyframes bekerin { from { transform: scale(.85); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bekermelding > div { animation: none; } }
@@ -211,6 +219,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .geluidbalk { position: relative; width: min(100%, 360px); height: 10px; border-radius: 5px; background: var(--vak); overflow: hidden; margin-top: 6px; }
 .geluidbalk span { position: absolute; top: 0; bottom: 0; border-right: 2px solid var(--papier); } .geluidbalk span.open { background: color-mix(in srgb, var(--geluid) 30%, var(--vak)); }
 .geluidbalk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--geluid); }
+.geluidtijd { display: flex; justify-content: space-between; width: min(100%, 360px); margin-top: -4px; color: var(--zacht); font-size: 13px; }
+.geluidpunten { display: flex; gap: 6px; margin-top: 10px; } .geluidpunten span { flex: 1; text-align: center; border-radius: 10px; padding: 6px 0; font-size: 13px; background: var(--vak); color: var(--zacht); } .geluidpunten .nu { background: var(--geluid); color: #fff; font-weight: 700; } .geluidpunten .weg { text-decoration: line-through; opacity: .6; }
+.geluidtip { margin-top: 10px; padding: 11px 14px; border-radius: 14px; background: color-mix(in srgb, var(--geluid) 12%, var(--kaart)); } .geluidtip b { color: var(--geluid); } @media (prefers-color-scheme: dark) { .geluidtip b { color: #b99cf0; } }
 .geluidpogingen { display: grid; gap: 6px; margin-top: 12px; }
 .geluidpoging { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--kaart); box-shadow: inset 0 0 0 1px var(--lijn); }
 .geluidpoging b { flex: 1; } .geluidpoging span { font-size: 13px; font-weight: 700; color: #b8650a; }
@@ -231,6 +242,23 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .sk .linkje { border: 0; background: none; padding: 0; font: inherit; color: var(--inkt); text-decoration: underline; cursor: pointer; }
 
 /* Tijdlijn */
+.tl2nu { margin: 8px 0 0; background: var(--kaart); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgb(0 0 0 / .12), inset 0 0 0 2px var(--tijdlijn); }
+.tl2nu img { display: block; width: 100%; height: 178px; object-fit: cover; background: var(--vak); } .tl2nu figcaption { padding: 12px 14px; } .tl2nu b { display: block; font: 800 20px/1.2 Kop, sans-serif; } .tl2nu span { display: block; color: var(--zacht); font-size: 14px; margin-top: 2px; }
+.tl2lijn { position: relative; margin: 8px 0 4px; user-select: none; -webkit-user-select: none; }
+.tl2as { position: absolute; left: 2px; right: 2px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--tijdlijn) 40%, var(--vak)), var(--tijdlijn)); }
+.tl2pijl { position: absolute; top: 0; font-size: 12px; font-weight: 700; color: var(--zacht); letter-spacing: .06em; text-transform: uppercase; }
+.sk .tl2gat { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--kaart); border: 2px dashed var(--tijdlijn); color: var(--tijdlijn); display: grid; place-items: center; font-weight: 800; font-size: 19px; line-height: 1; z-index: 2; }
+.sk .tl2gat.aan { background: var(--tijdlijn); color: #fff; border-style: solid; box-shadow: 0 0 0 5px color-mix(in srgb, var(--tijdlijn) 25%, transparent); }
+@media (prefers-color-scheme: dark) { .sk .tl2gat { color: #a9c3e6; border-color: #a9c3e6; } }
+.tl2steel { position: absolute; width: 2px; background: var(--tijdlijn); } .tl2stip { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--tijdlijn); box-shadow: 0 0 0 3px var(--papier); }
+.tl2kaart { position: absolute; margin: 0; background: var(--kaart); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgb(0 0 0 / .12); transition: left .3s ease, top .3s ease; }
+.tl2kaart img { display: block; width: 100%; object-fit: cover; background: var(--vak); } .tl2kaart figcaption { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; height: 52px; padding: 5px 7px 0; font-weight: 700; font-size: 11.5px; line-height: 1.2; }
+.tl2kaart.goed { box-shadow: 0 2px 8px rgb(0 0 0 / .12), inset 0 0 0 3px var(--goed); } .tl2kaart.mis { box-shadow: 0 2px 8px rgb(0 0 0 / .12), inset 0 0 0 3px #c93a33; }
+.tl2jaar { position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 6px; background: rgb(0 0 0 / .62); color: #fff; font-style: normal; font-weight: 800; font-size: 12px; }
+.tl2harten { font-size: 20px; letter-spacing: 2px; color: var(--vak); } .tl2harten .vol { color: #c93a33; } .tl2harten i { font-style: normal; }
+.tl2melding { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; } .tl2melding b { display: block; font-size: 17px; } .tl2melding span { font-size: 14px; }
+.tl2melding.goed { background: color-mix(in srgb, var(--goed) 14%, var(--kaart)); } .tl2melding.mis { background: color-mix(in srgb, #c93a33 12%, var(--kaart)); }
+.tl2bronnen { margin-top: 6px; font-size: 12px; color: var(--zacht); } .tl2bronnen summary { cursor: pointer; font-weight: 700; } .tl2bronnen p { margin: 4px 0 0; }
 .tlas { position: relative; margin: 10px 0 6px; user-select: none; -webkit-user-select: none; }
 .tllijn { position: absolute; left: 58px; top: 0; bottom: 0; width: 6px; border-radius: 3px; background: linear-gradient(color-mix(in srgb, var(--tijdlijn) 45%, var(--vak)), var(--tijdlijn)); }
 .tltik { position: absolute; left: 0; width: 50px; transform: translateY(-50%); text-align: right; font-size: 12px; font-weight: 700; color: var(--zacht); }

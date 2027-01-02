@@ -32,4 +32,6 @@ for (let k = 0; k < 26; k++) {
   const id = (await c.query(`insert into partijen (id, spel, status, stand, bijgewerkt, door) values (${900 + k},$1,'klaar',$4,$2,$3) returning id`, [spel, wanneer, a, JSON.stringify({ spelers: [a, b], zetten: [], remise: null, aantal: 9, einde: { winnaar: gelijk ? null : a, hoe: "opgegeven" } })])).rows[0].id;
   for (const [i, l] of [a, b].entries()) await c.query("insert into partij_spelers (partij_id, lid_id, volgorde, aan_zet, score, plek) values ($1,$2,$3,false,$4,$5)", [id, l, i, gelijk ? 1 : 1 - i, gelijk ? 1 : i + 1]);
 }
+// Alleen van de laatste partij van Sam is de einduitslag nog niet gezien.
+await c.query("update partij_spelers set gezien = not (lid_id = 1 and partij_id = (select max(partij_id) from partij_spelers where lid_id = 1))");
 await c.end();

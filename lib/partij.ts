@@ -35,6 +35,8 @@ async function bewaar(c: PoolClient, id: number, d: Duel, stand: unknown, speler
   // De bedenktijd begint opnieuw als je aan de beurt komt en na elke eigen zet, niet door wat een ander doet.
   await c.query("update partij_spelers set sinds = case when lid_id = any($2) and (not aan_zet or lid_id = $3) then now() else sinds end, aan_zet = (lid_id = any($2)) where partij_id = $1", [id, aanZet, speler]);
   if (uitslag) {
+    // Wie de laatste zet doet, ziet de einduitslag meteen.
+    if (speler) await c.query("update partij_spelers set gezien = true where partij_id = $1 and lid_id = $2", [id, speler]);
     for (const u of verdeel(uitslag, d.gewicht))
       await c.query("update partij_spelers set score = $3, plek = $4, punten = $5 where partij_id = $1 and lid_id = $2", [id, u.speler, u.score, u.plek, u.punten]);
   }
@@ -75,6 +77,10 @@ const naarBuiten = (id: number, d: Duel, stand: unknown, versie: number, lid: nu
 });
 
 // Met de versie die je al hebt, komt er alleen iets terug als er iets veranderd is.
+export async function zagUitslag(lid: number, ids: number[]) {
+  if (ids.length) await sql("update partij_spelers set gezien = true where lid_id = $1 and partij_id = any($2) and not gezien", [lid, ids]);
+}
+
 export async function haalPartij(lid: number, id: number, versie?: number) {
   if (versie) {
     const [v] = await sql("select p.versie from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
@@ -83,6 +89,8 @@ export async function haalPartij(lid: number, id: number, versie?: number) {
   const [p] = await sql("select p.* from partijen p join partij_spelers s on s.partij_id = p.id and s.lid_id = $2 where p.id = $1", [id, lid]);
   if (!p) throw new Spelfout("Deze partij bestaat niet.", 404);
   if (p.status === "vervallen") throw new Spelfout("Deze partij is vervallen, want er is geweigerd of niet op tijd gespeeld.", 404);
+  // Wie een afgelopen partij opent, ziet de einduitslag.
+  if (p.status === "klaar") await zagUitslag(lid, [id]);
   return metRating(naarBuiten(id, haalDuel(p.spel), p.stand, p.versie, lid, p.verlopen));
 }
 
@@ -189,7 +197,7 @@ export async function ruimOp(): Promise<number[]> {
 export async function mijnPartijen(lid: number) {
   const rijen = await sql(
     `select p.id, p.spel, p.status, p.stand - 'lijnen' as stand, p.door, p.bijgewerkt, p.verlopen,
-       (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten, 'sinds', (extract(epoch from s.sinds) * 1000)::bigint) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
+       (select json_agg(json_build_object('id', s.lid_id, 'aanZet', s.aan_zet, 'score', s.score, 'plek', s.plek, 'punten', s.punten, 'gezien', s.gezien, 'sinds', (extract(epoch from s.sinds) * 1000)::bigint) order by s.plek nulls last, s.volgorde) from partij_spelers s where s.partij_id = p.id) as spelers
      from partijen p where exists (select 1 from partij_spelers s where s.partij_id = p.id and s.lid_id = $1) and p.spel = any($2)
        and (p.status = 'bezig' or p.status = 'klaar' and p.bijgewerkt > now() - interval '14 days')
      order by p.status, p.bijgewerkt desc limit 40`,
@@ -206,8 +214,10 @@ export async function mijnPartijen(lid: number) {
     begonnen: duel(p.spel)?.begonnen(p.stand, lid) ?? true,
     // Je bent uitgedaagd en deed nog niets: je kunt weigeren.
     uitdaging: p.status === "bezig" && p.door !== lid && !duel(p.spel)?.begonnen(p.stand, lid),
+    // Afgelopen, maar je zag de einduitslag nog niet: de app laat hem zien bij het openen.
+    nieuweUitslag: p.status === "klaar" && !(p.spelers as { id: number; gezien: boolean }[]).find((s) => s.id === lid)?.gezien,
     // tot: wanneer de bedenktijd van deze speler om is
-    spelers: (p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; sinds: number }[]).map(({ sinds, ...s }) => ({ ...s, tot: s.aanZet ? Number(sinds) + TERMIJN : null })),
+    spelers: (p.spelers as { id: number; aanZet: boolean; score: number | null; plek: number | null; punten: number | null; gezien: boolean; sinds: number }[]).map(({ sinds, gezien: _g, ...s }) => ({ ...s, tot: s.aanZet ? Number(sinds) + TERMIJN : null })),
   }));
 }
 
