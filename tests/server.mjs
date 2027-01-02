@@ -64,6 +64,26 @@ for (const [t, wacht] of [[A, 0], [H, 1100]]) {
     if (wacht === 0) console.log(spel, u.punten, u.samenvatting, JSON.stringify(p).slice(0, 90));
   }
 }
+// Pauzes tellen niet mee: met de knop (verder) en door de puzzel weer te openen (begin).
+{
+  const L = (await ok("POST", "inlog/link", null, { t: (await login("lotte@test.nl")).link })).token;
+  const b = await ok("POST", "dag/woordle/begin", L);
+  const p1 = await ok("POST", "dag/woordle/pauze", L, { dag: b.dag });
+  assert.equal(p1.gepauzeerd, true, "klok staat stil");
+  await new Promise((k) => setTimeout(k, 1300));
+  const v = await ok("POST", "dag/woordle/verder", L, { dag: b.dag });
+  assert.equal(v.gepauzeerd, false); assert(v.ms < 900, `pauze telt niet mee (${v.ms} ms)`);
+  await ok("POST", "dag/woordle/pauze", L, { dag: b.dag });
+  await new Promise((k) => setTimeout(k, 1300));
+  const terug = await ok("POST", "dag/woordle/begin", L);
+  assert.equal(terug.gepauzeerd, false, "weer openen speelt verder"); assert(terug.ms < 900, `ook niet na weer openen (${terug.ms} ms)`);
+  await ok("POST", "dag/woordle/pauze", L, { dag: b.dag });
+  await new Promise((k) => setTimeout(k, 700));
+  const u = await ok("POST", "dag/woordle/zetten", L, { dag: b.dag, zetten: ["appel", b.puzzel.antwoord] });
+  assert(u.klaar && u.ms < 900, `ook een lopende pauze telt niet mee (${u.ms} ms)`);
+  assert.equal((await ok("POST", "dag/woordle/pauze", L, { dag: b.dag })).gepauzeerd, false, "na afloop geen pauze meer");
+  assert.equal((await roep("POST", "dag/verbanden/pauze", L, { dag: b.dag })).s, 400, "eerst beginnen");
+}
 const th = await ok("GET", "thuis", A);
 assert.deepEqual(th.dagspellen[0].uitslagen.map((u) => u.punten), th.dagspellen[0].uitslagen.map((u) => u.score), "eigen score");
 assert.equal(th.dagspellen.length, 11); assert.equal(th.duels.length, 8);

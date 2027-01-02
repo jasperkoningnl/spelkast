@@ -116,6 +116,10 @@ do $$ declare t text; k int; d int; begin
     alter table leden add column welkom boolean not null default true, add column thuiskamer int;
     alter table leden alter column welkom set default false;
   end if;
+  -- Pauzes tellen niet mee in de tijd van een dagpuzzel.
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'dagspellen' and column_name = 'pauze_ms') then
+    alter table dagspellen add column pauze_ms bigint not null default 0, add column gepauzeerd timestamptz;
+  end if;
   -- Computerspelers voor de demokamer van het testaccount van Google Play.
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bot') then
     alter table leden add column bot boolean not null default false;

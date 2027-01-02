@@ -59,13 +59,17 @@ export async function voorraad() {
   });
 }
 
-type Rij = { begonnen: Date; klaar: boolean; ms: number | null; gewonnen: boolean | null; punten: number | null; zetten: unknown[]; samenvatting: string | null };
+type Rij = { begonnen: Date; pauze_ms: number | string; gepauzeerd: Date | null; klaar: boolean; ms: number | null; gewonnen: boolean | null; punten: number | null; zetten: unknown[]; samenvatting: string | null };
 
 function haalSpel(id: string): Dagspel {
   const s = dagspel(id);
   if (!s) throw new Spelfout("Dit spel bestaat niet.", 404);
   return s;
 }
+
+// Alleen de tijd dat je echt speelt telt: pauzes gaan eraf, ook een pauze die nog loopt.
+const actief = (r: Rij, nu = Date.now()) =>
+  Math.max(0, nu - new Date(r.begonnen).getTime() - Number(r.pauze_ms ?? 0) - (r.gepauzeerd ? nu - new Date(r.gepauzeerd).getTime() : 0));
 
 const naarBuiten = (r: Rij, puzzel: unknown, dag: string, emoji: string) => ({
   dag,
@@ -76,7 +80,8 @@ const naarBuiten = (r: Rij, puzzel: unknown, dag: string, emoji: string) => ({
   punten: r.punten ?? 0,
   samenvatting: r.samenvatting ?? "",
   emoji,
-  ms: r.klaar ? r.ms! : Date.now() - new Date(r.begonnen).getTime(),
+  ms: r.klaar ? r.ms! : actief(r),
+  gepauzeerd: !r.klaar && !!r.gepauzeerd,
 });
 
 export async function begin(lid: number, spelId: string) {
@@ -84,8 +89,26 @@ export async function begin(lid: number, spelId: string) {
   const dag = datumSleutel();
   const puzzel = await puzzelVan(spel, dag);
   await sql("insert into dagspellen (lid_id, spel, dag) values ($1, $2, $3) on conflict do nothing", [lid, spel.id, dag]);
-  const [r] = await sql<Rij>("select * from dagspellen where lid_id = $1 and spel = $2 and dag = $3", [lid, spel.id, dag]);
+  // Wie de puzzel weer opent, speelt verder: een automatische pauze houdt dan op.
+  const [r] = await sql<Rij>(
+    `update dagspellen set pauze_ms = pauze_ms + case when gepauzeerd is null or klaar then 0 else greatest(0, (extract(epoch from (now() - gepauzeerd)) * 1000)::bigint) end, gepauzeerd = null
+     where lid_id = $1 and spel = $2 and dag = $3 returning *`, [lid, spel.id, dag]);
   return naarBuiten(r, puzzel, dag, spel.oordeel(puzzel, r.zetten).emoji);
+}
+
+/** Zet de klok van een lopende puzzel stil, of laat hem weer lopen. */
+export async function pauzeer(lid: number, spelId: string, dag: string, stil: boolean) {
+  const spel = haalSpel(spelId);
+  if (dag !== datumSleutel() && dag !== plusDagen(datumSleutel(), -1)) throw new Spelfout("Deze puzzel is van een andere dag.");
+  const puzzel = await puzzelVan(spel, dag);
+  const [r] = stil
+    ? await sql<Rij>("update dagspellen set gepauzeerd = coalesce(gepauzeerd, now()) where lid_id = $1 and spel = $2 and dag = $3 and not klaar returning *", [lid, spel.id, dag])
+    : await sql<Rij>(
+      `update dagspellen set pauze_ms = pauze_ms + greatest(0, (extract(epoch from (now() - gepauzeerd)) * 1000)::bigint), gepauzeerd = null
+       where lid_id = $1 and spel = $2 and dag = $3 and gepauzeerd is not null returning *`, [lid, spel.id, dag]);
+  const rij = r ?? (await sql<Rij>("select * from dagspellen where lid_id = $1 and spel = $2 and dag = $3", [lid, spel.id, dag]))[0];
+  if (!rij) throw new Spelfout("Je bent nog niet aan deze puzzel begonnen.");
+  return naarBuiten(rij, puzzel, dag, spel.oordeel(puzzel, rij.zetten).emoji);
 }
 
 export async function speel(lid: number, spelId: string, dag: string, zetten: unknown) {
@@ -102,7 +125,7 @@ export async function speel(lid: number, spelId: string, dag: string, zetten: un
     const vooruit = zetten.length >= r.zetten.length && r.zetten.every((z, i) => JSON.stringify(z) === JSON.stringify(volgorde(zetten[i], z)));
     if (r.klaar || !vooruit) return naarBuiten(r, puzzel, dag, spel.oordeel(puzzel, r.zetten).emoji);
     const o = spel.oordeel(puzzel, zetten);
-    const ms = Date.now() - new Date(r.begonnen).getTime();
+    const ms = actief(r);
     const nieuw: Rij = { ...r, zetten, klaar: o.klaar, ...(o.klaar ? { ms, gewonnen: o.gewonnen, punten: o.punten, samenvatting: o.samenvatting } : {}) };
     if (o.klaar && (await speeltSolo(lid))) await c.query("update dagspellen set solo = true where lid_id = $1 and spel = $2 and dag = $3", [lid, spel.id, dag]);
     await c.query("update dagspellen set zetten = $4, klaar = $5, ms = $6, gewonnen = $7, punten = $8, samenvatting = $9 where lid_id = $1 and spel = $2 and dag = $3", [

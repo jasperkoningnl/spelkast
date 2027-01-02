@@ -15,7 +15,7 @@ export type Thuis = {
 export type Beker = { id: string; kamer?: number; lid: number; spel: string; periode: "week" | "maand" | "jaar"; metaal: "brons" | "zilver" | "goud"; van: string; tot: string; naam: string; waarde: number; eenheid: "punten" | "overwinningen"; met: number[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Los = any;
-export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number };
+export type DagStand = { dag: string; puzzel: Los; zetten: Los[]; klaar: boolean; gewonnen: boolean; punten: number; samenvatting: string; emoji: string; ms: number; gepauzeerd?: boolean };
 export type Partij = { id: number; spel: string; versie: number; klaar: boolean; aanZet: number[]; uitslag: { speler: number; score: number; plek: number; punten: number }[] | null; rating: Record<string, number> | null; verlopen: number[]; beeld: Los };
 
 export type Scherm =
@@ -173,6 +173,11 @@ export class Staat {
 
   haal = <T>(pad: string) => this.roep<T>("GET", pad);
   stuur = <T>(pad: string, l: object = {}) => this.roep<T>("POST", pad, l);
+  /** Voor een bericht dat ook nog aan moet komen als het tabblad net dichtgaat. */
+  seintje(pad: string, l: object) {
+    if (!this.token) return;
+    void fetch(`/api/${pad}`, { method: "POST", keepalive: true, headers: { "content-type": "application/json", authorization: `Bearer ${this.token}` }, body: JSON.stringify(l) }).catch(() => {});
+  }
   private async roep<T>(method: string, pad: string, l?: object): Promise<T> {
     let r: Response;
     try {

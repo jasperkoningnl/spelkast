@@ -79,11 +79,39 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   const [wacht, zetWacht] = useState(false);
   const af = !!stand?.klaar && !wacht;
   const loopt = !!stand && !stand.klaar;
+  // Pauze: vanzelf als je de app of het tabblad verlaat, of met de knop. Met de knop blijft de puzzel afgedekt tot je verdergaat.
+  const [pauze, zetPauze] = useState<null | "vanzelf" | "knop">(null);
   useEffect(() => {
-    if (!loopt) return;
+    if (!loopt || pauze) return;
     const k = setInterval(() => zetNu(Date.now()), 250);
     return () => clearInterval(k);
+  }, [loopt, pauze]);
+  const stil = (hoe: "vanzelf" | "knop") => {
+    if (!stand || stand.klaar || pauze) return;
+    zetStand({ ...stand, ms: stand.ms + Date.now() - ijk });
+    zetPauze(hoe);
+    st.seintje(`dag/${id}/pauze`, { dag: stand.dag });
+  };
+  const verder = () => {
+    if (!stand) return;
+    st.stuur<DagStand>(`dag/${id}/verder`, { dag: stand.dag }).then((s) => {
+      zetStand((v) => (v ? { ...v, ms: s.ms } : v)); zetIjk(Date.now()); zetNu(Date.now()); zetPauze(null);
+    }, (e) => st.fout(e));
+  };
+  const laatste = useRef({ stil, verder, pauze });
+  laatste.current = { stil, verder, pauze };
+  useEffect(() => {
+    if (!loopt) return;
+    const zicht = () => {
+      const l = laatste.current;
+      if (document.hidden) l.stil("vanzelf");
+      else if (l.pauze === "vanzelf") l.verder();
+    };
+    document.addEventListener("visibilitychange", zicht);
+    return () => document.removeEventListener("visibilitychange", zicht);
   }, [loopt]);
+  // Wie de puzzel verlaat zonder hem af te maken, pauzeert ook. Bij het weer openen loopt de klok verder.
+  useEffect(() => () => { if (laatste.current.pauze === null) laatste.current.stil("vanzelf"); }, []);
 
   useEffect(() => { if (af) document.querySelector(".schuif")?.scrollTo(0, 0); }, [af]);
   // Laat de tussenstand meelopen zolang je ernaar kijkt.
@@ -95,11 +123,11 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
   }, [af, st]);
   const Toon = SPELLEN[id];
   return (
-    <Blad titel={info.naam} rechts={<>{gestart && <button type="button" className="hulpknop" aria-label="Uitleg" onClick={() => zetHulp(true)}>?</button>}{stand && <span className="klok">{duur(stand.klaar ? stand.ms : stand.ms + nu - ijk)}</span>}</>}>
+    <Blad titel={info.naam} rechts={<>{gestart && <button type="button" className="hulpknop" aria-label="Uitleg" onClick={() => zetHulp(true)}>?</button>}{loopt && !pauze && <button type="button" className="hulpknop" aria-label="Pauze" onClick={() => stil("knop")}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" /></svg></button>}{stand && <span className="klok">{duur(stand.klaar || pauze ? stand.ms : stand.ms + nu - ijk)}</span>}</>}>
       {hulp && <div className="hulpdim" onClick={() => zetHulp(false)}><div className="hulpvel" role="dialog" aria-label={`Zo speel je ${info.naam}`} onClick={(e) => e.stopPropagation()}>
         <Kop maat={24}>Zo speel je {info.naam}</Kop>
         <p style={{ fontSize: 16.5, lineHeight: 1.48, margin: "10px 0" }}>{UITLEG[info.id]}</p>
-        <Klein>De klok loopt zodra je begint en stopt pas als je klaar bent, ook als je de app sluit.</Klein>
+        <Klein>De klok loopt zolang je speelt. Ga je weg uit de app of druk je op pauze, dan staat hij stil.</Klein>
         {info.reeks > 0 && <Klein stijl={{ marginTop: 6 }}>Je hebt dit spel {mv(info.reeks, "dag", "dagen op rij")} opgelost.</Klein>}
         <Overslaan id={info.id} />
         <Knop op={() => zetHulp(false)} kleur={spelKleur(info.id)} stijl={{ marginTop: 14 }}>Verder spelen</Knop>
@@ -107,13 +135,22 @@ export function DagScherm({ t, id }: { t: Thuis; id: string }) {
       {!gestart ? <Voorkant info={info} start={() => zetGestart(true)} /> : !stand ? <Laden fout={fout} opnieuw={() => zetPoging(poging + 1)} /> : (
         <Schuif>
           {af && <Uitslag t={t} info={info} s={stand} />}
-          <Toon puzzel={stand.puzzel} zetten={zetten} klaar={stand.klaar} doe={(z) => !stand.klaar && zetZetten([...zetten, z])} zeg={(x) => st.zeg(x)} wacht={zetWacht} />
+          {pauze === "knop" ? <Gepauzeerd kleur={spelKleur(info.id)} verder={verder} /> : <Toon puzzel={stand.puzzel} zetten={zetten} klaar={stand.klaar} doe={(z) => !stand.klaar && zetZetten([...zetten, z])} zeg={(x) => st.zeg(x)} wacht={zetWacht} />}
           {MELDBAAR.includes(id) && <Meld id={id} dag={stand.dag} />}
         </Schuif>
       )}
     </Blad>
   );
 }
+
+const Gepauzeerd = ({ kleur, verder }: { kleur: string; verder: () => void }) => (
+  <div className="gepauzeerd">
+    <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" fill={kleur} /><rect x="14" y="5" width="4" height="14" rx="1" fill={kleur} /></svg>
+    <Kop maat={26} stijl={{ marginTop: 10 }}>Gepauzeerd</Kop>
+    <p style={{ margin: "6px 0 18px", color: "var(--zacht)" }}>De klok staat stil en de puzzel is even weg.</p>
+    <Knop kleur={kleur} op={verder}>Verder</Knop>
+  </div>
+);
 
 // Geluiden komen uit grote collecties en zijn niet vooraf nagekeken. Wie iets ziet dat niet klopt, meldt het.
 function Meld({ id, dag }: { id: string; dag: string }) {
@@ -127,7 +164,7 @@ const Voorkant = ({ info, start }: { info: DagInfo; start: () => void }) => (
   <Schuif>
     <div className="voorkant" style={{ background: spelKleur(info.id) }}><div className="plaat"><Patroon id={info.id} h={62} /></div><div className="naamband"><Kop maat={34} kleur="#fff">{info.naam}</Kop></div></div>
     <p style={{ fontSize: 17, lineHeight: 1.48, margin: "18px 0 12px" }}>{UITLEG[info.id]}</p>
-    <Klein>De klok loopt zodra je begint en stopt pas als je klaar bent, ook als je de app sluit.</Klein>
+    <Klein>De klok loopt zolang je speelt. Ga je weg uit de app of druk je op pauze, dan staat hij stil.</Klein>
     {info.reeks > 0 && <Klein stijl={{ marginTop: 6 }}>Je hebt dit spel {mv(info.reeks, "dag", "dagen op rij")} opgelost.</Klein>}
     <Knop op={start} kleur={spelKleur(info.id)} stijl={{ marginTop: 20 }}>Begin</Knop>
     <Overslaan id={info.id} />

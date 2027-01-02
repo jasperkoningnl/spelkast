@@ -45,6 +45,8 @@ const naarPartij = async (naam) => { await p.waitForTimeout(500); for (let n = 0
 // Woordle
 await knop("Woordje", false).click(); await kiek("10-voorkant");
 await knop("Begin").click(); await knop("Raad").waitFor();
+await knop("Pauze").click(); await p.getByText("Gepauzeerd").waitFor(); assert.equal(await knop("Raad").count(), 0, "puzzel afgedekt"); await kiek("10-pauze");
+await knop("Verder").click(); await knop("Raad").waitFor();
 const pz = {}, M = await inlog("daan@test.nl"); // de puzzels opvragen als een ander, dan blijft de klok van Sam onaangeroerd
 for (const s of ["woordle", "verbanden", "strengen", "top5", "prikker", "kroontjes", "sudoku", "dader", "lijntje"]) pz[s] = (await api(M, "POST", `dag/${s}/begin`)).puzzel;
 const typ = async (w) => { for (const l of w) await knop(l).click(); await knop("Raad").click(); };
