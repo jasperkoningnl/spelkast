@@ -130,6 +130,8 @@ export function UitnodigKaart({ t, waar }: { t: Thuis; waar: "vandaag" | "samen"
 export function Welkom({ t }: { t: Thuis }) {
   const st = useStaat();
   const [naam, zetNaam] = useState("");
+  const [code, zetCode] = useState("");
+  const [heeftCode, zetHeeftCode] = useState(false);
   const eigen = t.kamers.find((k) => k.ikBeheer && k.code);
   const klaar = () => st.doe(async () => { st.thuis = await st.stuur<Thuis>("welkom"); st.tab({ s: "vandaag" }); });
   if (!eigen)
@@ -138,6 +140,17 @@ export function Welkom({ t }: { t: Thuis }) {
         <Stappen nu={3} />
         <Kop maat={30} stijl={{ marginTop: 14 }}>Open je Spelkamer</Kop>
         <p style={{ margin: "8px 0 16px" }}>Spelkamer speel je samen. In je eigen kamer spelen jullie elke dag dezelfde puzzels, dagen je elkaar uit en strijden jullie om de bekers.</p>
+        <Kaart stijl={{ marginBottom: 18 }}>
+          {!heeftCode
+            ? <button type="button" className="weglink" style={{ margin: 0, textAlign: "left", color: "var(--petrol)", fontWeight: 700 }} onClick={() => zetHeeftCode(true)}>Ik heb al een uitnodiging</button>
+            : <>
+              <b>Ik heb een uitnodiging</b>
+              <Klein stijl={{ margin: "2px 0 8px" }}>Vul de code van zes tekens in, of plak de hele link.</Klein>
+              <Veld waarde={code} op={zetCode} naam="Code" autoComplete="off" />
+              <div style={{ height: 10 }} />
+              <Knop aan={code.replace(/[^a-z0-9]/gi, "").length >= 6} op={() => st.naar({ s: "meedoen", code })}>Verder</Knop>
+            </>}
+        </Kaart>
         <Veld waarde={naam} op={zetNaam} naam="Naam van je kamer" maxLength={30} />
         <Klein stijl={{ margin: "6px 0 18px" }}>Bijvoorbeeld de naam van je familie, je vriendengroep of je afdeling. Je kunt hem later nog aanpassen.</Klein>
         <Kaart>

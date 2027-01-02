@@ -389,11 +389,21 @@ await knop("Uitloggen").click(); await p.getByText("beginscherm").first().or(p.g
   await knop("Stuur mij een inlogcode").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
   await p.getByLabel("Code van zes cijfers").fill(code("solo@test.nl"));
   await p.getByText("Open je Spelkamer").first().waitFor(); assert.equal(await p.locator(".tabs").count(), 0, "eerst de kennismaking"); await kiek("81-openen");
+  await knop("Ik heb al een uitnodiging").click(); await p.getByRole("textbox", { name: "Code", exact: true }).waitFor(); await kiek("81-code");
   await p.getByLabel("Naam van je kamer").fill("Familie Solo"); await knop("Open Spelkamer").click();
   await p.getByText("Wie nodig je uit?").waitFor(); await p.getByText("1 van 3 spelers").waitFor(); await kiek("81-uitnodigen");
   await knop("Later, ik ga eerst zelf spelen").click(); await knop("Familie Solo, kies een andere kamer").waitFor(); await p.getByText("Nodig nog 2 mensen uit").waitFor(); await p.getByText(/nog 30 dagen mee/).waitFor(); await kiek("81-vandaag");
   const S = await p.evaluate(() => localStorage.getItem("token")); assert.equal((await api(S, "GET", "thuis")).welkom, true);
-  await p.reload(); await knop("Familie Solo, kies een andere kamer").waitFor(); }
+  await p.reload(); await knop("Familie Solo, kies een andere kamer").waitFor(); await p.evaluate(() => localStorage.clear()); }
+// Zonder link, maar met een code: meteen vanuit de kennismaking meedoen
+{
+  await p.goto(`${B}/spelen`); await knop("Liever in de browser spelen").click();
+  await p.getByLabel("Je e-mailadres").fill("code@test.nl"); await knop("Stuur mij een inlogcode").click(); await p.getByLabel("Code van zes cijfers").waitFor(); await p.waitForTimeout(200);
+  await p.getByLabel("Code van zes cijfers").fill(code("code@test.nl"));
+  await p.getByText("Open je Spelkamer").first().waitFor();
+  await knop("Ik heb al een uitnodiging").click(); await p.getByRole("textbox", { name: "Code", exact: true }).fill(vcode); await knop("Verder").click();
+  await knop("Doe mee").click(); await p.getByText("Welkom in Vrienden").waitFor(); await knop("Vrienden, kies een andere kamer").waitFor();
+  const C = await p.evaluate(() => localStorage.getItem("token")); assert.equal((await api(C, "GET", "thuis")).welkom, true); }
 await b.close();
 assert.deepEqual(fouten, []);
 console.log("web: alles goed");
