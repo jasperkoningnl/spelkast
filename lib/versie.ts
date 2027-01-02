@@ -1,8 +1,9 @@
 // De nieuwste Android-app. Verhoog dit samen met versionCode in android/app/build.gradle.kts.
 // Vanaf 1.4.0 heeft de app een nieuw app-ID (eu.spelkamer.app). Hij komt dus naast De Spelkast te staan.
-export const APP = { code: 31, naam: "1.12.0", pad: "/spelkamer.apk", nieuw: "Nieuwe Tijdlijn met afbeeldingen, Geluid met drie pogingen en tips, en de uitslag van je partijen bij het openen." };
+export const APP = { code: 32, naam: "1.12.1", pad: "/spelkamer.apk", nieuw: "Bij Over Spelkamer staat een link naar de privacypagina." };
 
 export const WIJZIGINGEN: { versie: string; datum: string; punten: string[] }[] = [
+  { versie: "1.12.1", datum: "2 januari 2027", punten: ["Bij Over Spelkamer staat een link naar spelkamer.eu/privacy, met alles over wat er met je gegevens gebeurt."] },
   { versie: "1.12.0", datum: "2 januari 2027", punten: ["Is een partij afgelopen terwijl je weg was, dan zie je bij het openen van de app wie er won, met de eindstand.", "Tijdlijn is vernieuwd: zeven kaarten met een afbeelding, zonder jaartallen. Leg ze een voor een op de goede plek. Je hebt drie levens.", "Bij Geluid hoor je meteen het hele geluid en mag je drie keer raden. Na een fout krijg je een tip."] },
   { versie: "1.11.6", datum: "2 januari 2027", punten: ["Onder de uitleg van elk spel staat een vinkje om die voortaan over te slaan. Dan begin je meteen als je op het spel tikt.", "Tijdens het spel staat bovenin een vraagteken. Daar lees je de uitleg terug en zet je het overslaan weer uit.", "De naam van het spel staat op een eigen band onder de plaat, zodat hij altijd goed te lezen is."] },
   { versie: "1.11.5", datum: "1 januari 2027", punten: ["Bij Geluid, Top 5, Tijdlijn en Prikker staat in de uitslag van je kamer altijd ieders tijd, ook als niet alles goed was.", "Boven in Samen en Stand staat alleen nog het aantal spelers."] },

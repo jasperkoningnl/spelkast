@@ -430,7 +430,20 @@ assert.equal((await roep("GET", "telling", null)).s, 401); assert.equal((await r
   const r = await post("inlog/code", { email: "google@test.nl", code: "246810" });
   assert.equal(r.s, 200, "review: vaste code werkt"); assert.ok(r.j.token, "review: token");
   assert.equal((await roep("GET", "thuis", r.j.token)).j.ik.naam, "Google-test", "review: naam");
-  assert.equal((await post("inlog/code", { email: "ander@test.nl", code: "246810" })).s, 401, "review: code geldt alleen voor het testadres"); }
+  assert.equal((await post("inlog/code", { email: "ander@test.nl", code: "246810" })).s, 401, "review: code geldt alleen voor het testadres");
+  // Demokamer met twee bots, die meteen terugspelen
+  const th = (await roep("GET", "thuis", r.j.token)).j, demo = th.kamers.find((k) => k.naam === "Demokamer");
+  assert.ok(demo && demo.leden.length === 3 && demo.gestart, "review: demokamer met drie spelers");
+  const bot = th.leden.find((m) => m.naam === "Bot Bas");
+  assert.ok(bot, "review: bot zichtbaar");
+  let p = (await roep("POST", "partijen", r.j.token, { spel: "kamertje", spelers: [bot.id] })).j;
+  for (let i = 0; i < 80 && !p.klaar; i++) {
+    const l = p.beeld.strepen.findIndex((x) => x === null);
+    p = (await roep("POST", `partijen/${p.id}/zet`, r.j.token, { zet: { soort: "zet", l } })).j;
+    assert.ok(p.klaar || p.aanZet.includes(th.ik.id), "review: na elke zet is de mens weer aan de beurt");
+  }
+  assert.ok(p.klaar, "review: partij tegen de bot loopt af");
+  assert.equal(p.uitslag.length, 2, "review: uitslag tegen de bot"); }
 // De avondronde zonder de geheime sleutel doet niets
 assert.equal((await fetch(`${B}/api/avond`)).status, 401, "avond zonder sleutel");
 assert.equal((await fetch(`${B}/api/avond`, { headers: { authorization: "Bearer testgeheim" } })).status, 200, "avond met sleutel");

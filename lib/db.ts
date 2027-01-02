@@ -116,6 +116,10 @@ do $$ declare t text; k int; d int; begin
     alter table leden add column welkom boolean not null default true, add column thuiskamer int;
     alter table leden alter column welkom set default false;
   end if;
+  -- Computerspelers voor de demokamer van het testaccount van Google Play.
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leden' and column_name = 'bot') then
+    alter table leden add column bot boolean not null default false;
+  end if;
   -- Uitslagen van wie al een maand alleen speelt, tellen niet mee voor de reeks.
   if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'dagspellen' and column_name = 'solo') then
     alter table dagspellen add column solo boolean not null default false;

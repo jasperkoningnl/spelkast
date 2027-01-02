@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import nodemailer from "nodemailer";
 import { sql, transactie } from "./db";
 import { Spelfout } from "./fout";
+import { zorgVoorDemokamer } from "./bots";
 
 export type Lid = { id: number; naam: string; email: string; kleur: number; avatar: string; favorieten?: { dag?: string[]; samen?: string[] }; gezien?: string[]; beheerder: boolean; actief: boolean; welkom?: boolean; thuiskamer?: number | null; gemaakt?: Date };
 
@@ -86,7 +87,11 @@ export async function vraagCode(emailRuw: unknown, basisUrl: string, ip = "onbek
   const review = reviewAccount();
   if (review && email === review.email) {
     // Geen mail: de code staat vast. Het lid bestaat vanaf de eerste keer, met een herkenbare naam.
-    await sql("insert into leden (naam, email, kleur, bevestigd) values ('Google-test', $1, 0, false) on conflict (email) do nothing", [email]);
+    const [lid] = await sql<{ id: number }>(
+      "insert into leden (naam, email, kleur, bevestigd) values ('Google-test', $1, 0, false) on conflict (email) do update set email = excluded.email returning id",
+      [email],
+    );
+    await zorgVoorDemokamer(lid.id);
     return;
   }
   const beheerder = schoonEmail(process.env.SPELKAST_BEHEERDER_EMAIL);

@@ -11,6 +11,7 @@ import { ledenLijst, meldAan, meldAf, meldingenVoor, openbareSleutel, stuurMeldi
 import { duelLijst, haalPartij, mijnPartijen, nieuwePartij, ruimOp, weiger, zagUitslag, zetInPartij } from "@/lib/partij";
 import { DAGSPELLEN, DUELS } from "@/lib/spellen/register";
 import { bekersVan, klassement, leesDagen, ledenNu, medailles, oudeKast, oudeStand, Periode, PERIODES, prijzenkast, reeksen } from "@/lib/stand";
+import { botsSpelen } from "@/lib/bots";
 import { bekijkCode, dagenAlleen, doeMee, genoten, kamersVan, kamersVoorApp, kies, maakBeheerder, maakThuis, startKamer, uitAlleKamers, uitnodigingInfo, verlaat, vernieuwCode, verwijder, hernoem } from "@/lib/kamers";
 import AVATARS from "@/data/avatars.json";
 import { APP } from "@/lib/versie";
@@ -254,6 +255,7 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     }
     case "POST partijen": {
       const id = await nieuwePartij(lid.id, String(l.spel), l.spelers);
+      await botsSpelen(id, zetInPartij);
       return naBeurt(lid.id, id, await haalPartij(lid.id, id));
     }
     case "GET partijen/#":
@@ -267,8 +269,11 @@ async function verwerk(req: Request, pad: string[], methode: string): Promise<un
     case "POST partijen/gezien":
       await zagUitslag(lid.id, (Array.isArray(l.ids) ? l.ids : []).map(Number).filter(Number.isInteger).slice(0, 100));
       return { ok: true };
-    case "POST partijen/#/zet":
-      return naBeurt(lid.id, nr, await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>));
+    case "POST partijen/#/zet": {
+      const na = await zetInPartij(lid.id, nr, (l.zet ?? {}) as Record<string, unknown>);
+      // In de demokamer van het testaccount speelt een bot meteen terug.
+      return naBeurt(lid.id, nr, (await botsSpelen(nr, zetInPartij)) ? await haalPartij(lid.id, nr) : na);
+    }
     case "GET webpush":
       return { sleutel: await openbareSleutel() };
     case "POST webpush":
@@ -370,7 +375,7 @@ export { antwoord as GET, antwoord as POST };
 // Hoeveel spelers en kamers er zijn, en wat er de laatste dagen bij kwam.
 async function telling() {
   const vandaag = datumSleutel();
-  const [spelers] = await sql("select count(*) filter (where bevestigd and actief)::int as spelers, count(*) filter (where bevestigd and gemaakt > now() - interval '3 days')::int as nieuw3, count(*) filter (where bevestigd and gemaakt > now() - interval '7 days')::int as nieuw7 from leden");
+  const [spelers] = await sql("select count(*) filter (where bevestigd and actief and not bot)::int as spelers, count(*) filter (where bevestigd and gemaakt > now() - interval '3 days')::int as nieuw3, count(*) filter (where bevestigd and gemaakt > now() - interval '7 days')::int as nieuw7 from leden");
   const [spel] = await sql("select count(distinct lid_id) filter (where dag = $1)::int as vandaag, count(distinct lid_id) filter (where dag >= $2)::int as week from dagspellen", [vandaag, plusDagen(vandaag, -6)]);
   // Per dagspel: hoe vaak begonnen en uitgespeeld, door hoeveel spelers, in totaal en de laatste zeven dagen.
   const perSpel = await sql(`select spel, count(*)::int as keer, count(*) filter (where klaar)::int as klaar, count(distinct lid_id)::int as spelers,
